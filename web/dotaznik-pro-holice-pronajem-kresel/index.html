@@ -69,8 +69,9 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 .pruh3{background:var(--b3)}.pruh4{background:var(--b4)}
 /* 8. tlačítka +/- */
 .krok{display:flex;gap:6px;align-items:center}
-.krok button{flex:none;width:48px;height:40px;font:bold 13px Verdana,sans-serif;background:#fff;border:1px solid var(--li);border-radius:6px;cursor:pointer;color:var(--b)}
-.krok input{text-align:center;font-weight:bold}
+.krok button{flex:none;min-width:48px;padding:0 4px;height:40px;font:bold 13px Verdana,sans-serif;background:#fff;border:1px solid var(--li);border-radius:6px;cursor:pointer;color:var(--b)}
+.krok input{text-align:center;font-weight:bold;min-width:0;flex:1}
+.krok.kc button{min-width:54px}
 /* diktování */
 .dikt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;font-size:12.5px;color:var(--b)}
 .dikt button{flex:none;font:bold 12.5px Verdana,sans-serif;background:#e3edf6;color:var(--b);border:1px solid var(--b);border-radius:16px;padding:5px 12px;cursor:pointer}
@@ -222,7 +223,11 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 <input type="number" id="vyhrCastka" min="0" max="50000" step="100" inputmode="numeric" placeholder="např. 10000" data-en-ph="e.g. 10000">
 </div>
 <label for="najemPrumer" class="pole" data-en="How much rent did you pay per month on average? <span class='mala' style='font-weight:normal'>(CZK, optional)</span>">Kolik jsi průměrně platil(a) za nájem za měsíc? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></label>
-<input type="number" id="najemPrumer" min="0" max="50000" step="100" inputmode="numeric" placeholder="např. 6000" data-en-ph="e.g. 6000">
+<div class="krok kc" data-cil="najemPrumer" data-max="50000">
+<button type="button" data-krok="-1000">−1000</button><button type="button" data-krok="-100">−100</button>
+<input type="number" id="najemPrumer" min="0" max="50000" step="100" inputmode="numeric" placeholder="Kč" data-en-ph="CZK">
+<button type="button" data-krok="100">+100</button><button type="button" data-krok="1000">+1000</button>
+</div>
 <p style="font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="And how much in the last three months? <span class='mala' style='font-weight:normal'>(CZK, optional)</span>">A kolik v posledních třech měsících? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></p>
 <div id="najemMesice" style="display:flex;gap:10px;flex-wrap:wrap"></div>
 <div class="chyba" id="e5"></div>
@@ -350,7 +355,8 @@ function kresliVolno(){
  for(let x=0;x<=100;x+=10){const o=document.createElement('option');o.value=x;o.textContent=x===0?L('skoro žádná (0 %)','almost none (0 %)'):x+' %';$('volno').appendChild(o)}
  const o=document.createElement('option');o.value='nevim';o.textContent=L('nevím','don\'t know');$('volno').appendChild(o);
 }
-document.querySelectorAll('[data-krok]').forEach(b=>b.addEventListener('click',()=>{const i=$('hodin3'),v=parseInt(i.value,10);i.value=Math.max(0,Math.min(300,(isNaN(v)?0:v)+(+b.dataset.krok)))}));
+// tlačítka ± u hodin (otázka 8) a u průměrného nájmu; cíl a maximum z data-cil / data-max na .krok, jinak hodiny do 300
+document.querySelectorAll('[data-krok]').forEach(b=>b.addEventListener('click',()=>{const k=b.closest('.krok'),i=$(k.dataset.cil||'hodin3'),max=+(k.dataset.max||300),v=parseInt(i.value,10);i.value=Math.max(0,Math.min(max,(isNaN(v)?0:v)+(+b.dataset.krok)))}));
 const MESICE_NAZVY=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const NAJEM_MES=[3,2,1].map(k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return {klic:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),m:d.getMonth()}});
