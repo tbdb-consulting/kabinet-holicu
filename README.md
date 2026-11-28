@@ -308,3 +308,15 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   Vidí admin, majitel a odpovědný. Migrace `20261128140000_reservanto_rozvrh_cteni.sql` (nasazená, ověřená zkušební dávkou,
   ta smazaná): `prehled_rozvrh(od, do)` vrací jeden jsonb, nejvýš 2 měsíce. V aplikaci je import 8 342 hodin za 27. 8.–28. 11. 2026,
   všechny se jménem; v exportu jsou i holiči franšíz (Masna, Kabinet Naproti).
+- **Jména zákazníků jen pro Toma (Keksa 28. 11. 2026, bod 8 z `Otázky\261128_soulad_zapisu_a_vyvoje_doplneni.html`):** na schůzce
+  26. 11. byla zvolena varianta bez jmen a kontaktů a Tom chce zákazníky chránit. Do jeho souhlasu proto `prehled_rozvrh` vrací
+  jméno zákazníka („Jan Nov“) jen adminovi a majiteli, odpovědný pracovník vidí jen obsazenost; stránka rozvrhu pak skryje
+  přepínač jmen. Migrace `20261128160000_rozvrh_jmena_jen_majitel.sql` – **zatím nenasazená** (SQL Editor), stránka nezveřejněná.
+
+## Požadavky ze zápisu schůzky 26. 11. 2026, zatím nevyvinuté (Keksa 28. 11. 2026)
+
+- **Hostující holiči z jiných provozoven:** dnes stříhají zdarma, nově mají platit nájem, který si vybere ten, kdo má křeslo
+  rezervované (mimo systém). Aplikace: zadání hostujícího holiče na pár kliků, na konci měsíce výpis.
+- **Placení nájmu:** návrh záloha měsíc předem (např. 60 %), zbytek po vyúčtování měsíce – rozhodne Tom. Platba nesmí
+  blokovat další rezervaci.
+- **50 Kč/h ze schůzky** byl jen hrubý odhad – nepoužívat, sazba vyjde z kalkulací v přehledech.

@@ -99,7 +99,8 @@ async function nacti(){
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:VLASTNI;
   $('popis').textContent='Rezervace z Reservanta po celých hodinách (import v přehledech). V aplikaci jsou od '
     +(D.data_od?new Date(D.data_od).toLocaleDateString('cs-CZ'):'–')+' do '+(D.data_do?new Date(D.data_do).toLocaleDateString('cs-CZ'):'–')
-    +'. Jména zákazníků („Jan Nov“) vidí jen Tom, odpovědný pracovník a TBDB.';
+    +'. Jména zákazníků („Jan Nov“) vidí jen Tom a správce aplikace.';
+  const sJmeny=D.radky.some(r=>r.k);$('jmena').parentElement.style.display=sJmeny?'':'none';
   kresli();
 }
 
