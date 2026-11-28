@@ -194,6 +194,8 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   - u každého textového pole tlačítko Diktovat (Web Speech API, cs-CZ / en-US), jinak odkaz na mikrofon klávesnice;
     poznámky bez omezení ve stránce, v databázi do 10 000 znaků na otázku (klíč i „5b“).
   - Migrace `20261128200000_dotaznik_bloky_poradi_cele_jmeno.sql` – nasadit dřív, než se zveřejní stránka.
+  - Návrh obrazovky Přání v architektuře (`Claude outputs\261123_KABINET_architektura_faze1.html`) upravený
+    na verzi 8 podle tohoto dotazníku (28. 11. 2026); PDF verze stejného souboru je ještě verze 7.
 - **Vypuštěná otázka 9 o obsazených týdnech (Keksa 28. 11. 2026):** hodiny se zákazníkem jsou přesněji v exportu
   z Reservanta (rozvrh), hodiny „křeslo bez zákazníka“ se ověří s Kubou 30. 11. (Vlastní pracovní doba v Reservantu).
   Stránka už neposílá `p_sloty_stav`, `p_sloty`, `p_sloty_rez` (parametry funkce zůstávají, výchozí null). Poslední

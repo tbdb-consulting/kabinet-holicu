@@ -74,6 +74,10 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 /* diktování */
 .dikt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;font-size:12.5px;color:var(--b)}
 .dikt button{flex:none;font:bold 12.5px Verdana,sans-serif;background:#e3edf6;color:var(--b);border:1px solid var(--b);border-radius:16px;padding:5px 12px;cursor:pointer}
+.diktStav{font-size:12.5px;border-radius:6px;padding:6px 10px;margin:0 0 6px;background:#eef4fa;color:var(--b)}
+.diktStav.nahrava{background:#fdecea;color:#b71c1c;font-weight:bold}
+.diktStav.chyba{background:#fff3e0;color:#8a4b00}
+.diktStav.ok{background:#e8f5e9;color:#1b5e20}
 .dikt button.nahrava{background:var(--chyba);border-color:var(--chyba);color:#fff}
 </style>
 </head>
@@ -378,18 +382,42 @@ document.querySelectorAll('#f .karta').forEach(k=>{const m=(k.querySelector('h2'
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rozpoznavani=null,diktBtn=null;
 document.querySelectorAll('textarea.dik').forEach(t=>{const d=document.createElement('div');d.className='dikt';d.innerHTML='<span></span>'+(SR?'<button type="button"></button>':'');t.parentNode.insertBefore(d,t);
- if(SR)d.querySelector('button').addEventListener('click',e=>diktuj(t,e.currentTarget))});
+ const st=document.createElement('div');st.className='diktStav';st.style.display='none';t.parentNode.insertBefore(st,t);
+ if(SR)d.querySelector('button').addEventListener('click',e=>diktuj(t,e.currentTarget,st))});
 function popisDiktovani(){document.querySelectorAll('.dikt').forEach(d=>{
- d.querySelector('span').textContent=SR?L('🎤 Můžeš i nadiktovat · délka neomezená','🎤 You can dictate too · no length limit'):L('🎤 Můžeš i nadiktovat mikrofonem na klávesnici · délka neomezená','🎤 You can dictate with your keyboard microphone · no length limit');
- const b=d.querySelector('button');if(b)b.textContent=b.classList.contains('nahrava')?L('■ Zastavit','■ Stop'):L('🎤 Diktovat','🎤 Dictate')})}
-function diktuj(t,b){
- if(rozpoznavani){const stejne=diktBtn===b;rozpoznavani.stop();if(stejne)return}
- const r=new SR();r.lang=EN?'en-US':'cs-CZ';r.continuous=true;r.interimResults=false;
- r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const s=e.results[i][0].transcript.trim();if(s)t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+s}};
- r.onend=()=>{if(rozpoznavani===r){rozpoznavani=null;diktBtn=null}b.classList.remove('nahrava');popisDiktovani()};
- r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')alert(L('Mikrofon není povolený. Povol ho v prohlížeči, nebo použij mikrofon na klávesnici.','The microphone is not allowed. Allow it in your browser, or use the keyboard microphone.'))};
- rozpoznavani=r;diktBtn=b;b.classList.add('nahrava');popisDiktovani();
- try{r.start()}catch(err){rozpoznavani=null;diktBtn=null;b.classList.remove('nahrava');popisDiktovani()}
+ d.querySelector('span').textContent=SR?L('🎤 Můžeš i nadiktovat · délka neomezená','🎤 You can dictate too · no length limit'):L('🎤 Můžeš i nadiktovat mikrofonem na klávesnici telefonu · délka neomezená','🎤 You can dictate with the microphone on your phone keyboard · no length limit');
+ const b=d.querySelector('button');if(b)b.textContent=b.classList.contains('nahrava')?L('■ Hotovo','■ Done'):L('🎤 Diktovat','🎤 Dictate')})}
+const KLAVESNICE=()=>L(' Diktovat můžeš i přes mikrofon na klávesnici telefonu: ťukni do pole a na klávesnici na 🎤.',' You can also dictate with the microphone on your phone keyboard: tap the box, then 🎤 on the keyboard.');
+function chybaDiktovani(k){return ({
+ 'not-allowed':L('Prohlížeč nepovolil mikrofon. Povol ho (ikona vedle adresy stránky → Mikrofon → Povolit) a zkus to znovu.','The browser blocked the microphone. Allow it (icon next to the page address → Microphone → Allow) and try again.'),
+ 'service-not-allowed':L('Tenhle prohlížeč diktování nepovolil.','This browser doesn\'t allow dictation.'),
+ 'no-speech':L('Nic jsem neslyšel. Ťukni znovu na Diktovat a mluv blíž k telefonu.','I didn\'t hear anything. Tap Dictate again and speak closer to the phone.'),
+ 'audio-capture':L('Nenašel jsem mikrofon.','No microphone found.'),
+ 'network':L('Diktování teď nejde (potřebuje internet).','Dictation doesn\'t work right now (it needs internet).'),
+ 'language-not-supported':L('Tenhle prohlížeč neumí diktovat česky.','This browser can\'t dictate in this language.'),
+ 'nespustilo':L('Diktování se v tomhle prohlížeči nespustilo.','Dictation didn\'t start in this browser.')
+}[k]||L('Diktování se nepovedlo.','Dictation didn\'t work.'))+(k==='no-speech'?'':KLAVESNICE())}
+function diktuj(t,b,st){
+ if(rozpoznavani){const stejne=diktBtn===b;rozpoznavani.konec=true;rozpoznavani.stop();if(stejne)return}
+ const zaklad=t.value&&!/\s$/.test(t.value)?t.value+' ':t.value;let hotovo='',chyba=null,slysel=false,restartu=0;
+ const stav=(text,druh)=>{st.style.display=text?'block':'none';st.className='diktStav'+(druh?' '+druh:'');st.textContent=text};
+ const zapni=()=>{const r=new SR();r.lang=EN?'en-US':'cs-CZ';r.continuous=true;r.interimResults=true;r.konec=false;
+  r.onstart=()=>{clearTimeout(r.hlidac);stav(L('🔴 Poslouchám – mluv. Text se píše do pole. Až skončíš, ťukni na Hotovo.','🔴 Listening – speak. The text goes into the box. When you finish, tap Done.'),'nahrava')};
+  r.onresult=e=>{slysel=true;let prubeh='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)hotovo+=(hotovo&&!/\s$/.test(hotovo)?' ':'')+s.trim();else prubeh+=s}
+   t.value=zaklad+hotovo+(prubeh?(hotovo?' ':'')+prubeh:'')};
+  r.onerror=e=>{if(e.error!=='aborted')chyba=e.error};
+  r.onend=()=>{clearTimeout(r.hlidac);
+   // některé telefony ukončí poslech po chvíli ticha – dokud holič neťukne na Hotovo, poslouchá se dál
+   if(!r.konec&&!chyba&&rozpoznavani===r&&restartu<30){restartu++;try{const n=zapni();rozpoznavani=n;n.start();return}catch(err){chyba='nespustilo'}}
+   if(rozpoznavani===r){rozpoznavani=null;diktBtn=null}
+   b.classList.remove('nahrava');popisDiktovani();
+   if(chyba&&!(chyba==='no-speech'&&slysel))stav(chybaDiktovani(chyba),'chyba');else stav(slysel?L('✓ Hotovo. Text můžeš v poli upravit.','✓ Done. You can edit the text in the box.'):'',slysel?'ok':'');
+  };
+  r.hlidac=setTimeout(()=>{if(rozpoznavani===r&&!slysel){chyba='nespustilo';r.konec=true;try{r.abort()}catch(err){}}},6000);
+  return r};
+ const r=zapni();rozpoznavani=r;diktBtn=b;b.classList.add('nahrava');popisDiktovani();
+ stav(L('Spouštím mikrofon… Když se prohlížeč zeptá, ťukni na Povolit.','Starting the microphone… If the browser asks, tap Allow.'),'nahrava');
+ try{r.start()}catch(err){rozpoznavani=null;diktBtn=null;b.classList.remove('nahrava');popisDiktovani();stav(chybaDiktovani('nespustilo'),'chyba')}
 }
 
 // jazyk: přeložit stránku a překreslit části, které tvoří skript; vyplněné odpovědi zůstanou
@@ -397,7 +425,7 @@ const DNY_CS=DNY.map(d=>d[1]),DNY_EN=['Mo','Tu','We','Th','Fr'];
 const TXT_CS=TXT.slice(),TXT_EN=['no','rather not','rather yes','yes'];
 function nastavJazyk(jazyk){
  EN=jazyk==='en';
- if(rozpoznavani)rozpoznavani.stop();
+ if(rozpoznavani){rozpoznavani.konec=true;rozpoznavani.stop()}
  document.documentElement.lang=jazyk;document.title=L('Kabinet holičů – kdy chceš stříhat','Kabinet holičů – when do you want to cut');
  document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.cs===undefined)e.dataset.cs=e.innerHTML;e.innerHTML=EN?e.dataset.en:e.dataset.cs});
  document.querySelectorAll('[data-en-ph]').forEach(e=>{if(e.dataset.csPh===undefined)e.dataset.csPh=e.placeholder;e.placeholder=EN?e.dataset.enPh:e.dataset.csPh});
@@ -424,7 +452,7 @@ $('prepnout').addEventListener('click',()=>nastavJazyk(EN?'cs':'en'));
 
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();['e1','e2b','e2','e3','e3b','e4','e5','eOdeslani'].forEach(i=>$(i).textContent='');
- if(rozpoznavani)rozpoznavani.stop();
+ if(rozpoznavani){rozpoznavani.konec=true;rozpoznavani.stop()}
  let ok=true;
  const sel=$('jmeno').value;let jmeno='';
  if(sel==='__jine')jmeno=$('jmenoJine').value.trim();else if(sel)jmeno=sel.split('|')[1];
