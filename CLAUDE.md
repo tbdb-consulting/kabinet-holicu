@@ -21,7 +21,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - Aplikace se používá hlavně v mobilu – každou změnu zkontrolovat i v úzkém zobrazení.
 - **Tón dotazníků i aplikace (Keksa 26. 11. 2026):** přátelsky, tykat, krátce, bez technického vyjadřování
   a bez vysvětlování, proč se ptáme. Vibe firmy: volnomyšlenkářská komunita, ne příliš svázaná pravidly.
-  Pravidla podávat jako domluvu, ne jako příkazy.
+  Pravidla podávat jako domluvu, ne jako příkazy. Psát „klikni“, ne „ťukni“ ani „klepni“, anglicky „click“, ne „tap“ (Keksa 28. 11. 2026).
 - **Klíčová funkce pro holiče (Keksa a Tom 26. 11. 2026, upřesnil Keksa 28. 11. 2026):** když holiči zákazník odpadne
   na poslední chvíli, aplikace se zeptá jeho dalších zákazníků – s rezervací až později i bez rezervace –, jestli nechtějí
   přijít místo něj. Zpráva v aplikaci Kabinetu (má-li ji zákazník), nebo třeba přes WhatsApp. Holiče to zajímá,

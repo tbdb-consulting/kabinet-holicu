@@ -180,6 +180,8 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   parametry `p_email`, `p_telefon` funkce `odeslat_dotaznik`. Migrace `20261128100000_dotaznik_email_telefon.sql`, nasazená
   a ověřená (chybné odmítnuty, správné uloženy v transakci s rollbackem, starší volání bez kontaktu funguje).
   Kontakty jsou jen v databázi (RLS bez pravidel, z webu je nikdo nečte), do repozitáře ani na web nepatří.
+- **Otázky 5a a 5b (Keksa 28. 11. 2026):** mřížka přání je vidět vždy, i když holič v otázce 4 zvolí „nechci“ – pak je jen nepovinná
+  (nevyplněná políčka se odešlou jako 0). Poznámka k 5a se ukládá pod klíčem `5`. Na webu všude „klikni“ místo „ťukni“.
 - **Přestavba dotazníku (Keksa 28. 11. 2026), migrace nasazená a ověřená 28. 11. (správná data uložena, chybné pořadí
   a chybějící mřížka odmítnuty, vše v transakci vráceno, anon má execute), stránka zveřejněná:**
   - otázka 1: odpadlý zákazník na poslední chvíli; pustit (prodat) / vzít (koupit) křeslo na hodinu i blok; hromadná

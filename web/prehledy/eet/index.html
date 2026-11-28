@@ -219,7 +219,7 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('th[data-sort]');if(!th)return;const k=th.dataset.sort;
   HS=HS.k===k?{k,d:-HS.d}:{k,d:['holic','prov','rezim','nej'].includes(k)?1:-1};kresliTab();
 });
-// nápovědy po najetí myší, v mobilu ťuknutím
+// nápovědy po najetí myší, v mobilu kliknutím
 function tip(e,html){const t=$('tip');t.innerHTML=html;t.style.display='block';
   const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX+12,y=e.clientY+12;
   if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'}

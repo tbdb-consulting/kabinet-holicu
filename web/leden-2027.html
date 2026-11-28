@@ -232,13 +232,13 @@ body:not(.pristup) .jenTom{display:none}
 <p>Stránka přehraje rozdělení ledna 2027 od začátku do konce. Všechno počítá prohlížeč, nic se nikam neukládá ani neodesílá.</p>
 <ul>
 <li><b>Délka bloků:</b> majitel nebo pověřený pracovník určí, kolik křesel v provozovně má 4hodinové a kolik 3hodinové bloky (nahoře pod menu nebo v Pravidlech). Barva stránky: modrá = všechna 4h, zelená = všechna 3h, fialová = obojí.</li>
-<li><b>Nápovědy:</b> najeďte myší na číslo, buňku nebo popisek (na mobilu klepněte) a objeví se vysvětlivka.</li>
+<li><b>Nápovědy:</b> najeďte myší na číslo, buňku nebo popisek (na mobilu klikněte) a objeví se vysvětlivka.</li>
 <li><b>Pravidla</b> nastavuje majitel nebo pověřený pracovník provozovny: sazbu za hodinu, poměr ranních a odpoledních hodin a pravidla dražby.</li>
 <li><b>Přání:</b> každý holič do 15. zadá, kolik hodin chce a které dny a bloky „chce / může / nemůže“.</li>
 <li><b>Dražba:</b> bloky, o které má zájem víc holičů, než je křesel (typicky čtvrtek a pátek odpoledne), se zčásti vydraží. Cena klesá, dokud někdo neklikne „Beru“.</li>
 <li><b>Rozvrh:</b> zbytek rozdělí systém spravedlivě. Přednost má ten, kdo má zatím splněno nejméně ze svých hodin<span class="jenTom">; holiči s úrovní přednosti od Toma si vybírají dřív</span>.</li>
 <li class="jenTom"><b>Přednost (jen Tom):</b> majitel může vybrané holiče upřednostnit pevnými bloky nebo úrovní 1–3. V části 6 se dá zkusit a porovnat rozpis s ní a bez ní.</li>
-<li><b>Ruční úprava:</b> před schválením jde v rozvrhu klepnutím změnit, kdo v bloku stříhá.</li>
+<li><b>Ruční úprava:</b> před schválením jde v rozvrhu kliknutím změnit, kdo v bloku stříhá.</li>
 <li><b>Férovost a nájem (jen Tom a provozní, po přihlášení):</b> u každého holiče je vidět, kolik dostal, kolik z toho chtěl, jaký má poměr ráno/odpoledne a kolik zaplatí.</li>
 </ul>
 <p class="mala">Křeslo má buď 4h bloky (8–12, 12–16, 16–20), nebo 3h bloky (8–11, 11–14, 14–17, 17–20). U 4h křesel se berou přání holiče z mřížky 3a dotazníku, u 3h křesel z mřížky 3b. Holič má v jednom dni rezervaci jen v křeslech jednoho typu. Srovnání všech 4h, všech 3h a nastaveného rozdělení je v části Férovost a nájem (po přihlášení). Rezervace se skládají ze souvislých bloků u jednoho křesla a jejich délka respektuje nejkratší a nejdelší rezervaci, kterou holič pro daný den zadal. U 3h bloků se chtěné hodiny dorovnají na nejbližší násobek 3. Pro jednoduchost jen pracovní dny . Šestihodinové bloky, víkendy, časy 7–8 a 20–22, burzu směn a přihlašování přidá skutečná aplikace. Počty křesel: Old Place 6, Zverimex 4 (<i>počet ve Zverimexu je zatím nepotvrzený</i>).</p>
@@ -321,11 +321,11 @@ body:not(.pristup) .jenTom{display:none}
 <div class="tydny" id="rTydny"></div>
 <div class="tydny" id="rDny"></div>
 <label data-tip="Zvýrazní bloky holiče a pod rozvrhem ukáže celý jeho leden.">Holič <select id="rHolic" onchange="kresliRozvrh()"><option value="">–</option></select></label>
-<label class="prep" data-tip="Návrh rozpisu před schválením. Zapněte a klepněte na blok – můžete ho dát jinému holiči nebo uvolnit."><input type="checkbox" id="rUpr" onchange="kresliRozvrh()"> ✎ Upravit ručně</label>
+<label class="prep" data-tip="Návrh rozpisu před schválením. Zapněte a klikněte na blok – můžete ho dát jinému holiči nebo uvolnit."><input type="checkbox" id="rUpr" onchange="kresliRozvrh()"> ✎ Upravit ručně</label>
 </div>
 <div id="rStav" class="mala"></div>
 <div class="rleg" id="rLeg"></div>
-<p class="mala"><span class="hvezda">★</span> = vydraženo <span class="jenTom">· 📌 = pevný blok z přednosti</span> · ✎ = ručně upraveno · čárkovaně = volné křeslo k dokoupení · klepnutím na jméno v legendě holiče zvýrazníte</p>
+<p class="mala"><span class="hvezda">★</span> = vydraženo <span class="jenTom">· 📌 = pevný blok z přednosti</span> · ✎ = ručně upraveno · čárkovaně = volné křeslo k dokoupení · kliknutím na jméno v legendě holiče zvýrazníte</p>
 <div id="rozvrh" class="posuv"></div>
 <div id="rHolicMesic" class="hmes"></div>
 </div>
@@ -674,7 +674,7 @@ function kresliRozvrh(){
  $('rStav').innerHTML='<b>Návrh rozpisu – čeká na schválení.</b> Křesla: '+(ty.length>1?kreslaT(p,4).length+'× 4h, '+kreslaT(p,3).length+'× 3h':'všechna '+ty[0]+'h')+' · přednost '+(PREDN_ZAP&&PREDNOST.length?'zapnutá ('+PREDNOST.length+')':'vypnutá')+' · ručních úprav '+D.upravy+(D.upravy?' <button class="xb" style="color:var(--b)" onclick="zrusUpravy(true);prepocitat()" data-tip="Vrátí rozpis tak, jak ho navrhl algoritmus.">vrátit</button>':'')+(D.konflikty.length?' · <span class="chyba">'+D.konflikty.length+'× pevný blok bez volného křesla</span>':'');
  $('rTydny').innerHTML=W.map((w,i)=>'<button class="'+(i===rTyden?'akt':'')+'" onclick="rVyberTyden('+i+')" data-tip="Zobrazit tento týden.">'+DATA_DNY[w[0]].txt.split(' ').slice(1).join(' ')+'–'+DATA_DNY[w[w.length-1]].txt.split(' ').slice(1).join(' ')+'</button>').join('');
  const HP=D.H.filter(h=>h.prov===pid);
- $('rLeg').innerHTML=HP.map(h=>'<span class="'+(zv===String(h.id)?'akt':'')+'" style="background:'+h.barva+'22;color:'+h.barva+'" onclick="rVyberHolice('+h.id+')" data-tip="'+h.jmeno+': chtěl '+h.cil+' h, dostal '+h.hod+' h. Klepnutím zvýrazníte jeho bloky a ukážete jeho leden."><b>'+h.jmeno+'</b> '+h.hod+' h</span>').join('');
+ $('rLeg').innerHTML=HP.map(h=>'<span class="'+(zv===String(h.id)?'akt':'')+'" style="background:'+h.barva+'22;color:'+h.barva+'" onclick="rVyberHolice('+h.id+')" data-tip="'+h.jmeno+': chtěl '+h.cil+' h, dostal '+h.hod+' h. Kliknutím zvýrazníte jeho bloky a ukážete jeho leden."><b>'+h.jmeno+'</b> '+h.hod+' h</span>').join('');
  const dny=W[rTyden];
  const krL=k=>(ty.length>1?' <span class="krT t'+typK(p,k)+'">'+typK(p,k)+'h</span>':'');
  if(MOBIL()){
@@ -890,7 +890,7 @@ function prepocitat(){
 function novaData(){seed=Math.floor(Math.random()*1e6);zrusUpravy();prepocitat();ukaz('prani')}
 function ukaz(t){if(typeof tipHide==='function')tipHide();document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('skryt',s.id!=='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('akt',b.dataset.t===t));window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t)ukaz(b.dataset.t)});
-// ---------- nápovědy (myš: najetí, mobil: klepnutí) ----------
+// ---------- nápovědy (myš: najetí, mobil: kliknutí) ----------
 const TIP=document.createElement('div');TIP.id='tip';document.body.appendChild(TIP);
 let tipEl=null,tipT=null,dotyk=false;
 function tipShow(el){const tx=el.getAttribute('data-tip');if(!tx){tipHide();return}tipEl=el;TIP.textContent=tx;TIP.style.display='block';

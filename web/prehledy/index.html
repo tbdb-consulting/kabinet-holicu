@@ -132,7 +132,7 @@ th[data-tip],.nap{text-decoration:underline dotted var(--mu);text-underline-offs
     <label><input type="checkbox" id="fransizy"> i franšízy (Masna, Kabinet Naproti)</label>
     <span class="mala" id="zdroj-dat"></span>
   </div>
-  <p class="mala" style="margin:-8px 0 12px">Najeďte myší na číslo, nadpis sloupce nebo volbu (v mobilu ťukněte) a ukáže se, co znamená. Podtržené tečkami má nápovědu.</p>
+  <p class="mala" style="margin:-8px 0 12px">Najeďte myší na číslo, nadpis sloupce nebo volbu (v mobilu klikněte) a ukáže se, co znamená. Podtržené tečkami má nápovědu.</p>
 
   <div class="dlazdice" id="dlazdice"></div>
   <p class="mala" id="vychozi-stav" style="margin:-6px 0 14px"></p>
@@ -1001,7 +1001,7 @@ function tip(e,html){const t=$('tip');t.innerHTML=html;t.style.display='block';
   if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'}
 function skryjTip(){$('tip').style.display='none'}
 document.addEventListener('mouseover',e=>{const c=e.target.closest('[data-tip]');if(c)c.onmousemove=ev=>tip(ev,c.dataset.tip),c.onmouseleave=skryjTip});
-// dotyková zařízení: ťuknutí ukáže nápovědu, ťuknutí jinam ji schová
+// dotyková zařízení: kliknutí ukáže nápovědu, kliknutí jinam ji schová
 if(matchMedia('(hover: none)').matches)document.addEventListener('click',e=>{const c=e.target.closest('[data-tip]');if(c)tip(e,c.dataset.tip);else skryjTip()});
 addEventListener('resize',()=>{if(HOL.length){kresliGraf();kresliVyt()}});
 </script>

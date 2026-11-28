@@ -373,7 +373,7 @@ document.addEventListener('click',e=>{
   HS=HS.k===k?{k,d:-HS.d}:{k,d:k==='holic'||k==='prov'?1:-1};kresliHolice();
 });
 addEventListener('resize',()=>{if(V)kresliGraf()});
-// nápovědy po najetí myší, v mobilu ťuknutím
+// nápovědy po najetí myší, v mobilu kliknutím
 function tip(e,html){const t=$('tip');t.innerHTML=html;t.style.display='block';
   const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX+12,y=e.clientY+12;
   if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'}
