@@ -184,6 +184,10 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   (nejvýš 500 znaků), otázka 1 má vlastní pole na nápad, otázka 10 je obecná volná poznámka na konci. Poznámky se ukládají
   jako `{"číslo otázky": "text"}` do sloupce `poznamky` (parametr `p_poznamky`). Migrace
   `20261128150000_dotaznik_poznamky_k_otazkam.sql` – nasadit dřív, než se zveřejní stránka.
+- **Čeština a angličtina (28. 11. 2026):** dotazník začíná otázkou „Would you like to continue in Czech or English?“
+  (tlačítka Česky / English), formulář se ukáže až po volbě. Anglické texty jsou v atributech `data-en` / `data-en-ph`,
+  dynamické ve skriptu přes `L(česky, anglicky)`. Uložená data jsou v obou jazycích stejná (klíče dnů Po–Pá),
+  jazyk se zapíše do `p_dalsi.jazyk` (`cs` / `en`) – bez migrace. Úvod popisuje fáze 1–3 (Keksa 28. 11.).
 - **Přihlašovací e-maily (28. 11. 2026):** vlastní SMTP přes Gmail TBDB (tbdb.consulting@gmail.com, smtp.gmail.com:587)
   je uložené a funguje – zkušební odkaz na adresu mimo tým Supabase odešel bez chyby a je v odeslané poště Gmailu TBDB.
   Heslo aplikace zadal Keksa; patří do firemního trezoru KeePass (`<Data TBDB>\_trezor\TBDB_trezor.kdbx`, skupina

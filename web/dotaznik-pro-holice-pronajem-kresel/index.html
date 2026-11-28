@@ -33,6 +33,8 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 .leg span{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:middle;margin:0 4px 0 10px}
 .btn{width:100%;font:bold 16px Verdana,sans-serif;background:var(--b);color:#fff;border:0;border-radius:8px;padding:14px;cursor:pointer}
 .btn:disabled{opacity:.5}
+.jazyky{display:flex;gap:10px;margin-top:10px}
+.jazyky .btn{flex:1 1 0}
 .chyba{color:var(--chyba);font-size:13px;margin-top:6px}
 .diky{text-align:center;padding:30px 16px}
 .diky h2{font-size:20px}
@@ -54,149 +56,158 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 </style>
 </head>
 <body>
-<header><h1>Kabinet holičů – kdy chceš stříhat</h1>
-<p>Pár otázek pro holiče z Old Place a Zverimexu · asi 5 minut</p></header>
+<!-- Anglické texty jsou v atributech data-en (obsah prvku) a data-en-ph (placeholder), dynamické texty ve skriptu přes L(česky, anglicky). -->
+<header><h1 data-en="Kabinet holičů – when do you want to cut">Kabinet holičů – kdy chceš stříhat</h1>
+<p data-en="A few questions for barbers at Old Place and Zverimex · about 5 minutes">Pár otázek pro holiče z Old Place a Zverimexu · asi 5 minut</p></header>
 <main>
-<div id="testInfo" class="test" style="display:none">ZKUŠEBNÍ REŽIM: odpověď se nikam neodešle, jen se ukáže, co by se uložilo.</div>
+<div id="testInfo" class="test" style="display:none" data-en="TEST MODE: nothing gets sent, you only see what would be saved.">ZKUŠEBNÍ REŽIM: odpověď se nikam neodešle, jen se ukáže, co by se uložilo.</div>
 
-<form id="f" novalidate>
+<div class="karta" id="jazyk">
+<h2>Would you like to continue in Czech or English?</h2>
+<div class="jazyky">
+<button type="button" class="btn" data-jazyk="cs" lang="cs">Česky</button>
+<button type="button" class="btn" data-jazyk="en" lang="en">English</button>
+</div>
+</div>
+
+<form id="f" novalidate style="display:none">
 <div class="karta">
-<p><b>Ahoj!</b> Chystáme appku na křesla, aby se líp domlouvalo, kdo kdy stříhá, a křesla zbytečně nestála prázdná. Půjde to postupně:</p>
-<ol style="margin:0 0 8px;padding-left:20px">
-<li style="margin-bottom:4px"><b>Rezervace křesel</b> – řekneš, kdy a kolik chceš stříhat, a my se pokusíme poskládat rozpis tak, aby co nejvíc sedl všem. Na měsíc dopředu, možná i na delší dobu – to ještě probereme.</li>
-<li style="margin-bottom:4px"><b>Spolupráce</b> – chat a předávání křesel mezi sebou.</li>
-<li><b>Zákazníci</b> – když ti někdo odpadne, appka ti pomůže rychle sehnat náhradu.</li>
+<p data-en="<b>Hi!</b> We're building an app for the chairs, so it's easier to sort out who cuts when, and chairs don't sit empty for nothing. It will come in three phases:"><b>Ahoj!</b> Chystáme appku na křesla, aby se líp domlouvalo, kdo kdy stříhá, a křesla zbytečně nestála prázdná. Půjde to ve třech fázích:</p>
+<ol style="margin:0 0 8px;padding-left:20px;list-style:none">
+<li style="margin-bottom:4px" data-en="<b>Phase 1 – chair booking.</b> You tell us when and how much you want to cut, and the app puts together a schedule that suits everyone as much as possible. A few weeks of development, then a few weeks of testing and fine-tuning based on your ideas."><b>Fáze 1 – rezervace křesel.</b> Řekneš, kdy a kolik chceš stříhat, a appka poskládá rozpis tak, aby co nejvíc sedl všem. Pár týdnů vývoje, pak pár týdnů zkoušení a dolaďování podle vašich nápadů.</li>
+<li style="margin-bottom:4px" data-en="<b>Phase 2 – barbers working things out together.</b> Chat and handing over booked blocks, hours and even clients. If you have extra, offer it; if you need more, just ask."><b>Fáze 2 – domluva mezi holiči.</b> Chat a předávání zarezervovaných bloků, hodin i zákazníků. Kdo má navíc, nabídne, kdo potřebuje, si řekne.</li>
+<li data-en="<b>Phase 3 – clients.</b> Your clients in the app with their name and phone, offers of free slots, you can reach out to them yourself when you have a gap, and payments right in the app."><b>Fáze 3 – zákazníci.</b> Tvoji zákazníci v appce se jménem a telefonem, nabídky volných termínů, sám je můžeš oslovit, když máš volno, a placení přímo v appce.</li>
 </ol>
-<p>Teď jen zjišťujeme, jak to vidíš. Nic se tím nerezervuje a nic není definitivní.</p>
-<p class="mala">Odpovědi uvidí jen Tom a TBDB Consulting, která dotazník zpracovává. Když to vyplníš znovu, platí poslední verze.</p>
+<p data-en="For now we just want to know how you see it. Nothing gets booked and nothing is final.">Teď jen zjišťujeme, jak to vidíš. Nic se tím nerezervuje a nic není definitivní.</p>
+<p class="mala" data-en="Only Tom and TBDB Consulting, who process the questionnaire, will see your answers. If you fill it in again, the latest version counts.">Odpovědi uvidí jen Tom a TBDB Consulting, která dotazník zpracovává. Když to vyplníš znovu, platí poslední verze.</p>
 </div>
 
 <div class="karta">
-<h2>1. Co by se ti v appce hodilo</h2>
-<p>Zaškrtni, co bys používal(a). Nic se nebude dít bez tebe – pošleš to sám (sama), nebo si nastavíš, ať to jede samo.</p>
+<h2 data-en="1. What would be useful for you in the app">1. Co by se ti v appce hodilo</h2>
+<p data-en="Tick what you'd use. Nothing happens without you – you send it yourself, or set it to run on its own.">Zaškrtni, co bys používal(a). Nic se nebude dít bez tebe – pošleš to sám (sama), nebo si nastavíš, ať to jede samo.</p>
 <div id="dalsi"></div>
-<textarea id="napad" maxlength="1000" placeholder="Napadá tě ještě něco?" style="margin-top:8px"></textarea>
+<textarea id="napad" maxlength="1000" placeholder="Napadá tě ještě něco?" data-en-ph="Anything else come to mind?" style="margin-top:8px"></textarea>
 </div>
 
 <div class="karta">
-<h2>2. Kdo jsi</h2>
+<h2 data-en="2. Who are you">2. Kdo jsi</h2>
 <select id="jmeno" required>
-<option value="">– vyber své jméno –</option>
+<option value="" data-en="– pick your name –">– vyber své jméno –</option>
 <optgroup label="Old Place" id="ogOP"></optgroup>
 <optgroup label="Zverimex" id="ogZV"></optgroup>
-<option value="__jine">Nejsem v seznamu…</option>
+<option value="__jine" data-en="I'm not on the list…">Nejsem v seznamu…</option>
 </select>
-<input type="text" id="jmenoJine" placeholder="Tvoje jméno" maxlength="60" style="display:none;margin-top:8px">
+<input type="text" id="jmenoJine" placeholder="Tvoje jméno" data-en-ph="Your name" maxlength="60" style="display:none;margin-top:8px">
 <div class="kontakt" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-<label style="flex:1 1 220px;font-size:13.5px;font-weight:bold">E-mail<input type="email" id="email" required maxlength="200" autocomplete="email" inputmode="email" placeholder="tvuj@email.cz" style="margin-top:4px"></label>
-<label style="flex:1 1 160px;font-size:13.5px;font-weight:bold">Telefon<input type="tel" id="telefon" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="777 123 456" style="margin-top:4px"></label>
+<label style="flex:1 1 220px;font-size:13.5px;font-weight:bold">E-mail<input type="email" id="email" required maxlength="200" autocomplete="email" inputmode="email" placeholder="tvuj@email.cz" data-en-ph="your@email.com" style="margin-top:4px"></label>
+<label style="flex:1 1 160px;font-size:13.5px;font-weight:bold"><span data-en="Phone">Telefon</span><input type="tel" id="telefon" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="777 123 456" style="margin-top:4px"></label>
 </div>
-<p class="mala" style="margin-top:6px">Pošleme ti na ně pozvánku do appky a dáme vědět, když se uvolní křeslo. Nikde jinde je neukážeme.</p>
-<h2 style="margin-top:14px">Kde chceš stříhat</h2>
+<p class="mala" style="margin-top:6px" data-en="We'll send you an invite to the app there and let you know when a chair frees up. We won't show them anywhere else.">Pošleme ti na ně pozvánku do appky a dáme vědět, když se uvolní křeslo. Nikde jinde je neukážeme.</p>
+<h2 style="margin-top:14px" data-en="Where do you want to cut">Kde chceš stříhat</h2>
 <div class="volby">
 <label><input type="radio" name="prov" value="OP">Old Place</label>
 <label><input type="radio" name="prov" value="ZV">Zverimex</label>
-<label><input type="radio" name="prov" value="OBE">v obou</label>
+<label><input type="radio" name="prov" value="OBE"><span data-en="both">v obou</span></label>
 </div>
 <div class="chyba" id="e1"></div>
 </div>
 
 <div class="karta">
-<h2>3. Jak dlouhé bloky ti sedí</h2>
-<p>Křeslo si budeš brát po blocích, ve všední dny mezi 8 a 20. Co ti vyhovuje nejvíc?</p>
+<h2 data-en="3. What block length suits you">3. Jak dlouhé bloky ti sedí</h2>
+<p data-en="You'll take the chair in blocks, on weekdays between 8 and 20. What suits you best?">Křeslo si budeš brát po blocích, ve všední dny mezi 8 a 20. Co ti vyhovuje nejvíc?</p>
 <div id="bloky" class="volby" style="flex-direction:column">
-<label><input type="radio" name="blok" value="3"><b>3 hodiny</b> – 4 bloky za den:<br><span class="mala">8–11 · 11–14 · 14–17 · 17–20</span></label>
-<label><input type="radio" name="blok" value="4"><b>4 hodiny</b> – 3 bloky za den:<br><span class="mala">8–12 · 12–16 · 16–20</span></label>
-<label><input type="radio" name="blok" value="6"><b>6 hodin</b> (půl dne) – 2 bloky za den:<br><span class="mala">8–14 · 14–20</span></label>
-<label><input type="radio" name="blok" value="12"><b>12 hodin</b> (celý den) – 1 blok za den:<br><span class="mala">8–20</span></label>
+<label><input type="radio" name="blok" value="3"><span data-en="<b>3 hours</b> – 4 blocks a day:<br><span class='mala'>8–11 · 11–14 · 14–17 · 17–20</span>"><b>3 hodiny</b> – 4 bloky za den:<br><span class="mala">8–11 · 11–14 · 14–17 · 17–20</span></span></label>
+<label><input type="radio" name="blok" value="4"><span data-en="<b>4 hours</b> – 3 blocks a day:<br><span class='mala'>8–12 · 12–16 · 16–20</span>"><b>4 hodiny</b> – 3 bloky za den:<br><span class="mala">8–12 · 12–16 · 16–20</span></span></label>
+<label><input type="radio" name="blok" value="6"><span data-en="<b>6 hours</b> (half a day) – 2 blocks a day:<br><span class='mala'>8–14 · 14–20</span>"><b>6 hodin</b> (půl dne) – 2 bloky za den:<br><span class="mala">8–14 · 14–20</span></span></label>
+<label><input type="radio" name="blok" value="12"><span data-en="<b>12 hours</b> (whole day) – 1 block a day:<br><span class='mala'>8–20</span>"><b>12 hodin</b> (celý den) – 1 blok za den:<br><span class="mala">8–20</span></span></label>
 </div>
 <div class="chyba" id="e2b"></div>
 </div>
 
 <div class="karta">
-<h2>4. Kolik směn za měsíc</h2>
-<div id="smenyPred" class="mala">Nejdřív vyber délku bloku v sekci 3.</div>
+<h2 data-en="4. How many shifts a month">4. Kolik směn za měsíc</h2>
+<div id="smenyPred" class="mala" data-en="First pick the block length in section 3.">Nejdřív vyber délku bloku v sekci 3.</div>
 <div id="smenyBox" style="display:none">
-<p>Směna = jeden blok. U tebe tedy <b>1 směna = <span class="blokH"></span></b>.</p>
-<p style="margin-bottom:4px">Pro představu:</p>
+<p data-en="Shift = one block. So for you <b>1 shift = <span class='blokH'></span></b>.">Směna = jeden blok. U tebe tedy <b>1 směna = <span class="blokH"></span></b>.</p>
+<p style="margin-bottom:4px" data-en="To give you an idea:">Pro představu:</p>
 <table class="prehled" id="prehled"></table>
-<p class="mala" style="margin-top:6px">Měsíc má zhruba 4,3 týdne.</p>
-<label for="smen" style="display:block;font-weight:bold;font-size:13.5px;margin:12px 0 4px">Kolik směn za měsíc chceš?</label>
-<input type="number" id="smen" min="0" max="60" step="1" inputmode="numeric" placeholder="např. 17">
+<p class="mala" style="margin-top:6px" data-en="A month has about 4.3 weeks.">Měsíc má zhruba 4,3 týdne.</p>
+<label for="smen" style="display:block;font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="How many shifts a month do you want?">Kolik směn za měsíc chceš?</label>
+<input type="number" id="smen" min="0" max="60" step="1" inputmode="numeric" placeholder="např. 17" data-en-ph="e.g. 17">
 <p id="smenyVypocet" style="margin-top:6px;font-size:13.5px"></p>
 </div>
 <div class="chyba" id="e2"></div>
 </div>
 
 <div class="karta">
-<h2>5. Kdy se ti to hodí</h2>
-<div id="mrizkaPred" class="mala">Nejdřív vyber délku bloku v sekci 3.</div>
+<h2 data-en="5. When does it suit you">5. Kdy se ti to hodí</h2>
+<div id="mrizkaPred" class="mala" data-en="First pick the block length in section 3.">Nejdřív vyber délku bloku v sekci 3.</div>
 <div id="mrizkaBox" style="display:none">
-<p style="margin-bottom:2px">Klepáním u každého bloku vyber, jak moc ho chceš:</p><div class="leg4"><div><span style="background:var(--v3)"></span>určitě chci</div><div><span style="background:var(--v2)"></span>spíše chci</div><div><span style="background:var(--v1)"></span>spíše nechci</div><div><span style="background:var(--v0)"></span>určitě nechci</div></div>
+<p style="margin-bottom:2px" data-en="Tap each block to choose how much you want it:">Klepáním u každého bloku vyber, jak moc ho chceš:</p><div class="leg4"><div><span style="background:var(--v3)"></span><i data-en="definitely want" style="font-style:normal">určitě chci</i></div><div><span style="background:var(--v2)"></span><i data-en="rather want" style="font-style:normal">spíše chci</i></div><div><span style="background:var(--v1)"></span><i data-en="rather not" style="font-style:normal">spíše nechci</i></div><div><span style="background:var(--v0)"></span><i data-en="definitely not" style="font-style:normal">určitě nechci</i></div></div>
 <table id="mrizka"></table>
 </div>
 <div class="chyba" id="e3"></div>
 </div>
 
 <div class="karta">
-<h2>6. Kdy určitě nemůžeš <span class="mala">(nepovinné)</span></h2>
-<p>Označ hodiny, kdy běžně nemůžeš (škola, druhá práce, děti…). Klepnutím na den označíš celý den.</p>
-<p class="mala" style="margin:4px 0 8px"><span class="leg"><span style="background:#c62828;margin-left:0"></span>určitě nemůžu<span style="background:#eceff1"></span>můžu</span></p>
+<h2 data-en="6. When you definitely can't <span class='mala'>(optional)</span>">6. Kdy určitě nemůžeš <span class="mala">(nepovinné)</span></h2>
+<p data-en="Mark the hours when you usually can't (school, another job, kids…). Tap a day to mark the whole day.">Označ hodiny, kdy běžně nemůžeš (škola, druhá práce, děti…). Klepnutím na den označíš celý den.</p>
+<p class="mala" style="margin:4px 0 8px" data-en="<span class='leg'><span style='background:#c62828;margin-left:0'></span>definitely can't<span style='background:#eceff1'></span>can</span>"><span class="leg"><span style="background:#c62828;margin-left:0"></span>určitě nemůžu<span style="background:#eceff1"></span>můžu</span></p>
 <table id="nemuzu"></table>
 <p class="mala" id="nemuzuSouhrn" style="margin-top:6px">Nic neoznačeno = můžeš kdykoli.</p>
 </div>
 
 <div class="karta">
-<h2>7. Kolik hodin v kuse dáš</h2>
-<p>Nejkratší rezervace, která se ti ještě vyplatí, a nejdelší, kterou v kuse zvládneš. Někdo dá 8 hodin, jiný 6 – obojí je v pohodě.</p>
+<h2 data-en="7. How many hours in a row can you do">7. Kolik hodin v kuse dáš</h2>
+<p data-en="The shortest booking that's still worth it for you, and the longest you can manage in one go. Some do 8 hours, others 6 – both are fine.">Nejkratší rezervace, která se ti ještě vyplatí, a nejdelší, kterou v kuse zvládneš. Někdo dá 8 hodin, jiný 6 – obojí je v pohodě.</p>
 <table id="delky"></table>
-<button type="button" id="stejne" class="mala" style="margin-top:8px;background:none;border:1px solid var(--li);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--b)">Použít pondělí pro všechny dny</button>
-<p class="mala" style="margin-top:6px">Den, kdy nestříháš, nech prázdný.</p>
+<button type="button" id="stejne" class="mala" style="margin-top:8px;background:none;border:1px solid var(--li);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--b)" data-en="Use Monday for all days">Použít pondělí pro všechny dny</button>
+<p class="mala" style="margin-top:6px" data-en="Leave a day empty if you don't cut that day.">Den, kdy nestříháš, nech prázdný.</p>
 <div class="chyba" id="e4"></div>
 </div>
 
 <div class="karta">
-<h2>8. Jak to je teď</h2>
-<label for="volno" style="display:block;font-weight:bold;font-size:13.5px;margin-bottom:4px">Kolik křesel je tam, kde stříháš, teď většinou volných?</label>
-<select id="volno"><option value="">– vyber –</option></select>
-<label for="hodin3" style="display:block;font-weight:bold;font-size:13.5px;margin:12px 0 4px">Kolik hodin měsíčně teď zhruba stříháš?</label>
-<input type="number" id="hodin3" min="0" max="300" step="1" inputmode="numeric" placeholder="např. 80">
-<p class="mala" style="margin-top:6px">Stačí od oka. Když nevíš, nech prázdné.</p>
-<p style="font-weight:bold;font-size:13.5px;margin:12px 0 4px">Máš křeslo jen pro sebe? <span class="mala" style="font-weight:normal">(nepovinné)</span></p>
+<h2 data-en="8. How it is now">8. Jak to je teď</h2>
+<label for="volno" style="display:block;font-weight:bold;font-size:13.5px;margin-bottom:4px" data-en="How many chairs are usually free right now where you cut?">Kolik křesel je tam, kde stříháš, teď většinou volných?</label>
+<select id="volno"></select>
+<label for="hodin3" style="display:block;font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="Roughly how many hours a month do you cut now?">Kolik hodin měsíčně teď zhruba stříháš?</label>
+<input type="number" id="hodin3" min="0" max="300" step="1" inputmode="numeric" placeholder="např. 80" data-en-ph="e.g. 80">
+<p class="mala" style="margin-top:6px" data-en="A rough guess is fine. If you don't know, leave it empty.">Stačí od oka. Když nevíš, nech prázdné.</p>
+<p style="font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="Do you have a chair just for yourself? <span class='mala' style='font-weight:normal'>(optional)</span>">Máš křeslo jen pro sebe? <span class="mala" style="font-weight:normal">(nepovinné)</span></p>
 <div class="volby">
-<label><input type="radio" name="vyhradni" value="ano">Ano, nikdo jiný na něm nestříhá</label>
-<label><input type="radio" name="vyhradni" value="castecne">Ano, ale občas na něm stříhá i někdo jiný</label>
-<label><input type="radio" name="vyhradni" value="ne">Ne, křeslo sdílím</label>
+<label><input type="radio" name="vyhradni" value="ano"><span data-en="Yes, nobody else cuts on it">Ano, nikdo jiný na něm nestříhá</span></label>
+<label><input type="radio" name="vyhradni" value="castecne"><span data-en="Yes, but sometimes someone else cuts on it too">Ano, ale občas na něm stříhá i někdo jiný</span></label>
+<label><input type="radio" name="vyhradni" value="ne"><span data-en="No, I share the chair">Ne, křeslo sdílím</span></label>
 </div>
 <div id="vyhrCastkaObal" style="display:none;margin-top:8px">
-<label for="vyhrCastka" style="display:block;font-size:13.5px;margin-bottom:4px">Kolik za něj platíš měsíčně? <span class="mala">(Kč, nepovinné)</span></label>
-<input type="number" id="vyhrCastka" min="0" max="50000" step="100" inputmode="numeric" placeholder="např. 10000">
+<label for="vyhrCastka" style="display:block;font-size:13.5px;margin-bottom:4px" data-en="How much do you pay for it a month? <span class='mala'>(CZK, optional)</span>">Kolik za něj platíš měsíčně? <span class="mala">(Kč, nepovinné)</span></label>
+<input type="number" id="vyhrCastka" min="0" max="50000" step="100" inputmode="numeric" placeholder="např. 10000" data-en-ph="e.g. 10000">
 </div>
-<label for="najemPrumer" style="display:block;font-weight:bold;font-size:13.5px;margin:12px 0 4px">Kolik jsi průměrně platil(a) za nájem za měsíc? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></label>
-<input type="number" id="najemPrumer" min="0" max="50000" step="100" inputmode="numeric" placeholder="např. 6000">
-<p style="font-weight:bold;font-size:13.5px;margin:12px 0 4px">A kolik v posledních třech měsících? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></p>
+<label for="najemPrumer" style="display:block;font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="How much rent did you pay per month on average? <span class='mala' style='font-weight:normal'>(CZK, optional)</span>">Kolik jsi průměrně platil(a) za nájem za měsíc? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></label>
+<input type="number" id="najemPrumer" min="0" max="50000" step="100" inputmode="numeric" placeholder="např. 6000" data-en-ph="e.g. 6000">
+<p style="font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="And how much in the last three months? <span class='mala' style='font-weight:normal'>(CZK, optional)</span>">A kolik v posledních třech měsících? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></p>
 <div id="najemMesice" style="display:flex;gap:10px;flex-wrap:wrap"></div>
 <div class="chyba" id="e5"></div>
 </div>
 
 <div class="karta">
-<h2>9. Kdy jsi měl(a) křeslo v posledních týdnech <span class="mala">(nepovinné)</span></h2>
-<p>Stačí poslední 4 týdny, bez víkendů.</p>
+<h2 data-en="9. When did you have a chair in recent weeks <span class='mala'>(optional)</span>">9. Kdy jsi měl(a) křeslo v posledních týdnech <span class="mala">(nepovinné)</span></h2>
+<p data-en="The last 4 weeks are enough, no weekends.">Stačí poslední 4 týdny, bez víkendů.</p>
 <div class="volby">
-<label><input type="radio" name="slotyStav" value="ano">vyplním teď</label>
-<label><input type="radio" name="slotyStav" value="ne">přeskočím</label>
+<label><input type="radio" name="slotyStav" value="ano"><span data-en="I'll fill it in now">vyplním teď</span></label>
+<label><input type="radio" name="slotyStav" value="ne"><span data-en="skip">přeskočím</span></label>
 </div>
 <div id="slotyBox" style="display:none;margin-top:12px">
 <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
-<button type="button" id="tStarsi" class="nav">‹ starší</button>
+<button type="button" id="tStarsi" class="nav" data-en="‹ older">‹ starší</button>
 <b id="tNazev" style="font-size:13.5px;text-align:center"></b>
-<button type="button" id="tNovejsi" class="nav">novější ›</button>
+<button type="button" id="tNovejsi" class="nav" data-en="newer ›">novější ›</button>
 </div>
-<p class="mala" style="margin:6px 0">Klepnutím měníš: <span class="leg"><span style="background:var(--obs);margin-left:0"></span>stříhal(a) jsem zákazníka<span style="background:var(--rez)"></span>křeslo jsem měl(a), ale bez zákazníka</span></p>
+<p class="mala" style="margin:6px 0" data-en="Tap to change: <span class='leg'><span style='background:var(--obs);margin-left:0'></span>I cut a client<span style='background:var(--rez)'></span>I had the chair, but no client</span>">Klepnutím měníš: <span class="leg"><span style="background:var(--obs);margin-left:0"></span>stříhal(a) jsem zákazníka<span style="background:var(--rez)"></span>křeslo jsem měl(a), ale bez zákazníka</span></p>
 <table id="sloty"></table>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-<button type="button" id="tKopie" class="nav">Stejně jako novější týden</button>
-<button type="button" id="tNic" class="nav">Tento týden jsem křeslo neměl(a)</button>
+<button type="button" id="tKopie" class="nav" data-en="Same as the newer week">Stejně jako novější týden</button>
+<button type="button" id="tNic" class="nav" data-en="I didn't have a chair this week">Tento týden jsem křeslo neměl(a)</button>
 </div>
 <p class="mala" id="tSouhrn" style="margin-top:8px"></p>
 </div>
@@ -204,18 +215,18 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 </div>
 
 <div class="karta">
-<h2>10. Ještě něco? <span class="mala">(nepovinné)</span></h2>
-<p>Na co jsme se nezeptali, co tě štve nebo co by ti pomohlo – sem s tím.</p>
-<textarea id="poznamka" maxlength="1000" placeholder="Cokoli k appce, ke křeslům nebo k tomu, jak to v Kabinetu chodí…"></textarea>
+<h2 data-en="10. Anything else? <span class='mala'>(optional)</span>">10. Ještě něco? <span class="mala">(nepovinné)</span></h2>
+<p data-en="Anything we didn't ask about, anything that bugs you or would help you – let us know.">Na co jsme se nezeptali, co tě štve nebo co by ti pomohlo – sem s tím.</p>
+<textarea id="poznamka" maxlength="1000" placeholder="Cokoli k appce, ke křeslům nebo k tomu, jak to v Kabinetu chodí…" data-en-ph="Anything about the app, the chairs or how things work at Kabinet…"></textarea>
 </div>
 
-<button class="btn" id="odeslat" type="submit">Odeslat</button>
+<button class="btn" id="odeslat" type="submit" data-en="Send">Odeslat</button>
 <div class="chyba" id="eOdeslani"></div>
 </form>
 
 <div id="diky" class="karta diky" style="display:none">
-<h2>Díky!</h2>
-<p>Máme to. Když si to rozmyslíš, vyplň to klidně znovu, platí poslední verze.</p>
+<h2 data-en="Thanks!">Díky!</h2>
+<p data-en="Got it. If you change your mind, feel free to fill it in again – the latest version counts.">Máme to. Když si to rozmyslíš, vyplň to klidně znovu, platí poslední verze.</p>
 <pre id="testVystup" class="mala" style="text-align:left;white-space:pre-wrap;display:none"></pre>
 </div>
 </main>
@@ -224,6 +235,10 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 const SUPABASE_URL='https://bgnzfrxnvkifvpmrilgd.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj';
 const TEST=new URLSearchParams(location.search).has('test')||SUPABASE_URL==='DOPLNIT';
+
+// jazyk: volí se na začátku, L(česky, anglicky) vrátí text ve zvoleném jazyce
+let EN=false;
+const L=(cs,en)=>EN?en:cs;
 
 // Holiči podle kabinetholicu.cz/objednavka (23. 11. 2026)
 const HOLICI={OP:['Aňa','Báďa','Edita','Ivet','Jakub','Jan','Matěj','Merlin','Michal','Pavel','Petr','Tadeáš','Tom'],
@@ -235,7 +250,7 @@ const $=id=>document.getElementById(id);
 const BL={3:[8,11,14,17],4:[8,12,16],6:[8,14],12:[8]};
 let blok=null;
 const prani={};Object.keys(BL).forEach(k=>{prani[k]={};DNY.forEach(([d])=>prani[k][d]={})});// přání zvlášť pro každou délku, aby se při přepnutí neztratila
-const cz=n=>String(n).replace('.',',');
+const cz=n=>EN?String(n):String(n).replace('.',',');
 
 if(TEST)$('testInfo').style.display='block';
 ['OP','ZV'].forEach(p=>HOLICI[p].forEach(j=>{const o=document.createElement('option');o.value=p+'|'+j;o.textContent=j;$('og'+p).appendChild(o)}));
@@ -259,14 +274,17 @@ $('mrizka').addEventListener('click',e=>{
 });
 // 3. směny: přehled a výpočet hodin
 function kresliSmeny(){
- document.querySelectorAll('.blokH').forEach(x=>x.textContent=blok+(blok<5?' hodiny':' hodin'));
- let h='<tr><th>směn týdně</th><th>hodin týdně</th><th>směn za měsíc</th><th>hodin za měsíc</th></tr>';
- [1,2,3,4,5].forEach(n=>{h+='<tr><td>'+n+'</td><td>'+n*blok+' h</td><td>asi '+Math.round(n*4.3)+'</td><td>asi '+Math.round(n*4.3*blok)+' h</td></tr>'});
+ document.querySelectorAll('.blokH').forEach(x=>x.textContent=blok+L(blok<5?' hodiny':' hodin',' hours'));
+ let h='<tr><th>'+L('směn týdně','shifts a week')+'</th><th>'+L('hodin týdně','hours a week')+'</th><th>'+L('směn za měsíc','shifts a month')+'</th><th>'+L('hodin za měsíc','hours a month')+'</th></tr>';
+ const asi=L('asi ','about ');
+ [1,2,3,4,5].forEach(n=>{h+='<tr><td>'+n+'</td><td>'+n*blok+' h</td><td>'+asi+Math.round(n*4.3)+'</td><td>'+asi+Math.round(n*4.3*blok)+' h</td></tr>'});
  $('prehled').innerHTML=h;vypocet();
 }
 function vypocet(){
  const n=parseInt($('smen').value,10);
- $('smenyVypocet').innerHTML=(!blok||isNaN(n))?'':'<b>'+n+' směn × '+blok+' h = '+n*blok+' hodin za měsíc</b>, to je asi '+cz(Math.round(n/4.3*10)/10)+' směny a '+cz(Math.round(n*blok/4.3))+' hodin týdně.';
+ $('smenyVypocet').innerHTML=(!blok||isNaN(n))?'':L(
+  '<b>'+n+' směn × '+blok+' h = '+n*blok+' hodin za měsíc</b>, to je asi '+cz(Math.round(n/4.3*10)/10)+' směny a '+cz(Math.round(n*blok/4.3))+' hodin týdně.',
+  '<b>'+n+' shifts × '+blok+' h = '+n*blok+' hours a month</b>, that\'s about '+cz(Math.round(n/4.3*10)/10)+' shifts and '+cz(Math.round(n*blok/4.3))+' hours a week.');
 }
 $('smen').addEventListener('input',vypocet);
 document.querySelectorAll('input[name=blok]').forEach(r=>r.addEventListener('change',()=>{
@@ -277,19 +295,27 @@ document.querySelectorAll('input[name=blok]').forEach(r=>r.addEventListener('cha
 }));
 // délka rezervace po dnech
 const DELKY=[2,3,4,5,6,8,10,12];
-const vyber=(d,k)=>'<select id="'+k+d+'" aria-label="'+(k==='min'?'nejkratší':'nejdelší')+' '+d+'"><option value="">–</option>'+DELKY.map(x=>'<option value="'+x+'">'+x+' h</option>').join('')+'</select>';
-$('delky').innerHTML='<tr><th></th><th>nejkratší</th><th>nejdelší</th></tr>'+DNY.map(([d,t])=>'<tr><td class="blok">'+t+'</td><td>'+vyber(d,'min')+'</td><td>'+vyber(d,'max')+'</td></tr>').join('');
+const vyber=(d,k)=>'<select id="'+k+d+'" aria-label="'+(k==='min'?L('nejkratší','shortest'):L('nejdelší','longest'))+' '+d+'"><option value="">–</option>'+DELKY.map(x=>'<option value="'+x+'">'+x+' h</option>').join('')+'</select>';
+function kresliDelky(){
+ $('delky').innerHTML='<tr><th></th><th>'+L('nejkratší','shortest')+'</th><th>'+L('nejdelší','longest')+'</th></tr>'+DNY.map(([d,t])=>'<tr><td class="blok">'+t+'</td><td>'+vyber(d,'min')+'</td><td>'+vyber(d,'max')+'</td></tr>').join('');
+}
 $('stejne').addEventListener('click',()=>{DNY.slice(1).forEach(([d])=>{$('min'+d).value=$('minPo').value;$('max'+d).value=$('maxPo').value})});
 
 // 5. odhad volných křesel
-for(let x=0;x<=100;x+=10){const o=document.createElement('option');o.value=x;o.textContent=x===0?'skoro žádná (0 %)':x+' %';$('volno').appendChild(o)}
-{const o=document.createElement('option');o.value='nevim';o.textContent='nevím';$('volno').appendChild(o)}
+function kresliVolno(){
+ const o0=document.createElement('option');o0.value='';o0.textContent=L('– vyber –','– pick –');$('volno').appendChild(o0);
+ for(let x=0;x<=100;x+=10){const o=document.createElement('option');o.value=x;o.textContent=x===0?L('skoro žádná (0 %)','almost none (0 %)'):x+' %';$('volno').appendChild(o)}
+ const o=document.createElement('option');o.value='nevim';o.textContent=L('nevím','don\'t know');$('volno').appendChild(o);
+}
 // 8. nájem za poslední 3 celé měsíce (od nejstaršího)
 const MESICE_NAZVY=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
-const NAJEM_MES=[3,2,1].map(k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return {klic:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),nazev:MESICE_NAZVY[d.getMonth()]}});
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const NAJEM_MES=[3,2,1].map(k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return {klic:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),m:d.getMonth()}});
 document.querySelectorAll('input[name=vyhradni]').forEach(r=>r.addEventListener('change',()=>{const ano=r.checked&&r.value!=='ne';
  $('vyhrCastkaObal').style.display=ano?'block':'none';if(!ano)$('vyhrCastka').value=''}));
-$('najemMesice').innerHTML=NAJEM_MES.map(m=>'<label style="flex:1 1 90px;font-size:13.5px">'+m.nazev+'<input type="number" id="najem'+m.klic+'" min="0" max="50000" step="100" inputmode="numeric" placeholder="Kč"></label>').join('');
+function kresliNajem(){
+ $('najemMesice').innerHTML=NAJEM_MES.map(m=>'<label style="flex:1 1 90px;font-size:13.5px">'+L(MESICE_NAZVY[m.m],MONTHS[m.m])+'<input type="number" id="najem'+m.klic+'" min="0" max="50000" step="100" inputmode="numeric" placeholder="'+L('Kč','CZK')+'"></label>').join('');
+}
 
 // 6. obsazené hodiny po týdnech (Po–Pá, 7–22 po hodinách), nejvýš 13 týdnů zpět
 const HOD=[];for(let h=7;h<22;h++)HOD.push(h);
@@ -302,7 +328,7 @@ function kresliNemuzu(){
  HOD.forEach(hh=>{h+='<tr><td class="blok">'+hh+'–'+(hh+1)+'</td>'+DNY.map(([d])=>{const on=nemuzu[d].includes(hh);return '<td><button type="button" class="slot'+(on?' ne':'')+'" data-d="'+d+'" data-h="'+hh+'">'+(on?'✕':'')+'</button></td>'}).join('')+'</tr>'});
  $('nemuzu').innerHTML=h;
  const n=DNY.reduce((a,[d])=>a+nemuzu[d].length,0);
- $('nemuzuSouhrn').textContent=n?'Určitě nemůžeš '+n+' h týdně: '+DNY.filter(([d])=>nemuzu[d].length).map(([d,t])=>t+' '+nemuzu[d].length+' h').join(', ')+'.':'Nic neoznačeno = můžeš kdykoli.';
+ $('nemuzuSouhrn').textContent=n?L('Určitě nemůžeš ','You definitely can\'t ')+n+L(' h týdně: ',' h a week: ')+DNY.filter(([d])=>nemuzu[d].length).map(([d,t])=>t+' '+nemuzu[d].length+' h').join(', ')+'.':L('Nic neoznačeno = můžeš kdykoli.','Nothing marked = you can any time.');
 }
 $('nemuzu').addEventListener('click',e=>{
  const den=e.target.closest('.denBtn');
@@ -312,7 +338,6 @@ $('nemuzu').addEventListener('click',e=>{
  if(i<0){a.push(h);a.sort((x,y)=>x-y)}else a.splice(i,1);
  kresliNemuzu();
 });
-kresliNemuzu();
 const pondeli=k=>{const d=new Date();d.setHours(12,0,0,0);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd-7*k);return d};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const sloty={},rez={};// sloty = hodiny se zákazníkem, rez = křeslo bez zákazníka; {'2026-11-16':{Po:[9,10],...}} jen vyplněné týdny
@@ -320,7 +345,7 @@ let tyden=1;
 function prazdny(){const o={};DNY.forEach(([d])=>o[d]=[]);return o}
 function kresliTyden(){
  const m=pondeli(tyden),pa=new Date(m);pa.setDate(m.getDate()+4);
- $('tNazev').textContent=m.getDate()+'. '+(m.getMonth()+1)+'. – '+pa.getDate()+'. '+(pa.getMonth()+1)+'. '+pa.getFullYear()+(tyden===1?' (minulý týden)':'');
+ $('tNazev').textContent=m.getDate()+'. '+(m.getMonth()+1)+'. – '+pa.getDate()+'. '+(pa.getMonth()+1)+'. '+pa.getFullYear()+(tyden===1?L(' (minulý týden)',' (last week)'):'');
  $('tStarsi').disabled=tyden>=MAXT;$('tNovejsi').disabled=tyden<=1;$('tKopie').disabled=tyden<=1;
  const k=iso(m),t=sloty[k],r=rez[k];
  let h='<tr><th></th>'+DNY.map(([d,n],i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return '<th>'+n+'<br>'+x.getDate()+'. '+(x.getMonth()+1)+'.</th>'}).join('')+'</tr>';
@@ -329,7 +354,7 @@ function kresliTyden(){
 }
 function souhrnSlotu(){
  const k=Object.keys(sloty),sum=o=>Object.keys(o).reduce((a,w)=>a+DNY.reduce((b,[d])=>b+o[w][d].length,0),0);
- $('tSouhrn').textContent='Vyplněno týdnů: '+k.length+' · se zákazníkem celkem '+sum(sloty)+' h · křeslo bez zákazníka celkem '+sum(rez)+' h';
+ $('tSouhrn').textContent=L('Vyplněno týdnů: ','Weeks filled in: ')+k.length+L(' · se zákazníkem celkem ',' · with a client in total ')+sum(sloty)+L(' h · křeslo bez zákazníka celkem ',' h · chair without a client in total ')+sum(rez)+' h';
 }
 $('sloty').addEventListener('click',e=>{
  const b=e.target.closest('.slot');if(!b)return;
@@ -349,18 +374,39 @@ document.querySelectorAll('input[name=slotyStav]').forEach(r=>r.addEventListener
 
 // 7. další fáze
 const FUNKCE=[
- ['moji_zakaznici','<b>Když mi odpadne zákazník, appka pošle zprávu přes WhatsApp mým zákazníkům, kterým se blíží čas na střih.</b> Kdo chce, zaskočí.'],
- ['interval','Zákazník si nastaví, kdy se mu to hodí, a když se mi v tu dobu uvolní místo, dostane zprávu.'],
- ['nabidnout','Pustit svoje křeslo ostatním, když se mi to nehodí.'],
- ['prevzit','Vidět, když někdo křeslo pouští, a vzít si ho.'],
- ['chat','Psát si s ostatními přímo v appce.'],
- ['eet','<b>Appka za mě vyřeší EET</b>, které je od ledna 2027 zase povinné.']];
+ ['moji_zakaznici','<b>Když mi odpadne zákazník, appka pošle zprávu přes WhatsApp mým zákazníkům, kterým se blíží čas na střih.</b> Kdo chce, zaskočí.',
+  '<b>When a client cancels, the app sends a WhatsApp message to my clients who are almost due for a cut.</b> Whoever wants can jump in.'],
+ ['interval','Zákazník si nastaví, kdy se mu to hodí, a když se mi v tu dobu uvolní místo, dostane zprávu.',
+  'A client sets when it suits them, and if a spot opens up at that time, they get a message.'],
+ ['nabidnout','Pustit svoje křeslo ostatním, když se mi to nehodí.',
+  'Let others have my chair when it doesn\'t suit me.'],
+ ['prevzit','Vidět, když někdo křeslo pouští, a vzít si ho.',
+  'See when someone is letting their chair go, and take it.'],
+ ['chat','Psát si s ostatními přímo v appce.',
+  'Chat with the others right in the app.'],
+ ['eet','<b>Appka za mě vyřeší EET</b>, které je od ledna 2027 zase povinné.',
+  '<b>The app handles EET (electronic sales records) for me</b> – it\'s mandatory again from January 2027.']];
 // poznámka pod každou otázkou 2–9 (1 má vlastní pole, 10 je volná poznámka)
 document.querySelectorAll('#f .karta').forEach(k=>{const m=(k.querySelector('h2')||{}).textContent?.match(/^(\d+)\./);if(!m||+m[1]<2||+m[1]>9)return;
- const t=document.createElement('textarea');t.className='pozn';t.dataset.o=m[1];t.maxLength=500;t.placeholder='Chceš k tomu něco dodat? (nepovinné)';t.setAttribute('aria-label','Poznámka k otázce '+m[1]);
+ const t=document.createElement('textarea');t.className='pozn';t.dataset.o=m[1];t.maxLength=500;
  const ch=[...k.children].find(x=>x.classList.contains('chyba'));k.insertBefore(t,ch||null)});
-$('dalsi').innerHTML=FUNKCE.map(([k,t])=>'<label class="fce"><input type="checkbox" value="'+k+'"><span>'+t+'</span></label>').join('');
 
+// po volbě jazyka: přeložit stránku a vykreslit části, které tvoří skript
+function spust(jazyk){
+ EN=jazyk==='en';
+ if(EN){
+  document.documentElement.lang='en';document.title='Kabinet holičů – when do you want to cut';
+  document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset.en);
+  document.querySelectorAll('[data-en-ph]').forEach(e=>e.placeholder=e.dataset.enPh);
+  ['Mo','Tu','We','Th','Fr'].forEach((n,i)=>DNY[i][1]=n);
+  TXT.splice(0,4,'no','rather not','rather yes','yes');
+ }
+ document.querySelectorAll('textarea.pozn').forEach(t=>{t.placeholder=L('Chceš k tomu něco dodat? (nepovinné)','Anything to add? (optional)');t.setAttribute('aria-label',L('Poznámka k otázce ','Note on question ')+t.dataset.o)});
+ $('dalsi').innerHTML=FUNKCE.map(([k,c,e])=>'<label class="fce"><input type="checkbox" value="'+k+'"><span>'+L(c,e)+'</span></label>').join('');
+ kresliDelky();kresliVolno();kresliNajem();kresliNemuzu();
+ $('jazyk').style.display='none';$('f').style.display='block';window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-jazyk]').forEach(b=>b.addEventListener('click',()=>spust(b.dataset.jazyk)));
 
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();['e1','e2b','e2','e3','e4','e5','e6','eOdeslani'].forEach(i=>$(i).textContent='');
@@ -368,50 +414,50 @@ $('f').addEventListener('submit',async e=>{
  const sel=$('jmeno').value;let jmeno='';
  if(sel==='__jine')jmeno=$('jmenoJine').value.trim();else if(sel)jmeno=sel.split('|')[1];
  const prov=(document.querySelector('input[name=prov]:checked')||{}).value;
- if(!jmeno||!prov){$('e1').textContent='Ještě vyber své jméno a kde chceš stříhat.';ok=false}
+ if(!jmeno||!prov){$('e1').textContent=L('Ještě vyber své jméno a kde chceš stříhat.','Please pick your name and where you want to cut.');ok=false}
  const email=$('email').value.trim().toLowerCase(),tel=$('telefon').value.replace(/[^0-9+]/g,'');
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!/^\+?[0-9]{9,15}$/.test(tel)){$('e1').textContent=($('e1').textContent?$('e1').textContent+' ':'')+'Vyplň svůj e-mail a telefon (aspoň 9 číslic).';ok=false}
- if(!blok){$('e2b').textContent='Ještě vyber délku bloku.';ok=false}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!/^\+?[0-9]{9,15}$/.test(tel)){$('e1').textContent=($('e1').textContent?$('e1').textContent+' ':'')+L('Vyplň svůj e-mail a telefon (aspoň 9 číslic).','Fill in your e-mail and phone (at least 9 digits).');ok=false}
+ if(!blok){$('e2b').textContent=L('Ještě vyber délku bloku.','Please pick a block length.');ok=false}
  const smen=parseInt($('smen').value,10),hodin=blok&&!isNaN(smen)?smen*blok:NaN;
- if(blok&&(isNaN(smen)||smen<0||smen>60))  {$('e2').textContent='Napiš, kolik směn za měsíc chceš (0–60).';ok=false}
- else if(blok&&hodin>300){$('e2').textContent='To je '+hodin+' hodin za měsíc, to je víc než 300. Mrkni na počet směn.';ok=false}
+ if(blok&&(isNaN(smen)||smen<0||smen>60))  {$('e2').textContent=L('Napiš, kolik směn za měsíc chceš (0–60).','Write how many shifts a month you want (0–60).');ok=false}
+ else if(blok&&hodin>300){$('e2').textContent=L('To je '+hodin+' hodin za měsíc, to je víc než 300. Mrkni na počet směn.','That\'s '+hodin+' hours a month, more than 300. Check the number of shifts.');ok=false}
  const chybi=blok?DNY.reduce((a,[d])=>a+BL[blok].filter(z=>prani[blok][d][z]===undefined).length,0):0;
- if(chybi){$('e3').textContent='U '+chybi+' políček ještě chybí volba – klepni na každé.';ok=false}
+ if(chybi){$('e3').textContent=L('U '+chybi+' políček ještě chybí volba – klepni na každé.',chybi+' boxes still need a choice – tap each one.');ok=false}
  const delka={};let e4='';
  DNY.forEach(([d,t])=>{const mi=$('min'+d).value,ma=$('max'+d).value;
   if(!mi&&!ma)return;
-  if(!mi||!ma){e4=e4||t+': vyber nejkratší i nejdelší, nebo nech den prázdný.';return}
-  if(+mi>+ma){e4=e4||t+': nejkratší nesmí být delší než nejdelší.';return}
+  if(!mi||!ma){e4=e4||t+L(': vyber nejkratší i nejdelší, nebo nech den prázdný.',': pick both the shortest and the longest, or leave the day empty.');return}
+  if(+mi>+ma){e4=e4||t+L(': nejkratší nesmí být delší než nejdelší.',': the shortest can\'t be longer than the longest.');return}
   delka[d]={min:+mi,max:+ma}});
- if(!e4&&!Object.keys(delka).length)e4='Vyplň aspoň jeden den.';
+ if(!e4&&!Object.keys(delka).length)e4=L('Vyplň aspoň jeden den.','Fill in at least one day.');
  if(e4){$('e4').textContent=e4;ok=false}
  const vol=$('volno').value;
- if(!vol){$('e5').textContent='Vyber, kolik křesel je volných (nebo „nevím“).';ok=false}
+ if(!vol){$('e5').textContent=L('Vyber, kolik křesel je volných (nebo „nevím“).','Pick how many chairs are free (or "don\'t know").');ok=false}
  const h3s=$('hodin3').value.trim(),h3=h3s===''?null:parseInt(h3s,10);
- if(h3!==null&&(isNaN(h3)||h3<0||h3>300)){$('e5').textContent='Hodiny měsíčně: číslo 0–300, nebo nech prázdné.';ok=false}
+ if(h3!==null&&(isNaN(h3)||h3<0||h3>300)){$('e5').textContent=L('Hodiny měsíčně: číslo 0–300, nebo nech prázdné.','Hours a month: a number 0–300, or leave it empty.');ok=false}
  const cislo=id=>{const s=$(id).value.trim();return s===''?null:Number(s)};
  const najem={prumer:cislo('najemPrumer'),mesice:{}};
  NAJEM_MES.forEach(m=>{const v=cislo('najem'+m.klic);if(v!==null)najem.mesice[m.klic]=v});
- if([najem.prumer,...Object.values(najem.mesice)].some(v=>v!==null&&(isNaN(v)||v<0||v>50000))){$('e5').textContent='Nájem: číslo v korunách 0–50 000, nebo nech prázdné.';ok=false}
+ if([najem.prumer,...Object.values(najem.mesice)].some(v=>v!==null&&(isNaN(v)||v<0||v>50000))){$('e5').textContent=L('Nájem: číslo v korunách 0–50 000, nebo nech prázdné.','Rent: a number in CZK 0–50,000, or leave it empty.');ok=false}
  const vyhr=document.querySelector('input[name=vyhradni]:checked');if(vyhr)najem.vyhradni=vyhr.value;
  const vyhrKc=vyhr&&vyhr.value!=='ne'?cislo('vyhrCastka'):null;
- if(vyhrKc!==null){if(isNaN(vyhrKc)||vyhrKc<0||vyhrKc>50000){$('e5').textContent='Výhradní křeslo: číslo v korunách 0–50 000, nebo nech prázdné.';ok=false}else najem.vyhradni_castka=vyhrKc}
+ if(vyhrKc!==null){if(isNaN(vyhrKc)||vyhrKc<0||vyhrKc>50000){$('e5').textContent=L('Výhradní křeslo: číslo v korunách 0–50 000, nebo nech prázdné.','Your own chair: a number in CZK 0–50,000, or leave it empty.');ok=false}else najem.vyhradni_castka=vyhrKc}
  const najemVyplnen=najem.prumer!==null||Object.keys(najem.mesice).length>0||!!vyhr;
  const sst=(document.querySelector('input[name=slotyStav]:checked')||{}).value||null;
- if(sst==='ano'&&!Object.keys(sloty).length){$('e6').textContent='Označ hodiny aspoň v jednom týdnu, nebo dej „přeskočím“.';ok=false}
+ if(sst==='ano'&&!Object.keys(sloty).length){$('e6').textContent=L('Označ hodiny aspoň v jednom týdnu, nebo dej „přeskočím“.','Mark hours in at least one week, or choose "skip".');ok=false}
  if(!ok){document.querySelector('.chyba:not(:empty)').scrollIntoView({block:'center'});return}
  const poznamky={};document.querySelectorAll('textarea.pozn').forEach(t=>{const v=t.value.trim();if(v)poznamky[t.dataset.o]=v});
  const funkce=[...document.querySelectorAll('#dalsi input:checked')].map(x=>x.value);
  const data={p_jmeno:jmeno,p_provozovna:prov,p_hodin:hodin,p_blok:blok,p_prani_blok:blok?prani[blok]:null,p_delka:delka,p_poznamka:$('poznamka').value.trim()||null,
   p_smen:smen,p_odhad_volno:vol==='nevim'?null:+vol,p_hodin_prumer:h3,p_sloty_stav:sst,p_sloty:sst==='ano'?sloty:null,p_sloty_rez:sst==='ano'?rez:null,
-  p_dalsi:{funkce:funkce,napad:$('napad').value.trim()||null},p_nemuzu:nemuzu,p_najem:najemVyplnen?najem:null,p_email:email,p_telefon:tel,p_poznamky:poznamky};
- if(TEST){$('f').style.display='none';$('diky').style.display='block';$('testVystup').style.display='block';$('testVystup').textContent='Uložilo by se:\n'+JSON.stringify(data,null,1);return}
+  p_dalsi:{funkce:funkce,napad:$('napad').value.trim()||null,jazyk:EN?'en':'cs'},p_nemuzu:nemuzu,p_najem:najemVyplnen?najem:null,p_email:email,p_telefon:tel,p_poznamky:poznamky};
+ if(TEST){$('f').style.display='none';$('diky').style.display='block';$('testVystup').style.display='block';$('testVystup').textContent=L('Uložilo by se:\n','Would be saved:\n')+JSON.stringify(data,null,1);return}
  $('odeslat').disabled=true;
  try{
   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/odeslat_dotaznik',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify(data)});
   if(!r.ok)throw new Error(await r.text());
   $('f').style.display='none';$('diky').style.display='block';window.scrollTo(0,0);
- }catch(err){$('eOdeslani').textContent='Nepovedlo se to odeslat. Zkus to prosím za chvilku znovu.';$('odeslat').disabled=false}
+ }catch(err){$('eOdeslani').textContent=L('Nepovedlo se to odeslat. Zkus to prosím za chvilku znovu.','Couldn\'t send it. Please try again in a moment.');$('odeslat').disabled=false}
 });
 </script>
 </body>
