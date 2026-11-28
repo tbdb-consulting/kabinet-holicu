@@ -52,13 +52,16 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 .fce .faze{display:inline-block;font-size:10.5px;font-weight:bold;border-radius:9px;padding:1px 7px;margin-right:4px;background:#e3edf6;color:var(--b)}
 .prehled{width:auto;font-size:13px}.prehled th,.prehled td{border-bottom:1px solid var(--li);padding:4px 10px;text-align:right}.prehled th{text-align:right;color:var(--se)}
 #bloky label{flex:1 1 auto}
+.hlava{max-width:640px;margin:0 auto;text-align:right}
+header h1{padding-right:84px}
+#prepnout{position:fixed;top:12px;right:12px;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.25);font:bold 12.5px Verdana,sans-serif;color:#fff;background:var(--b);border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:4px 12px;cursor:pointer}
 .uprimne{background:#e3edf6;border-left:4px solid var(--b);border-radius:4px;padding:8px 12px}
 .test{background:#fff3c4;border:1px solid #e0c96a;border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
 </style>
 </head>
 <body>
 <!-- Anglické texty jsou v atributech data-en (obsah prvku) a data-en-ph (placeholder), dynamické texty ve skriptu přes L(česky, anglicky). -->
-<header><h1 data-en="Kabinet holičů – when do you want to cut">Kabinet holičů – kdy chceš stříhat</h1>
+<header><div class="hlava"><button type="button" id="prepnout" lang="en" style="display:none">English</button></div><h1 data-en="Kabinet holičů – when do you want to cut">Kabinet holičů – kdy chceš stříhat</h1>
 <p data-en="A few questions for barbers at Old Place and Zverimex · about 5 minutes">Pár otázek pro holiče z Old Place a Zverimexu · asi 5 minut</p></header>
 <main>
 <div id="testInfo" class="test" style="display:none" data-en="TEST MODE: nothing gets sent, you only see what would be saved.">ZKUŠEBNÍ REŽIM: odpověď se nikam neodešle, jen se ukáže, co by se uložilo.</div>
@@ -393,22 +396,38 @@ document.querySelectorAll('#f .karta').forEach(k=>{const m=(k.querySelector('h2'
  const t=document.createElement('textarea');t.className='pozn';t.dataset.o=m[1];t.maxLength=500;
  const ch=[...k.children].find(x=>x.classList.contains('chyba'));k.insertBefore(t,ch||null)});
 
-// po volbě jazyka: přeložit stránku a vykreslit části, které tvoří skript
-function spust(jazyk){
+// jazyk: přeložit stránku a překreslit části, které tvoří skript; vyplněné odpovědi zůstanou
+const DNY_CS=DNY.map(d=>d[1]),DNY_EN=['Mo','Tu','We','Th','Fr'];
+const TXT_CS=TXT.slice(),TXT_EN=['no','rather not','rather yes','yes'];
+function nastavJazyk(jazyk){
  EN=jazyk==='en';
- if(EN){
-  document.documentElement.lang='en';document.title='Kabinet holičů – when do you want to cut';
-  document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset.en);
-  document.querySelectorAll('[data-en-ph]').forEach(e=>e.placeholder=e.dataset.enPh);
-  ['Mo','Tu','We','Th','Fr'].forEach((n,i)=>DNY[i][1]=n);
-  TXT.splice(0,4,'no','rather not','rather yes','yes');
- }
+ document.documentElement.lang=jazyk;document.title=L('Kabinet holičů – kdy chceš stříhat','Kabinet holičů – when do you want to cut');
+ document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.cs===undefined)e.dataset.cs=e.innerHTML;e.innerHTML=EN?e.dataset.en:e.dataset.cs});
+ document.querySelectorAll('[data-en-ph]').forEach(e=>{if(e.dataset.csPh===undefined)e.dataset.csPh=e.placeholder;e.placeholder=EN?e.dataset.enPh:e.dataset.csPh});
+ (EN?DNY_EN:DNY_CS).forEach((n,i)=>DNY[i][1]=n);
+ TXT.splice(0,4,...(EN?TXT_EN:TXT_CS));
  document.querySelectorAll('textarea.pozn').forEach(t=>{t.placeholder=L('Chceš k tomu něco dodat? (nepovinné)','Anything to add? (optional)');t.setAttribute('aria-label',L('Poznámka k otázce ','Note on question ')+t.dataset.o)});
- $('dalsi').innerHTML=FUNKCE.map(([k,c,e])=>'<label class="fce"><input type="checkbox" value="'+k+'"><span>'+L(c,e)+'</span></label>').join('');
- kresliDelky();kresliVolno();kresliNajem();kresliNemuzu();
- $('jazyk').style.display='none';$('f').style.display='block';window.scrollTo(0,0);
+ // uložit, co už je vyplněné v částech, které se překreslí
+ const fce=[...document.querySelectorAll('#dalsi input:checked')].map(x=>x.value);
+ const del={};document.querySelectorAll('#delky select').forEach(s=>del[s.id]=s.value);
+ const vol=$('volno').value;
+ const naj={};document.querySelectorAll('#najemMesice input').forEach(i=>naj[i.id]=i.value);
+ $('dalsi').innerHTML=FUNKCE.map(([k,c,e])=>'<label class="fce"><input type="checkbox" value="'+k+'"'+(fce.includes(k)?' checked':'')+'><span>'+L(c,e)+'</span></label>').join('');
+ kresliDelky();Object.keys(del).forEach(id=>$(id).value=del[id]);
+ $('volno').innerHTML='';kresliVolno();$('volno').value=vol;
+ kresliNajem();Object.keys(naj).forEach(id=>$(id).value=naj[id]);
+ kresliNemuzu();
+ if(blok){kresliSmeny();kresliMrizku()}
+ if($('slotyBox').style.display==='block')kresliTyden();
+ ['e1','e2b','e2','e3','e4','e5','e6','eOdeslani'].forEach(i=>$(i).textContent='');
+ $('prepnout').textContent=EN?'Česky':'English';$('prepnout').lang=EN?'cs':'en';
+}
+function spust(jazyk){
+ nastavJazyk(jazyk);
+ $('jazyk').style.display='none';$('f').style.display='block';$('prepnout').style.display='block';window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-jazyk]').forEach(b=>b.addEventListener('click',()=>spust(b.dataset.jazyk)));
+$('prepnout').addEventListener('click',()=>nastavJazyk(EN?'cs':'en'));
 
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();['e1','e2b','e2','e3','e4','e5','e6','eOdeslani'].forEach(i=>$(i).textContent='');
