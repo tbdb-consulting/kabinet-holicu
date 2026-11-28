@@ -22,8 +22,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Tón dotazníků i aplikace (Keksa 26. 11. 2026):** přátelsky, tykat, krátce, bez technického vyjadřování
   a bez vysvětlování, proč se ptáme. Vibe firmy: volnomyšlenkářská komunita, ne příliš svázaná pravidly.
   Pravidla podávat jako domluvu, ne jako příkazy.
-- **Klíčová funkce pro holiče (Keksa a Tom 26. 11. 2026):** když holiči odpadne zákazník, aplikace pošle zprávu
-  přes WhatsApp jeho zákazníkům, kterým se blíží obvyklý čas na střih, a kdo chce, zaskočí. Holiče to zajímá,
+- **Klíčová funkce pro holiče (Keksa a Tom 26. 11. 2026, upřesnil Keksa 28. 11. 2026):** když holiči zákazník odpadne
+  na poslední chvíli, aplikace se zeptá jeho dalších zákazníků – s rezervací až později i bez rezervace –, jestli nechtějí
+  přijít místo něj. Zpráva v aplikaci Kabinetu (má-li ji zákazník), nebo třeba přes WhatsApp. Holiče to zajímá,
   protože jinak by hodinu stál. Ve fázi 3 má přednost.
 - **Reservanto se ve fázi 3 nejspíš úplně nahradí (Keksa a Tom 26. 11. 2026):** zákazníci budou postupně při návštěvě
   vyzváni, ať si stáhnou aplikaci nebo se zaregistrují ve webové aplikaci, a další rezervaci udělají už tam.

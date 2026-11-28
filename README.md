@@ -180,8 +180,28 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   parametry `p_email`, `p_telefon` funkce `odeslat_dotaznik`. Migrace `20261128100000_dotaznik_email_telefon.sql`, nasazená
   a ověřená (chybné odmítnuty, správné uloženy v transakci s rollbackem, starší volání bez kontaktu funguje).
   Kontakty jsou jen v databázi (RLS bez pravidel, z webu je nikdo nečte), do repozitáře ani na web nepatří.
-- **Poznámka pod každou otázkou (28. 11. 2026):** u otázek 2–9 je nepovinné pole „Chceš k tomu něco dodat?“
-  (nejvýš 500 znaků), otázka 1 má vlastní pole na nápad, otázka 10 je obecná volná poznámka na konci. Poznámky se ukládají
+- **Přestavba dotazníku (Keksa 28. 11. 2026), migrace nasazená a ověřená 28. 11. (správná data uložena, chybné pořadí
+  a chybějící mřížka odmítnuty, vše v transakci vráceno, anon má execute), stránka zveřejněná:**
+  - otázka 1: odpadlý zákazník na poslední chvíli; pustit (prodat) / vzít (koupit) křeslo na hodinu i blok; hromadná
+    komunikace holičů; volba EET odstraněna;
+  - otázka 2: přezdívka z Reservanta + jméno a příjmení (povinné, `p_cele_jmeno` → sloupec `cele_jmeno`);
+  - otázky 3–5b: pořadí 3h / 4h / 6h bloků ťukáním, klikací tabulka směn týdně zvlášť pro 3h a 4h, mřížky přání
+    pro 3h (fialový pruh) i 4h (zelený pruh) → `p_bloky` {poradi, smeny_tyden, prani} (sloupec `bloky`); kdo dá u délky
+    „nechci“ (0 směn), mřížku přeskočí a uloží se jako „určitě ne“; `p_hodin` = měsíční hodiny preferovanější z 3h/4h;
+    `p_blok`, `p_prani_blok`, `p_smen` se už neposílají;
+  - otázka 7: nejkratší a nejdelší délka ťuknutím (od–do), `p_delka` beze změny tvaru;
+  - otázka 8: „podle tvého pocitu“, hodiny tlačítky −10/−1/+1/+10;
+  - u každého textového pole tlačítko Diktovat (Web Speech API, cs-CZ / en-US), jinak odkaz na mikrofon klávesnice;
+    poznámky bez omezení ve stránce, v databázi do 10 000 znaků na otázku (klíč i „5b“).
+  - Migrace `20261128200000_dotaznik_bloky_poradi_cele_jmeno.sql` – nasadit dřív, než se zveřejní stránka.
+- **Vypuštěná otázka 9 o obsazených týdnech (Keksa 28. 11. 2026):** hodiny se zákazníkem jsou přesněji v exportu
+  z Reservanta (rozvrh), hodiny „křeslo bez zákazníka“ se ověří s Kubou 30. 11. (Vlastní pracovní doba v Reservantu).
+  Stránka už neposílá `p_sloty_stav`, `p_sloty`, `p_sloty_rez` (parametry funkce zůstávají, výchozí null). Poslední
+  volná poznámka je teď otázka 9. Odpovědi odeslané před 28. 11. mají poznámku „9“ k původní otázce o týdnech.
+- **Funkce „odpadlý zákazník“ v otázce 1 (Keksa 28. 11. 2026):** zákazník odpadne na poslední chvíli → appka se zeptá
+  dalších zákazníků holiče (s pozdější rezervací i bez ní), v appce Kabinetu nebo přes WhatsApp. Klíč `moji_zakaznici` beze změny.
+- **Poznámka pod každou otázkou (28. 11. 2026):** u otázek 2–8 je nepovinné pole „Chceš k tomu něco dodat?“
+  (nejvýš 500 znaků), otázka 1 má vlastní pole na nápad, otázka 9 je obecná volná poznámka na konci. Poznámky se ukládají
   jako `{"číslo otázky": "text"}` do sloupce `poznamky` (parametr `p_poznamky`). Migrace
   `20261128150000_dotaznik_poznamky_k_otazkam.sql` – nasadit dřív, než se zveřejní stránka.
 - **Čeština a angličtina (28. 11. 2026):** dotazník začíná otázkou „Would you like to continue in Czech or English?“
