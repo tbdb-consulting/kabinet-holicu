@@ -19,6 +19,7 @@ p{margin:0 0 8px}
 .mala{font-size:12.5px;color:var(--se)}
 select,input[type=number],input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:15px Verdana,sans-serif;padding:8px 10px;border:1px solid var(--li);border-radius:6px;background:#fff}
 textarea{min-height:70px;resize:vertical}
+textarea.pozn{min-height:44px;margin-top:10px;font-size:14px}
 .volby{display:flex;flex-wrap:wrap;gap:8px}
 .volby label{flex:1 1 140px;border:1px solid var(--li);border-radius:6px;padding:8px 10px;cursor:pointer}
 .volby input{margin-right:6px}
@@ -204,7 +205,8 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 
 <div class="karta">
 <h2>10. Ještě něco? <span class="mala">(nepovinné)</span></h2>
-<textarea id="poznamka" maxlength="1000" placeholder="Cokoli – třeba že v sudé týdny nemůžeš ráno…"></textarea>
+<p>Na co jsme se nezeptali, co tě štve nebo co by ti pomohlo – sem s tím.</p>
+<textarea id="poznamka" maxlength="1000" placeholder="Cokoli k appce, ke křeslům nebo k tomu, jak to v Kabinetu chodí…"></textarea>
 </div>
 
 <button class="btn" id="odeslat" type="submit">Odeslat</button>
@@ -353,6 +355,10 @@ const FUNKCE=[
  ['prevzit','Vidět, když někdo křeslo pouští, a vzít si ho.'],
  ['chat','Psát si s ostatními přímo v appce.'],
  ['eet','<b>Appka za mě vyřeší EET</b>, které je od ledna 2027 zase povinné.']];
+// poznámka pod každou otázkou 2–9 (1 má vlastní pole, 10 je volná poznámka)
+document.querySelectorAll('#f .karta').forEach(k=>{const m=(k.querySelector('h2')||{}).textContent?.match(/^(\d+)\./);if(!m||+m[1]<2||+m[1]>9)return;
+ const t=document.createElement('textarea');t.className='pozn';t.dataset.o=m[1];t.maxLength=500;t.placeholder='Chceš k tomu něco dodat? (nepovinné)';t.setAttribute('aria-label','Poznámka k otázce '+m[1]);
+ const ch=[...k.children].find(x=>x.classList.contains('chyba'));k.insertBefore(t,ch||null)});
 $('dalsi').innerHTML=FUNKCE.map(([k,t])=>'<label class="fce"><input type="checkbox" value="'+k+'"><span>'+t+'</span></label>').join('');
 
 
@@ -394,10 +400,11 @@ $('f').addEventListener('submit',async e=>{
  const sst=(document.querySelector('input[name=slotyStav]:checked')||{}).value||null;
  if(sst==='ano'&&!Object.keys(sloty).length){$('e6').textContent='Označ hodiny aspoň v jednom týdnu, nebo dej „přeskočím“.';ok=false}
  if(!ok){document.querySelector('.chyba:not(:empty)').scrollIntoView({block:'center'});return}
+ const poznamky={};document.querySelectorAll('textarea.pozn').forEach(t=>{const v=t.value.trim();if(v)poznamky[t.dataset.o]=v});
  const funkce=[...document.querySelectorAll('#dalsi input:checked')].map(x=>x.value);
  const data={p_jmeno:jmeno,p_provozovna:prov,p_hodin:hodin,p_blok:blok,p_prani_blok:blok?prani[blok]:null,p_delka:delka,p_poznamka:$('poznamka').value.trim()||null,
   p_smen:smen,p_odhad_volno:vol==='nevim'?null:+vol,p_hodin_prumer:h3,p_sloty_stav:sst,p_sloty:sst==='ano'?sloty:null,p_sloty_rez:sst==='ano'?rez:null,
-  p_dalsi:{funkce:funkce,napad:$('napad').value.trim()||null},p_nemuzu:nemuzu,p_najem:najemVyplnen?najem:null,p_email:email,p_telefon:tel};
+  p_dalsi:{funkce:funkce,napad:$('napad').value.trim()||null},p_nemuzu:nemuzu,p_najem:najemVyplnen?najem:null,p_email:email,p_telefon:tel,p_poznamky:poznamky};
  if(TEST){$('f').style.display='none';$('diky').style.display='block';$('testVystup').style.display='block';$('testVystup').textContent='Uložilo by se:\n'+JSON.stringify(data,null,1);return}
  $('odeslat').disabled=true;
  try{

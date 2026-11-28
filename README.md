@@ -180,6 +180,10 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   parametry `p_email`, `p_telefon` funkce `odeslat_dotaznik`. Migrace `20261128100000_dotaznik_email_telefon.sql`, nasazená
   a ověřená (chybné odmítnuty, správné uloženy v transakci s rollbackem, starší volání bez kontaktu funguje).
   Kontakty jsou jen v databázi (RLS bez pravidel, z webu je nikdo nečte), do repozitáře ani na web nepatří.
+- **Poznámka pod každou otázkou (28. 11. 2026):** u otázek 2–9 je nepovinné pole „Chceš k tomu něco dodat?“
+  (nejvýš 500 znaků), otázka 1 má vlastní pole na nápad, otázka 10 je obecná volná poznámka na konci. Poznámky se ukládají
+  jako `{"číslo otázky": "text"}` do sloupce `poznamky` (parametr `p_poznamky`). Migrace
+  `20261128150000_dotaznik_poznamky_k_otazkam.sql` – nasadit dřív, než se zveřejní stránka.
 - **Přihlašovací e-maily (28. 11. 2026):** vlastní SMTP přes Gmail TBDB (tbdb.consulting@gmail.com, smtp.gmail.com:587)
   je uložené a funguje – zkušební odkaz na adresu mimo tým Supabase odešel bez chyby a je v odeslané poště Gmailu TBDB.
   Heslo aplikace zadal Keksa; patří do firemního trezoru KeePass (`<Data TBDB>\_trezor\TBDB_trezor.kdbx`, skupina
