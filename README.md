@@ -311,7 +311,7 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
 - **Jména zákazníků jen pro Toma (Keksa 28. 11. 2026, bod 8 z `Otázky\261128_soulad_zapisu_a_vyvoje_doplneni.html`):** na schůzce
   26. 11. byla zvolena varianta bez jmen a kontaktů a Tom chce zákazníky chránit. Do jeho souhlasu proto `prehled_rozvrh` vrací
   jméno zákazníka („Jan Nov“) jen adminovi a majiteli, odpovědný pracovník vidí jen obsazenost; stránka rozvrhu pak skryje
-  přepínač jmen. Migrace `20261128160000_rozvrh_jmena_jen_majitel.sql` – **zatím nenasazená** (SQL Editor), stránka nezveřejněná.
+  přepínač jmen. Migrace `20261128160000_rozvrh_jmena_jen_majitel.sql` – **nasazená 28. 11. 2026** a ověřená (funkce v databázi je nová verze, práva beze změny), stránka zveřejněná (5fbe7ae).
 
 ## Požadavky ze zápisu schůzky 26. 11. 2026, zatím nevyvinuté (Keksa 28. 11. 2026)
 
