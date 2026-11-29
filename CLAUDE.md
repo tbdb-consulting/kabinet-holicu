@@ -26,7 +26,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   na poslední chvíli, aplikace se zeptá jeho dalších zákazníků – s rezervací až později i bez rezervace –, jestli nechtějí
   přijít místo něj. Zpráva v aplikaci Kabinetu (má-li ji zákazník), nebo třeba přes WhatsApp. Holiče to zajímá,
   protože jinak by hodinu stál. Ve fázi 3 má přednost.
-- **Reservanto se ve fázi 3 nejspíš úplně nahradí (Keksa a Tom 26. 11. 2026):** zákazníci budou postupně při návštěvě
+- **Fáze 1 a Reservanto (Keksa 28. 11. 2026):** po vygenerování přidělených bloků si holiči schválené bloky sami zadají
+  do Reservanta. Počítá se i s volnou kapacitou navíc. Kde a kdy, se musí probrat s Tomem podle konkrétních dnů a hodin:
+  někde to nepůjde, jinde v pohodě. Uvedeno i v úvodu dotazníku pro holiče.
+- **Ve fázi 3 chceme nahradit Reservanto (Keksa a Tom 26. 11. 2026, potvrdil Keksa 28. 11. 2026, uvedeno i v dotazníku pro holiče):** zákazníci budou postupně při návštěvě
   vyzváni, ať si stáhnou aplikaci nebo se zaregistrují ve webové aplikaci, a další rezervaci udělají už tam.
   Datový model proto od začátku počítat se zákazníky a jejich rezervacemi u holiče, ne jen s křesly.
 - **Data pro manažerské rozhodování Toma (Keksa a Tom 26. 11. 2026):** výstupem projektu jsou i souhrnná čísla
