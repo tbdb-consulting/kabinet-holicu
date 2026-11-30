@@ -108,7 +108,7 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 <p class="uprimne" data-en="<b>Please answer as honestly as you can</b>, even if you know it probably can't all work out exactly the way you'd like. If you want your view to count, say it as precisely as you can."><b>Odpovídej prosím co nejupřímněji</b>, i když víš, že všechno tak, jak bys chtěl(a), asi nepůjde. Když chceš, aby se tvůj názor zohlednil, musí zaznít co nejpřesněji.</p>
 <p class="uprimne" data-en="🎤 <b>You don't have to type.</b> Under each question there's a box for your ideas and notes – click <b>Dictate</b> and just talk (or use the microphone on your phone keyboard). Write as much as you like, there's no length limit.">🎤 <b>Nemusíš psát.</b> Pod každou otázkou je pole na nápady a poznámky – klikni na <b>Diktovat</b> a prostě mluv (nebo použij mikrofon na klávesnici telefonu). Piš, kolik chceš, délka není omezená.</p>
 <p data-en="For now we just want to know how you see it. Nothing gets booked and nothing is final.">Teď jen zjišťujeme, jak to vidíš. Nic se tím nerezervuje a nic není definitivní.</p>
-<p class="mala" data-en="Only Tom and TBDB Consulting, who process the questionnaire, will see your answers. If you fill it in again, the latest version counts.">Odpovědi uvidí jen Tom a TBDB Consulting, která dotazník zpracovává. Když to vyplníš znovu, platí poslední verze.</p>
+<p class="mala" data-en="Only Tom and the people processing the questionnaire will see your answers. If you fill it in again, the latest version counts.">Odpovědi uvidí jen Tom a ti, kdo dotazník zpracovávají. Když to vyplníš znovu, platí poslední verze.</p>
 </div>
 
 <div class="karta">
@@ -293,7 +293,11 @@ function kresliSmeny(){
  for(let n=0;n<=SMENY_MAX;n++)h+='<tr><td class="blok">'+n+'×</td>'+bunka(3,n)+bunka(4,n)+'</tr>';
  $('smeny').innerHTML=h;
  const t=bl=>smeny[bl]===null?L('zatím nevybráno','not picked yet'):smeny[bl]===0?L('nechci','none'):smeny[bl]+L(smeny[bl]===1?' směna':smeny[bl]<5?' směny':' směn',smeny[bl]===1?' shift':' shifts')+' = '+smeny[bl]*bl+L(' h týdně (≈',' h a week (≈')+Math.round(smeny[bl]*bl*4.3)+L(' h měsíčně)',' h a month)');
- $('smenySouhrn').innerHTML='<b>'+L('3h bloky','3-hour blocks')+':</b> '+t(3)+'<br><b>'+L('4h bloky','4-hour blocks')+':</b> '+t(4)+'<br><span class="mala">'+L('Měsíc má zhruba 4,3 týdne.','A month has about 4.3 weeks.')+'</span>';
+ // součet obou délek bloků (nevybraná délka se počítá jako 0)
+ const celkem=()=>{if(smeny[3]===null&&smeny[4]===null)return L('zatím nevybráno','not picked yet');
+  const n=(smeny[3]||0)+(smeny[4]||0),h=(smeny[3]||0)*3+(smeny[4]||0)*4;
+  return n+L(n===1?' směna':n>=2&&n<5?' směny':' směn',n===1?' shift':' shifts')+' = '+h+L(' h týdně (≈',' h a week (≈')+Math.round(h*4.3)+L(' h měsíčně)',' h a month)')};
+ $('smenySouhrn').innerHTML='<b>'+L('3h bloky','3-hour blocks')+':</b> '+t(3)+'<br><b>'+L('4h bloky','4-hour blocks')+':</b> '+t(4)+'<br><b>'+L('Celkem','Total')+':</b> '+celkem()+'<br><span class="mala">'+L('Měsíc má zhruba 4,3 týdne.','A month has about 4.3 weeks.')+'</span>';
  [3,4].forEach(bl=>{const nic=smeny[bl]===0;$('mrizka'+bl+'Nic').style.display=nic?'block':'none'});
 }
 $('smeny').addEventListener('click',e=>{const b=e.target.closest('.tl');if(!b)return;smeny[+b.dataset.bl]=+b.dataset.n;kresliSmeny()});
