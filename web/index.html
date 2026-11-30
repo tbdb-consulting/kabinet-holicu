@@ -112,7 +112,7 @@ const STUPNE=[{t:'určitě nechci',c:'st0'},{t:'spíše nechci',c:'st1'},{t:'sp�
 const MESIC={nazev:'leden 2027',rok:2027,m:0,svatky:['2027-01-01']};
 const STAVY=[{k:'prani',t:'Přání do 15. 12.'},{k:'kontrola',t:'Rozdělení a kontrola'},{k:'zverejneno',t:'Zveřejněno ~20. 12.'},{k:'provoz',t:'Leden – provoz'},{k:'vyuctovani',t:'Vyúčtování'}];
 const JMENA=['Adam','Bára','Cyril','Dan','Ema','Filip','Gábi','Hugo','Ivo','Jana','Karel','Lukáš','Marek'];
-const KLIC='kh_proto3';
+const KLIC='kh_proto4';
 const blokText=b=>BL[b].od+'–'+BL[b].do;
 const delka=b=>BL[b].do-BL[b].od;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -136,7 +136,7 @@ function vychoziData(){
     return {id:i,jmeno:j,smen4,smen3,prani,nemuzu,poznamka:'',uroven:0,pevne:[],minule:Math.round(r()*6),zapsano:{}};
   });
   holici[0].uroven=2; holici[0].pevne=[[3,2]];   // Adam: pevný čtvrtek 16–20
-  holici[4].uroven=1;
+  holici[4].uroven=1; holici[4].smen3=1;          // Ema (výchozí holič ukázky) chce i jeden 3h blok
   return {stav:'prani',kresel:6,kresel3:2,sazba:50,uzaverka:15,maxDen:1,podil:25,
     holici,rozpis:null,volneZadosti:[],uvolneno:[],extra:[
       {id:'x1',t:'Sobota 9–13',vol:2},{id:'x2',t:'Sobota 13–17',vol:3},{id:'x3',t:'Út a čt 20–22',vol:1},{id:'x4',t:'St 7–8',vol:2}]};
@@ -310,9 +310,9 @@ function vPrani(){
   <p class="mala">Celkem ${h.smen4+h.smen3} ${smenSlovo(h.smen4+h.smen3)} = ${hT} h týdně, asi ${Math.round(hT*4.3)} h měsíčně.</p></div>`;
   const leg=`<div class="leg">${STUPNE.slice().reverse().map(s=>`<span class="${s.c}">${s.t}</span>`).join('')}<span class="stx">nemůžu</span></div>`;
   [[4,B4,h.smen4],[3,B3,h.smen3]].forEach(([t,bl,n])=>{
-    o+=`<div class="karta"><h2>Které ${t}hodinové bloky chceš?</h2>`;
-    if(!n){o+=`<p class="mala">Nechceš žádný ${t}hodinový blok, vyplňovat to tady nemusíš.</p></div>`;return}
-    o+=`<p class="mala">Klikni na políčko, mění se dokola. Poslední stav „nemůžu“ znamená, že v ten čas určitě nemůžeš.</p>${mrizka(h,bl,zam)}${leg}</div>`;
+    o+=`<div class="karta"><h2>Které ${t}hodinové bloky chceš?</h2>
+    <p class="mala">Klikni na políčko, mění se dokola. Poslední stav „nemůžu“ znamená, že v ten čas určitě nemůžeš.
+    ${n?'':`<b>Teď chceš 0 ${t}hodinových směn</b>, takže se tahle mřížka při rozdělování nepoužije.`}</p>${mrizka(h,bl,zam)}${leg}</div>`;
   });
   const a=chtene(4),b=chtene(3), r=(h.smen4?a.r:0)+(h.smen3?b.r:0), od=(h.smen4?a.o:0)+(h.smen3?b.o:0);
   if(h.smen4+h.smen3>=2&&(r===0||od===0))o+=`<div class="karta warn">Domluva je aspoň čtvrtina hodin před 14:00 a čtvrtina po 14:00. Přidej chtěný blok ${r===0?'dopoledne':'odpoledne'}.</div>`;
