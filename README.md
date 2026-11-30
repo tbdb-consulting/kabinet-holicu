@@ -373,3 +373,10 @@ leden 2027, 4hodinové i 3hodinové bloky (od 30. 11. večer). Stav se drží v 
   (pojmy jako v dotazníku: definitely want / rather want / rather not / definitely not / can’t). Ukázková data: většina holičů
   chce několik 4h i několik 3h směn (celkem 26× 4h a 21× 3h týdně), výchozí holička Ema 2× 4h a 2× 3h.
 - Zatím chybí: hodiny „kdy nemůžu“, délky rezervací, Zverimex, dražba (není rozhodnutá), přihlášení a databáze.
+
+## Dotazník, otázka 1 (30. 11. 2026, Keksa)
+
+Volba „Když mi zákazník odpadne na poslední chvíli, appka se zeptá mých dalších zákazníků…“ zrušena. Místo ní (první volba)
+„Oslovit svoje zákazníky napřímo a aktivně jim nabízet volné termíny“, kód `moji_zakaznici` zůstal, aby nebyla potřeba migrace
+(kontrola povolených kódů v `odeslat_dotaznik`). Odpovědi s tímto kódem odeslané před změnou (jen zkušební „Zkouška“) znamenají starou volbu.
+Popisek upraven i na stránce výsledků `web/prehledy/dotaznik/`.
