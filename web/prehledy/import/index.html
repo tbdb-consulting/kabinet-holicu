@@ -45,7 +45,7 @@ ul{margin:4px 0;padding-left:20px;font-size:13px}
 <div id="nacitam" class="karta">Načítám…</div>
 <div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
   <p class="mala">Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
-<div id="bez-pristupu" class="karta skryte"><h2>Import je jen pro Toma a TBDB</h2><p class="mala">Ozvi se Tomovi nebo TBDB.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Import je jen pro Toma a správce aplikace</h2><p class="mala">Ozvi se Tomovi.</p></div>
 
 <div id="obsah" class="skryte">
   <div class="karta">
@@ -192,7 +192,7 @@ function zpracuj(){
   if(delsi)u.push('<li class="mala">'+nf(delsi)+' rezervací trvá víc než hodinu – uloží se jako víc hodin.</li>');
   if(pul)u.push('<li class="mala">'+nf(pul)+' rezervací nezačíná na celou hodinu – začátek se zaokrouhlí dolů.</li>');
   if(chyby.length)u.push('<li class="chyba">'+nf(chyby.length)+' řádků nejde přečíst (chybí čas nebo holič), vynechají se: řádek '+chyby.slice(0,10).join(', ')+(chyby.length>10?' …':'')+'.</li>');
-  if(neznami.size)u.push('<li class="var">Holiči, které aplikace nezná (v přehledech se nepřiřadí k provozovně, dokud je TBDB nedoplní): '
+  if(neznami.size)u.push('<li class="var">Holiči, které aplikace nezná (v přehledech se nepřiřadí k provozovně, dokud je správce aplikace nedoplní): '
     +[...neznami].map(([h,n])=>esc(h)+' ('+nf(n)+')').join(', ')+'.</li>');
   if(VYSL.length>50000)u.push('<li class="chyba">Moc řádků najednou (nejvýš 50 000) – stáhni export za kratší období.</li>');
   $('upozorneni').innerHTML=u.length?'<ul>'+u.join('')+'</ul>':'';

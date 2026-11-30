@@ -204,7 +204,7 @@ body:not(.pristup) .jenTom{display:none}
 <body>
 <header>
 <h1>Kabinet holičů – rozdělení křesel a dražba <span class="vym">ZKUŠEBNÍ DATA</span></h1>
-<div class="pod">Měsíc <span id="mesicNazev"></span> · Old Place a Zverimex · holiči z webu, jejich přání a ochota platit jsou <b>vymyšlené</b>, dotazník zatím nikdo nevyplnil · TBDB Consulting</div>
+<div class="pod">Měsíc <span id="mesicNazev"></span> · Old Place a Zverimex · holiči z webu, jejich přání a ochota platit jsou <b>vymyšlené</b>, dotazník zatím nikdo nevyplnil </div>
 </header>
 
 <div id="horni">
@@ -250,7 +250,7 @@ body:not(.pristup) .jenTom{display:none}
 <section id="t-pravidla" class="skryt">
 <div class="karta">
 <h2>1. Pravidla (nastavuje majitel nebo pověřený pracovník provozovny)<span class="vb" data-tip="Právě zobrazená varianta délky bloků. Přepíná se nahoře pod menu."></span></h2>
-<p class="mala">Po změně klikněte na „Přepočítat měsíc“. Výchozí hodnoty jsou z návrhu v mailu, dražbu navrhuje TBDB.</p>
+<p class="mala">Po změně klikněte na „Přepočítat měsíc“. Výchozí hodnoty jsou z návrhu v mailu, dražba je náš návrh.</p>
 <h3>Kolik křesel má 4h a kolik 3h bloky</h3>
 <p class="mala">Platí hned, bez přepočítání. Ruční úpravy rozpisu se pamatují zvlášť pro každé rozdělení.</p>
 <div class="parametry" id="pKresla"></div>
@@ -356,7 +356,7 @@ body:not(.pristup) .jenTom{display:none}
 <div class="karta">
 <h2>6. Přednost holičů<span class="vb" data-tip="Právě zobrazená varianta délky bloků. Přepíná se nahoře pod menu."></span></h2>
 <div id="prZamek">
-<p class="zamek">🔒 Tahle část je jen pro Toma a TBDB. Otevře se po přihlášení stejným e-mailem jako do přehledů.</p>
+<p class="zamek">🔒 Tahle část je jen pro Toma a správce aplikace. Otevře se po přihlášení stejným e-mailem jako do přehledů.</p>
 <p id="prZamekStav" class="mala">Ověřuji přihlášení…</p>
 <p><a class="btn" href="prehledy/" id="prPrihlasit">Přihlásit se v přehledech</a></p>
 <p class="mala">Po přihlášení se sem vrať (stačí obnovit stránku). Bez přihlášení se rozpis v částech 3–5 počítá bez přednosti.</p>
@@ -913,7 +913,7 @@ async function overPristup(){
   const sb=window.SB||(window.SB=supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj'));
   const {data:{session}}=await sb.auth.getSession();
   if(session){const {data,error}=await sb.rpc('prehled_role');const role=!error&&data&&data[0]&&data[0].role;
-   ok=role==='admin'||role==='majitel';stav=ok?'':'Přihlášený(á) jako '+session.user.email+', ale tahle část je jen pro majitele a TBDB.'}
+   ok=role==='admin'||role==='majitel';stav=ok?'':'Přihlášený(á) jako '+session.user.email+', ale tahle část je jen pro majitele a správce aplikace.'}
  }catch(e){stav='Přihlášení se nepodařilo ověřit: '+e.message}
  PRISTUP=ok;document.body.classList.toggle('pristup',ok);document.querySelectorAll('.ferZamek').forEach(e=>e.classList.toggle('skryt',ok));$('prZamek').classList.toggle('skryt',ok);$('prObsah').classList.toggle('skryt',!ok);$('prZamekStav').textContent=stav;
  const bylo=window.__PR_BYLO;window.__PR_BYLO=ok;if(ok||bylo)prepocitat();

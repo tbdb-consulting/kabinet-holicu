@@ -71,7 +71,7 @@ th[data-tip],.nap{text-decoration:underline dotted var(--mu);text-underline-offs
 <div id="nacitam" class="karta">Načítám…</div>
 <div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
   <p class="mala">Stránka používá data z přehledů. Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
-<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Ozvi se Tomovi nebo TBDB.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Ozvi se Tomovi.</p></div>
 
 <div id="obsah" class="skryte">
   <div class="karta">
@@ -155,8 +155,8 @@ const POS=[
   {k:'strop',n:'Strop nájmu holiče měsíčně (vpravo = bez stropu)',v:20000,min:3000,max:20000,st:100,f:v=>v>=20000?'bez stropu':nf(v)+' Kč/měs',tip:'Nájem holiče (bez výhradního křesla) nepřesáhne tuto částku, hodiny nad strop jsou zadarmo. Úplně vpravo = bez stropu.'},
   {sk:'Holiči: poptávka a ceny střihů – ceny ovlivní jen tržbu a výdělek holičů'},
   {k:'zmena',n:'Změna obsazenosti po zavedení (sazby zůstanou)',v:0,min:-30,max:30,st:1,f:v=>(v>0?'+':v<0?'−':'±')+Math.abs(v)+' %',tip:'O kolik víc (+) nebo míň (−) by holiči stříhali. Sazby zůstanou, mění se nájem i tržba holičů a tím i příjem Toma.'},
-  {k:'cp',n:'Pánský střih, průměrná cena',v:500,min:300,max:900,st:10,f:v=>nf(v)+' Kč',tip:'Průměrná cena (Keksa 27. 11. 2026: 500 Kč).'},
-  {k:'cd',n:'Dámský střih, průměrná cena',v:650,min:300,max:1200,st:10,f:v=>nf(v)+' Kč',tip:'Průměrná cena (Keksa 27. 11. 2026: 650 Kč).'},
+  {k:'cp',n:'Pánský střih, průměrná cena',v:500,min:300,max:900,st:10,f:v=>nf(v)+' Kč',tip:'Průměrná cena (odhad 500 Kč).'},
+  {k:'cd',n:'Dámský střih, průměrná cena',v:650,min:300,max:1200,st:10,f:v=>nf(v)+' Kč',tip:'Průměrná cena (odhad 650 Kč).'},
   {k:'cn',n:'Neurčený střih (většina rezervací), cena',v:500,min:300,max:1200,st:10,f:v=>nf(v)+' Kč',tip:'Většina rezervací v Reservantu je obecný „Střih – Kabinet holičů“. Výchozí = cena pánského.'}];
 // jednotky pro řádek „rozsah, krok“ pod posuvníkem (přepínač provozoven rozsah nemá)
 const JED={cil:' %',pausal:' Kč',vyhr:' Kč',sklon:'',smin:' Kč/h',smax:' Kč/h',zaokr:' Kč',koef:' ×',hranice:' h',sleva:' %',strop:' Kč',zmena:' %',cp:' Kč',cd:' Kč',cn:' Kč'};

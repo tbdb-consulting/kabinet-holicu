@@ -63,7 +63,7 @@ ul.fakta{margin:6px 0 0;padding-left:20px;font-size:13px}
 <div id="nacitam" class="karta">Načítám…</div>
 <div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
   <p class="mala">Stránka používá data z přehledů. Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
-<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Ozvi se Tomovi nebo TBDB.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Ozvi se Tomovi.</p></div>
 
 <div id="obsah" class="skryte">
   <div class="karta">
@@ -76,10 +76,10 @@ ul.fakta{margin:6px 0 0;padding-left:20px;font-size:13px}
         s příjmy do 1 mil. Kč ročně, přihlásit do 10. 1. 2027.</li>
       <li><b>MOJE eet</b>: bezplatná státní aplikace (od 1. 12. 2026). Každou platbu holič zadá sám, předtím registrace v daňové schránce a certifikát.</li>
       <li><b>Pokladní aplikace</b>: placená služba třetí strany, která tržby odesílá. Cenu zatím nevíme.</li>
-      <li><b>Naše aplikace</b>: evidence tržeb je možná varianta pro fázi 3, až aplikací půjdou i platby zákazníků (Keksa 27. 11. 2026).
+      <li><b>Naše aplikace</b>: evidence tržeb je možná varianta pro fázi 3, až aplikací půjdou i platby zákazníků.
         Od 1. 1. 2027 ji proto zatím nepočítej. Cenu nikdo nestanovil.</li>
     </ul>
-    <p class="mala">Zdroj faktů: rozbor TBDB „EET 2.0 – co to znamená pro Kabinet“ z 26. 11. 2026 (zákon č. 180/2026 Sb., evidence od 1. 1. 2027,
+    <p class="mala">Zdroj faktů: rozbor „EET 2.0 – co to znamená pro Kabinet“ z 26. 11. 2026 (zákon č. 180/2026 Sb., evidence od 1. 1. 2027,
     pokuta za neodeslání až 500 000 Kč). Není to daňové poradenství – kdo eviduje a v jakém režimu je kdo zdaněný, ověřit u daňového poradce.</p>
 
     <div class="param" id="param"></div>
@@ -116,8 +116,8 @@ const nactiL=(k,d)=>{try{const v=localStorage.getItem('eet_'+k);return v==null?d
 const PAR_DEF={cena_p:500,cena_d:650,cena_n:500,off:1400,pok_kc:'',nase_kc:''};
 let PAR={...PAR_DEF};{const u=nactiL('par',{});Object.keys(PAR_DEF).forEach(k=>{if(k in u)PAR[k]=u[k]})}
 const POLE=[
-  {sk:'Ceny střihů (pro odhad tržby)',p:[['cena_p','Pánský Kč','Průměrná cena pánského střihu (Keksa 27. 11. 2026). Slouží jen k odhadu tržby kvůli limitu 1 mil. Kč u EET OFF.',''],
-    ['cena_d','Dámský Kč','Průměrná cena dámského střihu (Keksa 27. 11. 2026).',''],
+  {sk:'Ceny střihů (pro odhad tržby)',p:[['cena_p','Pánský Kč','Průměrná cena pánského střihu. Slouží jen k odhadu tržby kvůli limitu 1 mil. Kč u EET OFF.',''],
+    ['cena_d','Dámský Kč','Průměrná cena dámského střihu.',''],
     ['cena_n','Neurčený Kč','Většina rezervací v Reservantu je obecný „Střih – Kabinet holičů“ bez rozlišení. Výchozí je cena pánského střihu, uprav, pokud to tak není.','']]},
   {sk:'EET OFF',p:[['off','Příplatek k paušální dani Kč/měs','Podle rozboru 1 400 Kč měsíčně navíc místo evidence.','']]},
   {sk:'Pokladní aplikace',p:[['pok_kc','Cena Kč/měs','Měsíční poplatek služby. Neznámý – doplň cenu konkrétní nabídky.','']]},
