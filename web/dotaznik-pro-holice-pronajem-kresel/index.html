@@ -43,7 +43,7 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 .slot{width:100%;min-width:40px;height:32px;border:0;border-radius:5px;background:#eceff1;cursor:pointer;font:10.5px Verdana,sans-serif;color:#90a4ae}
 .slot.ne{background:#c62828;color:#fff}
 #nemuzu td.blok{font-weight:normal;font-size:11.5px;color:var(--se)}
-.denBtn{font:bold 12px Verdana,sans-serif;background:none;border:1px solid var(--li);border-radius:5px;padding:3px 0;width:100%;cursor:pointer;color:var(--b)}
+.denBtn{font:bold 12px Verdana,sans-serif;background:#dce8f4;border:1px solid #b7cde3;border-radius:5px;padding:3px 0;width:100%;cursor:pointer;color:var(--b)}
 .fce{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--li);border-radius:6px;padding:9px 10px;margin-bottom:6px;cursor:pointer}
 .fce input{margin-top:3px;flex:none;width:18px;height:18px}
 .hlava{max-width:640px;margin:0 auto;text-align:right}
@@ -51,9 +51,9 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 .uprimne{background:#e3edf6;border-left:4px solid var(--b);border-radius:4px;padding:8px 12px}
 .test{background:#fff3c4;border:1px solid #e0c96a;border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
 /* 3. pořadí bloků */
-.por{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:14px Verdana,sans-serif;background:#fff;border:1px solid var(--li);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:#1a1a1a}
+.por{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:14px Verdana,sans-serif;background:#eef4fa;border:1px solid #b7cde3;border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:#1a1a1a}
 .por .cis{flex:none;width:30px;height:30px;border-radius:50%;border:2px dashed var(--li);display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--se)}
-.por.on{border-color:var(--b);background:#eef4fa}.por.on .cis{border:0;background:var(--b);color:#fff}
+.por.on{border-color:var(--b);background:#d3e3f3}.por.on .cis{border:0;background:var(--b);color:#fff}
 /* 4. směny týdně, 7. délky – klikací políčka */
 .tl{width:100%;min-width:34px;height:40px;border:0;border-radius:6px;font:bold 11px Verdana,sans-serif;cursor:pointer;background:#eceff1;color:#546e7a;line-height:1.1}
 .tl small{font-weight:normal;font-size:9.5px}
@@ -69,9 +69,12 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 .pruh3{background:var(--b3)}.pruh4{background:var(--b4)}
 /* 8. tlačítka +/- */
 .krok{display:flex;gap:6px;align-items:center}
-.krok button{flex:none;min-width:48px;padding:0 4px;height:40px;font:bold 13px Verdana,sans-serif;background:#fff;border:1px solid var(--li);border-radius:6px;cursor:pointer;color:var(--b)}
+.krok button{flex:none;min-width:48px;padding:0 4px;height:40px;font:bold 13px Verdana,sans-serif;background:#dce8f4;border:1px solid #b7cde3;border-radius:6px;cursor:pointer;color:var(--b)}
 .krok input{text-align:center;font-weight:bold;min-width:0;flex:1}
 .krok.kc button{min-width:54px}
+.krok button:active,.denBtn:active{background:#bcd3ea}
+.mesic{margin-bottom:8px}.mesic span{display:block;font-size:13.5px;margin-bottom:3px}
+#kopirujNajem{margin-top:8px;font:bold 13px Verdana,sans-serif;background:#dce8f4;color:var(--b);border:1px solid #b7cde3;border-radius:6px;padding:8px 12px;cursor:pointer;width:100%}
 /* diktování */
 .dikt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;font-size:12.5px;color:var(--b)}
 .dikt button{flex:none;font:bold 12.5px Verdana,sans-serif;background:#e3edf6;color:var(--b);border:1px solid var(--b);border-radius:16px;padding:5px 12px;cursor:pointer}
@@ -196,7 +199,7 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 <p class="mala" data-en="For each day, click the <b>shortest</b> and then the <b>longest</b> number of hours – everything in between gets coloured. Click again to start over. Leave a day empty if you don't cut that day.">U každého dne klikni na <b>nejkratší</b> a pak na <b>nejdelší</b> počet hodin – co je mezi, se vybarví. Dalším kliknutím začneš znovu. Den, kdy nestříháš, nech prázdný.</p>
 <table id="delky"></table>
 <p class="mala" id="delkySouhrn" style="margin-top:6px"></p>
-<button type="button" id="stejne" class="mala" style="margin-top:4px;background:none;border:1px solid var(--li);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--b)" data-en="Use Monday for all days">Použít pondělí pro všechny dny</button>
+<button type="button" id="stejne" class="mala" style="margin-top:4px;background:#dce8f4;border:1px solid #b7cde3;border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--b);font-weight:bold" data-en="Use Monday for all days">Použít pondělí pro všechny dny</button>
 <div class="chyba" id="e4"></div>
 </div>
 
@@ -228,8 +231,9 @@ td.blok{text-align:left;font-weight:bold;font-size:12.5px;white-space:nowrap;pad
 <input type="number" id="najemPrumer" min="0" max="50000" step="100" inputmode="numeric" placeholder="Kč" data-en-ph="CZK">
 <button type="button" data-krok="100">+100</button><button type="button" data-krok="1000">+1000</button>
 </div>
+<button type="button" id="kopirujNajem"></button>
 <p style="font-weight:bold;font-size:13.5px;margin:12px 0 4px" data-en="And how much in the last three months? <span class='mala' style='font-weight:normal'>(CZK, optional)</span>">A kolik v posledních třech měsících? <span class="mala" style="font-weight:normal">(Kč, nepovinné)</span></p>
-<div id="najemMesice" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+<div id="najemMesice"></div>
 <div class="chyba" id="e5"></div>
 </div>
 
@@ -360,14 +364,18 @@ function kresliVolno(){
  const o=document.createElement('option');o.value='nevim';o.textContent=L('nevím','don\'t know');$('volno').appendChild(o);
 }
 // tlačítka ± u hodin (otázka 8) a u průměrného nájmu; cíl a maximum z data-cil / data-max na .krok, jinak hodiny do 300
-document.querySelectorAll('[data-krok]').forEach(b=>b.addEventListener('click',()=>{const k=b.closest('.krok'),i=$(k.dataset.cil||'hodin3'),max=+(k.dataset.max||300),v=parseInt(i.value,10);i.value=Math.max(0,Math.min(max,(isNaN(v)?0:v)+(+b.dataset.krok)))}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-krok]');if(!b)return;{const k=b.closest('.krok'),i=$(k.dataset.cil||'hodin3'),max=+(k.dataset.max||300),v=parseInt(i.value,10);i.value=Math.max(0,Math.min(max,(isNaN(v)?0:v)+(+b.dataset.krok)))}});
+$('kopirujNajem').addEventListener('click',()=>{const v=$('najemPrumer').value;if(v===''){$('najemPrumer').focus();return}NAJEM_MES.forEach(m=>$('najem'+m.klic).value=v)});
 const MESICE_NAZVY=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const NAJEM_MES=[3,2,1].map(k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return {klic:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),m:d.getMonth()}});
 document.querySelectorAll('input[name=vyhradni]').forEach(r=>r.addEventListener('change',()=>{const ano=r.checked&&r.value!=='ne';
  $('vyhrCastkaObal').style.display=ano?'block':'none';if(!ano)$('vyhrCastka').value=''}));
 function kresliNajem(){
- $('najemMesice').innerHTML=NAJEM_MES.map(m=>'<label style="flex:1 1 90px;font-size:13.5px">'+L(MESICE_NAZVY[m.m],MONTHS[m.m])+'<input type="number" id="najem'+m.klic+'" min="0" max="50000" step="100" inputmode="numeric" placeholder="'+L('Kč','CZK')+'"></label>').join('');
+ $('najemMesice').innerHTML=NAJEM_MES.map(m=>'<div class="mesic"><span>'+L(MESICE_NAZVY[m.m],MONTHS[m.m])+'</span><div class="krok kc" data-cil="najem'+m.klic+'" data-max="50000"><button type="button" data-krok="-1000">−1000</button><button type="button" data-krok="-100">−100</button><input type="number" id="najem'+m.klic+'" min="0" max="50000" step="100" inputmode="numeric" placeholder="'+L('Kč','CZK')+'" aria-label="'+L(MESICE_NAZVY[m.m],MONTHS[m.m])+'"><button type="button" data-krok="100">+100</button><button type="button" data-krok="1000">+1000</button></div></div>').join('');
+ const MES_2P=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+ const jm=NAJEM_MES.map(m=>L(MES_2P[m.m],MONTHS[m.m]));
+ $('kopirujNajem').textContent=L('↓ Zkopírovat průměr do ','↓ Copy the average to ')+jm.slice(0,-1).join(', ')+L(' a ',' and ')+jm[jm.length-1];
 }
 
 // 1. funkce v dalších fázích
