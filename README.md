@@ -7,7 +7,7 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
 
 | Co | Kde |
 |---|---|
-| Prototyp aplikace (zatím jen úvodní stránka) | `web/index.html` – kořen webu |
+| Klikací prototyp fáze 1 s vymyšlenými daty (holič a majitel, celý měsíční cyklus) | `web/index.html` – kořen webu |
 | Dotazník pro holiče (hodiny a směny, bloky 4 h a 3 h, délky, odhady, obsazené hodiny, další fáze) | `web/dotaznik-pro-holice-pronajem-kresel/index.html` – HTML + JS bez sestavování |
 | Databáze dotazníku | `supabase/migrations/20261123120000_dotaznik.sql` |
 | Přehledy pro Toma a TBDB (přihlášení e-mailem, data z `analytika`) | `web/prehledy/index.html`, funkce `public.prehled_*` v `supabase/migrations/20261127090000_analytika_prehledy.sql` |
@@ -357,3 +357,14 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
 - **Placení nájmu:** návrh záloha měsíc předem (např. 60 %), zbytek po vyúčtování měsíce – rozhodne Tom. Platba nesmí
   blokovat další rezervaci.
 - **50 Kč/h ze schůzky** byl jen hrubý odhad – nepoužívat, sazba vyjde z kalkulací v přehledech.
+
+## Klikací prototyp fáze 1 (30. 11. 2026)
+
+`web/index.html`, na žádost Keksy „navrhnout prototyp aplikace pro fázi 1“. Jen v prohlížeči, 13 vymyšlených holičů v Old Place, 6 křesel,
+leden 2027, 4hodinové bloky. Stav se drží v `localStorage` (`kh_proto1`), nic do databáze.
+- **Holič:** Můj měsíc (stav cyklu, směny, nájem, podíl před/po 14:00, zaškrtnutí „v Reservantu“), Přání (směny týdně, mřížka
+  4 stupně + „nemůžu“, kontrola 25 % ráno/odpoledne, poznámka), Volná křesla (žádost o volný blok nebo víkend a okrajové časy, uvolnění bloku).
+- **Majitel:** Rozpis (rozdělení – pevné bloky, pak kola podle úrovně přednosti, plnění, minulých horších bloků; ruční výměna
+  a přidání, upozornění na porušená pravidla, schválení a zveřejnění), Žádosti (schválení volné kapacity), Přednost (úroveň 1–3,
+  pevné bloky), Pravidla (sazba, křesla, uzávěrka, podíl, bloky denně), Přehled (obsazenost, nájem, plnění, zájem o bloky, CSV).
+- Zatím chybí: 3h bloky, hodiny „kdy nemůžu“, délky rezervací, angličtina, Zverimex, dražba (není rozhodnutá), přihlášení a databáze.
