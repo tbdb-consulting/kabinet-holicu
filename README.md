@@ -180,6 +180,10 @@ data a návrhy: `C:\Users\Dell\Můj disk\Claude AI\TBDB\Zákazníci\T26-09 Kabin
   parametry `p_email`, `p_telefon` funkce `odeslat_dotaznik`. Migrace `20261128100000_dotaznik_email_telefon.sql`, nasazená
   a ověřená (chybné odmítnuty, správné uloženy v transakci s rollbackem, starší volání bez kontaktu funguje).
   Kontakty jsou jen v databázi (RLS bez pravidel, z webu je nikdo nečte), do repozitáře ani na web nepatří.
+- **Výsledky dotazníku na webu (Keksa 30. 11. 2026):** stránka `web/prehledy/dotaznik/` (odkaz „Výsledky dotazníku →“ v přehledech),
+  jen admin (Keksa 30. 11. 2026; další role případně později). Čte funkci `prehled_dotaznik()` z migrace `20261130150000_prehled_dotaznik.sql` (poslední odpověď každého holiče
+  a počet odeslání). Ukazuje, kdo neodpověděl, pořadí délek bloků, směny, zájem o bloky 3h a 4h po dnech, kdy nemůžou, délky rezervací,
+  odhady a nájem, funkce, poznámky, detail holiče s kontaktem a export CSV. `?demo` ukáže vymyšlená data bez přihlášení.
 - **Úvod dotazníku – fáze 1 a 3 (Keksa 28. 11. 2026):** fáze 1 – schválené bloky si holiči zapíšou do Reservanta, počítá se
   i s volnou kapacitou navíc (kde a kdy, probrat s Tomem); fáze 3 – v ní chceme nahradit Reservanto. Procesní mapa fází 1–3
   (pracovní návrh): `Claude outputs±128_KABINET_procesni_mapa_faze_1-3.html` ve složce zakázky na Disku.
