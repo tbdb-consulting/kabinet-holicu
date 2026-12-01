@@ -55,6 +55,9 @@ tr.detail td{background:var(--bg);font-size:12.5px}
 .stara{background:#fff3c4;color:#5d4500;border-radius:4px;padding:0 5px;font-size:11px}
 .poz{border-left:3px solid var(--li);padding:2px 10px;margin:6px 0;white-space:pre-wrap}
 .poz b{color:var(--se);font-weight:normal;font-size:11.5px;display:block}
+.q3{background:#1f7a3a!important;color:#fff}.q2{background:#8cc79a!important;color:#1a1a1a}.q1{background:#f3d9a4!important;color:#1a1a1a}.q0{background:#e9ecef!important;color:#1a1a1a}
+span.q{display:inline-block;padding:0 6px;border-radius:3px;font-size:11px}.radek-m{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .q3{background:#3fa35c!important}:root:not([data-theme="light"]) .q2{background:#2f6b42!important;color:#f0efec}:root:not([data-theme="light"]) .q1{background:#6b5524!important;color:#f0efec}:root:not([data-theme="light"]) .q0{background:#2a323b!important;color:#f0efec}}
 tr.detail td.s3{background:var(--v3);color:#fff}tr.detail td.s2{background:var(--v2);color:#1b3a00}tr.detail td.s1{background:var(--v1);color:#5d3a00}tr.detail td.s0{background:var(--v0);color:var(--s0t)}
 .bar{display:inline-block;height:10px;background:var(--b);border-radius:3px;vertical-align:-1px;margin-right:6px}
 </style>
@@ -105,8 +108,10 @@ tr.detail td.s3{background:var(--v3);color:#fff}tr.detail td.s2{background:var(-
     <div class="pas" style="background:var(--b4);margin-top:12px">4hodinové bloky</div><div class="obal" id="mr4"></div>
   </div>
 
-  <div class="karta"><h2>Kdy určitě nemůžou (otázka 6)</h2>
-    <p class="mala">Kolik holičů v danou hodinu určitě nemůže.</p><div class="obal" id="nemuzu"></div></div>
+  <div class="karta"><h2>Kdy můžou (otázka 6 – „kdy určitě nemůžeš“)</h2>
+    <p class="mala">Číslo = kolik holičů hodinu <b>neoznačilo</b> jako „nemůžu“, tedy může. Barva podle podílu z holičů dané provozovny ve 4 stupních
+    jako v Nastavení aplikace: <span class="q q3">75 % a víc</span> <span class="q q2">50–74 %</span> <span class="q q1">25–49 %</span> <span class="q q0">pod 25 %</span>.
+    Po najetí myší jména těch, kdo nemůžou. „Obě provozovny“ se počítají do obou.</p><div class="obal" id="nemuzu"></div></div>
 
   <div class="karta"><h2>Nejkratší a nejdelší rezervace po dnech (otázka 7)</h2><div class="obal" id="delky"></div></div>
 
@@ -258,13 +263,15 @@ function kresli(){
   $('mr'+bl).innerHTML=kdo.length?t+'</table><p class="mala">Najetím myší na políčko uvidíte jména. Čísla pod pruhem: určitě · spíše · spíše ne · určitě ne.</p>':'<p class="mala">Tuto délku bloku zatím nikdo nechce.</p>'});
 
  // otázka 6 – nemůžu
- const sN=D.filter(o=>o.nemuzu);let mx=1;const cnt={};
- DNY.forEach(([d])=>HOD.forEach(x=>{const c=sN.filter(o=>(o.nemuzu[d]||[]).includes(x)).length;cnt[d+x]=c;mx=Math.max(mx,c)}));
- h='<table class="hm"><tr><th></th>'+DNY.map(d=>'<th class="c">'+d[1]+'</th>').join('')+'</tr>';
- HOD.forEach(x=>{h+='<tr><td class="blok">'+x+'–'+(x+1)+'</td>'+DNY.map(([d])=>{const c=cnt[d+x];
-  const j=sN.filter(o=>(o.nemuzu[d]||[]).includes(x)).map(o=>o.jmeno).join(', ');
-  return '<td title="'+esc(j)+'" style="background:'+(c?'rgba(229,57,53,'+(0.12+0.7*c/mx).toFixed(2)+')':'transparent')+'">'+(c||'')+'</td>'}).join('')+'</tr>'});
- $('nemuzu').innerHTML=sN.length?h+'</table>':'<p class="mala">Zatím žádná odpověď.</p>';
+ // Keksa 1. 12. 2026: kolik holičů může (neoznačili „nemůžu“), 4stupňová škála jako v Nastavení aplikace, zvlášť po provozovnách
+ const sN=D.filter(o=>o.nemuzu);
+ const mrizMuze=(nazev,kdo)=>{if(!kdo.length)return '';const n=kdo.length;
+  let t='<div><h3 style="margin:4px 0">'+nazev+' <span class="mala">('+n+' holičů)</span></h3><table class="hm"><tr><th></th>'+DNY.map(d=>'<th class="c">'+d[1]+'</th>').join('')+'</tr>';
+  HOD.forEach(x=>{t+='<tr><td class="blok">'+x+'–'+(x+1)+'</td>'+DNY.map(([d])=>{const ne=kdo.filter(o=>(o.nemuzu[d]||[]).includes(x)),m=n-ne.length,s=m/n;
+   const q=s>=.75?3:s>=.5?2:s>=.25?1:0;
+   return '<td class="c q'+q+'" title="'+esc(ne.length?'Nemůže: '+ne.map(o=>o.jmeno).join(', '):'Můžou všichni')+'">'+m+'</td>'}).join('')+'</tr>'});
+  return t+'</table></div>'};
+ $('nemuzu').innerHTML=sN.length?'<div class="radek-m">'+mrizMuze('Všichni',sN)+mrizMuze('Old Place',sN.filter(o=>o.provozovna==='OP'||o.provozovna==='OBE'))+mrizMuze('Zverimex',sN.filter(o=>o.provozovna==='ZV'||o.provozovna==='OBE'))+'</div>':'<p class="mala">Zatím žádná odpověď.</p>';
 
  // otázka 7 – délky rezervací
  h='<table><tr><th>Den</th><th class="r">stříhá holičů</th><th class="r">nejkratší (medián)</th><th class="r">nejdelší (medián)</th><th class="r">nejdelší vůbec</th></tr>';
