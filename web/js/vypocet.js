@@ -69,7 +69,7 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil){
   const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+fn(k),0)*TYD_MES;
   let x=+c.sazba,pozn='';
   if(c.cena==='pomer'&&!+c.nacil)return {fn:k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1),pozn,param:null};
-  if(+c.nacil&&cil>0&&hodinyProVyber.length){
+  if((+c.nacil||!(x>0))&&cil>0&&hodinyProVyber.length){   // prázdná sazba = dopočítat na cíl příjmu
     let a=0,b=c.cena==='pomer'?1000:1000;
     if(vyber(f(b))<cil)pozn='Cíl příjmu se v zadaném rozmezí nevybere ani při nejvyšší ceně – zvyš nejvyšší sazbu.';
     else if(vyber(f(0))>cil)pozn='I při nejnižší ceně by se vybralo víc než cíl – sniž nejnižší sazbu.';

@@ -43,7 +43,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   a Kabinet Naproti), fotky holičů z webu, jazyky podle zkratek u holičů na webu, platba hotově nebo QR Platbou s variabilním symbolem
   = číslo zákazníka (je-li v systému) a jménem zákazníka ve zprávě (další obsah zprávy doplní Keksa).
 - **Okrajové časy (Keksa 1. 12. 2026):** 7–8 v obou provozovnách a 20–22 v Old Place nebývají vytížené – evidovat je, ale nekalkulovat
-  s nimi do kapacity ani do pravidla ráno/odpoledne; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
+  s nimi do kapacity; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
+- **Parametry ze vstupního mailu neplatí (Keksa 1. 12. 2026):** sazba 50 Kč/h, uzávěrka přání 15., pravidlo aspoň 25 % hodin před
+  i po 14:00 a zveřejnění rozpisu kolem 20. – zapomenout a nikde nepoužívat. Pracuje se s tím, co se vymýšlí teď (Nastavení, Přednost).
 - **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
