@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Kabinet holičů – křesla</title>
 <style>
+tr.soucet td{border-top:2px solid var(--b);background:var(--tl)}
 :root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--text:#1a1a1a;--se:#5a6b7a;--li:#d5dfe8;--tl:#dce8f4;--tlb:#b7cde3;
  --s3:#1f7a3a;--s2:#8cc79a;--s1:#f3d9a4;--s0:#e9ecef;--sx:#c62828;--ok:#1a7f37;--warn:#b26a00;--chyba:#c62828;--zv:#fff6d6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161c;--karta:#1a222b;--text:#e6edf3;--se:#9fb0c0;--li:#2c3a48;
@@ -750,7 +751,11 @@ function vDopad(){
     <td class="r">${x.h.dnesDot==null?'[DOPLNIT]':c(x.h.dnesDot)}</td><td class="r">${c(x.h.dnesPas)}${x.h.dohoda?'*':''}</td><td class="r">${c(x.h.hod)}</td><td class="r">${c(x.dnesS)}</td>
     <td class="r"><b>${c(x.novN)}</b></td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
     <td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td></tr>`});
-  o+=`</table>`;
+  // součty (Keksa 1. 12. 2026: „pod částkami i součty“); Kč/h = vážený průměr, rozdíl jen u holičů s nájmem z dotazníku
+  const R=X.radky,S=f=>R.reduce((s,x)=>s+(+f(x)||0),0),sD=S(x=>x.h.dnesDot),sP=S(x=>x.h.dnesPas),sH=S(x=>x.h.hod),sN=S(x=>x.novN),
+    sND=S(x=>x.h.dnesDot==null?0:x.novN),sHN=S(x=>x.h.dnesDot==null||x.v?0:x.h.hod),sDN=S(x=>x.h.dnesDot==null||x.v?0:x.h.dnesDot),sNV=S(x=>x.v?0:x.novN),sHV=S(x=>x.v?0:x.h.hod);
+  o+=`<tr class="soucet"><td colspan="3"><b>${L('Celkem','Total')}</b> <span class="mala">(${R.length})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sP)}</b></td><td class="r"><b>${c(sH)}</b></td>
+    <td class="r">${sHN?c(sDN/sHN):'–'}</td><td class="r"><b>${c(sN)}</b></td><td class="r">${sHV?c(sNV/sHV):'–'}</td><td class="r">${roz(sND,sD)}</td><td></td></tr></table>`;
   return o+`<p class="mala">${L(`Nově = <b>stejné hodiny jako historicky</b> (odstříhané hodiny z Reservanta za ${REAL.obdobi}, po dnech a hodinách) × nová cena té hodiny podle ceníku – aby srovnání nezkreslilo, že by holiči stříhali jinak. Víkendové hodiny za nejnižší sazbu, holiči Zverimexu po 20 h za ceny Old Place. Podíl / základ ceníku se dopočítá na cíl příjmu ze stejných hodin. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Sloupec Splněno je z rozpisu podle přání.`,
   `New = <b>the same hours as historically</b> (hours cut per Reservanto, by day and hour) × the new price of that hour, so the comparison is not distorted by a different schedule. Weekend hours at the lowest rate. The share/base is solved to the income target on the same hours. Today (bands) = bands by hours cut, * = agreement. Granted column is from the wish-based schedule.`)}</p></div>`;
 }
@@ -923,6 +928,10 @@ function porovnaniAB(){
   XA.radky.forEach(a=>{const b=XB.radky.find(x=>x.h.j===a.h.j),cc=XC.radky.find(x=>x.h.j===a.h.j);
     o+=`<tr><td>${esc(a.h.j)}${a.v?` <span class="stitek pev">${a.v}</span>`:''}</td><td>${a.h.prov}</td><td class="r">${a.h.dnesDot==null?'[DOPLNIT]':c(a.h.dnesDot)}</td><td class="r"><b>${c(a.novN)}</b></td><td class="r"><b>${c(b.novN)}</b></td><td class="r"><b>${c(cc.novN)}</b></td>
       <td class="r">${roz(a.novN,a.h.dnesDot)}</td><td class="r">${roz(b.novN,a.h.dnesDot)}</td><td class="r">${roz(cc.novN,a.h.dnesDot)}</td></tr>`});
+  // součty; rozdíl proti dnešku jen za holiče, kteří nájem v dotazníku uvedli
+  const S=(Y,f)=>Y.radky.reduce((s,x)=>s+(+f(x)||0),0),sD=S(XA,x=>x.h.dnesDot),sum=Y=>S(Y,x=>x.novN),sumD=Y=>S(Y,x=>x.h.dnesDot==null?0:x.novN);
+  o+=`<tr class="soucet"><td colspan="2"><b>${L('Celkem','Total')}</b> <span class="mala">(${XA.radky.length})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sum(XA))}</b></td><td class="r"><b>${c(sum(XB))}</b></td><td class="r"><b>${c(sum(XC))}</b></td>
+    <td class="r">${roz(sumD(XA),sD)}</td><td class="r">${roz(sumD(XB),sD)}</td><td class="r">${roz(sumD(XC),sD)}</td></tr>`;
   return o+`</table><p class="mala">${L('Kč měsíčně podle rozpisu z přání (jeden typický týden × 4,33). Výhradní křeslo má v obou variantách stejnou pevnou částku.','CZK monthly by the wish-based schedule. The exclusive chair has the same fixed amount in both.')}</p></div>`;
 }
 function vPravidla(){
