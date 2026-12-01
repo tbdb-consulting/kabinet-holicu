@@ -118,7 +118,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   4 = nejnižší, 2 se dopočítá na cíl příjmu, 3 mezi 2 a nejnižší).
 - **Cena jako podíl z očekávané tržby (Keksa 1. 12. 2026, režim „trzba“ v Nastavení):** cena(den, hodina) = p × T × Z × P^β, oříznutá
   na nejnižší a nejvyšší sazbu. Z = vytíženost zákazníky (Reservanto), T = tržba za hodinu se zákazníkem (500 Kč), P = převis (poptávka holičů
-  z přání na sdílené křeslo), β = síla převisu (výchozí 0,5), p = stejný podíl pro všechny – dopočítá se na cíl příjmu. Pásma podle hodnoty Z × P^β.
+  z přání na sdílené křeslo), β = síla převisu (výchozí 0,5), p = stejný podíl pro všechny – dopočítá se na cíl příjmu. Pásma podle hodnoty Z × P^β. **Je to výchozí režim ceny** (Keksa 1. 12. 2026); v Nastavení je laické vysvětlení s příkladem.
 - **Práva – 4 úrovně (Keksa 1. 12. 2026):** admin (TBDB Consulting – Keksa, oba e-maily), majitel (Tom), odpovědný = pověřený provozní
   (Jakub Tajovský) a holič (ostatní; potvrzený účet z osobní stránky má roli holič automaticky). Přihlášení vždy e-mailem. Tabulku práv
   (`analytika.pravo`, `prehled_prava`) a seznam účtů vidí jen admin a majitel, účty mění jen admin (Přehledy → Uživatelé a práva).
