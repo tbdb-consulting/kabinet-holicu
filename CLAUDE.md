@@ -78,6 +78,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   Majitel má vybrat o 15 % víc než dnes. Výhradní křeslo zůstává (částka zatím 10 000 Kč, bude se řešit). Tom platí jako ostatní holiči.
   Přechod rozhodne Tom po prohlédnutí srovnání. Poměr pásem probrat později. Chybějící údaje počkají na dotazníky ostatních.
   Holiči svou stránku zatím nevidí, do budoucna každý jen svou.
+  **Nejnižší a nejvyšší Kč/h (Keksa 1. 12. 2026):** simulace mají dojít k nejnižší a nejvyšší sazbě nájmu za hodinu a ty pak slouží
+  jako jeden z klíčových výchozích údajů výpočtu (zadá se min a max, ostatní se dopočítá na cíl příjmu) – i v Nastavení aplikace.
+  **Výhradní křeslo (Keksa 1. 12. 2026):** sazba ve 2–3 časových pásmech, pásma odvodit z časů, kdy výhradní holiči chtějí / skutečně stříhají
+  (v podkladu: Po–Pá 9–15 / 15–19 / 8–9 a 19–20, cena = průměrná cena hodiny v těch časech × koeficient výhradnosti).
 - **Více firem od začátku (Keksa 26. 11. 2026):** franšízové provozovny rezervují přes Reservanto pod Tomovým účtem
   a mohou později přejít na aplikaci. Datový model: firma → provozovna → holič → zákazník, data firem oddělená
   (řádkové zabezpečení podle firmy), role za firmu, EET za každého holiče nebo firmu zvlášť. Přechod po jedné
