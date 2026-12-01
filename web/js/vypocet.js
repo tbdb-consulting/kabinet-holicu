@@ -51,18 +51,19 @@ function skore(hodnoty,poradi,zap){
   jm.forEach(j=>{let s=0;z.forEach(k=>s+=v[k]*(+hodnoty[j][k]||0)/mx[k]);r[j]=s/sum});
   return {skore:r,vahy:Object.fromEntries(z.map(k=>[k,v[k]/sum]))};
 }
-// pásmo hodiny podle popularity (vytíženosti) v provozovně: horní třetina Po–Pá 8–20 oblíbené (1), dolní neoblíbené (3); okrajové vždy 3
+// pásmo hodiny podle atraktivity v provozovně – 4 pásma (Keksa 1. 12. 2026): hodiny Po–Pá 8–20 seřazené podle atraktivity,
+// po čtvrtinách 1 nejoblíbenější, 2 oblíbené, 3 méně oblíbené, 4 neoblíbené; okrajové časy 7–8 a 20–22 vždy 4
 function pasma(pop){
   const P={};['OP','ZV'].forEach(pr=>{const sl=[];for(let d=0;d<5;d++)for(let h=8;h<20;h++)sl.push([d,h,pop[pr+'-'+d+'-'+h]||0]);
-    sl.sort((a,b)=>a[2]-b[2]);sl.forEach(([d,h],i)=>P[pr+'-'+d+'-'+h]=i<sl.length/3?3:i<2*sl.length/3?2:1);
-    for(let d=0;d<5;d++)OKRAJ.forEach(h=>P[pr+'-'+d+'-'+h]=3)});
+    sl.sort((a,b)=>a[2]-b[2]);const n=sl.length;sl.forEach(([d,h],i)=>P[pr+'-'+d+'-'+h]=i<n/4?4:i<n/2?3:i<3*n/4?2:1);
+    for(let d=0;d<5;d++)OKRAJ.forEach(h=>P[pr+'-'+d+'-'+h]=4)});
   return P;
 }
 // ceník: režim jednotna / pasma / pasmamm / pomer; s cílem příjmu (nacil) se volný parametr dopočítá bisekcí
 function cenik(c,pop,pasmo,hodinyProVyber,cil){
-  const mn=+c.cMin,mx=Math.max(+c.cMin,+c.cMax),r={1:+c.r1,2:+c.r2,3:+c.r3},V=k=>pop[k]||0;
+  const mn=+c.cMin,mx=Math.max(+c.cMin,+c.cMax),r={1:+c.r1,2:+c.r2,3:+c.r3,4:+c.r4},V=k=>pop[k]||0;
   const vs=Object.keys(pasmo).map(V),vmin=Math.min(...vs),vmax=Math.max(...vs)||1;
-  const f={jednotna:x=>k=>x,pasma:x=>k=>x*r[pasmo[k]],pasmamm:x=>k=>({1:mx,2:Math.min(mx,Math.max(mn,x)),3:mn})[pasmo[k]],
+  const f={jednotna:x=>k=>x,pasma:x=>k=>x*r[pasmo[k]],pasmamm:x=>k=>{const y=Math.min(mx,Math.max(mn,x));return ({1:mx,2:y,3:(y+mn)/2,4:mn})[pasmo[k]]},   // 1 = nejvyšší, 4 = nejnižší, 2 volné, 3 mezi 2 a nejnižší
            pomer:x=>k=>Math.min(mx,Math.max(mn,x*V(k)))}[c.cena]||(x=>k=>x);
   const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+fn(k),0)*TYD_MES;
   let x=+c.sazba,pozn='';
