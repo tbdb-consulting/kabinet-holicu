@@ -75,5 +75,20 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil){
   }
   return {fn:f(x),pozn,param:x};
 }
-g.KV={DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik};
+// poptávka z přání: každý holič rozloží své hodiny týdně do časů, které chce (stupeň 3 plnou váhou, 2 váhou 0,6);
+// součet za hodinu / počet sdílených křesel = kolik křesel by v tu hodinu přání obsadila (stejně jako rozbor dotazníku B1)
+function poptavka(U,kresel){
+  const P={};U.forEach(x=>{const w=[];for(let d=0;d<5;d++)for(let h=8;h<20;h++){const v=x.L[d][h-7];if(v>=2)w.push([d,h,v===3?1:.6])}
+    const sw=w.reduce((s,a)=>s+a[2],0);if(!sw||!x.cil)return;
+    w.forEach(([d,h,v])=>{const k=x.prov+'-'+d+'-'+h;P[k]=(P[k]||0)+Math.min(1,x.cil*v/sw)})});
+  Object.keys(P).forEach(k=>P[k]/=Math.max(1,kresel[k.split('-')[0]]||1));
+  return P;
+}
+// atraktivita hodiny = váha × vytíženost (Reservanto) + (1 − váha) × poptávka z přání; obě jako podíl křesel (0–1+)
+function atraktivita(vyt,popt,vaha){
+  const A={},k=new Set([...Object.keys(vyt),...Object.keys(popt)]);
+  k.forEach(x=>A[x]=vaha*(vyt[x]||0)+(1-vaha)*(popt[x]||0));
+  return A;
+}
+g.KV={DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik,poptavka,atraktivita};
 })(window);

@@ -97,6 +97,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   z dotazníku i s dnešními pásmy a dohodami (Přehledy). Simulace leden 2027 a Simulace nájmu po převodu zrušit a odkazy přesměrovat
   do aplikace; lokální stránky se skutečnými daty přesunout do `Archiv`. Začíná se společným jádrem `web/js/vypocet.js` a Nastavením
   a Předností s panelem Dopad.
+- **Atraktivita hodin pro ceník (Keksa 1. 12. 2026):** atraktivita hodiny = váha × vytíženost křesel z Reservanta (poslední 3 měsíce)
+  + (1 − váha) × poptávka z přání holičů (hodiny týdně rozložené do časů „určitě“ a „spíše chci“, na sdílené křeslo). Váha v Nastavení
+  (výchozí 50 %), podle atraktivity se určují pásma i cena hodiny; mapa v panelu Dopad. Výpočet v `web/js/vypocet.js`.
 - **Práva – 4 úrovně (Keksa 1. 12. 2026):** admin (TBDB Consulting – Keksa, oba e-maily), majitel (Tom), odpovědný = pověřený provozní
   (Jakub Tajovský) a holič (ostatní; potvrzený účet z osobní stránky má roli holič automaticky). Přihlášení vždy e-mailem. Tabulku práv
   (`analytika.pravo`, `prehled_prava`) a seznam účtů vidí jen admin a majitel, účty mění jen admin (Přehledy → Uživatelé a práva).
