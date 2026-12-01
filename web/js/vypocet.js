@@ -1,0 +1,79 @@
+/* Společné jádro výpočtu (Keksa 1. 12. 2026, sjednocení kalkulačních stránek):
+   rozdělení bloků podle přání a priority, ceník hodiny křesla a nájem holiče.
+   Bez dat a bez vykreslování – stránky mu předají data (z databáze) a nastavení. Hodiny 7–21 (index h-7), dny 0–4 = Po–Pá. */
+(function(g){
+'use strict';
+const DK=['Po','Ut','St','Ct','Pa'], HODINY=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21], OKRAJ=[7,20,21], TYD_MES=4.33;
+const KONEC={OP:22,ZV:20};
+// hranice bloků křesla podle režimu (okrajová 7–8 vždy, 20–22 jen Old Place)
+function hranice(rezim,prov){
+  const zaklad={'4h':[8,12,16,20],'3h':[8,11,14,17,20],'8–15 + 15–20':[8,15,20],'9–15 + 15–20':[8,9,15,20],'8–13 + 13–20':[8,13,20]}[rezim];
+  if(!zaklad)return null;
+  return [7,...zaklad,...(KONEC[prov]===22?[22]:[])];
+}
+// účastník rozdělování z odpovědi dotazníku: cíl hodin (varianta podle preferované délky), délka směny, úroveň přání po hodinách
+function ucastnik(o,prov){
+  const b=o.bloky||{},s=b.smeny_tyden||{},pref=(b.poradi||[]).find(x=>x===3||x===4)||4,n=+s[pref]||0;
+  const del=Object.values(o.delka||{});
+  const den=del.length?[Math.min(...del.map(x=>+x.min)),Math.max(...del.map(x=>+x.max))]:[pref,pref];
+  const delky=[3,4].filter(x=>(+s[x]||0)>0),pouzit=delky.length?delky:[3,4];
+  const L=DK.map(d=>HODINY.map(h=>{
+    if(h>=KONEC[prov])return -1;
+    if((o.nemuzu?.[d]||[]).map(Number).includes(h))return -1;
+    if(OKRAJ.includes(h))return 1;                       // okrajové časy jen pro toho, kdo je chce (zatím z dotazníku nejde poznat)
+    let m=0;pouzit.forEach(bl=>Object.entries(b.prani?.[bl]?.[d]||{}).forEach(([z,v])=>{if(v!=null&&+z<=h&&h<+z+bl)m=Math.max(m,+v)}));
+    return m}));
+  return {j:o.jmeno,prov,cil:n*pref,den,L};
+}
+// rozdělení: v každém kole jde první ten, kdo má nejmenší splnění minus síla přednosti × skóre; blok = souvislý úsek mezi hranicemi křesla
+function rozdel(U,kresla,sk,sila){
+  U=U.map(x=>Object.assign({},x,{dost:0,dny:new Set(),smeny:[]}));
+  const K=kresla.map(h=>({h,obs:[{},{},{},{},{}]}));
+  for(let kolo=0;kolo<30;kolo++){let nekdo=false;
+    const por=U.filter(x=>x.cil>0).sort((a,b)=>(a.dost/a.cil-sila*(sk[a.j]||0))-(b.dost/b.cil-sila*(sk[b.j]||0))||a.j.localeCompare(b.j,'cs'));
+    for(const x of por){const zb=x.cil-x.dost;if(zb<=0)continue;const [dmin,dmax]=x.den,tgt=Math.max(dmin,Math.min(dmax,zb));let best=null;
+      K.forEach((k,ci)=>{const H=k.h;for(let d=0;d<5;d++){if(x.dny.has(d))continue;
+        for(let i=0;i<H.length-1;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j],L=b-a;
+          if(L>dmax+1||L>zb+1)break;let obs=false;for(let q=i;q<j;q++)if(k.obs[d][q])obs=true;if(obs)break;
+          const lv=[];for(let h=a;h<b;h++)lv.push(x.L[d][h-7]??-1);if(Math.min(...lv)<2)break;
+          const s=lv.reduce((p,c)=>p+c,0)/lv.length*10-Math.abs(L-tgt)*2-(L<dmin?15:0);
+          if(!best||s>best.s)best={s,ci,d,i,j}}}});
+      if(best){const k=K[best.ci];for(let q=best.i;q<best.j;q++)k.obs[best.d][q]=x.j;const a=k.h[best.i],b=k.h[best.j];
+        x.dost+=b-a;x.dny.add(best.d);x.smeny.push([best.d,a,b]);nekdo=true}}
+    if(!nekdo)break}
+  return U;
+}
+// skóre priority: kritéria v pořadí, každé váží dvakrát víc než následující, hodnoty normované na 0–1
+function skore(hodnoty,poradi,zap){
+  const z=poradi.filter(k=>zap[k]),n=z.length,v={};z.forEach((k,i)=>v[k]=Math.pow(2,n-1-i));
+  const sum=Object.values(v).reduce((a,b)=>a+b,0)||1,mx={},r={},jm=Object.keys(hodnoty);
+  z.forEach(k=>{mx[k]=Math.max(1e-9,...jm.map(j=>+hodnoty[j][k]||0))});
+  jm.forEach(j=>{let s=0;z.forEach(k=>s+=v[k]*(+hodnoty[j][k]||0)/mx[k]);r[j]=s/sum});
+  return {skore:r,vahy:Object.fromEntries(z.map(k=>[k,v[k]/sum]))};
+}
+// pásmo hodiny podle popularity (vytíženosti) v provozovně: horní třetina Po–Pá 8–20 oblíbené (1), dolní neoblíbené (3); okrajové vždy 3
+function pasma(pop){
+  const P={};['OP','ZV'].forEach(pr=>{const sl=[];for(let d=0;d<5;d++)for(let h=8;h<20;h++)sl.push([d,h,pop[pr+'-'+d+'-'+h]||0]);
+    sl.sort((a,b)=>a[2]-b[2]);sl.forEach(([d,h],i)=>P[pr+'-'+d+'-'+h]=i<sl.length/3?3:i<2*sl.length/3?2:1);
+    for(let d=0;d<5;d++)OKRAJ.forEach(h=>P[pr+'-'+d+'-'+h]=3)});
+  return P;
+}
+// ceník: režim jednotna / pasma / pasmamm / pomer; s cílem příjmu (nacil) se volný parametr dopočítá bisekcí
+function cenik(c,pop,pasmo,hodinyProVyber,cil){
+  const mn=+c.cMin,mx=Math.max(+c.cMin,+c.cMax),r={1:+c.r1,2:+c.r2,3:+c.r3},V=k=>pop[k]||0;
+  const vs=Object.keys(pasmo).map(V),vmin=Math.min(...vs),vmax=Math.max(...vs)||1;
+  const f={jednotna:x=>k=>x,pasma:x=>k=>x*r[pasmo[k]],pasmamm:x=>k=>({1:mx,2:Math.min(mx,Math.max(mn,x)),3:mn})[pasmo[k]],
+           pomer:x=>k=>Math.min(mx,Math.max(mn,x*V(k)))}[c.cena]||(x=>k=>x);
+  const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+fn(k),0)*TYD_MES;
+  let x=+c.sazba,pozn='';
+  if(c.cena==='pomer'&&!+c.nacil)return {fn:k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1),pozn,param:null};
+  if(+c.nacil&&cil>0&&hodinyProVyber.length){
+    let a=0,b=c.cena==='pomer'?1000:1000;
+    if(vyber(f(b))<cil)pozn='Cíl příjmu se v zadaném rozmezí nevybere ani při nejvyšší ceně – zvyš nejvyšší sazbu.';
+    else if(vyber(f(0))>cil)pozn='I při nejnižší ceně by se vybralo víc než cíl – sniž nejnižší sazbu.';
+    for(let i=0;i<60;i++){const m=(a+b)/2;if(vyber(f(m))<cil)a=m;else b=m}x=b;
+  }
+  return {fn:f(x),pozn,param:x};
+}
+g.KV={DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik};
+})(window);
