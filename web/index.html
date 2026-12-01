@@ -159,13 +159,29 @@ function vychoziData(){
   holici[6].deti={od:'2026-09-01',do:'',pozn:'střídavá péče'};                 // Gábi
   holici[9].rucne=3;                                                             // Jana: ručně úroveň 3
 
-  return {stav:'prani',kresel:6,kresel3:2,sazba:50,uzaverka:15,maxDen:1,podil:25,
+  return {stav:'prani',kresel:6,kresel3:2,sazba:50,uzaverka:15,maxDen:1,podil:25,...CENA_VYCH,
     zv:{deti:2,hod:1,u3:2.5,u2:1,strop:60},vyhradni:[{h:10,pasma:[0,1],od:'2027-01-01',do:'',pozn:'křeslo u okna'}],
     holici,rozpis:null,volneZadosti:[],uvolneno:[],extra:[
       {id:'x1',cs:'Sobota 9–13',en:'Saturday 9–13',vol:2},{id:'x2',cs:'Sobota 13–17',en:'Saturday 13–17',vol:3},
       {id:'x3',cs:'Út a čt 20–22',en:'Tue and Thu 20–22',vol:1},{id:'x4',cs:'St 7–8',en:'Wed 7–8',vol:2}]};
 }
 const extraText=x=>L(x.cs,x.en);
+/* ===== Cena hodiny křesla (Keksa 1. 12. 2026) =====
+   jednotná sazba / 3 pásma podle zájmu (poměr cen, nebo nejnižší a nejvyšší sazba) / poměrově podle popularity bloku do rozmezí.
+   Popularita bloku = kolik holičů ho chce („určitě“ nebo „spíše“) na jedno křeslo daného typu. */
+const CENA_VYCH={cena:'jednotna',cMin:30,cMax:70,r1:1.2,r2:1,r3:0.55};
+function popularita(d,b){return D.holici.filter(h=>h.prani[d][b]>=2&&!h.nemuzu[d][b]).length/Math.max(1,kreselTyp(BL[b].t))}
+function pasmoBloku(d,b){const v=[];for(let x=0;x<5;x++)for(let y=0;y<BL.length;y++)v.push(popularita(x,y));v.sort((a,c)=>a-c);
+  const p=popularita(d,b),i=v.indexOf(p)/v.length,j=(v.lastIndexOf(p)+1)/v.length,st=(i+j)/2;return st>=2/3?1:st>=1/3?2:3}
+function cenaHod(d,b){
+  const mn=+D.cMin,mx=Math.max(+D.cMin,+D.cMax);
+  if(D.cena==='pasma')return D.sazba*({1:+D.r1,2:+D.r2,3:+D.r3})[pasmoBloku(d,b)];
+  if(D.cena==='pasmamm')return ({1:mx,2:Math.min(mx,Math.max(mn,D.sazba)),3:mn})[pasmoBloku(d,b)];
+  if(D.cena==='pomer'){const v=[];for(let x=0;x<5;x++)for(let y=0;y<BL.length;y++)v.push(popularita(x,y));
+    const a=Math.min(...v),c=Math.max(...v);return Math.round(mn+(mx-mn)*(c>a?(popularita(d,b)-a)/(c-a):.5))}
+  return +D.sazba;
+}
+function najem(id){return Math.round(smenyHolice(id).reduce((s,[d,b])=>s+delka(b)*VYS[d]*cenaHod(d,b),0))}
 
 /* ===== Načtení skutečných dat z databáze (Keksa 1. 12. 2026) =====
    Odpovědi z dotazníku (prehled_dotaznik, jen admin) a hodiny z Reservanta za poslední 3 celé měsíce (prehled_holici_mesic).
@@ -207,6 +223,7 @@ async function nactiZDatabaze(){
 
 let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
 if(!D||!D.holici)D=vychoziData();
+for(const [k,v] of Object.entries(CENA_VYCH))if(D[k]===undefined)D[k]=v;
 const uloz=()=>{try{localStorage.setItem(KLIC,JSON.stringify(D))}catch(e){}};
 /* ===== Zvýhodnění (Keksa 1. 12. 2026): výhradní křeslo › děti › víc hodin, body → úroveň 1–3, strop na oblíbené bloky ===== */
 const MES_OD=MESIC.rok+'-'+String(MESIC.m+1).padStart(2,'0')+'-01', MES_DO=MESIC.rok+'-'+String(MESIC.m+1).padStart(2,'0')+'-31';
@@ -368,7 +385,7 @@ function vMesic(){
   o+=`</div><div class="dlazdice">
    <div><b>${p.d4} + ${p.d3}</b><span>${L('směn týdně: 4h + 3h','shifts a week: 4h + 3h')}</span></div>
    <div><b>${hod} h</b><span>${L('za','in')} ${MES()}</span></div>
-   <div><b>${kc(hod*D.sazba)}</b><span>${L('nájem','rent')} (${D.sazba} ${L('Kč/h','CZK/h')})</span></div>
+   <div><b>${kc(najem(ja))}</b><span>${L('nájem','rent')} (${hod?Math.round(najem(ja)/hod):D.sazba} ${L('Kč/h','CZK/h')}${D.cena==='jednotna'?'':L(' v průměru',' on average')})</span></div>
    <div><b>${pr.pred} / ${pr.po} %</b><span>${L('hodin před / po 14:00','hours before / after 14:00')}</span></div></div>
    <div class="karta"><h2>${L('Moje směny','My shifts')}</h2>
    <p class="mala">${L('Každou směnu si zapiš do Reservanta jako dosud a zaškrtni, že je zapsaná.','Enter each shift in Reservanto as usual and tick it off once it’s there.')}</p>`;
@@ -549,7 +566,18 @@ function vPrednost(){
 function vPravidla(){
   const p=(k,t,pod,min,max)=>`<div class="par"><div>${t}<div class="mala">${pod}</div></div><input type="number" data-par="${k}" value="${D[k]}" min="${min}" max="${max}"></div>`;
   return `<div class="karta"><h2>${L('Pravidla Old Place','Old Place rules')}</h2><p class="mala">${L('Platí od zvoleného měsíce, staré měsíce zůstanou spočítané podle starých pravidel.','Valid from the chosen month; past months stay calculated by the old rules.')}</p>
-  ${p('sazba',L('Sazba za hodinu křesla (Kč)','Chair rate per hour (CZK)'),L('podle mailu 50 Kč','50 CZK per the e-mail'),0,500)}
+  <div class="par"><div>${L('Cena hodiny křesla','Price of a chair hour')}<div class="mala">${L('jak se počítá nájem za blok','how the rent for a block is calculated')}</div></div>
+   <select data-parc="cena">${[['jednotna',L('jedna sazba pro všechny bloky','one rate for all blocks')],['pasma',L('3 pásma podle zájmu – poměr cen','3 bands by demand – price ratio')],
+     ['pasmamm',L('3 pásma – nejnižší a nejvyšší sazba','3 bands – lowest and highest rate')],['pomer',L('poměrově podle popularity bloku','proportional to block popularity')]]
+     .map(([k,x])=>`<option value="${k}"${D.cena===k?' selected':''}>${x}</option>`).join('')}</select></div>
+  ${D.cena==='pomer'?'':p('sazba',D.cena==='jednotna'?L('Sazba za hodinu křesla (Kč)','Chair rate per hour (CZK)'):L('Sazba běžných bloků (Kč/h)','Rate for normal blocks (CZK/h)'),L('podle mailu 50 Kč','50 CZK per the e-mail'),0,500)}
+  ${D.cena==='pasmamm'||D.cena==='pomer'?p('cMin',L('Nejnižší sazba (Kč/h)','Lowest rate (CZK/h)'),D.cena==='pomer'?L('nejméně žádaný blok','least wanted block'):L('neoblíbené bloky','unpopular blocks'),0,500)
+    +p('cMax',L('Nejvyšší sazba (Kč/h)','Highest rate (CZK/h)'),D.cena==='pomer'?L('nejžádanější blok, ostatní poměrně mezi','most wanted block, others proportionally in between'):L('oblíbené bloky','popular blocks'),0,500):''}
+  ${D.cena==='pasma'?`<div class="par"><div>${L('Poměr ceny oblíbené / běžné / neoblíbené','Price ratio popular / normal / unpopular')}<div class="mala">${L('násobek sazby běžných bloků','multiple of the normal rate')}</div></div>
+    <span>${['r1','r2','r3'].map(k=>`<input type="number" step="0.05" min="0" data-par="${k}" value="${D[k]}" style="width:62px">`).join(' ')}</span></div>`:''}
+  ${D.cena==='jednotna'?'':`<div style="overflow-x:auto"><table class="mriz-k"><tr><th></th>${BL.map((B,b)=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>${DNY().map((dn,d)=>`<tr><td>${dn}</td>${BL.map((B,b)=>{const pb=pasmoBloku(d,b);
+    return `<td class="c st${pb===1?3:pb===2?2:1}" title="${L('zájem','demand')} ${popularita(d,b).toFixed(1)} ${L('na křeslo','per chair')}">${Math.round(cenaHod(d,b))}</td>`}).join('')}</tr>`).join('')}</table>
+    <p class="mala">${L('Kč za hodinu v každém bloku; barva = oblíbené / běžné / neoblíbené podle zájmu holičů na křeslo (po najetí myší).','CZK per hour in each block; colour = popular / normal / unpopular by barbers’ demand per chair (hover).')}</p></div>`}
   ${p('kresel',L('Křesel v provozovně','Chairs in the shop'),L('Po–Pá 8–20','Mon–Fri 8–20'),1,12)}
   ${p('kresel3',L('Z toho křesel pro 3h bloky','Of these, chairs for 3h blocks'),L('ostatní křesla mají 4h bloky; 0 = jen 4h','the other chairs have 4h blocks; 0 = 4h only'),0,12)}
   ${p('uzaverka',L('Uzávěrka přání (den v předchozím měsíci)','Wish deadline (day of the previous month)'),L('podle mailu 15.','the 15th per the e-mail'),1,28)}
@@ -571,12 +599,12 @@ function vPrehled(){
   const cap=D.kresel*HOD.length*5, hod=D.holici.reduce((s,h)=>s+hodinyMesic(h.id),0);
   const pl=D.holici.map(h=>plneni(h.id)), plB=pl.filter(p=>!p.vyhr), plS=Math.round(plB.reduce((s,p)=>s+(p.chtel?Math.min(p.dostal,p.chtel)/p.chtel:1),0)/Math.max(1,plB.length)*100);
   let o=`<div class="dlazdice"><div><b>${Math.round(obsH/cap*100)} %</b><span>${L('obsazenost křesel Po–Pá 8–20 (hodiny)','chair occupancy Mon–Fri 8–20 (hours)')}</span></div>
-  <div><b>${kc(hod*D.sazba)}</b><span>${L('nájem za','rent for')} ${MES()}</span></div>
+  <div><b>${kc(D.holici.reduce((s,h)=>s+najem(h.id),0))}</b><span>${L('nájem za','rent for')} ${MES()}</span></div>
   <div><b>${plS} %</b><span>${L('chtěných směn se splnilo','of wanted shifts granted')}</span></div><div><b>${cap-obsH} h</b><span>${L('volných hodin křesel týdně','free chair hours a week')}</span></div></div>
   <div class="karta" style="overflow-x:auto"><h2>${L('Holiči','Barbers')}</h2><table><tr><th>${L('Holič','Barber')}</th><th class="r">4h</th><th class="r">3h</th><th class="r">${L('Hodin','Hours')}</th><th class="r">${L('Nájem','Rent')}</th><th>${L('Ráno / odpol.','Morning / aft.')}</th><th>${L('Splněno','Granted')}</th></tr>`;
   D.holici.forEach((h,i)=>{const p=pl[i],r=podilRano(h.id),pc=p.chtel?Math.round(Math.min(p.dostal,p.chtel)/p.chtel*100):100;
     o+=`<tr><td>${esc(h.jmeno)}${vyhrH(h.id)?` <span class="stitek pev">${L('výhr.','excl.')}</span>`:ef(h)>1?` <span class="stitek">p${ef(h)}</span>`:''}</td><td class="r">${p.vyhr?p.d4:p.d4+'/'+h.smen4}</td><td class="r">${p.vyhr?p.d3:p.d3+'/'+h.smen3}</td><td class="r">${hodinyMesic(h.id)}</td>
-    <td class="r">${(hodinyMesic(h.id)*D.sazba).toLocaleString(L('cs','en'))}</td><td class="${porusuje(h.id).length?'warn':''}">${r.pred} / ${r.po} %</td>
+    <td class="r">${najem(h.id).toLocaleString(L('cs','en'))}</td><td class="${porusuje(h.id).length?'warn':''}">${r.pred} / ${r.po} %</td>
     <td>${p.vyhr?`<span class="mala">${L('výhradní křeslo','exclusive chair')}</span>`:`<div class="bar" title="${pc} %"><i style="width:${pc}%"></i></div>`}</td></tr>`});
   o+=`</table><p><button type="button" class="tl" data-akce="csv">${L('Stáhnout tabulku (CSV)','Download table (CSV)')}</button></p></div>
   <div class="karta" style="overflow-x:auto"><h2>${L('Zájem o bloky','Demand for blocks')}</h2><p class="mala">${L('Kolik holičů chce blok („určitě“ nebo „spíše“) proti počtu křesel pro daný typ bloku. Oranžově bloky, o které je víc zájemců než křesel.',
@@ -676,7 +704,7 @@ document.addEventListener('click',e=>{
   if(a==='csv'){
     const r=[L(['Holič','4h bloků','4h chtěl','3h bloků','3h chtěl','Hodin','Nájem Kč','Před 14 %','Po 14 %'],
                ['Barber','4h blocks','4h wanted','3h blocks','3h wanted','Hours','Rent CZK','Before 14 %','After 14 %'])].concat(D.holici.map(h=>{const p=plneni(h.id),x=podilRano(h.id);
-      return [h.jmeno,p.d4,h.smen4,p.d3,h.smen3,hodinyMesic(h.id),hodinyMesic(h.id)*D.sazba,x.pred,x.po]}));
+      return [h.jmeno,p.d4,h.smen4,p.d3,h.smen3,hodinyMesic(h.id),najem(h.id),x.pred,x.po]}));
     const u=URL.createObjectURL(new Blob(['﻿'+r.map(x=>x.join(';')).join('\n')],{type:'text/csv'}));
     const l=document.createElement('a');l.href=u;l.download=L('najem_leden_2027_ukazka.csv','rent_january_2027_demo.csv');l.click();return}
 });
@@ -687,7 +715,8 @@ document.addEventListener('change',e=>{
   if(t.dataset.uroven){D.holici[+t.dataset.uroven].rucne=t.value===''?null:+t.value;uloz();return vykresli()}
   if(t.dataset.zv){const v=+t.value;if(!isNaN(v)){D.zv[t.dataset.zv]=v;uloz();return vykresli()}}
   if(t.dataset.hod3){D.holici[+t.dataset.hod3].hod3=+t.value||0;uloz();return vykresli()}
-  if(t.dataset.par){const v=+t.value;if(!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz()}}
+  if(t.dataset.parc){D[t.dataset.parc]=t.value;uloz();return vykresli()}
+  if(t.dataset.par){const v=+t.value;if(!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz();if(['sazba','cMin','cMax','r1','r2','r3'].includes(t.dataset.par))vykresli()}}
 });
 vykresli();
 </script>
