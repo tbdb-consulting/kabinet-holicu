@@ -49,6 +49,8 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
+- **Odešlí a vyřazení holiči ve vytíženosti (Keksa 1. 12. 2026):** Vera, Pavel, Jan, Sára, Elvin v aplikaci nejsou (nemají dotazník),
+  ale jejich historické rezervace z Reservanta **zůstávají ve vytíženosti křesel** (atraktivita hodin) – je to skutečná poptávka zákazníků.
 - **Holiči – upřesnění od Jakuba (hlasovky 1. 12. 2026, `Přepisy\261201_Jakub_hlasovky_opraveny.md`):** párování dotazník ↔ Reservanto sedí
   u všech. Vera a Edita jsou dvě osoby (Vera už nestříhá – neaktivní). Sebastian ≠ Báďa, stříhá jen o víkendech a zákazníky rezervuje e-mailem
   mimo Reservanto – počítat s ním (dotazník mu přepošle Jakub). Jack stříhá v Old Place (přesunul se z Masny). Sába = Saba, Old Place, občas.
