@@ -236,6 +236,7 @@ async function nactiZDatabaze(ticho){
       rpc('prehled_holic_hodiny',{p_od:iso(od),p_do:iso(doo)}).catch(()=>[])]);
     // realita po dnech a hodinách: % dní, kdy měl holič v té hodině rezervaci (Po–Ne × 7–21)
     const pocDne=[0,0,0,0,0,0,0];for(let d=new Date(od);d<=doo;d.setDate(d.getDate()+1))pocDne[(d.getDay()+6)%7]++;
+    const slot={};hh.forEach(x=>{const k=normJ(x.holic),m=slot[k]||(slot[k]={});(x.hodiny||[]).forEach(([den,hod,hodin])=>{m[den+'-'+hod]=(m[den+'-'+hod]||0)+(+hodin)})});
     const realita={};hh.forEach(x=>{const k=normJ(x.holic),m=realita[k]||(realita[k]=[...Array(7)].map(()=>Array(15).fill(0)));
       (x.hodiny||[]).forEach(([den,hod,hodin])=>{if(hod>=7&&hod<22)m[den-1][hod-7]+=+hodin})});
     Object.values(realita).forEach(m=>m.forEach((r,d)=>r.forEach((v,i)=>r[i]=pocDne[d]?Math.round(100*v/pocDne[d]):0)));
@@ -256,10 +257,10 @@ async function nactiZDatabaze(ticho){
       const dnesDot=mv.length?mv.reduce((a,b)=>a+b,0)/mv.length:(o.najem?.prumer??null);
       const nem=['Po','Ut','St','Ct','Pa'].reduce((s,d)=>s+(o.nemuzu?.[d]||[]).filter(h=>+h>=8&&+h<20).length,0);
       const h3=(hod[k]||0)/nM;
-      return {j:o.jmeno,prov,u:KV.ucastnik(o,prov),realita:realita[k]||null,mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
+      return {j:o.jmeno,prov,u:KV.ucastnik(o,prov),realita:realita[k]||null,slot:slot[k]||{},mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
         vyhrAno:o.najem?.vyhradni==='ano'||(o.najem?.vyhradni==='castecne'&&!KV.ucastnik(o,prov).cil),
         krit:{hodiny:h3,vernost:mesicu(prvni[k]),omezeni:nem,sazba:dnesDot!=null&&h3?dnesDot/h3:0}}});
-    REAL={holici:holiciR,pop,pasmo:KV.pasma(pop),obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
+    REAL={nM,holici:holiciR,pop,pasmo:KV.pasma(pop),obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
     // výhradní křesla bez holiče předvyplnit holiči, kteří v dotazníku chtějí křeslo pro sebe (jen v tomto prohlížeči)
     const volni=holiciR.filter(h=>h.vyhrAno&&!D.kresla.some(k=>k.holic===h.j));
     D.kresla.filter(k=>k.rezim==='vyhradni'&&!k.holic).forEach(k=>{const i=volni.findIndex(h=>h.prov===k.prov);if(i>=0){k.holic=volni[i].j;volni.splice(i,1)}});
@@ -699,11 +700,15 @@ function spoctiDopad(){
   let A=KV.atraktivita(REAL.pop,popt,(+D.atrVaha||0)/100),ZP=null;
   if(D.cena==='trzba'||D.cena==='zajem'){const V=D.cena==='trzba'?KV.hodnotaTrzby(D,REAL.pop,popt):KV.hodnotaZajmu(D,popt),mv=Math.max(...Object.values(V),1e-9);ZP={V};A={};Object.keys(REAL.pop).concat(Object.keys(V)).forEach(k=>A[k]=(V[k]||0)/mv)}
   const pasmo=KV.pasma(A);
-  const plat=REAL.holici.filter(h=>!vyhr[h.j]&&h.dnesDot!=null&&R[h.j]);
+  // Dopad (Keksa 1. 12. 2026): holiči odstříhají stejné hodiny jako historicky (Reservanto, po dnech a hodinách) – nový nájem = tyto hodiny × nové ceny.
+  // Ve všední den cena hodiny, holiči Zverimexu po 20 h za cenu Old Place, víkend za nejnižší sazbu. Položky [klíč, hodin týdně].
+  const NM=REAL.nM||3,hist=h=>Object.entries(h.slot||{}).map(([dh,hod])=>{const [den,x]=dh.split('-').map(Number),pr=h.prov==='ZV'&&x>=20?'OP':h.prov;
+    return [den<=5?pr+'-'+(den-1)+'-'+x:'vikend',hod/NM/KV.TYD_MES]});
+  const plat=REAL.holici.filter(h=>!vyhr[h.j]&&h.dnesDot!=null);
   const dnesDot=plat.reduce((s,h)=>s+h.dnesDot,0),cil=dnesDot*(1+(+D.prijem||0)/100);
-  const C=KV.cenik(D,A,pasmo,plat.flatMap(h=>R[h.j].hod),cil,ZP);
+  const C=KV.cenik(D,A,pasmo,plat.flatMap(h=>hist(h).filter(x=>x[0]!=='vikend')),cil,ZP),cenaH=k=>k==='vikend'?+D.cMin||0:C.fn(k);
   const radky=REAL.holici.map(h=>{const r=R[h.j],v=vyhr[h.j];
-    const novH=v?h.hod:r?r.h*KV.TYD_MES:0,novN=v?+D.vyhrCena:r?r.hod.reduce((s,k)=>s+C.fn(k),0)*KV.TYD_MES:0;
+    const novH=h.hod,novN=v?+D.vyhrCena:hist(h).reduce((s,[k,w])=>s+cenaH(k)*w,0)*KV.TYD_MES;
     return {h,r,v,sk:v?null:sk[h.j],novH,novN,novS:novH?novN/novH:null,dnesS:h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null}});
   radky.sort((a,b)=>(!!b.v-!!a.v)||((b.sk??0)-(a.sk??0)));
   const vse=Object.keys(pasmo).filter(k=>+k.split('-')[2]>=8&&+k.split('-')[2]<20).map(C.fn);
@@ -739,15 +744,15 @@ function vDopad(){
   <div><b>${vic} / ${min}</b><span>${L('holičů zaplatí víc / méně než dnes','barbers pay more / less than today')}</span></div></div>
   ${X.C.pozn?`<p class="warn">${X.C.pozn}</p>`:''}
   <table><tr><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}</th><th class="r">${L('Body','Points')}</th><th class="r">${L('Dnes (dotazník)','Today (questionn.)')}</th><th class="r">${L('Dnes (pásma)','Today (bands)')}</th>
-  <th class="r">${L('Odstříháno h/měs','Hours cut/mo')}</th><th class="r">${L('Dnes Kč/h','Today CZK/h')}</th><th class="r">${L('Nově h/měs','New h/mo')}</th><th class="r">${L('Nově Kč','New CZK')}</th><th class="r">${L('Nově Kč/h','New CZK/h')}</th>
+  <th class="r">${L('Odstříháno h/měs','Hours cut/mo')}</th><th class="r">${L('Dnes Kč/h','Today CZK/h')}</th><th class="r">${L('Nově Kč','New CZK')}</th><th class="r">${L('Nově Kč/h','New CZK/h')}</th>
   <th class="r">${L('Rozdíl','Diff.')}</th><th class="r">${L('Splněno','Granted')}</th></tr>`;
   X.radky.forEach(x=>{o+=`<tr><td>${esc(x.h.j)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td>${x.h.prov}</td><td class="r">${x.sk==null?'–':Math.round(100*x.sk)}</td>
     <td class="r">${x.h.dnesDot==null?'[DOPLNIT]':c(x.h.dnesDot)}</td><td class="r">${c(x.h.dnesPas)}${x.h.dohoda?'*':''}</td><td class="r">${c(x.h.hod)}</td><td class="r">${c(x.dnesS)}</td>
-    <td class="r"><b>${c(x.novH)}</b></td><td class="r"><b>${c(x.novN)}</b></td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
+    <td class="r"><b>${c(x.novN)}</b></td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
     <td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td></tr>`});
   o+=`</table>`;
-  return o+`<p class="mala">${L(`Nově = rozdělení bloků podle přání z dotazníku, křesel a přednosti (jeden typický týden × 4,33) a nájem podle ceníku. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Nové hodiny jsou celý blok na křesle, dnešní jen čas se zákazníkem.`,
-  `New = blocks allocated by questionnaire wishes, chairs and priority (one typical week × 4.33) and rent by the price list. Today (bands) = bands by hours cut, * = agreement. Difference against today per questionnaire. New hours are the whole block on the chair, today’s only time with customers.`)}</p></div>`;
+  return o+`<p class="mala">${L(`Nově = <b>stejné hodiny jako historicky</b> (odstříhané hodiny z Reservanta za ${REAL.obdobi}, po dnech a hodinách) × nová cena té hodiny podle ceníku – aby srovnání nezkreslilo, že by holiči stříhali jinak. Víkendové hodiny za nejnižší sazbu, holiči Zverimexu po 20 h za ceny Old Place. Podíl / základ ceníku se dopočítá na cíl příjmu ze stejných hodin. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Sloupec Splněno je z rozpisu podle přání.`,
+  `New = <b>the same hours as historically</b> (hours cut per Reservanto, by day and hour) × the new price of that hour, so the comparison is not distorted by a different schedule. Weekend hours at the lowest rate. The share/base is solved to the income target on the same hours. Today (bands) = bands by hours cut, * = agreement. Granted column is from the wish-based schedule.`)}</p></div>`;
 }
 
 /* --- Majitel: Holiči – karta holiče (krok 3 sjednocení, Keksa 1. 12. 2026). Holič později uvidí jen svou kartu. --- */

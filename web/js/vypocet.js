@@ -73,7 +73,7 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil,ZP){
            pomer:x=>k=>Math.min(mx,Math.max(mn,x*V(k))),
            trzba:x=>k=>Math.min(mx,Math.max(mn,x*(+c.trzbaH||0)*((ZP&&ZP.V[k])||0))),
            zajem:x=>k=>Math.min(mx,Math.max(mn,x*((ZP&&ZP.V[k])||0)))}[c.cena]||(x=>k=>x);
-  const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+fn(k),0)*TYD_MES;
+  const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+(Array.isArray(k)?fn(k[0])*k[1]:fn(k)),0)*TYD_MES;   // položka = klíč hodiny (1 h týdně), nebo [klíč, hodin týdně]
   let x=c.cena==='trzba'?(+c.pPodil||0)/100:c.cena==='zajem'?NaN:+c.sazba,pozn='';
   if(c.cena==='pomer'&&!+c.nacil)return {fn:k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1),pozn,param:null};
   if((+c.nacil||!(x>0))&&cil>0&&hodinyProVyber.length){   // prázdná sazba = dopočítat na cíl příjmu

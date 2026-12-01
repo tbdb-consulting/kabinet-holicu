@@ -108,7 +108,7 @@ tr.detail td.s3{background:var(--v3);color:#fff}tr.detail td.s2{background:var(-
     <div class="pas" style="background:var(--b4);margin-top:12px">4hodinové bloky</div><div class="obal" id="mr4"></div>
   </div>
 
-  <div class="karta"><h2>Kdy můžou (otázka 6 – „kdy určitě nemůžeš“)</h2>
+  <div class="karta" id="otazka6"><h2>Kdy můžou (otázka 6 – „kdy určitě nemůžeš“)</h2>
     <p class="mala">Číslo = kolik holičů hodinu <b>neoznačilo</b> jako „nemůžu“, tedy může. Barva podle podílu z holičů dané provozovny ve 4 stupních
     jako v Nastavení aplikace: <span class="q q3">75 % a víc</span> <span class="q q2">50–74 %</span> <span class="q q1">25–49 %</span> <span class="q q0">pod 25 %</span>.
     Po najetí myší jména těch, kdo nemůžou. „Obě provozovny“ se počítají do obou.</p><div class="obal" id="nemuzu"></div></div>
@@ -272,6 +272,7 @@ function kresli(){
    return '<td class="c q'+q+'" title="'+esc(ne.length?'Nemůže: '+ne.map(o=>o.jmeno).join(', '):'Můžou všichni')+'">'+m+'</td>'}).join('')+'</tr>'});
   return t+'</table></div>'};
  $('nemuzu').innerHTML=sN.length?'<div class="radek-m">'+mrizMuze('Všichni',sN)+mrizMuze('Old Place',sN.filter(o=>o.provozovna==='OP'||o.provozovna==='OBE'))+mrizMuze('Zverimex',sN.filter(o=>o.provozovna==='ZV'||o.provozovna==='OBE'))+'</div>':'<p class="mala">Zatím žádná odpověď.</p>';
+ if(location.hash==='#otazka6')setTimeout(()=>$('otazka6').scrollIntoView({block:'start'}),0);   // přímý odkaz …/prehledy/dotaznik/#otazka6
 
  // otázka 7 – délky rezervací
  h='<table><tr><th>Den</th><th class="r">stříhá holičů</th><th class="r">nejkratší (medián)</th><th class="r">nejdelší (medián)</th><th class="r">nejdelší vůbec</th></tr>';
