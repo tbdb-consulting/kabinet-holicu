@@ -61,16 +61,20 @@ function pasma(pop){
   return P;
 }
 // ceník: režim jednotna / pasma / pasmamm / pomer; s cílem příjmu (nacil) se volný parametr dopočítá bisekcí
-function cenik(c,pop,pasmo,hodinyProVyber,cil){
+// režim trzba (Keksa 1. 12. 2026): cena = p × T × Z × P^β – stejný podíl p z očekávané tržby holiče (Z = vytíženost zákazníky z Reservanta,
+// T = tržba za hodinu se zákazníkem), korigovaný převisem P (poptávka holičů na sdílené křeslo) se silou β; p se dopočítá na cíl příjmu
+function hodnotaTrzby(c,Z,P){const b=+c.beta||0,V={};new Set([...Object.keys(Z||{}),...Object.keys(P||{})]).forEach(k=>V[k]=(Z[k]||0)*Math.pow(Math.max(0,P[k]||0),b));return V}
+function cenik(c,pop,pasmo,hodinyProVyber,cil,ZP){
   const mn=+c.cMin,mx=Math.max(+c.cMin,+c.cMax),r={1:+c.r1,2:+c.r2,3:+c.r3,4:+c.r4},V=k=>pop[k]||0;
   const vs=Object.keys(pasmo).map(V),vmin=Math.min(...vs),vmax=Math.max(...vs)||1;
   const f={jednotna:x=>k=>x,pasma:x=>k=>x*r[pasmo[k]],pasmamm:x=>k=>{const y=Math.min(mx,Math.max(mn,x));return ({1:mx,2:y,3:(y+mn)/2,4:mn})[pasmo[k]]},   // 1 = nejvyšší, 4 = nejnižší, 2 volné, 3 mezi 2 a nejnižší
-           pomer:x=>k=>Math.min(mx,Math.max(mn,x*V(k)))}[c.cena]||(x=>k=>x);
+           pomer:x=>k=>Math.min(mx,Math.max(mn,x*V(k))),
+           trzba:x=>k=>Math.min(mx,Math.max(mn,x*(+c.trzbaH||0)*((ZP&&ZP.V[k])||0)))}[c.cena]||(x=>k=>x);
   const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+fn(k),0)*TYD_MES;
-  let x=+c.sazba,pozn='';
+  let x=c.cena==='trzba'?(+c.pPodil||0)/100:+c.sazba,pozn='';
   if(c.cena==='pomer'&&!+c.nacil)return {fn:k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1),pozn,param:null};
   if((+c.nacil||!(x>0))&&cil>0&&hodinyProVyber.length){   // prázdná sazba = dopočítat na cíl příjmu
-    let a=0,b=c.cena==='pomer'?1000:1000;
+    let a=0,b=c.cena==='trzba'?5:1000;
     if(vyber(f(b))<cil)pozn='Cíl příjmu se v zadaném rozmezí nevybere ani při nejvyšší ceně – zvyš nejvyšší sazbu.';
     else if(vyber(f(0))>cil)pozn='I při nejnižší ceně by se vybralo víc než cíl – sniž nejnižší sazbu.';
     for(let i=0;i<60;i++){const m=(a+b)/2;if(vyber(f(m))<cil)a=m;else b=m}x=b;
@@ -92,5 +96,5 @@ function atraktivita(vyt,popt,vaha){
   k.forEach(x=>A[x]=vaha*(vyt[x]||0)+(1-vaha)*(popt[x]||0));
   return A;
 }
-g.KV={DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik,poptavka,atraktivita};
+g.KV={hodnotaTrzby,DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik,poptavka,atraktivita};
 })(window);
