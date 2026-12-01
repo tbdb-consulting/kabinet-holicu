@@ -167,6 +167,44 @@ function vychoziData(){
 }
 const extraText=x=>L(x.cs,x.en);
 
+/* ===== Načtení skutečných dat z databáze (Keksa 1. 12. 2026) =====
+   Odpovědi z dotazníku (prehled_dotaznik, jen admin) a hodiny z Reservanta za poslední 3 celé měsíce (prehled_holici_mesic).
+   Přihlášení je sdílené s Přehledy (stejný web). Data zůstanou jen v tomto prohlížeči. Prototyp má jednu provozovnu: Old Place
+   (a holiči, kteří zvolili obě provozovny). Směny = varianta podle preferované délky bloku (otázka 3), varianty se nesčítají. */
+const SB_URL='https://bgnzfrxnvkifvpmrilgd.supabase.co',SB_KEY='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj';
+const normJ=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const ALIAS_R={'ANA':'ANNA'};   // jméno v dotazníku → zdroj v Reservantu
+function nactiSkript(src){return new Promise((ok,chyba)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=chyba;document.head.appendChild(s)})}
+async function nactiZDatabaze(){
+  const st=m=>{const e=$('#dbStav');if(e)e.textContent=m};
+  try{
+    st(L('Načítám…','Loading…'));
+    await nactiSkript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+    const sb=supabase.createClient(SB_URL,SB_KEY);
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){st('');if(confirm(L('Data z dotazníku vidí jen přihlášený admin. Otevřít Přehledy a přihlásit se e-mailem? Pak se sem vrať a klikni znovu.',
+      'Questionnaire data is only for a logged-in admin. Open Overviews and log in by e-mail? Then come back and click again.')))location.href='prehledy/';return}
+    const {data:odp,error}=await sb.rpc('prehled_dotaznik');
+    if(error){st('');alert(L('Databáze data nevydala: ','The database refused: ')+error.message);return}
+    const dnes=new Date(),od=new Date(dnes.getFullYear(),dnes.getMonth()-3,1),doo=new Date(dnes.getFullYear(),dnes.getMonth(),0);
+    const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const {data:hm}=await sb.rpc('prehled_holici_mesic',{p_od:iso(od),p_do:iso(doo)});
+    const hod={};(hm||[]).forEach(x=>{const k=normJ(x.holic);hod[k]=(hod[k]||0)+(+x.hodin||0)});
+    const BLK={4:[8,12,16],3:[8,11,14,17]},DK=['Po','Ut','St','Ct','Pa'];
+    const holici=(odp||[]).filter(o=>o.bloky&&(o.provozovna==='OP'||o.provozovna==='OBE')&&normJ(o.jmeno)!=='ZKOUSKA').map((o,i)=>{
+      const s=o.bloky.smeny_tyden||{},pref=(o.bloky.poradi||[]).find(x=>x===3||x===4)||4,n=+s[pref]||0;
+      const prani=DK.map(d=>[...BLK[4].map(z=>+(o.bloky.prani?.[4]?.[d]?.[z]??0)),...BLK[3].map(z=>+(o.bloky.prani?.[3]?.[d]?.[z]??0))]);
+      const nemuzu=DK.map(d=>BL.map(B=>(o.nemuzu?.[d]||[]).some(h=>B.od<=+h&&+h<B.do)));
+      return {id:i,jmeno:o.jmeno,smen4:pref===4?n:0,smen3:pref===3?n:0,prani,nemuzu,poznamka:String(o.poznamka||'').slice(0,300),
+        rucne:null,deti:null,hod3:Math.round(hod[ALIAS_R[normJ(o.jmeno)]||normJ(o.jmeno)]||0),pevne:[],minule:0,zapsano:{}}});
+    if(!holici.length){st('');alert(L('V databázi nejsou žádné odpovědi pro Old Place.','No Old Place answers in the database.'));return}
+    const z=vychoziData();
+    D=Object.assign(z,{holici,vyhradni:[],rozpis:null,stav:'prani',kresel3:4,maxDen:2,
+      zdroj:L('databáze','database')+', '+holici.length+' '+L('holičů Old Place','Old Place barbers')+', Reservanto '+iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)});
+    ja=0;vykresli();
+  }catch(e){st('');alert(L('Načtení se nepovedlo: ','Loading failed: ')+(e.message||e))}
+}
+
 let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
 if(!D||!D.holici)D=vychoziData();
 const uloz=()=>{try{localStorage.setItem(KLIC,JSON.stringify(D))}catch(e){}};
@@ -305,7 +343,7 @@ const ukazka=()=>`<div class="ukazka"><b>${D.zdroj?L('Data z dotazníku','Questi
  ${L('Nic se neukládá do databáze, jen v tomto prohlížeči. Nahoře přepínáte, jestli se díváte jako holič, nebo jako majitel.',
      'Nothing is saved to a database, only in this browser. At the top you switch between the barber’s and the owner’s view.')}
  <button type="button" class="tl mal" data-akce="reset">${L('Začít ukázku znovu','Restart demo')}</button>
- <label class="tl mal" style="cursor:pointer">${L('Načíst data z dotazníku…','Load questionnaire data…')}<input type="file" id="nactiData" accept=".json" style="display:none"></label></div>`;
+ <button type="button" class="tl mal" data-akce="nactiDb">${L('Načíst data z dotazníku','Load questionnaire data')}</button> <span id="dbStav" class="mala"></span></div>`;
 
 function vykresli(){
   hlavicka();
@@ -627,6 +665,7 @@ document.addEventListener('click',e=>{
   if(ds.odpev){const[id,i]=ds.odpev.split('-').map(Number);D.holici[id].pevne.splice(i,1);return vykresli()}
   const a=ds.akce;
   if(a==='zavri')return zavri();
+  if(a==='nactiDb'){nactiZDatabaze();return}
   if(a==='reset'){if(confirm(L('Smazat změny v ukázce a začít znovu?','Discard your changes in the demo and start again?'))){D=vychoziData();role='holic';tab='mesic';ja=4}return vykresli()}
   if(a==='ulozPrani'){D.holici[ja].poznamka=$('#pozn').value;uloz();$('#ulozeno').textContent=L('Uloženo','Saved');return}
   if(a==='rozdel'){rozdel();D.stav='kontrola';return vykresli()}
@@ -643,10 +682,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='nactiData'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const x=JSON.parse(fr.result);
-    if(!Array.isArray(x.holici)||!x.holici.length)throw 0;
-    const z=vychoziData();D=Object.assign(z,{holici:x.holici,kresel:x.kresel||z.kresel,kresel3:x.kresel3??z.kresel3,maxDen:x.maxDen||z.maxDen,vyhradni:x.vyhradni||[],zdroj:x.zdroj||'soubor',rozpis:null,stav:'prani'});
-    ja=0;vykresli()}catch(er){alert(L('Soubor nejde načíst – čekám JSON z Data\\Dotaznik\\prototyp_data.py.','Cannot load the file – expected the JSON from prototyp_data.py.'))}};fr.readAsText(t.files[0]);return}
+
   if(t.id==='kdo'){ja=+t.value;return vykresli()}
   if(t.dataset.uroven){D.holici[+t.dataset.uroven].rucne=t.value===''?null:+t.value;uloz();return vykresli()}
   if(t.dataset.zv){const v=+t.value;if(!isNaN(v)){D.zv[t.dataset.zv]=v;uloz();return vykresli()}}
