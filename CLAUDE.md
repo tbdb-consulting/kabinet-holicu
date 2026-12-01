@@ -29,6 +29,23 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Fáze 1 a Reservanto (Keksa 28. 11. 2026):** po vygenerování přidělených bloků si holiči schválené bloky sami zadají
   do Reservanta. Počítá se i s volnou kapacitou navíc. Kde a kdy, se musí probrat s Tomem podle konkrétních dnů a hodin:
   někde to nepůjde, jinde v pohodě. Uvedeno i v úvodu dotazníku pro holiče.
+- **Křesla v režimu 4h nebo 3h (Keksa 1. 12. 2026):** v obou provozovnách může část křesel jet ve 4hodinových a část ve 3hodinových
+  směnách. Když to podle přání holičů nejde splnit, přidá se parametr, aby to šlo. Ze zkušebního rozdělení (1. 12. 2026) je takovým
+  parametrem **spojování bloků za sebou na stejném křesle** (bez něj Old Place nejvýš 82 % přání, s ním 98 % při 5× 4h + 1× 3h; Zverimex
+  1× 4h + 1× 3h); další parametr „vlastní hranice bloků“ pro přesné časy (např. 8–15). Rozbor `Claude outputs\261201_KABINET_dotaznik_rozbor_interni.pdf`, oddíl B6.
+- **Majitel Tom = Tomáš Pavla, zároveň holič „Tom“** v Old Place (v Reservantu TOM; kontakt v `Data\Kontakty\`) – Keksa 1. 12. 2026.
+- **Doplňující otázky holičům posílá Keksa individuálními e-maily (1. 12. 2026)**, ideálně s odkazem na osobní stránku: výběr jména → přihlášení
+  e-mailem (vznikne účet) → jeho konkrétní otázky. Kontakty holičů jen v datové složce `Data\Kontakty\`, nikdy v repozitáři.
+- **Fáze 3 – web pro zákazníky (první nápad, Keksa 1. 12. 2026):** úvodní stránka s fotkou Toma hrajícího na trumpetu, z trumpety vyskočí
+  tlačítka u koho se ostříhat / kde / v jakém jazyce; „kde“ = mapa provozoven a u každé holiči se jménem a fotkou (kdo může stříhat).
+  Na úvod autorská karikatura Toma s trumpetou (nakreslí ilustrátor), jeho fotka mezi holiči.
+  Ukázka `Claude outputs\261201_KABINET_navrh_web_zakaznici.html`. Rozhodnuto: stejná doména kabinetholicu.cz, všechny 4 provozovny (i Masna
+  a Kabinet Naproti), fotky holičů z webu, jazyky podle zkratek u holičů na webu, platba hotově nebo QR Platbou s variabilním symbolem
+  = číslo zákazníka (je-li v systému) a jménem zákazníka ve zprávě (další obsah zprávy doplní Keksa).
+- **Okrajové časy (Keksa 1. 12. 2026):** 7–8 v obou provozovnách a 20–22 v Old Place nebývají vytížené – evidovat je, ale nekalkulovat
+  s nimi do kapacity ani do pravidla ráno/odpoledne; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
+- **Individuální přání → parametry pro všechny (Keksa 1. 12. 2026):** každé individuální přání holiče (i z textových poznámek) převést na parametr
+  nastavení, který jde nabídnout i ostatním (profily), ne na výjimku pro jednoho. Návrh `Claude outputs\261201_KABINET_parametry_rozdeleni_analyza.pdf`.
 - **Ve fázi 3 chceme nahradit Reservanto (Keksa a Tom 26. 11. 2026, potvrdil Keksa 28. 11. 2026, uvedeno i v dotazníku pro holiče):** zákazníci budou postupně při návštěvě
   vyzváni, ať si stáhnou aplikaci nebo se zaregistrují ve webové aplikaci, a další rezervaci udělají už tam.
   Datový model proto od začátku počítat se zákazníky a jejich rezervacemi u holiče, ne jen s křesly.

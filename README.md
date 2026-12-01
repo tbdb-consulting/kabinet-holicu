@@ -380,3 +380,36 @@ Volba „Když mi zákazník odpadne na poslední chvíli, appka se zeptá mých
 „Oslovit svoje zákazníky napřímo a aktivně jim nabízet volné termíny“, kód `moji_zakaznici` zůstal, aby nebyla potřeba migrace
 (kontrola povolených kódů v `odeslat_dotaznik`). Odpovědi s tímto kódem odeslané před změnou (jen zkušební „Zkouška“) znamenají starou volbu.
 Popisek upraven i na stránce výsledků `web/prehledy/dotaznik/`.
+
+## Zpracování dotazníku (1. 12. 2026, výběr Keksy z `Otázky\261201_zpracovani_dotazniku_navrh.html`)
+
+- Zmrazené odpovědi (18, bez kontaktů a bez „Zkoušky“) a skripty výpočtu jsou v datové složce `Data\Dotaznik\` (do repozitáře nic).
+  Výstupy v `Claude outputs\261201_KABINET_dotaznik_*`: interní rozbor (A2–B5), souhrn pro Toma, jedna strana pro holiče (CZ + EN);
+  zpráva pro chybějící holiče `261201_KABINET_zprava_chybejicim_holicum.txt` (aktivní chybí jen Halis).
+- **Otázka 4 se vyhodnocuje jako dvě varianty, ne součet** (potvrzeno Reservantem: Merlin chce 40 h, skutečně 34 h, součet by dal 70 h).
+- **Stránka výsledků `web/prehledy/dotaznik/` (C4):** hodiny týdně podle preferované délky (součet jen pro kontrolu), nové karty
+  „Co doptat“ (automatické rozpory), „Poptávka proti kapacitě po hodinách“ (přání vs. Reservanto, OP 6 / ZV 4 křesla, vlastní křeslo
+  celý den, „obě“ napůl) a „Přání proti skutečnosti z Reservanta“ (8 týdnů z `prehled_rozvrh`, který admin smí volat). Bez změny databáze.
+- Zjištění pro návrh fáze 1: 7hodinový den z bloků 3/4 h složit nejde (společné hrany jen 8 a 20 h); zkušební rozdělení OP – pevné bloky 75 %,
+  spojování 91 %, čas od–do 97 % splněných přání. Doporučeno rezervovat souvislý čas od–do, výhradní křeslo jako typ nájmu.
+- **Křesla v režimu 4h nebo 3h (Keksa 1. 12. 2026), oddíl B6 rozboru:** vyzkoušena všechna rozdělení křesel. Bez spojování bloků za sebou
+  nejvýš 82 % (OP) a 55 % (ZV) přání; se spojováním OP 5× 4h + 1× 3h = 98 %, ZV 1× 4h + 1× 3h = vše, co přání dovolí. Parametr
+  „vlastní hranice bloků“ (křeslo 8–15 + 15–20 apod.) přidá asi 1 %, čas od–do 100 %. Prototyp (`web/index.html`) zatím spojování neumí
+  (nejvýš 1 blok denně) – doplnit jako parametr v Pravidlech.
+- **Parametry rozdělování a okrajové časy (Keksa 1. 12. 2026):** všechny odpovědi včetně textových poznámek převedené na parametry holičů
+  (`Data\Dotaznik\parametry_holicu.py`, s citacemi a označenými odhady), simulace `simulace_v2.py` s okrajovými časy 7–8 (obě) a 20–22 (OP)
+  jen pro holiče, kteří je chtějí. Výsledek: OP 2× 4h + 4× 3h = 96 % přání, s jedním křeslem s vlastními hranicemi (9–15 + 15–20) 98 %;
+  ZV 1× 4h + 1× 3h, s křeslem 8–15 + 15–20 vše, co přání dovolí. Analýza 34 parametrů ve 3 úrovních a 8 profilů:
+  `Claude outputs\261201_KABINET_parametry_rozdeleni_analyza.pdf`; souhrn pro každého holiče `Claude outputs\261201_holici\` (Can anglicky)
+  a všichni v `261201_KABINET_souhrny_holicu_vsechny.pdf`. Žádost o náčrt půdorysu s křesly: `261201_KABINET_zadost_pudorys_kresel.txt`.
+- **Párování dotazník ↔ Reservanto k ověření u Toma (1. 12. 2026):** `Claude outputs\261201_KABINET_parovani_holicu_k_overeni.pdf`.
+  Z dat: VERA → EDITA nejspíš přejmenování (VERA končí 1–2/2026, EDITA začíná 12/2025, nikdy naráz); SEBASTIAN ≠ BÁĎA (191× naráz),
+  ANNA ≠ BANÁNA (374×), JACK ≠ JAKUB (388×); SÁBA a SABA nejspíš jedna osoba. Aktivní bez dotazníku: HALIS, SÁRA, ELVIN, SÁBA/SABA.
+- **Fáze 3 – nový web pro zákazníky, první nápad (Keksa 1. 12. 2026):** úvod s fotkou Toma hrajícího na trumpetu, z trumpety vyskočí tlačítka
+  „U koho / Kde se ostříhat / V jakém jazyce“; „Kde“ vede na mapu 4 provozoven (Kotlářská 19 – Kabinet holičů a Zverimex, Kotlářská 6 – Naproti,
+  Tučkova 19 – Masna) a u každé holiči s fotkou, kdo dnes stříhá a nejbližší volno. Klikací ukázka a popis jen v datové složce:
+  `Claude outputs\261201_KABINET_navrh_web_zakaznici.html`, `261201_KABINET_faze3_web_pro_zakazniky_navrh.pdf` (fotky z kabinetholicu.cz, termíny vymyšlené).
+- **Fáze 3 – rozhodnutí Keksy 1. 12. 2026:** nový web na stejné doméně (kabinetholicu.cz), všechny 4 provozovny, fotky holičů z webu (souhlasí),
+  jazyky podle zkratek u holičů na webu (cz, en, sk, pl, es, de, rus, tur, vnm – v ukázce filtr funguje), platba hotově nebo QR Platbou (SPD 1.0):
+  variabilní symbol = číslo zákazníka (je-li v systému), ve zprávě jméno zákazníka + služba + termín. Na úvod autorská karikatura Toma s trumpetou (nakreslí ilustrátor, v ukázce náčrt), jeho fotka mezi holiči; fotka s trumpetou veřejně nenalezena
+  (Tom Holič = Tomáš Pavla, trumpeta v kapele Lesní zvěř) – v ukázce zatím jeho fotka z webu Kabinetu.
