@@ -96,7 +96,8 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   a Přehledy (fakta z Reservanta); výsledky dotazníku dočasně. Panel „Dopad změny“ vidí jen Tom a admin; porovnává s dnešním nájmem
   z dotazníku i s dnešními pásmy a dohodami (Přehledy). Simulace leden 2027 a Simulace nájmu po převodu zrušit a odkazy přesměrovat
   do aplikace; lokální stránky se skutečnými daty přesunout do `Archiv`. Začíná se společným jádrem `web/js/vypocet.js` a Nastavením
-  a Předností s panelem Dopad.
+  a Předností s panelem Dopad. Stav 1. 12. 2026: kroky 1–5 hotové (jádro, Nastavení + Přednost + Dopad, karta holiče, vyčištěné Přehledy,
+  rozpis ze skutečných dat s ručními úpravami); leden 2027 i Simulace nájmu přesměrované do aplikace. Zbývá krok 6 – ukládání do databáze.
 - **Atraktivita hodin pro ceník (Keksa 1. 12. 2026):** atraktivita hodiny = váha × vytíženost křesel z Reservanta (poslední 3 měsíce)
   + (1 − váha) × poptávka z přání holičů (hodiny týdně rozložené do časů „určitě“ a „spíše chci“, na sdílené křeslo). Váha v Nastavení
   (výchozí 50 %), podle atraktivity se určují pásma i cena hodiny; mapa v panelu Dopad. Výpočet v `web/js/vypocet.js`.

@@ -39,7 +39,7 @@ function rozdel(U,kresla,sk,sila){
           const s=lv.reduce((p,c)=>p+c,0)/lv.length*10-Math.abs(L-tgt)*2-(L<dmin?15:0);
           if(!best||s>best.s)best={s,ci,d,i,j}}}});
       if(best){const k=K[best.ci];for(let q=best.i;q<best.j;q++)k.obs[best.d][q]=x.j;const a=k.h[best.i],b=k.h[best.j];
-        x.dost+=b-a;x.dny.add(best.d);x.smeny.push([best.d,a,b]);nekdo=true}}
+        x.dost+=b-a;x.dny.add(best.d);x.smeny.push([best.d,a,b,best.ci]);nekdo=true}}
     if(!nekdo)break}
   return U;
 }
