@@ -116,6 +116,11 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   **4 pásma místo 3 (Keksa 1. 12. 2026):** po čtvrtinách atraktivity Po–Pá 8–20: 1 nejoblíbenější, 2 oblíbené, 3 méně oblíbené, 4 neoblíbené
   (+ okrajové 7–8 a 20–22). Ceník: poměr 4 cen (výchozí návrh 1,25 / 1,05 / 0,85 / 0,55), nebo nejnižší a nejvyšší sazba (1 = nejvyšší,
   4 = nejnižší, 2 se dopočítá na cíl příjmu, 3 mezi 2 a nejnižší).
+- **Varianta A – Podíl z výdělku = výchozí způsob ocenění hodiny (Keksa 1. 12. 2026):** „Každá hodina v týdnu má cenu podle toho, kolik
+  si v ní holič průměrně vydělá: z Reservanta víme, jak často je v tu hodinu a den u křesla zákazník, a vynásobíme to průměrnou tržbou
+  za hodinu. Z tohoto očekávaného výdělku platí každý holič stejné procento, které aplikace nastaví tak, aby majitel vybral plánovaný
+  příjem. Když o hodinu stojí víc holičů, než je křesel, cena se mírně zvedne, když ji nechce nikdo, mírně klesne. Cena přitom nikdy
+  neklesne pod nejnižší ani nevystoupí nad nejvyšší sazbu.“ V aplikaci režim `trzba`, vzorec níže.
 - **Cena jako podíl z očekávané tržby (Keksa 1. 12. 2026, režim „trzba“ v Nastavení):** cena(den, hodina) = p × T × Z × P^β, oříznutá
   na nejnižší a nejvyšší sazbu. Z = vytíženost zákazníky (Reservanto), T = tržba za hodinu se zákazníkem (500 Kč), P = převis (poptávka holičů
   z přání na sdílené křeslo), β = síla převisu (výchozí 0,5), p = stejný podíl pro všechny – dopočítá se na cíl příjmu. Pásma podle hodnoty Z × P^β. **Je to výchozí režim ceny** (Keksa 1. 12. 2026); v Nastavení je laické vysvětlení s příkladem.

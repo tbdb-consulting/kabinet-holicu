@@ -857,11 +857,13 @@ function rozvrhKresel(X){
   return o;
 }
 // laické vysvětlení vzorce p × T × Z × P^β s příkladem (Keksa 1. 12. 2026)
+// Varianta A – Podíl z výdělku (Keksa 1. 12. 2026: výchozí způsob ocenění hodiny)
+const VARIANTA_A_TEXT='Každá hodina v týdnu má cenu podle toho, kolik si v ní holič průměrně vydělá: z Reservanta víme, jak často je v tu hodinu a den u křesla zákazník, a vynásobíme to průměrnou tržbou za hodinu. Z tohoto očekávaného výdělku platí každý holič stejné procento, které aplikace nastaví tak, aby majitel vybral plánovaný příjem. Když o hodinu stojí víc holičů, než je křesel, cena se mírně zvedne, když ji nechce nikdo, mírně klesne. Cena přitom nikdy neklesne pod nejnižší ani nevystoupí nad nejvyšší sazbu.';
 function vysvetleniTrzby(X){
   const c=(n,d=0)=>n==null||isNaN(n)?'–':(+n).toLocaleString(L('cs','en'),{maximumFractionDigits:d}),T=+D.trzbaH||0,b=+D.beta||0;
-  let o=`<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Jak se počítá cena hodiny','How the hour price is calculated')}</h3>
-  <p>${L('Holič platí za každou hodinu křesla <b>stejný díl z toho, co si v ní průměrně vydělá</b>. Kde zákazníci chodí, je hodina dražší, kde bývá prázdno, je levnější. Když o stejnou hodinu stojí víc holičů, než je křesel, trochu se zdraží; když ji nechce nikdo, zlevní.',
-    'A barber pays for each chair hour <b>the same share of what they typically earn in it</b>. Busy hours cost more, empty ones less. If more barbers want an hour than there are chairs, it gets a bit dearer; if nobody wants it, cheaper.')}</p>
+  let o=`<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Varianta A – Podíl z výdělku','Variant A – Share of earnings')}</h3>
+  <p>${L(VARIANTA_A_TEXT,'Every hour of the week is priced by what a barber typically earns in it: Reservanto tells how often a customer sits in the chair at that hour, multiplied by the average revenue per hour. Every barber pays the same percentage of this expected earning, set by the app so the owner collects the planned income. If more barbers want an hour than there are chairs, the price goes up a little; if nobody wants it, it goes down a little. The price never drops below the lowest or rises above the highest rate.')}</p>
+  <p class="mala" style="margin-top:6px"><b>${L('Podrobně','In detail')}</b></p>
   <p class="vzorec">${L('cena hodiny','hour price')} = <b>p</b> × <b>T</b> × <b>Z</b> × <b>P</b><sup>β</sup></p>
   <ul class="mala" style="font-size:12.5px">
    <li><b>Z – ${L('obsazenost zákazníky','customer occupancy')}</b>: ${L('jak často je v tu hodinu a den podle Reservanta u křesla zákazník (0,8 = v 8 z 10 případů).','how often a customer is in the chair at that hour and day per Reservanto (0.8 = 8 times out of 10).')}</li>
@@ -887,7 +889,7 @@ function vPravidla(){
   const ovl=`${p('atrVaha',L('Atraktivita hodiny: vytíženost (%)','Hour attractiveness: occupancy (%)'),L(`pro každou hodinu v každém dni: ${D.atrVaha} % vytíženost křesel z Reservanta + <b>${100-D.atrVaha} % oblíbenost u holičů</b> (přání z dotazníku); výchozí 66 / 34`,`for every hour of every day: ${D.atrVaha} % occupancy + ${100-D.atrVaha} % popularity with barbers; default 66 / 34`),0,100,1)}
   <div class="par"><div>${L('Cena hodiny křesla','Price of a chair hour')}<div class="mala">${L('podle atraktivity hodiny','by hour attractiveness')}</div></div>
    <select data-parc="cena">${[['jednotna',L('jedna sazba pro všechny hodiny','one rate for all hours')],['pasma',L('4 pásma – poměr cen','4 bands – price ratio')],
-     ['pasmamm',L('4 pásma – nejnižší a nejvyšší sazba','4 bands – lowest and highest rate')],['pomer',L('poměrně podle atraktivity','proportional to attractiveness')],['trzba',L('podíl z očekávané tržby (zákazníci × převis holičů)','share of expected revenue (customers × barber excess)')]]
+     ['pasmamm',L('4 pásma – nejnižší a nejvyšší sazba','4 bands – lowest and highest rate')],['pomer',L('poměrně podle atraktivity','proportional to attractiveness')],['trzba',L('Varianta A – Podíl z výdělku (výchozí)','Variant A – Share of earnings (default)')]]
      .map(([k,x])=>`<option value="${k}"${D.cena===k?' selected':''}>${x}</option>`).join('')}</select></div>
   ${D.cena==='trzba'?p('trzbaH',L('Tržba za hodinu se zákazníkem (Kč)','Revenue per hour with a customer (CZK)'),L('T – průměrná cena střihu, dříve domluveno 500 Kč (pánský)','T – average haircut price, agreed earlier 500 CZK (men’s)'),0,5000,10)
     +p('beta',L('Síla převisu β','Strength of excess β'),L('0 = cena jen podle zákazníků; 0,5 = tlumeně; 1 = plně podle poměru zájemců ke křeslům','0 = customers only; 0.5 = damped; 1 = fully by barbers per chair'),0,2,0.1)
