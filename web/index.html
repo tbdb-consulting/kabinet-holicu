@@ -979,7 +979,7 @@ function vPravidla(){
   ${p('maxDen',L('Nejvýš bloků denně na holiče','Max blocks per barber a day'),L('bloky se nesmí překrývat (ukázka rozpisu)','blocks must not overlap (schedule demo)'),1,3)}
   ${p('kresel',L('Křesel v ukázce rozpisu','Chairs in the schedule demo'),L('jen pro vymyšlená data; skutečná křesla níže','demo data only; real chairs below'),1,12)}
   ${p('kresel3',L('Z toho křesel pro 3h bloky (ukázka)','Of these, 3h chairs (demo)'),L('ostatní křesla mají 4h bloky','other chairs have 4h blocks'),0,12)}</div>
-  <div class="karta" style="overflow-x:auto"><h2>${L('3. Křesla a výhradní křeslo','3. Chairs and exclusive chair')}</h2><p class="mala">${L('Každé křeslo jede celý týden v jednom režimu. Výhradní křeslo dostane jeho holič jako první, ostatním se nenabízí. Název je volitelný (např. „u okna“).',
+  <div class="karta" id="kresla" style="overflow-x:auto"><h2>${L('3. Křesla a výhradní křeslo','3. Chairs and exclusive chair')}</h2><p class="mala">${L('Každé křeslo jede celý týden v jednom režimu. Výhradní křeslo dostane jeho holič jako první, ostatním se nenabízí. Název je volitelný (např. „u okna“).',
    'Each chair runs one mode all week. An exclusive chair goes to its barber first and isn’t offered to others. The name is optional (e.g. “by the window”).')}</p>
   ${p('vyhrCena',L('Výhradní křeslo (Kč/měs)','Exclusive chair (CZK/mo)'),L('zatím 10 000 Kč, bude se řešit','10 000 CZK for now, to be decided'),0,50000)}
   <table><tr><th>${L('Křeslo','Chair')}</th><th>${L('Název','Name')}</th><th>${L('Režim','Mode')}</th><th>${L('Výhradně pro','Exclusive for')}</th></tr>
