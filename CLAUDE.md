@@ -90,7 +90,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   výhradní křeslo se přidělí úplně první a nesoutěží se o něj (Tom ručně); strop – zvýhodnění obsadí nejvýš část oblíbených časů;
   holiči o pravidle nevědí, nastavuje Tom. Váhy bodů, hranice úrovní a % stropu zatím výchozí návrh (děti 2, hodiny 0–1, úroveň 3 od 2,5,
   2 od 1, strop 60 %). Simulace `Data\Dotaznik\zvyhodneni_sim.py` → `Claude outputs\261201_KABINET_zvyhodneni_simulace.html`.
-  Má to být parametr v Nastavení použitý v algoritmu, ne výjimka pro jednoho.
+  Má to být parametr v Nastavení použitý v algoritmu, ne výjimka pro jednoho. Nastavení má Tom v prototypu na obrazovce Majitel → Přednost.
+- **Požadavky holičů – kde se zakládají (Keksa 1. 12. 2026):** primárně je zadává každý holič sám na své stránce (Přání), přístupné
+  jen jemu podle jeho přihlášení. U majitele (Přednost, rozpis) je u každého holiče vidět jen kopie jeho požadavků, bez možnosti úprav.
 - **Více firem od začátku (Keksa 26. 11. 2026):** franšízové provozovny rezervují přes Reservanto pod Tomovým účtem
   a mohou později přejít na aplikaci. Datový model: firma → provozovna → holič → zákazník, data firem oddělená
   (řádkové zabezpečení podle firmy), role za firmu, EET za každého holiče nebo firmu zvlášť. Přechod po jedné
