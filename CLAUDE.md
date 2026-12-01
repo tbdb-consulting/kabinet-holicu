@@ -121,6 +121,8 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   za hodinu. Z tohoto očekávaného výdělku platí každý holič stejné procento, které aplikace nastaví tak, aby majitel vybral plánovaný
   příjem. Když o hodinu stojí víc holičů, než je křesel, cena se mírně zvedne, když ji nechce nikdo, mírně klesne. Cena přitom nikdy
   neklesne pod nejnižší ani nevystoupí nad nejvyšší sazbu.“ V aplikaci režim `trzba`, vzorec níže.
+- **Varianta C – Stejná cena za každou hodinu (pro porovnání, Keksa 1. 12. 2026):** jedna cena za hodinu pro všechny časy i obě provozovny,
+  dopočtená na cíl příjmu (režim `jednotna`). Porovnání A / B / C po holičích v Nastavení.
 - **Varianta B – Podle zájmu o křeslo (pro porovnání, Keksa 1. 12. 2026):** cena = základ × P^γ (P = zájem holičů z přání na sdílené křeslo,
   γ = citlivost, výchozí 1), základ se dopočítá na cíl příjmu, oříznuto na nejnižší a nejvyšší sazbu; zákazníci z Reservanta cenu přímo
   neovlivňují. V aplikaci režim `zajem`; v Nastavení karta „Porovnání variant A a B“ po holičích (dnes / A / B).
