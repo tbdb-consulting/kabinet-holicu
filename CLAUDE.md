@@ -44,6 +44,8 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   = číslo zákazníka (je-li v systému) a jménem zákazníka ve zprávě (další obsah zprávy doplní Keksa).
 - **Okrajové časy (Keksa 1. 12. 2026):** 7–8 v obou provozovnách a 20–22 v Old Place nebývají vytížené – evidovat je, ale nekalkulovat
   s nimi do kapacity ani do pravidla ráno/odpoledne; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
+- **Zverimex jen do 20 h (Keksa 1. 12. 2026):** zákazníci 20–22 se berou v Old Place. Obsazenost (`analytika.v_obsazenost_hodiny`)
+  počítá hodiny od 20 h u rezervací holičů Zverimexu do Old Place; v aplikaci má Zverimex 20–22 zavřeno.
 - **Individuální přání → parametry pro všechny (Keksa 1. 12. 2026):** každé individuální přání holiče (i z textových poznámek) převést na parametr
   nastavení, který jde nabídnout i ostatním (profily), ne na výjimku pro jednoho. Návrh `Claude outputs\261201_KABINET_parametry_rozdeleni_analyza.pdf`.
 - **Ve fázi 3 chceme nahradit Reservanto (Keksa a Tom 26. 11. 2026, potvrdil Keksa 28. 11. 2026, uvedeno i v dotazníku pro holiče):** zákazníci budou postupně při návštěvě
