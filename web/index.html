@@ -208,14 +208,18 @@ const normJ=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toU
 const ALIAS_R={'ANA':'ANNA'};   // jméno v dotazníku → zdroj v Reservantu
 function nactiSkript(src){return new Promise((ok,chyba)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=chyba;document.head.appendChild(s)})}
 let REAL=null;   // skutečná data pro panel Dopad – jen v paměti této stránky
-async function nactiZDatabaze(){
+let SB=null,DB=null;   // DB = {role, mesic, verze, platiOd, kdo, kdy, stav, ulozeno} – co je v databázi (krok 6, Keksa 1. 12. 2026)
+const PLAN=()=>MESIC.rok+'-'+String(MESIC.m+1).padStart(2,'0')+'-01';
+const NAST_KLICE=()=>Object.keys(CENA_VYCH).filter(k=>!['osoby','upravy'].includes(k)).concat(['sazba','zv','uzaverka','podil','maxDen']);
+const vyber=(o,kl)=>{const r={};kl.forEach(k=>{if(o[k]!==undefined)r[k]=JSON.parse(JSON.stringify(o[k]))});return r};
+async function nactiZDatabaze(ticho){
   const st=m=>{const e=$('#dbStav');if(e)e.textContent=m};
   try{
     st(L('Načítám…','Loading…'));
     await nactiSkript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-    const sb=supabase.createClient(SB_URL,SB_KEY);
+    const sb=SB||(SB=supabase.createClient(SB_URL,SB_KEY));
     const {data:{session}}=await sb.auth.getSession();
-    if(!session){st('');if(confirm(L('Skutečná data vidí jen přihlášený majitel nebo admin. Otevřít Přehledy a přihlásit se e-mailem? Pak se sem vrať a klikni znovu.',
+    if(!session){st('');if(!ticho&&confirm(L('Skutečná data vidí jen přihlášený majitel nebo admin. Otevřít Přehledy a přihlásit se e-mailem? Pak se sem vrať a klikni znovu.',
       'Real data is only for a logged-in owner or admin. Open Overviews and log in by e-mail? Then come back and click again.')))location.href='prehledy/';return}
     let {data:odp,error}=await sb.rpc('prehled_prani_holicu');
     if(error){const z=await sb.rpc('prehled_dotaznik');odp=z.data;error=z.error;if(odp)odp=odp.filter(o=>normJ(o.jmeno)!=='ZKOUSKA')}
@@ -266,15 +270,42 @@ async function nactiZDatabaze(){
     const nast={};Object.keys(CENA_VYCH).concat(['sazba','zv']).forEach(k=>nast[k]=D[k]);
     if(holici.length){const z=vychoziData();D=Object.assign(z,nast,{holici,vyhradni:[],rozpis:null,stav:'prani',kresel3:4,maxDen:2,
       zdroj:L('databáze','database')+', '+holiciR.length+' '+L('holičů','barbers')+', Reservanto '+REAL.obdobi});ja=0}
+    // uložené nastavení, údaje u holičů a rozpis měsíce z databáze (přepíše hodnoty v prohlížeči)
+    try{const a=await rpc('app_nacti',{p_mesic:PLAN()});
+      if(a.nastaveni)Object.assign(D,JSON.parse(JSON.stringify(a.nastaveni.data)));
+      D.osoby=Object.assign({},a.osoby||{});D.upravy=a.rozpis?.upravy||[];
+      DB={role:a.role,verze:a.verze||[],platiOd:a.nastaveni?.plati_od||null,kdo:a.nastaveni?.kdo,kdy:a.nastaveni?.kdy,stav:a.rozpis?.stav||null,rozpis:a.rozpis,
+        ulozeno:{nast:JSON.stringify(vyber(D,NAST_KLICE())),osoby:JSON.parse(JSON.stringify(D.osoby)),upravy:JSON.stringify(D.upravy)}};
+      if(!D.platiOd)D.platiOd=PLAN();
+    }catch(e){DB=null;console.warn('app_nacti',e)}
     st('');vykresli();
-  }catch(e){st('');alert(L('Načtení se nepovedlo: ','Loading failed: ')+(e.message||e))}
+  }catch(e){st('');if(!ticho)alert(L('Načtení se nepovedlo: ','Loading failed: ')+(e.message||e))}
 }
 
 let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
 if(!D||!D.holici)D=vychoziData();
 for(const [k,v] of Object.entries(CENA_VYCH))if(D[k]===undefined)D[k]=JSON.parse(JSON.stringify(v));
 D.holici.forEach(h=>{if(h.deti||h.rucne!=null){const o=D.osoby[h.jmeno]||(D.osoby[h.jmeno]={});if(h.deti&&!o.deti)o.deti=h.deti;if(h.rucne!=null&&o.rucne==null)o.rucne=h.rucne;delete h.deti;delete h.rucne}});
-const uloz=()=>{try{localStorage.setItem(KLIC,JSON.stringify(D))}catch(e){}};
+let casUloz=null,stavUloz='';
+const uloz=()=>{try{localStorage.setItem(KLIC,JSON.stringify(D))}catch(e){}if(DB&&REAL){clearTimeout(casUloz);casUloz=setTimeout(ulozDb,900)}};
+async function ulozDb(){
+  if(!DB||!SB)return;const r=DB.role,u=DB.ulozeno,od=D.platiOd||PLAN();
+  const call=async(f,a)=>{const x=await SB.rpc(f,a);if(x.error)throw x.error};
+  try{
+    const n=JSON.stringify(vyber(D,NAST_KLICE()));
+    if(n!==u.nast){
+      if(r==='admin'||r==='majitel')await call('app_uloz_nastaveni',{p_od:od,p_data:JSON.parse(n)});
+      else if(r==='odpovedny')await call('app_uloz_kresla',{p_od:od,p_kresla:D.kresla});
+      u.nast=n;if(!DB.verze.some(v=>v.plati_od===od))DB.verze.unshift({plati_od:od,kdo:'ty',kdy:new Date().toISOString()});
+    }
+    if(r==='admin'||r==='majitel'){
+      for(const [j,o] of Object.entries(D.osoby||{}))if(JSON.stringify(o)!==JSON.stringify(u.osoby[j]||{})){await call('app_uloz_osobu',{p_jmeno:j,p_data:o});u.osoby[j]=JSON.parse(JSON.stringify(o))}
+      const up=JSON.stringify(D.upravy||[]);if(up!==u.upravy){await call('app_uloz_upravy',{p_mesic:PLAN(),p_upravy:D.upravy||[]});u.upravy=up}
+    }
+    stavUloz=L('Uloženo do databáze ','Saved to the database ')+new Date().toLocaleTimeString(L('cs','en'),{hour:'2-digit',minute:'2-digit'});
+  }catch(e){stavUloz=L('Neuloženo: ','Not saved: ')+(e.message||e)}
+  const s=$('#dbUlozeno');if(s)s.textContent=stavUloz;
+}
 /* ===== Zvýhodnění (Keksa 1. 12. 2026): výhradní křeslo › děti › víc hodin, body → úroveň 1–3, strop na oblíbené bloky ===== */
 const MES_OD=MESIC.rok+'-'+String(MESIC.m+1).padStart(2,'0')+'-01', MES_DO=MESIC.rok+'-'+String(MESIC.m+1).padStart(2,'0')+'-31';
 const plati=x=>!!x&&(!x.od||x.od<=MES_DO)&&(!x.do||x.do>=MES_OD);
@@ -410,8 +441,9 @@ function cyklus(){
   return `<div class="cyklus">${st.map((s,j)=>`<span class="${j<i?'hot':j===i?'ted':''}">${s.t}</span>`).join('')}</div>`;
 }
 const ukazka=()=>`<div class="ukazka"><b>${D.zdroj?L('Data z dotazníku','Questionnaire data')+' ('+esc(D.zdroj)+').':L('Ukázka s vymyšlenými holiči a daty.','Demo with made-up barbers and data.')}</b>
- ${L('Nic se neukládá do databáze, jen v tomto prohlížeči. Nahoře přepínáte, jestli se díváte jako holič, nebo jako majitel.',
-     'Nothing is saved to a database, only in this browser. At the top you switch between the barber’s and the owner’s view.')}
+ ${DB?L(`Změny se samy ukládají do databáze (role ${DB.role}).`,`Changes save to the database automatically (role ${DB.role}).`)+` <b id="dbUlozeno" class="mala">${esc(stavUloz)}</b>`:
+  L('Nic se neukládá do databáze, jen v tomto prohlížeči. Po přihlášení (Tom, admin) se ukládá do databáze. Nahoře přepínáte, jestli se díváte jako holič, nebo jako majitel.',
+     'Nothing is saved to a database, only in this browser. After login (Tom, admin) it saves to the database. At the top you switch between the barber’s and the owner’s view.')}
  <button type="button" class="tl mal" data-akce="reset">${L('Začít ukázku znovu','Restart demo')}</button>
  <button type="button" class="tl mal" data-akce="nactiDb">${L('Načíst data z dotazníku','Load questionnaire data')}</button> <span id="dbStav" class="mala"></span></div>`;
 
@@ -526,13 +558,36 @@ function vVolne(){
 
 /* --- Majitel: Rozpis --- */
 function vRozpisReal(){
-  const X=spoctiDopad(),seg=X.RZ.seg,hol=j=>REAL.holici.find(h=>h.j===j);
+  const X=spoctiDopad(),seg=X.RZ.seg,hol=j=>REAL.holici.find(h=>h.j===j),zamceno=DB&&['schvaleno','zverejneno','vyuctovano'].includes(DB.stav);
   const prani=(j,d,a,b)=>{const h=hol(j);if(!h)return 0;let m=3;for(let x=a;x<b;x++)m=Math.min(m,h.u.L[d][x-7]??-1);return m};
   let o=`<div class="karta"><h2>${L('Rozpis ze skutečných dat','Schedule from real data')}</h2><p class="mala">${L(`Jeden typický týden Po–Pá podle přání z dotazníku, křesel a přednosti (Nastavení, Přednost). Klikni na směnu nebo na volno a změň holiče – ruční úprava se pamatuje a přepočítá i Dopad.
   Oranžově = holič v té době nechce nebo nemůže. Uložení rozpisu do databáze, schválení a zveřejnění holičům přijde v dalším kroku.`,
   `One typical week Mon–Fri by questionnaire wishes, chairs and priority. Click a shift or a free slot to change the barber – the manual change is kept and the Impact recalculates.
   Orange = the barber doesn’t want or can’t at that time. Saving to the database, approval and publishing come next.`)}</p>
-  <p>${L('Ručních úprav','Manual changes')}: <b>${(D.upravy||[]).length}</b> ${(D.upravy||[]).length?`<button type="button" class="tl mal" data-akce="upravyZrus">${L('Zrušit ruční úpravy','Discard manual changes')}</button>`:''}</p></div>`;
+  <p>${L('Ručních úprav','Manual changes')}: <b>${(D.upravy||[]).length}</b> ${(D.upravy||[]).length&&!zamceno?`<button type="button" class="tl mal" data-akce="upravyZrus">${L('Zrušit ruční úpravy','Discard manual changes')}</button>`:''}</p>
+  ${DB&&(DB.role==='admin'||DB.role==='majitel')?`<p><b>${L('Stav rozpisu','Schedule state')} ${PLAN().slice(5,7)}/${PLAN().slice(0,4)}:</b> ${({schvaleno:L('schválený','approved'),zverejneno:L('zveřejněný holičům','published to barbers'),vyuctovano:L('vyúčtovaný','billed')})[DB.stav]||L('v kontrole','being checked')}
+    ${!zamceno?`<button type="button" class="tl hl-tl" data-akce="schvalit">${L('Schválit rozpis','Approve schedule')}</button>`:''}
+    ${DB.stav==='schvaleno'?`<button type="button" class="tl hl-tl" data-akce="zverejnit2">${L('Zveřejnit holičům','Publish to barbers')}</button>`:''}
+    ${zamceno?`<button type="button" class="tl" data-akce="vratit">${L('Vrátit ke kontrole','Return to check')}</button>`:''}</p>
+    <p class="mala">${L('Schválením se rozpis uloží do databáze tak, jak je vidět (i s ručními úpravami). Po zveřejnění uvidí každý holič po přihlášení jen své směny.','Approval saves the schedule as shown. After publishing each barber sees only their shifts after login.')}</p>`:''}</div>`;
+  // podrobná nápověda u směny a volna (Keksa 1. 12. 2026: „přání 3“ je málo)
+  const ST=['0 '+L('určitě ne','definitely not'),'1 '+L('spíš ne','rather not'),'2 '+L('spíš chci','rather want'),'3 '+L('určitě chci','definitely want')];
+  const st=v=>v<0?'× '+NEMUZU():ST[v]||v,cz=n=>Math.round(n).toLocaleString(L('cs','en'));
+  const cenaU=(pr,d,a,b)=>{let s=0;for(let x=a;x<b;x++)s+=X.C.fn(pr+'-'+d+'-'+x);return s};
+  const tip=r=>esc(r.filter(Boolean).join('\n'));
+  const tipSeg=(x,k,d)=>{const h=hol(x.j),rr=X.radky.find(y=>y.h.j===x.j),c=cenaU(k.prov,d,x.a,x.b);
+    return tip([`${x.j} · ${k.kod}${k.nazev?' ('+k.nazev+')':''} · ${DNY_C()[d]} ${x.a}–${x.b} (${x.b-x.a} h)`,
+      h?L('Přání po hodinách: ','Wish by hour: ')+Array.from({length:x.b-x.a},(_,i)=>`${x.a+i} h ${st(h.u.L[d][x.a+i-7])}`).join(', '):'',
+      x.vyhr?L('Výhradní křeslo – patří mu celý den.','Exclusive chair – the whole day is theirs.'):
+      rr&&rr.r?L(`Chce ${h.u.cil} h týdně, v rozpisu má ${rr.r.h} h (${rr.r.cil?Math.round(100*Math.min(1,rr.r.h/rr.r.cil)):0} %).`,`Wants ${h.u.cil} h a week, has ${rr.r.h} h.`):'',
+      L(`Cena úseku: ${cz(c)} Kč týdně (${cz(c/(x.b-x.a))} Kč/h), měsíčně asi ${cz(c*KV.TYD_MES)} Kč.`,`Price: ${cz(c)} CZK a week (${cz(c/(x.b-x.a))} CZK/h).`),
+      x.rucne?L('✎ Ruční úprava.','✎ Manual change.'):x.vyhr?'':L(`Přidělil algoritmus${rr&&rr.sk!=null?' (skóre přednosti '+Math.round(100*rr.sk)+')':''}.`,'Allocated by the algorithm.'),
+      L('Klikni a změň holiče nebo dej volno.','Click to change the barber or free it.')])};
+  const tipVol=(k,d,a,b)=>{const c=cenaU(k.prov,d,a,b);
+    const kdo=REAL.holici.filter(h=>h.prov===k.prov&&!seg.some(s=>s.j===h.j&&s.d===d&&s.a<b&&a<s.b)).map(h=>{let m=3;for(let x=a;x<b;x++)m=Math.min(m,h.u.L[d][x-7]??-1);return [h.j,m]}).filter(([,m])=>m>=2).sort((p,q)=>q[1]-p[1]);
+    return tip([`${k.kod}${k.nazev?' ('+k.nazev+')':''} · ${DNY_C()[d]} ${a}–${b} (${b-a} h) – ${L('volno','free')}`,
+      kdo.length?L('Mohli by (chtějí celý úsek a nemají jinou směnu): ','Could take it: ')+kdo.map(([j,m])=>`${j} (${m})`).join(', '):L('Nikdo z holičů tenhle úsek celý nechce (stupeň 2–3).','No barber wants this whole slot (level 2–3).'),
+      L(`Cena úseku: ${cz(c)} Kč týdně (${cz(c/(b-a))} Kč/h).`,`Price: ${cz(c)} CZK a week.`),L('Klikni a přiděl holiče.','Click to assign a barber.')])};
   ['OP','ZV'].forEach(pr=>{
     o+=`<div class="karta" style="overflow-x:auto"><h2>${pr==='OP'?'Old Place':'Zverimex'}</h2><table class="rozpis-r"><tr><th>${L('Křeslo','Chair')}</th>${DNY().map(d=>`<th>${d}</th>`).join('')}</tr>`;
     D.kresla.filter(k=>k.prov===pr).forEach(k=>{const H=k.rezim==='vyhradni'?[8,20]:KV.hranice(k.rezim,pr)||[];
@@ -541,8 +596,8 @@ function vRozpisReal(){
         // volno = úseky mezi hranicemi křesla (8–20), které nikdo nemá
         const vol=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];if(a<8||b>20)continue;if(!s.some(x=>x.a<b&&a<x.b))vol.push({a,b})}
         const vse=[...s.map(x=>({...x,typ:'s'})),...vol.map(x=>({...x,typ:'v'}))].sort((a,b)=>a.a-b.a);
-        o+=`<td>${vse.map(x=>{if(x.typ==='v')return `<button type="button" class="seg vol" data-seg="${k.kod}|${d}|${x.a}|${x.b}|">${x.a}–${x.b} ${L('volno','free')}</button>`;
-          const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${L('přání','wish')} ${pp<0?NEMUZU():pp}">${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
+        o+=`<td>${vse.map(x=>{if(x.typ==='v')return `<button type="button" class="seg vol" data-seg="${k.kod}|${d}|${x.a}|${x.b}|" title="${tipVol(k,d,x.a,x.b)}">${x.a}–${x.b} ${L('volno','free')}</button>`;
+          const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${tipSeg(x,k,d)}">${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
       o+='</tr>'});
     o+='</table></div>'});
   // souhrn holičů
@@ -778,7 +833,12 @@ function vPravidla(){
     'Attractiveness and price maps from real data show after “Load questionnaire data” at the top (Tom and admin). Until then a demo by blocks:')}</p>
     <div style="overflow-x:auto"><table class="mriz-k"><tr><th></th>${BL.map((B,b)=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>${DNY().map((dn,d)=>`<tr><td>${dn}</td>${BL.map((B,b)=>{const pb=pasmoBloku(d,b);
     return `<td class="c st${pb===1?3:pb===2?2:1}" title="${L('zájem','demand')} ${popularita(d,b).toFixed(1)} ${L('na křeslo','per chair')}">${Math.round(cenaHod(d,b))}</td>`}).join('')}</tr>`).join('')}</table></div>`;
-  return `<div class="karta"><h2>${L('1. Atraktivita a cena hodinových bloků','1. Attractiveness and price of hour blocks')}</h2>
+  const mes=[];{const [ry,rm]=PLAN().split('-').map(Number);for(let i=-2;i<=6;i++){const d=new Date(ry,rm-1+i,1);mes.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01')}}
+  const verze=DB?`<div class="karta"><h2>${L('Verze nastavení','Settings versions')}</h2><div class="par"><div>${L('Změny ukládám jako verzi platnou od měsíce','I save changes as a version valid from month')}<div class="mala">${L('starší měsíce zůstanou spočítané podle starých verzí (vyúčtování)','older months keep their old versions (billing)')}</div></div>
+    <select data-parc="platiOd">${mes.map(m=>`<option value="${m}"${(D.platiOd||PLAN())===m?' selected':''}>${m.slice(5,7)}/${m.slice(0,4)}</option>`).join('')}</select></div>
+    <table><tr><th>${L('Platí od','Valid from')}</th><th>${L('Uložil','Saved by')}</th><th>${L('Kdy','When')}</th></tr>${(DB.verze.length?DB.verze:[]).map(v=>`<tr><td>${v.plati_od.slice(5,7)}/${v.plati_od.slice(0,4)}${v.plati_od===DB.platiOd?' ✓':''}</td><td>${esc(v.kdo)}</td><td>${new Date(v.kdy).toLocaleString(L('cs','en'))}</td></tr>`).join('')||`<tr><td colspan="3" class="mala">${L('Zatím žádná uložená verze – první změna ji založí.','No saved version yet – the first change creates one.')}</td></tr>`}</table>
+    <p class="mala">${L(`Rozpis ${PLAN().slice(5,7)}/${PLAN().slice(0,4)} se počítá podle verze platné v tom měsíci.`,`The schedule for ${PLAN().slice(0,7)} uses the version valid that month.`)} ${(DB.role==='admin'||DB.role==='majitel')?`<button type="button" class="tl mal" data-akce="zmeny">${L('Historie změn','Change history')}</button>`:''}</p><div id="zmenyTab"></div></div>`:'';
+  return verze+`<div class="karta"><h2>${L('1. Atraktivita a cena hodinových bloků','1. Attractiveness and price of hour blocks')}</h2>
   <p class="mala">${L('První krok procesu: nastav, jak se určuje atraktivita hodin a z ní cena – vpravo hned vidíš výsledek.','First step of the process: set how hour attractiveness and the price are determined – the result shows on the right.')}</p>
   <div class="vedle"><div>${ovl}</div><div class="vedle-mapy">${mapy}</div></div></div>
   <div class="karta"><h2>${L('2. Rozdělování bloků','2. Allocation of blocks')}</h2><p class="mala">${L('Platí od zvoleného měsíce, staré měsíce zůstanou spočítané podle starých pravidel.','Valid from the chosen month; past months stay calculated by the old rules.')}</p>
@@ -882,7 +942,8 @@ document.addEventListener('click',e=>{
     <p class="mala">${S.map((s,i)=>`<span class="stitek ${s.c}">${i}</span> ${s.t}`).join(' &nbsp; ')} &nbsp; <span class="stitek" style="background:#9aa5b1;color:#fff">×</span> ${NEMUZU()}</p>
     ${h.poznamka?`<p><b>${L('Poznámka','Note')}:</b> ${esc(h.poznamka)}</p>`:''}
     <div class="radek">${tlZavrit()}</div>`);return}
-  if(ds.seg!=null){const [kod,d,a,b,j]=ds.seg.split('|'),k=D.kresla.find(x=>x.kod===kod),dd=+d,aa=+a,bb=+b;
+  if(ds.seg!=null){if(DB&&['schvaleno','zverejneno','vyuctovano'].includes(DB.stav)){alert(L('Rozpis je schválený – pro úpravy ho nejdřív vrať ke kontrole.','The schedule is approved – return it to check first.'));return}
+    const [kod,d,a,b,j]=ds.seg.split('|'),k=D.kresla.find(x=>x.kod===kod),dd=+d,aa=+a,bb=+b;
     const kdo=REAL.holici.filter(h=>h.prov===k.prov),pr=h=>{let m=3;for(let x=aa;x<bb;x++)m=Math.min(m,h.u.L[dd][x-7]??-1);return m};
     dialog(`<h3 style="margin-top:0">${kod} · ${DNY_C()[dd]} ${aa}–${bb}</h3><p class="mala">${j?L('Teď: ','Now: ')+esc(j):L('Teď volno','Now free')}</p>
     <select id="segJ"><option value="">— ${L('volno','free')} —</option>${kdo.map(h=>{const p=pr(h);return `<option value="${esc(h.j)}"${h.j===j?' selected':''}>${esc(h.j)} – ${p<0?NEMUZU():L('přání','wish')+' '+p}</option>`}).join('')}</select>
@@ -913,6 +974,15 @@ document.addEventListener('click',e=>{
   const a=ds.akce;
   if(a==='zavri')return zavri();
   if(a==='nactiDb'){nactiZDatabaze();return}
+  if(a==='zmeny'){(async()=>{const {data,error}=await SB.rpc('app_zmeny',{p_limit:40});const e=$('#zmenyTab');if(!e)return;
+    if(error){e.textContent=error.message;return}
+    const OB={nastaveni:L('nastavení','settings'),kresla:L('křesla','chairs'),osoba:L('holič','barber'),rozpis:L('ruční úpravy rozpisu','manual schedule changes'),stav:L('stav rozpisu','schedule state')};
+    e.innerHTML=`<table><tr><th>${L('Kdy','When')}</th><th>${L('Kdo','Who')}</th><th>${L('Co','What')}</th><th>${L('Klíč','Key')}</th></tr>${data.map(z=>`<tr><td>${new Date(z.kdy).toLocaleString(L('cs','en'))}</td><td>${esc(z.kdo)}</td><td>${OB[z.oblast]||esc(z.oblast)}</td><td>${esc(z.klic||'')}${z.oblast==='stav'?' → '+esc(String(z.po).replace(/"/g,'')):''}</td></tr>`).join('')}</table>`})();return}
+  if(a==='schvalit'||a==='zverejnit2'||a==='vratit'){const X=spoctiDopad(),st={schvalit:'schvaleno',zverejnit2:'zverejneno',vratit:'kontrola'}[a];
+    const otazka={schvalit:L('Schválit rozpis? Ruční úpravy pak půjdou až po vrácení ke kontrole.','Approve the schedule? Manual changes will need returning it to check.'),zverejnit2:L('Zveřejnit rozpis holičům? Každý uvidí své směny.','Publish to barbers? Each will see their shifts.'),vratit:L('Vrátit rozpis ke kontrole?','Return the schedule to check?')}[a];
+    if(!confirm(otazka))return;
+    (async()=>{clearTimeout(casUloz);await ulozDb();const {error}=await SB.rpc('app_stav_rozpisu',{p_mesic:PLAN(),p_stav:st,p_smeny:st==='schvaleno'?X.RZ.seg.map(s=>({prov:s.prov,kod:s.kod,d:s.d,a:s.a,b:s.b,j:s.j})):null});
+      if(error){alert(error.message);return}DB.stav=st;vykresli()})();return}
   if(a==='upravyZrus'){if(confirm(L('Zrušit všechny ruční úpravy rozpisu?','Discard all manual schedule changes?'))){D.upravy=[];uloz()}return vykresli()}
   if(a==='reset'){if(confirm(L('Smazat změny v ukázce a začít znovu?','Discard your changes in the demo and start again?'))){D=vychoziData();role='holic';tab='mesic';ja=4}return vykresli()}
   if(a==='ulozPrani'){D.holici[ja].poznamka=$('#pozn').value;uloz();$('#ulozeno').textContent=L('Uloženo','Saved');return}
@@ -942,7 +1012,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.krr!=null){const k=D.kresla[+t.dataset.krr];k.rezim=t.value;if(t.value!=='vyhradni')k.holic='';uloz();return vykresli()}
   if(t.dataset.krh!=null){D.kresla[+t.dataset.krh].holic=t.value;uloz();return vykresli()}
   if(t.dataset.zv){const v=+t.value;if(!isNaN(v)){D.zv[t.dataset.zv]=v;uloz();return vykresli()}}
-  if(t.dataset.parc){D[t.dataset.parc]=t.dataset.parc==='nacil'?+t.value:t.value;uloz();return vykresli()}
+  if(t.dataset.parc){D[t.dataset.parc]=t.dataset.parc==='nacil'?+t.value:t.value;if(t.dataset.parc==='platiOd'&&DB)DB.ulozeno.nast='';uloz();return vykresli()}
   if(t.dataset.par){const v=+t.value;if(!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz();if(['sazba','cMin','cMax','r1','r2','r3','prijem','vyhrCena','atrVaha'].includes(t.dataset.par))vykresli()}}
 });
 let tahK=null;
@@ -953,6 +1023,7 @@ let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';   // nap
 (function(){const [r,tb]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
   if(T[r]){role=r;tab=T[r].some(x=>x[0]===tb)?tb:(tb==='pravidla'?'nastaveni':T[r][0][0])}})();
 vykresli();
+try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))nactiZDatabaze(true)}catch(e){}
 </script>
 </body>
 </html>
