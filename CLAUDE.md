@@ -49,6 +49,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
+- **Josef a Klára – jedno křeslo? (Keksa 1. 12. 2026):** podle Keksy se střídají na jednom křesle (půl dne jeden, půl dne druhá).
+  Reservanto 8–11/2026 tomu **neodpovídá**: oba pracují 69 dní, z toho 56 dní oba; 334 h rezervací souběžně (≈ 84 h/měs), typický den
+  Klára 8–15/16, Josef 9–21. Spolu 1 121 h za 4 měsíce (≈ 280 h/měs ≈ plná kapacita jednoho křesla 8–21). **Ověřit u Jakuba/Toma**,
+  jestli mají dvě křesla, nebo Reservanto eviduje jinak. Výhradní křesla Keksa 1. 12. vypnul (všechna křesla sdílená).
 - **Jack (Keksa 1. 12. 2026):** v dotazníku měsíce 0 Kč (neplatil), průměr 6 000 Kč → počítá se dnešní nájem **6 000 Kč**
   (pravidlo: všechny měsíce 0 a průměr > 0 → průměr; aplikace i `najem_holicu.py`). V databázi opravena firma Masna → Kabinet holičů.
 - **Odešlí a vyřazení holiči ve vytíženosti (Keksa 1. 12. 2026):** Vera, Pavel, Jan, Sára, Elvin v aplikaci nejsou (nemají dotazník),
