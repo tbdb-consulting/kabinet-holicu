@@ -618,7 +618,11 @@ function vDopad(){
     <td class="r">${x.h.dnesDot==null?'[DOPLNIT]':c(x.h.dnesDot)}</td><td class="r">${c(x.h.dnesPas)}${x.h.dohoda?'*':''}</td><td class="r">${c(x.h.hod)}</td><td class="r">${c(x.dnesS)}</td>
     <td class="r"><b>${c(x.novH)}</b></td><td class="r"><b>${c(x.novN)}</b></td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
     <td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td></tr>`});
-  return o+`</table><p class="mala">${L(`Nově = rozdělení bloků podle přání z dotazníku, křesel a přednosti (jeden typický týden × 4,33) a nájem podle ceníku. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Nové hodiny jsou celý blok na křesle, dnešní jen čas se zákazníkem.`,
+  const mapa=pr=>{let q=`<div><h3 style="margin:6px 0 4px">${pr==='OP'?'Old Place':'Zverimex'}</h3><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
+    KV.HODINY.forEach(hd=>{if(pr==='ZV'&&hd>=20)return;q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const k=pr+'-'+d+'-'+hd,cc=X.C.fn(k),a=(cc-X.min)/((X.max-X.min)||1);
+      return `<td class="c" title="${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %" style="background:rgba(31,78,120,${(0.15+0.8*Math.max(0,Math.min(1,a))).toFixed(2)});color:${a>.5?'#fff':'inherit'}">${c(cc)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
+  o+=`</table><h3>${L('Cena hodiny křesla po dnech a hodinách (Kč)','Chair-hour price by day and hour (CZK)')}</h3><div class="radek" style="gap:18px;flex-wrap:wrap;align-items:flex-start">${mapa('OP')}${mapa('ZV')}</div>`;
+  return o+`<p class="mala">${L(`Nově = rozdělení bloků podle přání z dotazníku, křesel a přednosti (jeden typický týden × 4,33) a nájem podle ceníku. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Nové hodiny jsou celý blok na křesle, dnešní jen čas se zákazníkem.`,
   `New = blocks allocated by questionnaire wishes, chairs and priority (one typical week × 4.33) and rent by the price list. Today (bands) = bands by hours cut, * = agreement. Difference against today per questionnaire. New hours are the whole block on the chair, today’s only time with customers.`)}</p></div>`;
 }
 

@@ -106,8 +106,8 @@ th[data-tip],.nap{text-decoration:underline dotted var(--mu);text-underline-offs
 </style>
 </head>
 <body>
-<header><div class="hl"><h1>Kabinet holičů – přehledy</h1><a href="simulace/" style="color:#fff;font-size:12.5px" title="Zkušební kalkulace nájmu posuvníky, dopad na holiče">Simulace nájmu →</a><a href="eet/" style="color:#fff;font-size:12.5px" title="Co se holičům vyplatí u EET 2.0">EET 2.0 →</a><a href="dotaznik/" style="color:#fff;font-size:12.5px" title="Výsledky dotazníku pro holiče – jen admin">Výsledky dotazníku →</a><a href="rozvrh/" style="color:#fff;font-size:12.5px" title="Kdo kdy stříhá: rezervace z Reservanta po hodinách">Rozvrh křesel →</a><a href="import/" style="color:#fff;font-size:12.5px" title="Nahrát export událostí z Reservanta pro rozvrh obsazenosti křesel">Import z Reservanta →</a>
-<span class="kdo" id="kdo"></span><button id="odhlasit" class="skryte">Odhlásit</button></div></header>
+<header><div class="hl"><h1>Kabinet holičů – přehledy</h1>
+<span class="kdo" id="kdo"></span><button id="odhlasit" class="skryte">Odhlásit</button></div></header><script src="zalozky.js"></script>
 <main>
 
 <div id="prihlaseni" class="karta skryte">
@@ -158,28 +158,11 @@ th[data-tip],.nap{text-decoration:underline dotted var(--mu);text-underline-offs
     <div id="graf"></div>
   </div>
 
-  <div class="karta" id="kalk">
-    <h2>Kalkulace nájmu</h2>
-    <p class="mala">Nájem za měsíc ve zvoleném období. <b>Dnes</b> = paušál podle pásem z databáze (do 60 h 3 500 Kč, 60–120 h 6 000 Kč,
-    nad 120 h 8 000–10 000 Kč). Vlastní varianty: <b>hodinová</b> (sazby podle dnů, hodin a provozoven) nebo <b>pásma</b> (jiný paušál).
-    Uložené varianty vidí každý, kdo má přístup k přehledům. Dohody s holiči (karta níže) jsou započtené: výhradní křeslo platí pevnou částku a jeho hodiny se hodinově neúčtují.</p>
-    <div class="varianty" id="kalk-varianty"></div>
-    <div id="kalk-editor"></div>
-    <h3>Porovnání variant <span class="mala">(Kč za měsíc)</span></h3>
-    <div class="tab-obal" id="kalk-srovnani"></div>
-    <div id="kalk-rozpad"></div>
-  </div>
-
-  <div class="karta" id="pomer">
-    <h2>Poměrová hodinová sazba podle vytíženosti</h2>
-    <p class="mala">Sazba za hodinu křesla je pro každý den a hodinu přímo úměrná tomu, jak je ta hodina obsazená
-    (vytíženější hodina = dražší). Koeficient je dopočítaný tak, aby každá provozovna za průměrný měsíc zvoleného období vybrala
-    stejně jako dnes (střed dnešního rozpětí). Výhradní křesla platí dál pevnou částku z dohody. Počítá se celý týden a celý den, filtr hodin se nepoužije.</p>
-    <div class="ed" id="pomer-volby"></div>
-    <div class="tab-obal" id="pomer-souhrn"></div>
-    <div id="pomer-tab"></div>
-    <div id="pomer-prehled"></div>
-    <div class="ed-tl"><button type="button" class="hl-tl" id="pomer-ulozit">Uložit jako variantu kalkulace</button><button type="button" class="hl-tl sek" id="pomer-ulozit-spol">Uložit společnou sazbu jako variantu</button><span class="mala" id="pomer-stav"></span></div>
+  <div class="karta" id="kalk-presun">
+    <h2>Kalkulace nájmu a ceník</h2>
+    <p class="mala">Kalkulace nájmu, poměrová sazba podle vytíženosti a cena křesla po hodinách se přesunuly do aplikace (Keksa 1. 12. 2026):
+    <a href="../#majitel/nastaveni">Nastavení</a> (křesla, ceník s nejnižší a nejvyšší sazbou nebo podle popularity hodin, cíl příjmu) s panelem <b>Dopad změny</b>,
+    kde je pro každého holiče dnešní nájem (podle dotazníku i podle pásem a dohod) proti nájmu podle nastavení. Přehledy dál ukazují jen fakta z Reservanta.</p>
   </div>
 
   <div class="karta">
@@ -333,7 +316,7 @@ async function nacti(){
   $('obdobi').onchange=nactiObdobi;$('fransizy').onchange=kresli;
   $('obdobi').closest('label').dataset.tip=NAP.obdobi;$('fransizy').closest('label').dataset.tip=NAP.fransizy;
   $('hod-od').closest('label').dataset.tip=$('hod-do').closest('label').dataset.tip=NAP.hodiny;
-  await nactiScenare();nastavKalk();nastavDohody();nastavHolice();nastavPomer();
+  nastavDohody();nastavHolice();
   if(MOJE_ROLE==='admin'||MOJE_ROLE==='majitel'){nastavPrava();await nactiPrava()}
   [DOH,VS]=await Promise.all([rpc('prehled_dohody'),rpc('prehled_vychozi_stav')]);
   for(let h=0;h<24;h++){$('hod-od').add(new Option(h+':00',h,false,h===7));$('hod-do').add(new Option((h+1)+':00',h+1,false,h+1===22))}
@@ -371,7 +354,7 @@ function mesice(){return [...new Set(HOL.map(h=>h.mesic))].sort()}
 
 function kresli(){
   document.querySelectorAll('.rozsah-h').forEach(e=>e.textContent=rozsahH());document.querySelectorAll('.delka-h').forEach(e=>e.textContent=($('hod-do').value-$('hod-od').value)+' h');
-  kresliDlazdice();kresliVychozi();kresliVyt();kresliHeat();kresliGraf();kresliKalk();kresliPomer();kresliHolice();kresliDohody();
+  kresliDlazdice();kresliVychozi();kresliVyt();kresliHeat();kresliGraf();kresliHolice();kresliDohody();
 }
 
 // ---------- dlaždice ----------
