@@ -745,17 +745,17 @@ function vDopad(){
   <div><b>${c(X.min)}–${c(X.max)} ${L('Kč/h','CZK/h')}</b><span>${L('nejnižší a nejvyšší sazba (Po–Pá 8–20)','lowest and highest rate (Mon–Fri 8–20)')}</span></div>
   <div><b>${vic} / ${min}</b><span>${L('holičů zaplatí víc / méně než dnes','barbers pay more / less than today')}</span></div></div>
   ${X.C.pozn?`<p class="warn">${X.C.pozn}</p>`:''}
-  <table><tr><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}</th><th class="r">${L('Body','Points')}</th><th class="r">${L('Dnes (dotazník)','Today (questionn.)')}</th><th class="r">${L('Dnes (pásma)','Today (bands)')}</th>
+  <table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}<br>${selProv()}</th><th class="r">${L('Body','Points')}</th><th class="r">${L('Dnes (dotazník)','Today (questionn.)')}</th><th class="r">${L('Dnes (pásma)','Today (bands)')}</th>
   <th class="r">${L('Odstříháno h/měs','Hours cut/mo')}</th><th class="r">${L('Dnes Kč/h','Today CZK/h')}</th><th class="r">${L('Nově Kč','New CZK')}</th><th class="r">${L('Nově Kč/h','New CZK/h')}</th>
   <th class="r">${L('Rozdíl','Diff.')}</th><th class="r">${L('Splněno','Granted')}</th></tr>`;
-  X.radky.forEach(x=>{o+=`<tr><td>${esc(x.h.j)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td>${x.h.prov}</td><td class="r">${x.sk==null?'–':Math.round(100*x.sk)}</td>
+  X.radky.filter(fp).forEach((x,i)=>{o+=`<tr><td class="r mala">${i+1}</td><td>${esc(x.h.j)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td>${x.h.prov}</td><td class="r">${x.sk==null?'–':Math.round(100*x.sk)}</td>
     <td class="r">${x.h.dnesDot==null?'[DOPLNIT]':c(x.h.dnesDot)}</td><td class="r">${c(x.h.dnesPas)}${x.h.dohoda?'*':''}</td><td class="r">${c(x.h.hod)}</td><td class="r">${c(x.dnesS)}</td>
     <td class="r"><b>${c(x.novN)}</b></td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
     <td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td></tr>`});
   // součty (Keksa 1. 12. 2026: „pod částkami i součty“); Kč/h = vážený průměr, rozdíl jen u holičů s nájmem z dotazníku
-  const R=X.radky,S=f=>R.reduce((s,x)=>s+(+f(x)||0),0),sD=S(x=>x.h.dnesDot),sP=S(x=>x.h.dnesPas),sH=S(x=>x.h.hod),sN=S(x=>x.novN),
+  const R=X.radky.filter(fp),S=f=>R.reduce((s,x)=>s+(+f(x)||0),0),sD=S(x=>x.h.dnesDot),sP=S(x=>x.h.dnesPas),sH=S(x=>x.h.hod),sN=S(x=>x.novN),
     sND=S(x=>x.h.dnesDot==null?0:x.novN),sHN=S(x=>x.h.dnesDot==null||x.v?0:x.h.hod),sDN=S(x=>x.h.dnesDot==null||x.v?0:x.h.dnesDot),sNV=S(x=>x.v?0:x.novN),sHV=S(x=>x.v?0:x.h.hod);
-  o+=`<tr class="soucet"><td colspan="3"><b>${L('Celkem','Total')}</b> <span class="mala">(${R.length})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sP)}</b></td><td class="r"><b>${c(sH)}</b></td>
+  o+=`<tr class="soucet"><td colspan="4"><b>${L('Celkem','Total')}</b> <span class="mala">(${R.length}${FPROV?' · '+FPROV:''})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sP)}</b></td><td class="r"><b>${c(sH)}</b></td>
     <td class="r">${sHN?c(sDN/sHN):'–'}</td><td class="r"><b>${c(sN)}</b></td><td class="r">${sHV?c(sNV/sHV):'–'}</td><td class="r">${roz(sND,sD)}</td><td></td></tr></table>`;
   return o+`<p class="mala">${L(`Nově = <b>stejné hodiny jako historicky</b> (odstříhané hodiny z Reservanta za ${REAL.obdobi}, po dnech a hodinách) × nová cena té hodiny podle ceníku – aby srovnání nezkreslilo, že by holiči stříhali jinak. Víkendové hodiny za nejnižší sazbu, holiči Zverimexu po 20 h za ceny Old Place. Podíl / základ ceníku se dopočítá na cíl příjmu ze stejných hodin. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Sloupec Splněno je z rozpisu podle přání.`,
   `New = <b>the same hours as historically</b> (hours cut per Reservanto, by day and hour) × the new price of that hour, so the comparison is not distorted by a different schedule. Weekend hours at the lowest rate. The share/base is solved to the income target on the same hours. Today (bands) = bands by hours cut, * = agreement. Granted column is from the wish-based schedule.`)}</p></div>`;
@@ -818,9 +818,9 @@ function vPrednost(){
   o+=`<p><button type="button" class="tl plus mal" data-vyhrpridej="1">+ ${L('přidělit výhradní křeslo','assign an exclusive chair')}</button></p></div>`;
   const jmena=REAL?REAL.holici.map(h=>h.j):D.holici.map(h=>h.jmeno);
   const sk=REAL?KV.skore(Object.fromEntries(REAL.holici.map(h=>[h.j,hodnotyKrit(h.j,h.krit)])),D.kritPoradi,D.kritZap).skore:skoreDemo();
-  o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Holiči','Barbers')}${REAL?' <span class="mala">('+L('skutečná data','real data')+')</span>':''}</h2><table><tr><th>${L('Holič','Barber')}</th><th>${L('Děti','Children')}</th><th>${L('Nováček','Trainee')}</th><th class="r">${L('Skóre','Score')}</th><th>${L('Úroveň','Level')}</th><th>${L('Pevné bloky','Fixed blocks')}</th></tr>`;
-  jmena.forEach(j=>{const x=os(j),h=D.holici.find(y=>y.jmeno===j),s=sk[j]||0,au=s>=2/3?3:s>=1/3?2:1;
-    o+=`<tr><td style="white-space:nowrap">${esc(j)}${h?` <button type="button" class="tl mal" data-pranikopie="${h.id}" title="${L('Přání holiče (kopie)','Barber’s wishes (copy)')}">🔍</button>`:''}</td>
+  o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Holiči','Barbers')}${REAL?' <span class="mala">('+L('skutečná data','real data')+')</span>':''}</h2><table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Děti','Children')}</th><th>${L('Nováček','Trainee')}</th><th class="r">${L('Skóre','Score')}</th><th>${L('Úroveň','Level')}</th><th>${L('Pevné bloky','Fixed blocks')}</th></tr>`;
+  jmena.forEach((j,ix)=>{const x=os(j),h=D.holici.find(y=>y.jmeno===j),s=sk[j]||0,au=s>=2/3?3:s>=1/3?2:1;
+    o+=`<tr><td class="r mala">${ix+1}</td><td style="white-space:nowrap">${esc(j)}${h?` <button type="button" class="tl mal" data-pranikopie="${h.id}" title="${L('Přání holiče (kopie)','Barber’s wishes (copy)')}">🔍</button>`:''}</td>
     <td>${x.deti?`<button type="button" class="tl mal" data-deti="${esc(j)}">${plati(x.deti)?'✓':'–'} ${L('děti','children')}</button><div class="mala">${odDo(x.deti)}${x.deti.pozn?' · '+esc(x.deti.pozn):''}</div>`:`<button type="button" class="tl mal" data-deti="${esc(j)}">+</button>`}</td>
     <td class="c"><input type="checkbox" data-novacek="${esc(j)}"${x.novacek?' checked':''}></td><td class="r">${Math.round(100*s)}</td>
     <td><select data-uroven="${esc(j)}"><option value=""${x.rucne==null?' selected':''}>auto: ${au}</option>${[1,2,3].map(u=>`<option value="${u}"${u===x.rucne?' selected':''}>${L('ručně','manual')} ${u}</option>`).join('')}</select>
@@ -914,6 +914,10 @@ function vysvetleniTrzby(X){
   return o+'</div>';
 }
 // porovnání variant A a B na stejných datech (Keksa 1. 12. 2026: „variantu B pro porovnání“)
+// filtr provozovny v tabulkách holičů (Keksa 1. 12. 2026: „pořadová čísla a filtr nad provozovnou“)
+let FPROV='';
+const selProv=()=>`<select data-fprov="1" title="${L('Filtr provozovny','Shop filter')}" style="font-size:12px;padding:1px"><option value=""${FPROV?'':' selected'}>${L('vše','all')}</option>${['OP','ZV'].map(p=>`<option${FPROV===p?' selected':''}>${p}</option>`).join('')}</select>`;
+const fp=x=>!FPROV||x.h.prov===FPROV;
 function porovnaniAB(){
   if(!REAL)return '';
   const cur=D.cena,cs=D.sazba;D.cena='trzba';const XA=spoctiDopad();D.cena='zajem';const XB=spoctiDopad();D.cena='jednotna';D.sazba=null;const XC=spoctiDopad();D.cena=cur;D.sazba=cs;
@@ -925,13 +929,13 @@ function porovnaniAB(){
    <div><b>${c(XB.min)}–${c(XB.max)} ${L('Kč/h','CZK/h')}</b><span>B – ${L('nejnižší a nejvyšší sazba','lowest and highest rate')}</span></div>
    <div><b>${c(XC.C.param)} ${L('Kč/h','CZK/h')}</b><span>C – ${L('jedna cena za hodinu','one hour price')}</span></div>
    <div><b>${c(XA.prijem)} / ${c(XB.prijem)} / ${c(XC.prijem)}</b><span>${L('majitel měsíčně A / B / C','owner monthly A / B / C')} (${L('cíl','target')} ${c(XA.cil)})</span></div></div>
-  <table><tr><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}</th><th class="r">${L('Dnes','Today')}</th><th class="r">A</th><th class="r">B</th><th class="r">C</th><th class="r">A ${L('proti dnešku','vs today')}</th><th class="r">B ${L('proti dnešku','vs today')}</th><th class="r">C ${L('proti dnešku','vs today')}</th></tr>`;
-  XA.radky.forEach(a=>{const b=XB.radky.find(x=>x.h.j===a.h.j),cc=XC.radky.find(x=>x.h.j===a.h.j);
-    o+=`<tr><td>${esc(a.h.j)}${a.v?` <span class="stitek pev">${a.v}</span>`:''}</td><td>${a.h.prov}</td><td class="r">${a.h.dnesDot==null?'[DOPLNIT]':c(a.h.dnesDot)}</td><td class="r"><b>${c(a.novN)}</b></td><td class="r"><b>${c(b.novN)}</b></td><td class="r"><b>${c(cc.novN)}</b></td>
+  <table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}<br>${selProv()}</th><th class="r">${L('Dnes','Today')}</th><th class="r">A</th><th class="r">B</th><th class="r">C</th><th class="r">A ${L('proti dnešku','vs today')}</th><th class="r">B ${L('proti dnešku','vs today')}</th><th class="r">C ${L('proti dnešku','vs today')}</th></tr>`;
+  XA.radky.filter(fp).forEach((a,i)=>{const b=XB.radky.find(x=>x.h.j===a.h.j),cc=XC.radky.find(x=>x.h.j===a.h.j);
+    o+=`<tr><td class="r mala">${i+1}</td><td>${esc(a.h.j)}${a.v?` <span class="stitek pev">${a.v}</span>`:''}</td><td>${a.h.prov}</td><td class="r">${a.h.dnesDot==null?'[DOPLNIT]':c(a.h.dnesDot)}</td><td class="r"><b>${c(a.novN)}</b></td><td class="r"><b>${c(b.novN)}</b></td><td class="r"><b>${c(cc.novN)}</b></td>
       <td class="r">${roz(a.novN,a.h.dnesDot)}</td><td class="r">${roz(b.novN,a.h.dnesDot)}</td><td class="r">${roz(cc.novN,a.h.dnesDot)}</td></tr>`});
   // součty; rozdíl proti dnešku jen za holiče, kteří nájem v dotazníku uvedli
-  const S=(Y,f)=>Y.radky.reduce((s,x)=>s+(+f(x)||0),0),sD=S(XA,x=>x.h.dnesDot),sum=Y=>S(Y,x=>x.novN),sumD=Y=>S(Y,x=>x.h.dnesDot==null?0:x.novN);
-  o+=`<tr class="soucet"><td colspan="2"><b>${L('Celkem','Total')}</b> <span class="mala">(${XA.radky.length})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sum(XA))}</b></td><td class="r"><b>${c(sum(XB))}</b></td><td class="r"><b>${c(sum(XC))}</b></td>
+  const S=(Y,f)=>Y.radky.filter(fp).reduce((s,x)=>s+(+f(x)||0),0),sD=S(XA,x=>x.h.dnesDot),sum=Y=>S(Y,x=>x.novN),sumD=Y=>S(Y,x=>x.h.dnesDot==null?0:x.novN);
+  o+=`<tr class="soucet"><td colspan="3"><b>${L('Celkem','Total')}</b> <span class="mala">(${XA.radky.filter(fp).length}${FPROV?' · '+FPROV:''})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sum(XA))}</b></td><td class="r"><b>${c(sum(XB))}</b></td><td class="r"><b>${c(sum(XC))}</b></td>
     <td class="r">${roz(sumD(XA),sD)}</td><td class="r">${roz(sumD(XB),sD)}</td><td class="r">${roz(sumD(XC),sD)}</td></tr>`;
   return o+`</table><p class="mala">${L('Kč měsíčně podle rozpisu z přání (jeden typický týden × 4,33). Výhradní křeslo má v obou variantách stejnou pevnou částku.','CZK monthly by the wish-based schedule. The exclusive chair has the same fixed amount in both.')}</p></div>`;
 }
@@ -1133,6 +1137,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.fprov!==undefined){FPROV=t.value;vykresli();return}
 
   if(t.id==='kdo'){ja=+t.value;return vykresli()}
   if(t.id==='kartaJ'){kartaJ=t.value;return vykresli()}
