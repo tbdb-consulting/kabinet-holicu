@@ -71,6 +71,13 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   úroveň, ve stejné úrovni rozhoduje algoritmus jako dosud. (3) Ruční úprava rozpisu před schválením je nutnost.
   Přednost vidí a mění jen Tom (holiči vidí jen svůj rozpis), každá má platnost od–do a poznámku, změny se zaznamenávají.
   Před zavedením vyzkoušet v simulaci rozpisu (`web/leden-2027.html`).
+- **Nájem holičů – návrh spravedlivějšího rozdělení (Keksa 1. 12. 2026, odpovědi z `Otázky\261201_najem_holicu_navrh_otazky.html`):**
+  podklad `Claude outputs\261201_KABINET_najem_holicu\` (stránka každého holiče + přehled, skript `Data\Dotaznik\najem_holicu.py`).
+  Základ nájmu = přidělené bloky z rozpisu, do té doby čas na křesle z Reservanta – klíčové, ještě probrat s Tomem. **Všechny parametry
+  řešení (základ, pásma podle zájmu a jejich poměr, cíl příjmu, výhradní křeslo) musí jít nastavit v Nastavení a použít v algoritmu rozpisu.**
+  Majitel má vybrat o 15 % víc než dnes. Výhradní křeslo zůstává (částka zatím 10 000 Kč, bude se řešit). Tom platí jako ostatní holiči.
+  Přechod rozhodne Tom po prohlédnutí srovnání. Poměr pásem probrat později. Chybějící údaje počkají na dotazníky ostatních.
+  Holiči svou stránku zatím nevidí, do budoucna každý jen svou.
 - **Více firem od začátku (Keksa 26. 11. 2026):** franšízové provozovny rezervují přes Reservanto pod Tomovým účtem
   a mohou později přejít na aplikaci. Datový model: firma → provozovna → holič → zákazník, data firem oddělená
   (řádkové zabezpečení podle firmy), role za firmu, EET za každého holiče nebo firmu zvlášť. Přechod po jedné
