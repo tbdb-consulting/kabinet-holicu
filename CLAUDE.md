@@ -98,6 +98,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   do aplikace; lokální stránky se skutečnými daty přesunout do `Archiv`. Začíná se společným jádrem `web/js/vypocet.js` a Nastavením
   a Předností s panelem Dopad. Stav 1. 12. 2026: kroky 1–5 hotové (jádro, Nastavení + Přednost + Dopad, karta holiče, vyčištěné Přehledy,
   rozpis ze skutečných dat s ručními úpravami); leden 2027 i Simulace nájmu přesměrované do aplikace. Zbývá krok 6 – ukládání do databáze.
+- **Proces – 1. krok je atraktivita a cena hodinových bloků (Keksa 1. 12. 2026):** stanovení atraktivity a z ní ceny jednotlivých
+  hodinových bloků je první krok, který se v procesu postupně zafixuje (pak teprve přednost, rozdělení a rozpis). Na PC musí být
+  nastavení (ceník, váha atraktivity, cíl příjmu) a mapy atraktivity a cen vidět vedle sebe, aby šlo změnou nastavení hned sledovat dopad.
 - **Atraktivita hodin pro ceník (Keksa 1. 12. 2026):** atraktivita hodiny = váha × vytíženost křesel z Reservanta (poslední 3 měsíce)
   + (1 − váha) × poptávka z přání holičů (hodiny týdně rozložené do časů „určitě“ a „spíše chci“, na sdílené křeslo). Váha v Nastavení
   (výchozí 50 %), podle atraktivity se určují pásma i cena hodiny; mapa v panelu Dopad. Výpočet v `web/js/vypocet.js`.
