@@ -273,6 +273,7 @@ function porusuje(id){
 }
 function plneni(id){
   const h=D.holici[id], s=smenyHolice(id);
+  if(vyhrH(id))return {vyhr:true,dostal:s.length,chtel:s.length,d4:s.filter(([,b])=>BL[b].t===4).length,d3:s.filter(([,b])=>BL[b].t===3).length,podle:s.length};
   return {dostal:s.length,chtel:h.smen4+h.smen3,d4:s.filter(([,b])=>BL[b].t===4).length,d3:s.filter(([,b])=>BL[b].t===3).length,
     podle:s.filter(([d,b])=>h.prani[d][b]>=2).length};
 }
@@ -300,10 +301,11 @@ function cyklus(){
   const st=STAVY(), i=st.findIndex(s=>s.k===D.stav);
   return `<div class="cyklus">${st.map((s,j)=>`<span class="${j<i?'hot':j===i?'ted':''}">${s.t}</span>`).join('')}</div>`;
 }
-const ukazka=()=>`<div class="ukazka"><b>${L('Ukázka s vymyšlenými holiči a daty.','Demo with made-up barbers and data.')}</b>
+const ukazka=()=>`<div class="ukazka"><b>${D.zdroj?L('Data z dotazníku','Questionnaire data')+' ('+esc(D.zdroj)+').':L('Ukázka s vymyšlenými holiči a daty.','Demo with made-up barbers and data.')}</b>
  ${L('Nic se neukládá do databáze, jen v tomto prohlížeči. Nahoře přepínáte, jestli se díváte jako holič, nebo jako majitel.',
      'Nothing is saved to a database, only in this browser. At the top you switch between the barber’s and the owner’s view.')}
- <button type="button" class="tl mal" data-akce="reset">${L('Začít ukázku znovu','Restart demo')}</button></div>`;
+ <button type="button" class="tl mal" data-akce="reset">${L('Začít ukázku znovu','Restart demo')}</button>
+ <label class="tl mal" style="cursor:pointer">${L('Načíst data z dotazníku…','Load questionnaire data…')}<input type="file" id="nactiData" accept=".json" style="display:none"></label></div>`;
 
 function vykresli(){
   hlavicka();
@@ -444,7 +446,7 @@ function vRozpis(){
     o+='</div>';
   });
   o+='</div>';
-  const nespl=D.holici.filter(h=>plneni(h.id).dostal<h.smen4+h.smen3);
+  const nespl=D.holici.filter(h=>{const p=plneni(h.id);return p.dostal<p.chtel});
   if(nespl.length)o+=`<div class="karta"><h2>${L('Nevešlo se','Didn’t fit')}</h2>${nespl.map(h=>{const p=plneni(h.id);
     return `<div class="smena"><span>${esc(h.jmeno)}</span><span class="mala">4h ${p.d4}/${h.smen4} · 3h ${p.d3}/${h.smen3}</span></div>`}).join('')}
    <p class="mala">${L('Aplikace jim nabídne volné bloky, které nechtěli jako „chci“.','The app will offer them free blocks they didn’t mark as “want”.')}</p></div>`;
@@ -529,15 +531,15 @@ function vPrehled(){
   if(!D.rozpis)return `<div class="karta"><h2>${L('Přehled','Overview')}</h2><p>${L('Přehled bude po rozdělení křesel.','The overview will be ready after the chairs are allocated.')}</p></div>`;
   const obs=D.rozpis.obs; let obsH=0;[0,1,2,3,4].forEach(d=>HOD.forEach(h=>obsH+=Math.min(D.kresel,obsHod(obs,d,h))));
   const cap=D.kresel*HOD.length*5, hod=D.holici.reduce((s,h)=>s+hodinyMesic(h.id),0);
-  const pl=D.holici.map(h=>plneni(h.id)), plS=Math.round(pl.reduce((s,p)=>s+(p.chtel?Math.min(p.dostal,p.chtel)/p.chtel:1),0)/pl.length*100);
+  const pl=D.holici.map(h=>plneni(h.id)), plB=pl.filter(p=>!p.vyhr), plS=Math.round(plB.reduce((s,p)=>s+(p.chtel?Math.min(p.dostal,p.chtel)/p.chtel:1),0)/Math.max(1,plB.length)*100);
   let o=`<div class="dlazdice"><div><b>${Math.round(obsH/cap*100)} %</b><span>${L('obsazenost křesel Po–Pá 8–20 (hodiny)','chair occupancy Mon–Fri 8–20 (hours)')}</span></div>
   <div><b>${kc(hod*D.sazba)}</b><span>${L('nájem za','rent for')} ${MES()}</span></div>
   <div><b>${plS} %</b><span>${L('chtěných směn se splnilo','of wanted shifts granted')}</span></div><div><b>${cap-obsH} h</b><span>${L('volných hodin křesel týdně','free chair hours a week')}</span></div></div>
   <div class="karta" style="overflow-x:auto"><h2>${L('Holiči','Barbers')}</h2><table><tr><th>${L('Holič','Barber')}</th><th class="r">4h</th><th class="r">3h</th><th class="r">${L('Hodin','Hours')}</th><th class="r">${L('Nájem','Rent')}</th><th>${L('Ráno / odpol.','Morning / aft.')}</th><th>${L('Splněno','Granted')}</th></tr>`;
   D.holici.forEach((h,i)=>{const p=pl[i],r=podilRano(h.id),pc=p.chtel?Math.round(Math.min(p.dostal,p.chtel)/p.chtel*100):100;
-    o+=`<tr><td>${esc(h.jmeno)}${vyhrH(h.id)?` <span class="stitek pev">${L('výhr.','excl.')}</span>`:ef(h)>1?` <span class="stitek">p${ef(h)}</span>`:''}</td><td class="r">${p.d4}/${h.smen4}</td><td class="r">${p.d3}/${h.smen3}</td><td class="r">${hodinyMesic(h.id)}</td>
+    o+=`<tr><td>${esc(h.jmeno)}${vyhrH(h.id)?` <span class="stitek pev">${L('výhr.','excl.')}</span>`:ef(h)>1?` <span class="stitek">p${ef(h)}</span>`:''}</td><td class="r">${p.vyhr?p.d4:p.d4+'/'+h.smen4}</td><td class="r">${p.vyhr?p.d3:p.d3+'/'+h.smen3}</td><td class="r">${hodinyMesic(h.id)}</td>
     <td class="r">${(hodinyMesic(h.id)*D.sazba).toLocaleString(L('cs','en'))}</td><td class="${porusuje(h.id).length?'warn':''}">${r.pred} / ${r.po} %</td>
-    <td><div class="bar" title="${pc} %"><i style="width:${pc}%"></i></div></td></tr>`});
+    <td>${p.vyhr?`<span class="mala">${L('výhradní křeslo','exclusive chair')}</span>`:`<div class="bar" title="${pc} %"><i style="width:${pc}%"></i></div>`}</td></tr>`});
   o+=`</table><p><button type="button" class="tl" data-akce="csv">${L('Stáhnout tabulku (CSV)','Download table (CSV)')}</button></p></div>
   <div class="karta" style="overflow-x:auto"><h2>${L('Zájem o bloky','Demand for blocks')}</h2><p class="mala">${L('Kolik holičů chce blok („určitě“ nebo „spíše“) proti počtu křesel pro daný typ bloku. Oranžově bloky, o které je víc zájemců než křesel.',
     'How many barbers want a block (“definitely” or “rather”) against the chairs for that block type. Orange: more interested barbers than chairs.')}</p>
@@ -641,6 +643,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='nactiData'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const x=JSON.parse(fr.result);
+    if(!Array.isArray(x.holici)||!x.holici.length)throw 0;
+    const z=vychoziData();D=Object.assign(z,{holici:x.holici,kresel:x.kresel||z.kresel,kresel3:x.kresel3??z.kresel3,maxDen:x.maxDen||z.maxDen,vyhradni:x.vyhradni||[],zdroj:x.zdroj||'soubor',rozpis:null,stav:'prani'});
+    ja=0;vykresli()}catch(er){alert(L('Soubor nejde načíst – čekám JSON z Data\\Dotaznik\\prototyp_data.py.','Cannot load the file – expected the JSON from prototyp_data.py.'))}};fr.readAsText(t.files[0]);return}
   if(t.id==='kdo'){ja=+t.value;return vykresli()}
   if(t.dataset.uroven){D.holici[+t.dataset.uroven].rucne=t.value===''?null:+t.value;uloz();return vykresli()}
   if(t.dataset.zv){const v=+t.value;if(!isNaN(v)){D.zv[t.dataset.zv]=v;uloz();return vykresli()}}
