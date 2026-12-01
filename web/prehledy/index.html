@@ -201,13 +201,14 @@ th[data-tip],.nap{text-decoration:underline dotted var(--mu);text-underline-offs
   </div>
 
   <div class="karta skryte" id="prava">
-    <h2>Uživatelé a práva <span class="mala">(vidí jen admin)</span></h2>
-    <p class="mala">Kdo se smí přihlásit do přehledů a co uvidí. Přihlašuje se odkazem do e-mailu, bez hesla.
-    <b>Admin</b> = všechno včetně této karty. <b>Majitel</b> = přehledy, simulace, EET a část Přednost na stránce ledna, bez správy práv.
-    <b>Odpovědný</b> = zatím nikam (co uvidí, ještě není rozhodnuté).
+    <h2>Uživatelé a práva <span class="mala">(vidí admin a majitel, mění jen admin)</span></h2>
+    <p class="mala">Kdo se smí přihlásit a co uvidí – čtyři úrovně: <b>admin</b> (TBDB Consulting), <b>majitel</b> (Tom), <b>odpovědný</b> (pověřený provozní)
+    a <b>holič</b> (ostatní). Přihlašuje se vždy e-mailem – odkazem do e-mailu, bez hesla. Holič s potvrzeným účtem z osobní stránky má roli holič
+    automaticky, do seznamu ho není potřeba přidávat.
     Firma prázdná = všechny firmy. Pozor: odkaz pro přihlášení zatím chodí jen na e-maily členů týmu Supabase,
     pro ostatní (třeba Toma) je potřeba nastavit vlastní odesílání e-mailů (SMTP).</p>
     <div class="tab-obal" id="prava-tab"></div>
+    <h3>Co která role vidí a mění</h3><div class="tab-obal" id="prava-matice"></div>
     <div class="ed" id="prava-form"></div>
     <span class="mala" id="prava-stav"></span>
   </div>
@@ -333,7 +334,7 @@ async function nacti(){
   $('obdobi').closest('label').dataset.tip=NAP.obdobi;$('fransizy').closest('label').dataset.tip=NAP.fransizy;
   $('hod-od').closest('label').dataset.tip=$('hod-do').closest('label').dataset.tip=NAP.hodiny;
   await nactiScenare();nastavKalk();nastavDohody();nastavHolice();nastavPomer();
-  if(MOJE_ROLE==='admin'){nastavPrava();await nactiPrava()}
+  if(MOJE_ROLE==='admin'||MOJE_ROLE==='majitel'){nastavPrava();await nactiPrava()}
   [DOH,VS]=await Promise.all([rpc('prehled_dohody'),rpc('prehled_vychozi_stav')]);
   for(let h=0;h<24;h++){$('hod-od').add(new Option(h+':00',h,false,h===7));$('hod-do').add(new Option((h+1)+':00',h+1,false,h+1===22))}
   $('hod-od').onchange=$('hod-do').onchange=e=>{
@@ -926,19 +927,24 @@ function nastavPomer(){
 
 // ---------- uživatelé a práva (jen admin; funkce prehled_opravneni / _ulozit_ / _smazat_) ----------
 let MOJE_ROLE=null,MUJ_EMAIL=null,PRAVA=[];
-const ROLE={admin:'admin',majitel:'majitel',odpovedny:'odpovědný'};
-async function nactiPrava(){PRAVA=await rpc('prehled_opravneni');kresliPrava()}
+const ROLE={admin:'admin',majitel:'majitel',odpovedny:'odpovědný',holic:'holič'};
+let MATICE=[];
+async function nactiPrava(){[PRAVA,MATICE]=await Promise.all([rpc('prehled_opravneni'),rpc('prehled_prava').catch(()=>[])]);kresliPrava()}
 function kresliPrava(){
   $('prava').classList.remove('skryte');
   const fdt=s=>{const d=new Date(s);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()};
   $('prava-tab').innerHTML='<table><tr><th>E-mail</th><th class="l">Role</th><th class="l">Firma</th><th class="l">Poznámka</th><th>Od</th><th></th></tr>'
     +PRAVA.map(p=>'<tr><td>'+esc(p.email)+(p.email===MUJ_EMAIL?' <span class="mala">(ty)</span>':'')+'</td><td class="l">'+esc(ROLE[p.role]||p.role)+'</td><td class="l">'+esc(p.firma||'všechny')+'</td><td class="l">'+esc(p.poznamka||'')+'</td><td>'+fdt(p.vytvoreno)+'</td>'
-      +'<td><button type="button" class="prepinac" data-upravit="'+esc(p.email)+'"'+T('Načte účet do formuláře pod tabulkou, tam změníš roli, firmu nebo poznámku.')+'>upravit</button>'
-      +(p.email===MUJ_EMAIL?'':' <button type="button" class="odebrat" data-smazat-ucet="'+esc(p.email)+'" title="Odebrat přístup">✕</button>')+'</td></tr>').join('')+'</table>';
+      +'<td>'+(MOJE_ROLE!=='admin'?'':'<button type="button" class="prepinac" data-upravit="'+esc(p.email)+'"'+T('Načte účet do formuláře pod tabulkou, tam změníš roli, firmu nebo poznámku.')+'>upravit</button>'
+      +(p.email===MUJ_EMAIL?'':' <button type="button" class="odebrat" data-smazat-ucet="'+esc(p.email)+'" title="Odebrat přístup">✕</button>'))+'</td></tr>').join('')+'</table>';
+  const bunka=v=>'<td class="l" style="'+(v==='mění'?'font-weight:bold':v==='ne'?'opacity:.5':'')+'">'+esc(v)+'</td>';
+  $('prava-matice').innerHTML=MATICE.length?'<table><tr><th>Oblast</th><th class="l">Admin</th><th class="l">Majitel</th><th class="l">Odpovědný</th><th class="l">Holič</th><th class="l">Poznámka</th></tr>'
+    +MATICE.map(m=>'<tr><td title="'+esc(m.popis||'')+'">'+esc(m.oblast)+'<div class="mala">'+esc(m.popis||'')+'</div></td>'+bunka(m.admin)+bunka(m.majitel)+bunka(m.odpovedny)+bunka(m.holic)+'<td class="l mala">'+esc(m.poznamka||'')+'</td></tr>').join('')+'</table>':'';
+  if(MOJE_ROLE!=='admin'){$('prava-form').innerHTML='';return}
   tipyTabulky($('prava-tab'),['Přihlašovací e-mail.','Co smí vidět (viz popis nahoře).','Data které firmy uvidí. Všechny = i franšízy.','Poznámka, třeba kdo to je.','Kdy byl přístup přidán.','']);
   const firmy=[...new Set(PROV.map(p=>p.firma))];
   if(!$('pr-email'))$('prava-form').innerHTML='<label'+T('E-mail, kterým se bude přihlašovat. Malými písmeny.')+'>E-mail<input type="email" id="pr-email" placeholder="jmeno@example.cz" style="width:220px"></label>'
-    +'<label'+T('Admin = všechno včetně správy práv. Majitel = přehledy bez správy práv. Odpovědný = zatím nikam.')+'>Role<select id="pr-role"><option value="majitel">majitel</option><option value="odpovedny">odpovědný</option><option value="admin">admin</option></select></label>'
+    +'<label'+T('Admin = všechno včetně správy práv. Majitel = vše pro Toma, práva jen vidí. Odpovědný = pověřený provozní. Holič = jen svoje.')+'>Role<select id="pr-role"><option value="majitel">majitel</option><option value="odpovedny">odpovědný</option><option value="holic">holič</option><option value="admin">admin</option></select></label>'
     +'<label'+T('Data které firmy uvidí. Všechny = i franšízy.')+'>Firma<select id="pr-firma"><option value="">všechny</option>'+firmy.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select></label>'
     +'<label class="sir"'+T('Třeba kdo to je a proč má přístup.')+'>Poznámka<input type="text" id="pr-pozn" maxlength="200"></label>'
     +'<button type="button" class="hl-tl" id="pr-ulozit" style="margin-top:0">Uložit přístup</button>';

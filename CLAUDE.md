@@ -97,6 +97,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   z dotazníku i s dnešními pásmy a dohodami (Přehledy). Simulace leden 2027 a Simulace nájmu po převodu zrušit a odkazy přesměrovat
   do aplikace; lokální stránky se skutečnými daty přesunout do `Archiv`. Začíná se společným jádrem `web/js/vypocet.js` a Nastavením
   a Předností s panelem Dopad.
+- **Práva – 4 úrovně (Keksa 1. 12. 2026):** admin (TBDB Consulting – Keksa, oba e-maily), majitel (Tom), odpovědný = pověřený provozní
+  (Jakub Tajovský) a holič (ostatní; potvrzený účet z osobní stránky má roli holič automaticky). Přihlášení vždy e-mailem. Tabulku práv
+  (`analytika.pravo`, `prehled_prava`) a seznam účtů vidí jen admin a majitel, účty mění jen admin (Přehledy → Uživatelé a práva).
+  E-maily jen v databázi, ne v repozitáři.
 - **Požadavky holičů – kde se zakládají (Keksa 1. 12. 2026):** primárně je zadává každý holič sám na své stránce (Přání), přístupné
   jen jemu podle jeho přihlášení. U majitele (Přednost, rozpis) je u každého holiče vidět jen kopie jeho požadavků, bez možnosti úprav.
 - **Více firem od začátku (Keksa 26. 11. 2026):** franšízové provozovny rezervují přes Reservanto pod Tomovým účtem
