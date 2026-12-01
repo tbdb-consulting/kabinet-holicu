@@ -255,7 +255,8 @@ async function nactiZDatabaze(ticho){
     const holiciR=(odp||[]).filter(o=>o.bloky&&['OP','ZV','OBE'].includes(o.provozovna)).map(o=>{const k=kR(o.jmeno);
       let prov=o.provozovna;if(prov==='OBE'){const p=provH[k]||{};prov=(p.ZV||0)>(p.OP||0)?'ZV':'OP'}
       const m=o.najem?.mesice||{},mv=Object.values(m).filter(v=>v!=null);
-      const dnesDot=mv.length?mv.reduce((a,b)=>a+b,0)/mv.length:(o.najem?.prumer??null);
+      // měsíce vše 0, ale uvedený průměr > 0 → průměr (Jack: 3 měsíce neplatil, průměr 6 000 – Keksa 1. 12. 2026)
+      const pr0=+o.najem?.prumer||0,dnesDot=mv.length&&!(pr0>0&&mv.every(v=>!+v))?mv.reduce((a,b)=>a+b,0)/mv.length:(o.najem?.prumer??null);
       const nem=['Po','Ut','St','Ct','Pa'].reduce((s,d)=>s+(o.nemuzu?.[d]||[]).filter(h=>+h>=8&&+h<20).length,0);
       const h3=(hod[k]||0)/nM;
       return {j:o.jmeno,prov,u:KV.ucastnik(o,prov),realita:realita[k]||null,slot:slot[k]||{},mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
