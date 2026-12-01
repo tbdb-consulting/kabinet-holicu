@@ -711,7 +711,10 @@ function spoctiDopad(){
   const C=KV.cenik(D,A,pasmo,plat.flatMap(h=>hist(h).filter(x=>x[0]!=='vikend')),cil,ZP),cenaH=k=>k==='vikend'?+D.cMin||0:C.fn(k);
   const radky=REAL.holici.map(h=>{const r=R[h.j],v=vyhr[h.j];
     const novH=h.hod,novN=v?+D.vyhrCena:hist(h).reduce((s,[k,w])=>s+cenaH(k)*w,0)*KV.TYD_MES;
-    return {h,r,v,sk:v?null:sk[h.j],novH,novN,novS:novH?novN/novH:null,dnesS:h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null}});
+    // rozpad pro nápovědu: každá hodina z Reservanta (den, hodina) → hodin měsíčně × cena (Keksa 1. 12. 2026)
+    const pol=v?null:Object.entries(h.slot||{}).map(([dh,hod])=>{const [den,x]=dh.split('-').map(Number),zv20=h.prov==='ZV'&&x>=20,k=den<=5?(zv20?'OP':h.prov)+'-'+(den-1)+'-'+x:'vikend';
+      return {den,x,zv20,cena:cenaH(k),h:hod/NM}});
+    return {h,r,v,pol,sk:v?null:sk[h.j],novH,novN,novS:novH?novN/novH:null,dnesS:h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null}});
   radky.sort((a,b)=>(!!b.v-!!a.v)||((b.sk??0)-(a.sk??0)));
   const vse=Object.keys(pasmo).filter(k=>+k.split('-')[2]>=8&&+k.split('-')[2]<20).map(C.fn);
   return {RZ,sk,A,popt,pasmo,radky,C,cil,dnesDot,dnesPas:REAL.holici.reduce((s,h)=>s+(h.dnesPas||0),0),prijem:radky.reduce((s,x)=>s+(x.v||x.h.dnesDot!=null?x.novN:0),0),
@@ -750,7 +753,7 @@ function vDopad(){
   <th class="r">${L('Rozdíl','Diff.')}</th><th class="r">${L('Splněno','Granted')}</th></tr>`;
   X.radky.filter(fp).forEach((x,i)=>{o+=`<tr><td class="r mala">${i+1}</td><td>${jmenoTip(x)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td>${x.h.prov}</td><td class="r">${x.sk==null?'–':Math.round(100*x.sk)}</td>
     <td class="r">${x.h.dnesDot==null?'[DOPLNIT]':c(x.h.dnesDot)}</td><td class="r">${c(x.h.dnesPas)}${x.h.dohoda?'*':''}</td><td class="r">${c(x.h.hod)}</td><td class="r">${c(x.dnesS)}</td>
-    <td class="r"><b>${c(x.novN)}</b></td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
+    <td class="r">${tipKc(x,L('Nově','New'),`<b>${c(x.novN)}</b>`)}</td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
     <td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td></tr>`});
   // součty (Keksa 1. 12. 2026: „pod částkami i součty“); Kč/h = vážený průměr, rozdíl jen u holičů s nájmem z dotazníku
   const R=X.radky.filter(fp),S=f=>R.reduce((s,x)=>s+(+f(x)||0),0),sD=S(x=>x.h.dnesDot),sP=S(x=>x.h.dnesPas),sH=S(x=>x.h.hod),sN=S(x=>x.novN),
@@ -933,6 +936,30 @@ function procCisla(x){
   if(h.obe)r.push(L('V dotazníku obě provozovny – počítá se ta, kde má víc hodin.','Both shops – the one with more hours is used.'));
   return r;
 }
+// nápověda k částce: kolik hodin v které sazbě a v které dny
+function rozpadTip(x,nazev){
+  const c=n=>Math.round(n).toLocaleString(L('cs','en')),d1=n=>(Math.round(n*10)/10).toLocaleString(L('cs','en'));
+  if(x.v)return `${nazev}: ${L('výhradní křeslo','exclusive chair')} ${x.v} – ${L('pevná částka','fixed amount')} ${c(+D.vyhrCena)} ${L('Kč měsíčně, nezávisí na hodinách.','CZK a month.')}`;
+  const P=x.pol||[];if(!P.length)return `${nazev}: 0 ${L('Kč – v Reservantu za','CZK – no hours in Reservanto for')} ${REAL.obdobi} ${L('žádné hodiny.','.')}`;
+  const sH=P.reduce((s,p)=>s+p.h,0),sK=P.reduce((s,p)=>s+p.h*p.cena,0);
+  // podle sazby: přesné ceny, při víc než 10 různých po 5 Kč
+  const ceny=[...new Set(P.map(p=>Math.round(p.cena)))],krok=ceny.length>10?5:1,G={};
+  P.forEach(p=>{const b=Math.floor(Math.round(p.cena)/krok)*krok,g=G[b]||(G[b]={h:0,k:0});g.h+=p.h;g.k+=p.h*p.cena});
+  const sazby=Object.keys(G).map(Number).sort((a,b)=>b-a).map(b=>`  ${krok>1?b+'–'+(b+krok-1):b} ${L('Kč/h','CZK/h')} × ${d1(G[b].h)} h = ${c(G[b].k)} ${L('Kč','CZK')}`);
+  const DN=L(['Po','Út','St','Čt','Pá','So','Ne'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']),DG={};
+  P.forEach(p=>{const g=DG[p.den]||(DG[p.den]={h:0,k:0,od:24,do:0});g.h+=p.h;g.k+=p.h*p.cena;g.od=Math.min(g.od,p.x);g.do=Math.max(g.do,p.x+1)});
+  const dny=Object.keys(DG).map(Number).sort((a,b)=>a-b).map(d=>`  ${DN[d-1]} ${DG[d].od}–${DG[d].do} h: ${d1(DG[d].h)} h = ${c(DG[d].k)} ${L('Kč','CZK')}${d>5?' ('+L('víkend – nejnižší sazba','weekend – lowest rate')+')':''}`);
+  const zv=P.filter(p=>p.zv20).reduce((s,p)=>s+p.h,0);
+  return `${nazev} ${c(sK)} ${L('Kč měsíčně','CZK a month')} = ${L('odstříhané hodiny z Reservanta','hours cut per Reservanto')} (${REAL.obdobi}, ${L('průměr na měsíc','monthly average')}) × ${L('cena té hodiny','price of that hour')}
+${L('Celkem','Total')} ${d1(sH)} h, ${L('průměr','average')} ${c(sK/sH)} ${L('Kč/h','CZK/h')}
+
+${L('Podle sazby','By rate')}:
+${sazby.join('\n')}
+
+${L('Podle dnů (rozpětí hodin, kdy stříhal)','By day (hours span)')}:
+${dny.join('\n')}${zv?'\n\n'+L(`Zverimex po 20 h (${d1(zv)} h) za ceny Old Place.`,`Zverimex after 20:00 (${d1(zv)} h) at Old Place prices.`):''}`;
+}
+const tipKc=(x,nazev,obsah)=>`<span title="${esc(rozpadTip(x,nazev))}" style="cursor:help">${obsah}</span>`;
 const jmenoTip=x=>{const r=procCisla(x);return r.length?`<span title="${esc(r.join('\n'))}" style="cursor:help;border-bottom:1px dotted">${esc(x.h.j)}</span> <span class="mala" title="${esc(r.join('\n'))}" style="cursor:help">ⓘ</span>`:esc(x.h.j)};
 function porovnaniAB(){
   if(!REAL)return '';
@@ -947,7 +974,7 @@ function porovnaniAB(){
    <div><b>${c(XA.prijem)} / ${c(XB.prijem)} / ${c(XC.prijem)}</b><span>${L('majitel měsíčně A / B / C','owner monthly A / B / C')} (${L('cíl','target')} ${c(XA.cil)})</span></div></div>
   <table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}<br>${selProv()}</th><th class="r">${L('Dnes','Today')}</th><th class="r">A</th><th class="r">B</th><th class="r">C</th><th class="r">A ${L('proti dnešku','vs today')}</th><th class="r">B ${L('proti dnešku','vs today')}</th><th class="r">C ${L('proti dnešku','vs today')}</th></tr>`;
   XA.radky.filter(fp).forEach((a,i)=>{const b=XB.radky.find(x=>x.h.j===a.h.j),cc=XC.radky.find(x=>x.h.j===a.h.j);
-    o+=`<tr><td class="r mala">${i+1}</td><td>${jmenoTip(a)}${a.v?` <span class="stitek pev">${a.v}</span>`:''}</td><td>${a.h.prov}</td><td class="r">${a.h.dnesDot==null?'[DOPLNIT]':c(a.h.dnesDot)}</td><td class="r"><b>${c(a.novN)}</b></td><td class="r"><b>${c(b.novN)}</b></td><td class="r"><b>${c(cc.novN)}</b></td>
+    o+=`<tr><td class="r mala">${i+1}</td><td>${jmenoTip(a)}${a.v?` <span class="stitek pev">${a.v}</span>`:''}</td><td>${a.h.prov}</td><td class="r">${a.h.dnesDot==null?'[DOPLNIT]':c(a.h.dnesDot)}</td><td class="r">${tipKc(a,'A',`<b>${c(a.novN)}</b>`)}</td><td class="r">${tipKc(b,'B',`<b>${c(b.novN)}</b>`)}</td><td class="r">${tipKc(cc,'C',`<b>${c(cc.novN)}</b>`)}</td>
       <td class="r">${roz(a.novN,a.h.dnesDot)}</td><td class="r">${roz(b.novN,a.h.dnesDot)}</td><td class="r">${roz(cc.novN,a.h.dnesDot)}</td></tr>`});
   // součty; rozdíl proti dnešku jen za holiče, kteří nájem v dotazníku uvedli
   const S=(Y,f)=>Y.radky.filter(fp).reduce((s,x)=>s+(+f(x)||0),0),sD=S(XA,x=>x.h.dnesDot),sum=Y=>S(Y,x=>x.novN),sumD=Y=>S(Y,x=>x.h.dnesDot==null?0:x.novN);
