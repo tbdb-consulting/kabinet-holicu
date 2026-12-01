@@ -706,13 +706,14 @@ function mapyCen(X){
   const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   const mapa=pr=>{let q=`<div><div class="mala"><b>${L('Cena Kč/h','Price CZK/h')}</b></div><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
     KV.HODINY.forEach(hd=>{if(pr==='ZV'&&hd>=20){q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(()=>`<td class="c" style="background:var(--s0);opacity:.5" title="${L('Zverimex má zavřeno','Zverimex is closed')}">–</td>`).join('')}</tr>`;return}q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const k=pr+'-'+d+'-'+hd,cc=X.C.fn(k),a=(cc-X.min)/((X.max-X.min)||1);
-      return `<td class="c" title="${L('atraktivita','attractiveness')} ${Math.round(100*(X.A[k]||0))} % (${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} %)" style="background:rgba(31,78,120,${(0.15+0.8*Math.max(0,Math.min(1,a))).toFixed(2)});color:${a>.5?'#fff':'inherit'}">${c(cc)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
+      return `<td title="${L('atraktivita','attractiveness')} ${Math.round(100*(X.A[k]||0))} % (${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} %) · ${L('pásmo','band')} ${X.pasmo[k]}" class="c st${4-X.pasmo[k]}">${c(cc)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
   const amax=Math.max(...Object.values(X.A),.01),PT={1:L('nejoblíbenější','most popular'),2:L('oblíbené','popular'),3:L('méně oblíbené','less popular'),4:L('neoblíbené','unpopular')};
   const mapaA=pr=>{let q=`<div><div class="mala"><b>${L('Atraktivita %','Attractiveness %')}</b></div><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
     KV.HODINY.forEach(hd=>{if(pr==='ZV'&&hd>=20){q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(()=>`<td class="c" style="background:var(--s0);opacity:.5" title="${L('Zverimex má zavřeno','Zverimex is closed')}">–</td>`).join('')}</tr>`;return}q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const k=pr+'-'+d+'-'+hd,v=X.A[k]||0,a=v/amax;
-      return `<td class="c" title="${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} % · ${PT[X.pasmo[k]]}" style="background:rgba(196,90,20,${(0.1+0.85*Math.min(1,a)).toFixed(2)});color:${a>.55?'#fff':'inherit'}">${Math.round(100*v)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
+      return `<td title="${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} % · ${X.pasmo[k]}. ${L('pásmo','band')} – ${PT[X.pasmo[k]]}" class="c st${4-X.pasmo[k]}">${Math.round(100*v)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
   let o=`<h3 id="atraktivita">${L('Atraktivita a cena hodin','Hour attractiveness and price')}</h3><p class="mala">${L(`Atraktivita = ${D.atrVaha} % vytíženost křesel z Reservanta + ${100-D.atrVaha} % poptávka z přání holičů (kolik křesel by v tu hodinu obsadila přání, hodiny týdně rozložené do časů „určitě“ a „spíše chci“). Po najetí myší obě složky a pásmo. Podle atraktivity se určují pásma i cena hodiny.`,
     `Attractiveness = ${D.atrVaha} % chair occupancy from Reservanto + ${100-D.atrVaha} % demand from barbers’ wishes. Hover for both parts and the band. Bands and hour prices follow attractiveness.`)}</p>
+  <p class="mala">${L('Barva = pásmo:','Colour = band:')} ${[1,2,3,4].map(b=>`<span class="stitek st${4-b}">${b}</span> ${PT[b]}`).join(' &nbsp; ')}</p>
   ${['OP','ZV'].map(pr=>`<h3 style="margin:10px 0 4px">${pr==='OP'?'Old Place':'Zverimex'}</h3><div class="radek" style="gap:14px;flex-wrap:wrap;align-items:flex-start">${mapaA(pr)}${mapa(pr)}</div>`).join('')}`;
   return o;
 }
@@ -825,8 +826,8 @@ function hranicePasem(X){
 }
 function rozvrhKresel(X){
   const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),H7=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
-  let o=`<h3 id="rozvrh-kresel">${L('Rozvrh křesel 7–22','Chair timetable 7–22')}</h3><p class="mala">${L(`Sloupce = křesla, řádky = hodiny. Každý blok ukazuje čas a ${X?'průměrnou cenu Kč/h Po–Pá (barva = atraktivita); po najetí myší cena po dnech':'čas (ceny po načtení dat)'}. Okrajové časy 7–8 a 20–22 se evidují, do kapacity se nepočítají (přidělí se jen tomu, kdo je chce). Zverimex má do 20.`,
-    `Columns = chairs, rows = hours. Each block shows time and ${X?'average CZK/h Mon–Fri (colour = attractiveness); hover for per-day prices':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
+  let o=`<h3 id="rozvrh-kresel">${L('Rozvrh křesel 7–22','Chair timetable 7–22')}</h3><p class="mala">${L(`Sloupce = křesla, řádky = hodiny. Každý blok ukazuje čas a ${X?'průměrnou cenu Kč/h Po–Pá (barva = pásmo 1–4 jako v tabulce hranic); po najetí myší cena po dnech':'čas (ceny po načtení dat)'}. Okrajové časy 7–8 a 20–22 se evidují, do kapacity se nepočítají (přidělí se jen tomu, kdo je chce). Zverimex má do 20.`,
+    `Columns = chairs, rows = hours. Each block shows time and ${X?'average CZK/h Mon–Fri (colour = band 1–4); hover for per-day prices':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
   const amax=X?Math.max(...Object.values(X.A),.01):1;
   ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr);
     const bloky=K.map(k=>{const Hr=k.rezim==='vyhradni'?[7,8,20,...(pr==='OP'?[22]:[])]:KV.hranice(k.rezim,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
@@ -835,13 +836,13 @@ function rozvrhKresel(X){
       K.forEach((k,ki)=>{if(pr==='ZV'&&hd>=20){o+=`<td class="rk zav">${hd===20?L('zavřeno','closed'):''}</td>`;return}
         const b=bloky[ki].find(([a,z])=>a===hd);if(!b){if(!bloky[ki].some(([a,z])=>a<hd&&hd<z))o+='<td class="rk"></td>';return}
         const [a,z]=b,okr=a<8||a>=20,vyhr=k.rezim==='vyhradni'&&!okr;
-        let cena='',bg='',tip=`${k.kod} · ${a}–${z} (${z-a} h)${okr?' · '+L('okrajový čas','edge hours'):''}`;
+        let cena='',bg='',trida='',tip=`${k.kod} · ${a}–${z} (${z-a} h)${okr?' · '+L('okrajový čas','edge hours'):''}`;
         if(X&&!vyhr){const den=[0,1,2,3,4].map(d=>{let s=0,at=0;for(let x=a;x<z;x++){s+=X.C.fn(pr+'-'+d+'-'+x);at+=X.A[pr+'-'+d+'-'+x]||0}return [s/(z-a),at/(z-a)]});
           const pr_=den.reduce((s,v)=>s+v[0],0)/5,at=den.reduce((s,v)=>s+v[1],0)/5;cena=`<b>${c(pr_)}</b> ${L('Kč/h','CZK/h')}`;
-          bg=`background:rgba(196,90,20,${(0.1+0.8*Math.min(1,at/amax)).toFixed(2)});color:${at/amax>.55?'#fff':'inherit'}`;
+          let sb=0,nb=0;for(let d=0;d<5;d++)for(let x=a;x<z;x++){sb+=X.pasmo[pr+'-'+d+'-'+x]||4;nb++}const pb=Math.round(sb/nb);trida=' st'+(4-pb);tip+=` · ${L('pásmo','band')} ${pb}`;
           tip+='\n'+DNY().map((dn,d)=>`${dn}: ${c(den[d][0])} ${L('Kč/h','CZK/h')}, ${L('atraktivita','attractiveness')} ${Math.round(100*den[d][1])} %`).join('\n')+`\n${L('Blok týdně (Po–Pá)','Block weekly (Mon–Fri)')}: ${c(pr_*(z-a)*5)} ${L('Kč','CZK')}`}
         if(vyhr){bg='background:#1F4E78;color:#fff';cena=`${c(+D.vyhrCena)} ${L('Kč/měs','CZK/mo')}`;tip+='\n'+L('Výhradní křeslo – pevná částka za měsíc.','Exclusive chair – fixed monthly amount.')}
-        o+=`<td class="rk blk${okr?' okr':''}" rowspan="${z-a}" style="${bg}" title="${esc(tip)}"><div>${a}–${z}</div>${cena?`<div class="mala" style="color:inherit">${cena}</div>`:''}</td>`});
+        o+=`<td class="rk blk${okr?' okr':''}${trida}" rowspan="${z-a}" style="${bg}" title="${esc(tip)}"><div>${a}–${z}</div>${cena?`<div class="mala" style="color:inherit">${cena}</div>`:''}</td>`});
       o+='</tr>'});
     o+='</table></div>'});
   return o;
