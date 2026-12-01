@@ -247,14 +247,15 @@ async function nactiZDatabaze(ticho){
       pas[k]=(pas[k]||0)+((+x.najem_min||0)+(+(x.najem_max??x.najem_min)||0))/2;if(pr){provH[k]=provH[k]||{};provH[k][pr]=(provH[k][pr]||0)+(+x.hodin||0)}});
     const dohoda={};doh.forEach(d=>{if((!d.plati_do||d.plati_do>=iso(od))&&d.plati_od<=iso(doo))dohoda[normJ(d.holic)]=+d.castka});
     const KRESEL={OP:6,ZV:4},pop={};obs.forEach(x=>{const pr=PROV_N[x.provozovna];if(pr&&x.den<=5)pop[pr+'-'+(x.den-1)+'-'+x.hodina]=(+x.prumer||0)/KRESEL[pr]});
+    const nM=Math.max(1,(doo.getFullYear()-od.getFullYear())*12+doo.getMonth()-od.getMonth()+1);   // počet měsíců období (Halis zadal nájem za 9–11, ostatní 8–10)
     const mesicu=m=>m?(dnes.getFullYear()-+m.slice(0,4))*12+dnes.getMonth()-(+m.slice(5,7)-1):0;
     const holiciR=(odp||[]).filter(o=>o.bloky&&['OP','ZV','OBE'].includes(o.provozovna)).map(o=>{const k=kR(o.jmeno);
       let prov=o.provozovna;if(prov==='OBE'){const p=provH[k]||{};prov=(p.ZV||0)>(p.OP||0)?'ZV':'OP'}
       const m=o.najem?.mesice||{},mv=Object.values(m).filter(v=>v!=null);
       const dnesDot=mv.length?mv.reduce((a,b)=>a+b,0)/mv.length:(o.najem?.prumer??null);
       const nem=['Po','Ut','St','Ct','Pa'].reduce((s,d)=>s+(o.nemuzu?.[d]||[]).filter(h=>+h>=8&&+h<20).length,0);
-      const h3=(hod[k]||0)/3;
-      return {j:o.jmeno,prov,u:KV.ucastnik(o,prov),realita:realita[k]||null,mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/3:null),dohoda:dohoda[k]!=null,hod:h3,
+      const h3=(hod[k]||0)/nM;
+      return {j:o.jmeno,prov,u:KV.ucastnik(o,prov),realita:realita[k]||null,mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
         vyhrAno:o.najem?.vyhradni==='ano'||(o.najem?.vyhradni==='castecne'&&!KV.ucastnik(o,prov).cil),
         krit:{hodiny:h3,vernost:mesicu(prvni[k]),omezeni:nem,sazba:dnesDot!=null&&h3?dnesDot/h3:0}}});
     REAL={holici:holiciR,pop,pasmo:KV.pasma(pop),obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
