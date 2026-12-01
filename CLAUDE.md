@@ -84,8 +84,13 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   (v podkladu: Po–Pá 9–15 / 15–19 / 8–9 a 19–20, cena = průměrná cena hodiny v těch časech × koeficient výhradnosti). Koeficient zatím 1, probere se.
 - **Komu rozpis vychází vstříc přednostně (Keksa 1. 12. 2026):** při obsazování bloků se primárně zohledňují přání (1) holičů, kteří chtějí celé
   (výhradní) křeslo, (2) holičů, kteří pracují víc, (3) holičů s dětmi – Tom je chce zvýhodnit. Z dotazníku: výhradní Josef, Klára; děti Jakub,
-  Aňa (střídavá péče), Banána (8–15), Ivet (ranní, zmínila slevu pro matky). Váhy a způsob (úroveň přednosti, pásma, nájem) čekají na
-  `Otázky\261201_zvyhodneni_pri_obsazovani_bloku.html`. Má to být parametr v Nastavení použitý v algoritmu, ne výjimka pro jednoho.
+  Aňa (střídavá péče), Banána (8–15), Ivet (ranní, zmínila slevu pro matky). Rozhodnutí (Keksa 1. 12. 2026, `Otázky\261201_zvyhodneni_pri_obsazovani_bloku.html`):
+  pořadí výhradní › děti › víc hodin a zároveň body (součet rozhoduje); víc hodin = skutečné hodiny na křesle za 3 měsíce (později z rozpisu),
+  plynule bez hranice; děti zadá Tom v Přednosti s platností od–do; body → automaticky úroveň přednosti 1–3 a bloky před ostatními;
+  výhradní křeslo se přidělí úplně první a nesoutěží se o něj (Tom ručně); strop – zvýhodnění obsadí nejvýš část oblíbených časů;
+  holiči o pravidle nevědí, nastavuje Tom. Váhy bodů, hranice úrovní a % stropu zatím výchozí návrh (děti 2, hodiny 0–1, úroveň 3 od 2,5,
+  2 od 1, strop 60 %). Simulace `Data\Dotaznik\zvyhodneni_sim.py` → `Claude outputs\261201_KABINET_zvyhodneni_simulace.html`.
+  Má to být parametr v Nastavení použitý v algoritmu, ne výjimka pro jednoho.
 - **Více firem od začátku (Keksa 26. 11. 2026):** franšízové provozovny rezervují přes Reservanto pod Tomovým účtem
   a mohou později přejít na aplikaci. Datový model: firma → provozovna → holič → zákazník, data firem oddělená
   (řádkové zabezpečení podle firmy), role za firmu, EET za každého holiče nebo firmu zvlášť. Přechod po jedné
