@@ -49,6 +49,12 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
+- **Holiči – upřesnění od Jakuba (hlasovky 1. 12. 2026, `Přepisy\261201_Jakub_hlasovky_opraveny.md`):** párování dotazník ↔ Reservanto sedí
+  u všech. Vera a Edita jsou dvě osoby (Vera už nestříhá – neaktivní). Sebastian ≠ Báďa, stříhá jen o víkendech a zákazníky rezervuje e-mailem
+  mimo Reservanto – počítat s ním (dotazník mu přepošle Jakub). Jack stříhá v Old Place (přesunul se z Masny). Sába = Saba, Old Place, občas.
+  Ondřej Reservanto nepoužívá (vlastní stálí zákazníci). Pavel odešel. Jan stříhá nárazově, do dotazníku ho nezapojovat (dohoda s Tomášem).
+  Matěj občas po večerech. Sára a Elvin neřešíme. V Old Place stříhá celkem 16 holičů (bez těch, kdo občas přijdou kvůli nedostatku křesel jinde).
+  Promítnuto do databáze (`analytika.holic` aktivní/poznámka, `holic_provozovna`, `holic_alias`).
 - **Zverimex jen do 20 h (Keksa 1. 12. 2026):** zákazníci 20–22 se berou v Old Place. Obsazenost (`analytika.v_obsazenost_hodiny`)
   počítá hodiny od 20 h u rezervací holičů Zverimexu do Old Place; v aplikaci má Zverimex 20–22 zavřeno.
 - **Individuální přání → parametry pro všechny (Keksa 1. 12. 2026):** každé individuální přání holiče (i z textových poznámek) převést na parametr
