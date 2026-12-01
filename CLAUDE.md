@@ -7,9 +7,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 ## Pravidla projektu (vždy)
 
 - **Repozitář je veřejný.** Push do `main` spustí `.github/workflows/nasadit.yml` a zveřejní složku `web` – jen s výslovným souhlasem uživatele.
-- **Supabase** projekt `kabinet-holicu` (`bgnzfrxnvkifvpmrilgd`) je v organizaci TBDB, kterou konektor Supabase
-  v Claudovi nevidí (vidí jen organizaci Keksy). Migrace proto nasazuje člověk ručně v SQL Editoru:
-  https://supabase.com/dashboard/project/bgnzfrxnvkifvpmrilgd/sql – Claude připraví soubor v `supabase/migrations/` a přesný postup.
+- **Supabase** projekt `kabinet-holicu` (`bgnzfrxnvkifvpmrilgd`): od 1. 12. 2026 ho konektor Supabase v Claudovi vidí, migrace
+  proto Claude nasazuje sám (`apply_migration`) a ověří je dotazem; soubor zůstává v `supabase/migrations/`. Když konektor
+  nebude dostupný, nasazuje se ručně v SQL Editoru: https://supabase.com/dashboard/project/bgnzfrxnvkifvpmrilgd/sql
 - **Zkušební data** u skutečných jmen holičů mají vymyšlená přání, proto výstupy `testdata/` zůstávají v `.gitignore`.
   Do repozitáře žádné skutečné odpovědi ani osobní údaje.
 - Publishable klíč v `web/` je schválená výjimka (`.gitleaksignore`, Keksa 23. 11. 2026). Jiné klíče nikdy.
