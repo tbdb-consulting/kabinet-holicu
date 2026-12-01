@@ -51,12 +51,13 @@ function skore(hodnoty,poradi,zap){
   jm.forEach(j=>{let s=0;z.forEach(k=>s+=v[k]*(+hodnoty[j][k]||0)/mx[k]);r[j]=s/sum});
   return {skore:r,vahy:Object.fromEntries(z.map(k=>[k,v[k]/sum]))};
 }
-// pásmo hodiny podle atraktivity v provozovně – 4 pásma (Keksa 1. 12. 2026): hodiny Po–Pá 8–20 seřazené podle atraktivity,
-// po čtvrtinách 1 nejoblíbenější, 2 oblíbené, 3 méně oblíbené, 4 neoblíbené; okrajové časy 7–8 a 20–22 vždy 4
+// pásmo hodiny podle atraktivity – 4 pásma, SPOLEČNÁ pro Old Place a Zverimex (Keksa 1. 12. 2026, varianta B):
+// hodiny Po–Pá 8–20 obou provozoven v jednom pořadí podle atraktivity, po čtvrtinách 1 nejoblíbenější, 2 oblíbené,
+// 3 méně oblíbené, 4 neoblíbené; okrajové časy 7–8 a 20–22 vždy 4 (Zverimex má po 20 h zavřeno)
 function pasma(pop){
-  const P={};['OP','ZV'].forEach(pr=>{const sl=[];for(let d=0;d<5;d++)for(let h=8;h<20;h++)sl.push([d,h,pop[pr+'-'+d+'-'+h]||0]);
-    sl.sort((a,b)=>a[2]-b[2]);const n=sl.length;sl.forEach(([d,h],i)=>P[pr+'-'+d+'-'+h]=i<n/4?4:i<n/2?3:i<3*n/4?2:1);
-    for(let d=0;d<5;d++)OKRAJ.forEach(h=>P[pr+'-'+d+'-'+h]=4)});
+  const P={},sl=[];['OP','ZV'].forEach(pr=>{for(let d=0;d<5;d++)for(let h=8;h<20;h++)sl.push([pr,d,h,pop[pr+'-'+d+'-'+h]||0])});
+  sl.sort((a,b)=>a[3]-b[3]);const n=sl.length;sl.forEach(([pr,d,h],i)=>P[pr+'-'+d+'-'+h]=i<n/4?4:i<n/2?3:i<3*n/4?2:1);
+  ['OP','ZV'].forEach(pr=>{for(let d=0;d<5;d++)OKRAJ.forEach(h=>P[pr+'-'+d+'-'+h]=4)});
   return P;
 }
 // ceník: režim jednotna / pasma / pasmamm / pomer; s cílem příjmu (nacil) se volný parametr dopočítá bisekcí

@@ -815,11 +815,11 @@ function vPrednost(){
 // hranice 4 pásem: rozpětí atraktivity, počet hodin Po–Pá 8–20 a cena v každém pásmu (Keksa 1. 12. 2026: „chybí hranice pásem“)
 function hranicePasem(X){
   const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),N={1:L('nejoblíbenější','most popular'),2:L('oblíbené','popular'),3:L('méně oblíbené','less popular'),4:L('neoblíbené','unpopular')};
-  let o=`<h3 style="margin:12px 0 4px">${L('Hranice pásem','Band boundaries')}</h3><p class="mala">${L('Hodiny Po–Pá 8–20 seřazené podle atraktivity a rozdělené po čtvrtinách; okrajové časy 7–8 a 20–22 jsou vždy ve 4. pásmu (nejsou v počtu hodin).',
-    'Hours Mon–Fri 8–20 sorted by attractiveness and split into quarters; edge hours 7–8 and 20–22 are always band 4 (not counted).')}</p>
-  <table><tr><th>${L('Pásmo','Band')}</th>${['OP','ZV'].map(pr=>`<th class="r">${pr==='OP'?'Old Place':'Zverimex'}<div class="mala">${L('atraktivita','attractiveness')}<br>${L('hodin · cena','hours · price')}</div></th>`).join('')}</tr>`;
-  [1,2,3,4].forEach(b=>{o+=`<tr><td><span class="stitek st${4-b}">${b}</span> ${N[b]}</td>`+['OP','ZV'].map(pr=>{
-    const k=Object.keys(X.pasmo).filter(k=>k.startsWith(pr+'-')&&X.pasmo[k]===b&&+k.split('-')[2]>=8&&+k.split('-')[2]<20);
+  let o=`<h3 style="margin:12px 0 4px">${L('Hranice pásem','Band boundaries')}</h3><p class="mala">${L('Pásma jsou společná pro obě provozovny: hodiny Po–Pá 8–20 Old Place i Zverimexu v jednom pořadí podle atraktivity, rozdělené po čtvrtinách – stejně žádaná hodina stojí v obou stejně. Okrajové časy 7–8 a 20–22 jsou vždy ve 4. pásmu (nejsou v počtu hodin).',
+    'Bands are shared by both shops: Mon–Fri 8–20 hours of both in one order by attractiveness, split into quarters. Edge hours are always band 4.')}</p>
+  <table><tr><th>${L('Pásmo','Band')}</th>${['OP+ZV','OP','ZV'].map(pr=>`<th class="r">${pr==='OP+ZV'?L('Společně','Together'):pr==='OP'?'Old Place':'Zverimex'}<div class="mala">${L('atraktivita','attractiveness')}<br>${L('hodin · cena','hours · price')}</div></th>`).join('')}</tr>`;
+  [1,2,3,4].forEach(b=>{o+=`<tr><td><span class="stitek st${4-b}">${b}</span> ${N[b]}</td>`+['OP+ZV','OP','ZV'].map(pr=>{
+    const k=Object.keys(X.pasmo).filter(k=>(pr==='OP+ZV'||k.startsWith(pr+'-'))&&X.pasmo[k]===b&&+k.split('-')[2]>=8&&+k.split('-')[2]<20);
     if(!k.length)return '<td class="r">–</td>';
     const a=k.map(x=>100*(X.A[x]||0)),ce=k.map(x=>X.C.fn(x)),amin=Math.min(...a),amax=Math.max(...a),cmin=Math.min(...ce),cmax=Math.max(...ce);
     return `<td class="r" style="white-space:nowrap"><b>${c(amin)}–${c(amax)} %</b><div class="mala">${k.length} h · ${c(cmin)===c(cmax)?c(cmin):c(cmin)+'–'+c(cmax)} ${L('Kč/h','CZK/h')}</div></td>`}).join('')+'</tr>'});

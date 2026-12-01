@@ -44,6 +44,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   = číslo zákazníka (je-li v systému) a jménem zákazníka ve zprávě (další obsah zprávy doplní Keksa).
 - **Okrajové časy (Keksa 1. 12. 2026):** 7–8 v obou provozovnách a 20–22 v Old Place nebývají vytížené – evidovat je, ale nekalkulovat
   s nimi do kapacity ani do pravidla ráno/odpoledne; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
+- **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
+  (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
+  cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
 - **Zverimex jen do 20 h (Keksa 1. 12. 2026):** zákazníci 20–22 se berou v Old Place. Obsazenost (`analytika.v_obsazenost_hodiny`)
   počítá hodiny od 20 h u rezervací holičů Zverimexu do Old Place; v aplikaci má Zverimex 20–22 zavřeno.
 - **Individuální přání → parametry pro všechny (Keksa 1. 12. 2026):** každé individuální přání holiče (i z textových poznámek) převést na parametr
