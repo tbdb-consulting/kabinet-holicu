@@ -176,7 +176,7 @@ const extraText=x=>L(x.cs,x.en);
 const KRESLA_VYCH=[['OP1','OP','4h'],['OP2','OP','4h'],['OP3','OP','3h'],['OP4','OP','3h'],['OP5','OP','8–15 + 15–20'],['OP6','OP','9–15 + 15–20'],
   ['Z1','ZV','vyhradni'],['Z2','ZV','vyhradni'],['Z3','ZV','3h'],['Z4','ZV','8–15 + 15–20']].map(([kod,prov,rezim])=>({kod,prov,rezim,nazev:'',holic:''}));
 const KRIT_PORADI=['deti','hodiny','vernost','omezeni','sazba','novacek','tom','minule'];
-const CENA_VYCH={cena:'jednotna',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:10000,atrVaha:50,upravy:[],
+const CENA_VYCH={cena:'jednotna',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:10000,atrVaha:66,upravy:[],
   kresla:KRESLA_VYCH,kritPoradi:KRIT_PORADI,kritZap:{deti:1,hodiny:1},sila:1,osoby:{}};
 const KRIT=()=>({
   deti:[L('Holič s dětmi','Barber with children'),L('zadáš u holiče (od–do)','set per barber (from–to)')],
@@ -287,6 +287,7 @@ async function nactiZDatabaze(ticho){
 
 let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
 if(!D||!D.holici)D=vychoziData();
+if(D.atrVer!==2){if(D.atrVaha===50)D.atrVaha=66;D.atrVer=2}   // výchozí 66 % vytíženost / 34 % oblíbenost (Keksa 1. 12. 2026)
 if(D.r4===undefined)['r1','r2','r3','r4'].forEach(k=>D[k]=CENA_VYCH[k]);
 if(D.podil!==undefined){delete D.podil;if(D.sazba===50)D.sazba=null;if(D.uzaverka===15)D.uzaverka=null}   // parametry ze vstupního mailu (Keksa 1. 12. 2026: zapomenout)   // přechod ze 3 na 4 pásma (Keksa 1. 12. 2026)
 for(const [k,v] of Object.entries(CENA_VYCH))if(D[k]===undefined)D[k]=JSON.parse(JSON.stringify(v));
@@ -851,7 +852,7 @@ function vPravidla(){
   const p=(k,t,pod,min,max,st)=>`<div class="par"><div>${t}<div class="mala">${pod}</div></div><input type="number" data-par="${k}" value="${D[k]??''}" min="${min}" max="${max}"${st?` step="${st}"`:''}></div>`;
   const X=REAL?spoctiDopad():null,c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   // 1. krok procesu: atraktivita a cena hodinových bloků (Keksa 1. 12. 2026)
-  const ovl=`${p('atrVaha',L('Atraktivita: podíl vytíženosti (%)','Attractiveness: share of occupancy (%)'),L('zbytek do 100 % = přání holičů; 100 = jen Reservanto, 0 = jen přání','the rest = barbers’ wishes; 100 = Reservanto only, 0 = wishes only'),0,100,5)}
+  const ovl=`${p('atrVaha',L('Atraktivita hodiny: vytíženost (%)','Hour attractiveness: occupancy (%)'),L(`pro každou hodinu v každém dni: ${D.atrVaha} % vytíženost křesel z Reservanta + <b>${100-D.atrVaha} % oblíbenost u holičů</b> (přání z dotazníku); výchozí 66 / 34`,`for every hour of every day: ${D.atrVaha} % occupancy + ${100-D.atrVaha} % popularity with barbers; default 66 / 34`),0,100,1)}
   <div class="par"><div>${L('Cena hodiny křesla','Price of a chair hour')}<div class="mala">${L('podle atraktivity hodiny','by hour attractiveness')}</div></div>
    <select data-parc="cena">${[['jednotna',L('jedna sazba pro všechny hodiny','one rate for all hours')],['pasma',L('4 pásma – poměr cen','4 bands – price ratio')],
      ['pasmamm',L('4 pásma – nejnižší a nejvyšší sazba','4 bands – lowest and highest rate')],['pomer',L('poměrně podle atraktivity','proportional to attractiveness')]]

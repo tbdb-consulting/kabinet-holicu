@@ -112,7 +112,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   nastavení (ceník, váha atraktivity, cíl příjmu) a mapy atraktivity a cen vidět vedle sebe, aby šlo změnou nastavení hned sledovat dopad.
 - **Atraktivita hodin pro ceník (Keksa 1. 12. 2026):** atraktivita hodiny = váha × vytíženost křesel z Reservanta (poslední 3 měsíce)
   + (1 − váha) × poptávka z přání holičů (hodiny týdně rozložené do časů „určitě“ a „spíše chci“, na sdílené křeslo). Váha v Nastavení
-  (výchozí 50 %), podle atraktivity se určují pásma i cena hodiny; mapa v panelu Dopad. Výpočet v `web/js/vypocet.js`.
+  (výchozí 66 % vytíženost / 34 % oblíbenost u holičů – Keksa 1. 12. 2026), podle atraktivity se určují pásma i cena hodiny; mapa v panelu Dopad. Výpočet v `web/js/vypocet.js`.
   **4 pásma místo 3 (Keksa 1. 12. 2026):** po čtvrtinách atraktivity Po–Pá 8–20: 1 nejoblíbenější, 2 oblíbené, 3 méně oblíbené, 4 neoblíbené
   (+ okrajové 7–8 a 20–22). Ceník: poměr 4 cen (výchozí návrh 1,25 / 1,05 / 0,85 / 0,55), nebo nejnižší a nejvyšší sazba (1 = nejvyšší,
   4 = nejnižší, 2 se dopočítá na cíl příjmu, 3 mezi 2 a nejnižší).
