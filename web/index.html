@@ -178,7 +178,7 @@ const extraText=x=>L(x.cs,x.en);
 const KRESLA_VYCH=[['OP1','OP','4h'],['OP2','OP','4h'],['OP3','OP','3h'],['OP4','OP','3h'],['OP5','OP','8–15 + 15–20'],['OP6','OP','9–15 + 15–20'],
   ['Z1','ZV','vyhradni'],['Z2','ZV','vyhradni'],['Z3','ZV','3h'],['Z4','ZV','8–15 + 15–20']].map(([kod,prov,rezim])=>({kod,prov,rezim,nazev:'',holic:''}));
 const KRIT_PORADI=['deti','hodiny','vernost','omezeni','sazba','novacek','tom','minule'];
-const CENA_VYCH={cena:'trzba',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:10000,atrVaha:66,trzbaH:500,beta:0.5,pPodil:null,gama:1,upravy:[],
+const CENA_VYCH={cena:'trzba',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:10000,atrVaha:66,trzbaH:500,beta:0.5,pPodil:null,gama:1,zakZ:'obsazenost',upravy:[],
   kresla:KRESLA_VYCH,kritPoradi:KRIT_PORADI,kritZap:{deti:1,hodiny:1},sila:1,osoby:{}};
 const KRIT=()=>({
   deti:[L('Holič s dětmi','Barber with children'),L('zadáš u holiče (od–do)','set per barber (from–to)')],
@@ -235,6 +235,8 @@ async function nactiZDatabaze(ticho){
     const rpc=async(f,a)=>{const r=await sb.rpc(f,a);if(r.error)throw r.error;return r.data||[]};
     const [hm,obs,doh,hh]=await Promise.all([rpc('prehled_holici_mesic',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_obsazenost',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_dohody').catch(()=>[]),
       rpc('prehled_holic_hodiny',{p_od:iso(od),p_do:iso(doo)}).catch(()=>[])]);
+    // plnění nabídky po dnech a hodinách (Keksa 2. 12. 2026) – podíl hodin v práci, které se obsadily
+    const pln=await rpc('prehled_plneni',{p_od:iso(od),p_do:iso(doo)}).catch(()=>[]);
     // realita po dnech a hodinách: % dní, kdy měl holič v té hodině rezervaci (Po–Ne × 7–21)
     const pocDne=[0,0,0,0,0,0,0];for(let d=new Date(od);d<=doo;d.setDate(d.getDate()+1))pocDne[(d.getDay()+6)%7]++;
     const slot={};hh.forEach(x=>{const k=normJ(x.holic),m=slot[k]||(slot[k]={});(x.hodiny||[]).forEach(([den,hod,hodin])=>{m[den+'-'+hod]=(m[den+'-'+hod]||0)+(+hodin)})});
@@ -262,7 +264,8 @@ async function nactiZDatabaze(ticho){
       return {j:o.jmeno,prov,obe:o.provozovna==='OBE',jenPrumer:mv.length>0&&pr0>0&&mv.every(v=>!+v),u:KV.ucastnik(o,prov),realita:realita[k]||null,slot:slot[k]||{},mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
         vyhrAno:o.najem?.vyhradni==='ano'||(o.najem?.vyhradni==='castecne'&&!KV.ucastnik(o,prov).cil),
         krit:{hodiny:h3,vernost:mesicu(prvni[k]),omezeni:nem,sazba:dnesDot!=null&&h3?dnesDot/h3:0}}});
-    REAL={nM,holici:holiciR,pop,pasmo:KV.pasma(pop),obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
+    const plneni={};pln.forEach(x=>{const pr=PROV_N[x.provozovna];if(pr&&x.den<=5)plneni[pr+'-'+(x.den-1)+'-'+x.hodina]=+x.plneni||0});
+    REAL={nM,holici:holiciR,pop,plneni:Object.keys(plneni).length?plneni:null,pasmo:KV.pasma(pop),obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
     // výhradní křesla bez holiče předvyplnit holiči, kteří v dotazníku chtějí křeslo pro sebe (jen v tomto prohlížeči)
     const volni=holiciR.filter(h=>h.vyhrAno&&!D.kresla.some(k=>k.holic===h.j));
     D.kresla.filter(k=>k.rezim==='vyhradni'&&!k.holic).forEach(k=>{const i=volni.findIndex(h=>h.prov===k.prov);if(i>=0){k.holic=volni[i].j;volni.splice(i,1)}});
@@ -702,7 +705,9 @@ function spoctiDopad(){
   const popt=KV.poptavka(REAL.holici.filter(h=>!vyhr[h.j]).map(h=>h.u),kresel);
   // režim trzba: pořadí a pásma podle hodnoty hodiny Z × P^β (normovaná 0–1), jinak podle atraktivity
   let A=KV.atraktivita(REAL.pop,popt,(+D.atrVaha||0)/100),ZP=null;
-  if(D.cena==='trzba'||D.cena==='zajem'){const V=D.cena==='trzba'?KV.hodnotaTrzby(D,REAL.pop,popt):KV.hodnotaZajmu(D,popt),mv=Math.max(...Object.values(V),1e-9);ZP={V};A={};Object.keys(REAL.pop).concat(Object.keys(V)).forEach(k=>A[k]=(V[k]||0)/mv)}
+  // Z ve Variantě A: obsazenost křesel, nebo plnění nabídky (Keksa 2. 12. 2026) – stejná sada hodin jako obsazenost
+  const Zv=zakPlneni()?Object.fromEntries(Object.keys(REAL.pop).map(k=>[k,REAL.plneni[k]??REAL.pop[k]])):REAL.pop;
+  if(D.cena==='trzba'||D.cena==='zajem'){const V=D.cena==='trzba'?KV.hodnotaTrzby(D,Zv,popt):KV.hodnotaZajmu(D,popt),mv=Math.max(...Object.values(V),1e-9);ZP={V};A={};Object.keys(REAL.pop).concat(Object.keys(V)).forEach(k=>A[k]=(V[k]||0)/mv)}
   const pasmo=KV.pasma(A);
   // Dopad (Keksa 1. 12. 2026): holiči odstříhají stejné hodiny jako historicky (Reservanto, po dnech a hodinách) – nový nájem = tyto hodiny × nové ceny.
   // Ve všední den cena hodiny, holiči Zverimexu po 20 h za cenu Old Place, víkend za nejnižší sazbu. Položky [klíč, hodin týdně].
@@ -730,8 +735,8 @@ function mapyCen(X){
   const amax=Math.max(...Object.values(X.A),.01),PT={1:L('nejoblíbenější','most popular'),2:L('oblíbené','popular'),3:L('méně oblíbené','less popular'),4:L('neoblíbené','unpopular')};
   const mapaA=pr=>{let q=`<div><div class="mala"><b>${D.cena==='trzba'?L('Hodnota hodiny %','Hour value %'):D.cena==='zajem'?L('Zájem holičů %','Barber demand %'):L('Atraktivita %','Attractiveness %')}</b></div><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
     KV.HODINY.forEach(hd=>{if(pr==='ZV'&&hd>=20){q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(()=>`<td class="c" style="background:var(--s0);opacity:.5" title="${L('Zverimex má zavřeno','Zverimex is closed')}">–</td>`).join('')}</tr>`;return}q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const k=pr+'-'+d+'-'+hd,v=X.A[k]||0,a=v/amax;
-      return `<td title="${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} % · ${X.pasmo[k]}. ${L('pásmo','band')} – ${PT[X.pasmo[k]]}" class="c st${4-X.pasmo[k]}">${Math.round(100*v)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
-  let o=`<h3 id="atraktivita">${L('Atraktivita a cena hodin','Hour attractiveness and price')}</h3><p class="mala">${D.cena==='zajem'?L(`Varianta B: v mapě je <b>zájem holičů</b> o hodinu (na sdílené křeslo, umocněný na γ = ${D.gama}) v % nejvyššího; podle něj se určují pásma i cena.`,`Variant B: the map shows barbers’ demand for the hour (per shared chair, to the power γ), in % of the highest.`):D.cena==='trzba'?L(`Režim podíl z očekávané tržby: místo atraktivity je v mapě <b>hodnota hodiny</b> = vytíženost zákazníky (Reservanto) × převis holičů^${D.beta} (poptávka z přání na sdílené křeslo), v % nejvyšší hodnoty. Cena = podíl p × ${D.trzbaH} Kč × vytíženost × převis^${D.beta}, oříznutá na nejnižší a nejvyšší sazbu; podle hodnoty se určují i pásma.`,
+      return `<td title="${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %${REAL.plneni&&REAL.plneni[k]!=null?`, ${L('plnění','fill rate')} ${Math.round(100*REAL.plneni[k])} %`:''}, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} % · ${X.pasmo[k]}. ${L('pásmo','band')} – ${PT[X.pasmo[k]]}" class="c st${4-X.pasmo[k]}">${Math.round(100*v)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
+  let o=`<h3 id="atraktivita">${L('Atraktivita a cena hodin','Hour attractiveness and price')}</h3><p class="mala">${D.cena==='zajem'?L(`Varianta B: v mapě je <b>zájem holičů</b> o hodinu (na sdílené křeslo, umocněný na γ = ${D.gama}) v % nejvyššího; podle něj se určují pásma i cena.`,`Variant B: the map shows barbers’ demand for the hour (per shared chair, to the power γ), in % of the highest.`):D.cena==='trzba'?L(`Režim podíl z očekávané tržby: místo atraktivity je v mapě <b>hodnota hodiny</b> = ${zakPlneni()?'plnění nabídky':'vytíženost zákazníky'} (Reservanto) × převis holičů^${D.beta} (poptávka z přání na sdílené křeslo), v % nejvyšší hodnoty. Cena = podíl p × ${D.trzbaH} Kč × vytíženost × převis^${D.beta}, oříznutá na nejnižší a nejvyšší sazbu; podle hodnoty se určují i pásma.`,
   `Revenue-share mode: the map shows the hour value = customer occupancy × barber excess^${D.beta}, in % of the highest. Price = share p × ${D.trzbaH} CZK × occupancy × excess^${D.beta}, clipped to the rates.`):L(`Atraktivita = ${D.atrVaha} % vytíženost křesel z Reservanta + ${100-D.atrVaha} % poptávka z přání holičů (kolik křesel by v tu hodinu obsadila přání, hodiny týdně rozložené do časů „určitě“ a „spíše chci“). Po najetí myší obě složky a pásmo. Podle atraktivity se určují pásma i cena hodiny.`,
     `Attractiveness = ${D.atrVaha} % chair occupancy from Reservanto + ${100-D.atrVaha} % demand from barbers’ wishes. Hover for both parts and the band. Bands and hour prices follow attractiveness.`)}</p>
   <p class="mala">${L('Barva = pásmo:','Colour = band:')} ${[1,2,3,4].map(b=>`<span class="stitek st${4-b}">${b}</span> ${PT[b]}`).join(' &nbsp; ')}</p>
@@ -902,7 +907,7 @@ function vysvetleniTrzby(X){
   <p class="mala" style="margin-top:6px"><b>${L('Podrobně','In detail')}</b></p>
   <p class="vzorec">${L('cena hodiny','hour price')} = <b>p</b> × <b>T</b> × <b>Z</b> × <b>P</b><sup>β</sup></p>
   <ul class="mala" style="font-size:12.5px">
-   <li><b>Z – ${L('obsazenost zákazníky','customer occupancy')}</b>: ${L('jak často je v tu hodinu a den podle Reservanta u křesla zákazník (0,8 = v 8 z 10 případů).','how often a customer is in the chair at that hour and day per Reservanto (0.8 = 8 times out of 10).')}</li>
+   <li><b>Z – ${zakPlneni()?L('plnění nabídky','fill rate'):L('obsazenost zákazníky','customer occupancy')}</b>: ${zakPlneni()?L('jaký podíl hodin, kdy byl holič v tu hodinu a den v práci, se podle Reservanta obsadil zákazníkem (0,8 = 8 z 10 nabídnutých hodin). Neovlivní ho, kolik holičů zrovna pracuje.','share of working hours at that hour and day that got booked (0.8 = 8 of 10). Not affected by how many barbers work.'):L('jak často je v tu hodinu a den podle Reservanta u křesla zákazník (0,8 = v 8 z 10 případů). Pozor: ukazuje i to, kolik holičů pracuje – lepší je plnění nabídky.','how often a customer is in the chair at that hour and day per Reservanto (0.8 = 8 times out of 10).')}</li>
    <li><b>T – ${L('tržba za hodinu','revenue per hour')}</b>: ${L(`kolik holič průměrně vybere za hodinu se zákazníkem – teď ${c(T)} Kč.`,`what a barber takes on average per hour with a customer – now ${c(T)} CZK.`)} ${L('Z × T je tedy, kolik si v té hodině průměrně vydělá.','So Z × T is what they typically earn in that hour.')}</li>
    <li><b>P – ${L('zájem holičů','barbers’ interest')}</b>: ${L('kolik holičů tu hodinu chce (podle přání) na jedno volné křeslo. 1 = přesně tolik, kolik je křesel; 1,5 = o polovinu víc; 0,5 = o polovinu méně.','how many barbers want the hour (from wishes) per free chair. 1 = as many as chairs; 1.5 = half more; 0.5 = half fewer.')}</li>
    <li><b>β – ${L('síla zájmu','strength of interest')}</b>: ${L(`jak moc zájem holičů cenu ovlivní – teď ${c(b,2)} (0 = vůbec, 0,5 = mírně, 1 = hodně).`,`how much the barbers’ interest affects the price – now ${c(b,2)} (0 = not at all, 0.5 = mildly, 1 = a lot).`)}</li>
@@ -963,6 +968,7 @@ ${dny.join('\n')}${zv?'\n\n'+L(`Zverimex po 20 h (${d1(zv)} h) za ceny Old Place
 }
 const tipKc=(x,nazev,obsah)=>`<span title="${esc(rozpadTip(x,nazev))}" style="cursor:help">${obsah}</span>`;
 const jmenoTip=x=>{const r=procCisla(x);return r.length?`<span title="${esc(r.join('\n'))}" style="cursor:help;border-bottom:1px dotted">${esc(x.h.j)}</span> <span class="mala" title="${esc(r.join('\n'))}" style="cursor:help">ⓘ</span>`:esc(x.h.j)};
+const zakPlneni=()=>D.zakZ==='plneni'&&!!(REAL&&REAL.plneni);
 function porovnaniAB(){
   if(!REAL)return '';
   const cur=D.cena,cs=D.sazba;D.cena='trzba';const XA=spoctiDopad();D.cena='zajem';const XB=spoctiDopad();D.cena='jednotna';D.sazba=null;const XC=spoctiDopad();D.cena=cur;D.sazba=cs;
@@ -993,7 +999,8 @@ function vPravidla(){
    <select data-parc="cena">${[['jednotna',L('Varianta C – Stejná cena za každou hodinu','Variant C – Same price for every hour')],['pasma',L('4 pásma – poměr cen','4 bands – price ratio')],
      ['pasmamm',L('4 pásma – nejnižší a nejvyšší sazba','4 bands – lowest and highest rate')],['pomer',L('poměrně podle atraktivity','proportional to attractiveness')],['trzba',L('Varianta A – Podíl z výdělku (výchozí)','Variant A – Share of earnings (default)')],['zajem',L('Varianta B – Podle zájmu o křeslo','Variant B – By demand for the chair')]]
      .map(([k,x])=>`<option value="${k}"${D.cena===k?' selected':''}>${x}</option>`).join('')}</select></div>
-  ${D.cena==='trzba'?p('trzbaH',L('Tržba za hodinu se zákazníkem (Kč)','Revenue per hour with a customer (CZK)'),L('T – průměrná cena střihu, dříve domluveno 500 Kč (pánský)','T – average haircut price, agreed earlier 500 CZK (men’s)'),0,5000,10)
+  ${D.cena==='trzba'?`<div class="par"><div>${L('Zájem zákazníků (Z) podle','Customer demand (Z) from')}<div class="mala">${L('obsazenost = kolik křesel bylo obsazeno (ukazuje spíš, kolik holičů pracovalo); plnění = jaký podíl hodin, kdy byl holič v práci, se obsadil (rozbor 2. 12. 2026)','occupancy = chairs taken (mostly reflects how many barbers worked); fill rate = share of working hours that got booked')}${REAL&&!REAL.plneni?' · '+L('plnění zatím není k dispozici','fill rate not available yet'):''}</div></div>
+   <select data-parc="zakZ"><option value="obsazenost"${D.zakZ!=='plneni'?' selected':''}>${L('obsazenost křesel','chair occupancy')}</option><option value="plneni"${D.zakZ==='plneni'?' selected':''}>${L('plnění nabídky','fill rate')}</option></select></div>`+p('trzbaH',L('Tržba za hodinu se zákazníkem (Kč)','Revenue per hour with a customer (CZK)'),L('T – průměrná cena střihu, dříve domluveno 500 Kč (pánský)','T – average haircut price, agreed earlier 500 CZK (men’s)'),0,5000,10)
     +p('beta',L('Síla převisu β','Strength of excess β'),L('0 = cena jen podle zákazníků; 0,5 = tlumeně; 1 = plně podle poměru zájemců ke křeslům','0 = customers only; 0.5 = damped; 1 = fully by barbers per chair'),0,2,0.1)
     +(+D.nacil?'':p('pPodil',L('Podíl z očekávané tržby (%)','Share of expected revenue (%)'),L('stejný pro všechny hodiny a holiče','same for all hours and barbers'),0,100,0.5)):''}
   ${D.cena==='zajem'?p('gama',L('Citlivost na zájem γ','Sensitivity to demand γ'),L('1 = cena roste stejně jako zájem; 0,5 = mírněji; 2 = prudce','1 = price grows like demand; 0.5 = milder; 2 = steep'),0,3,0.1):''}
