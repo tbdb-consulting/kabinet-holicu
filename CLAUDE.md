@@ -49,6 +49,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
+- **Křesla podle schémat (Keksa 2. 12. 2026, `Podklady\Kabinet Old Place schéma.jpeg`, `Kabinet zverimex schéma.jpeg`):**
+  tabulka `analytika.kreslo`, sloupec `jmeno_schema` (data jen v databázi). Old Place: OP1 velké křeslo, OP2 Tomovo, OP3 u dveří,
+  OP4 u okna, OP5 prostřední, OP6 u WC (zadní řada 4–6). Zverimex: Z1–Z4 se jmény holičů (Z3 dva holiči, druhé jméno čteno nejistě).
+  Číslování Z1–Z4 ze schématu se liší od dřívějšího výchozího nastavení aplikace (tam Z1/Z2 výhradní). Josef a Klára mají ve schématu **každý své křeslo**.
 - **Josef a Klára – jedno křeslo? (Keksa 1. 12. 2026):** podle Keksy se střídají na jednom křesle (půl dne jeden, půl dne druhá).
   Reservanto 8–11/2026 tomu **neodpovídá**: oba pracují 69 dní, z toho 56 dní oba; 334 h rezervací souběžně (≈ 84 h/měs), typický den
   Klára 8–15/16, Josef 9–21. Spolu 1 121 h za 4 měsíce (≈ 280 h/měs ≈ plná kapacita jednoho křesla 8–21). **Ověřit u Jakuba/Toma**,
