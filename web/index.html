@@ -134,7 +134,7 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
 <script src="js/vypocet.js?v=20261202c"></script>
-<script src="js/najem.js?v=20261202c"></script>
+<script src="js/najem.js?v=20261202d"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -1261,6 +1261,10 @@ document.addEventListener('dragend',()=>{if(!tahK)return;tahK.classList.remove('
 let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';   // např. #majitel/nastaveni/atraktivita – sjede na mapu, až je zobrazená
 (function(){const [r,tb]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
   if(T[r]){role=r;tab=T[r].some(x=>x[0]===tb)?tb:(tb==='pravidla'?'nastaveni':T[r][0][0])}})();
+// odkazy uvnitř aplikace (#role/záložka/kotva) – adresa se mění bez načtení stránky, proto přepnout záložku tady
+addEventListener('hashchange',()=>{const [r,tb,k]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
+  if(!T[r]||!T[r].some(x=>x[0]===tb))return;if(r===role&&tb===tab&&!k)return;
+  role=r;tab=tb;KOTVA=k||'';if(tb==='najem'&&k==='cenik'&&typeof NJ!=='undefined')NJ.sub='cenik';vykresli();if(!k)scrollTo(0,0)});
 vykresli();
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))nactiZDatabaze(true)}catch(e){}
 </script>
