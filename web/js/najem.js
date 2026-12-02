@@ -3,6 +3,7 @@
    Panel „Zkusit jinak“ mění cíl, rozmezí cen, víkend a strop jen dočasně (nic neukládá); trvale se to mění v Nastavení.
    Používá globální D, REAL, spoctiDopad(), mapyCen(), zakPlneni(), L(), esc() z index.html. Data jen po přihlášení (Tom, admin). */
 const NJ={sub:'tab',over:{},dolu:true,F:{},SORT:{k:null,dir:-1},smer:'',jenSt:false,bezNul:false,malo:false,R:[],X:null};
+if((decodeURIComponent(location.hash.slice(1)).split('/')[2]||'')==='cenik')NJ.sub='cenik';   // odkaz #majitel/najem/cenik otevře rovnou Jak vznikl ceník
 const njC=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString('cs-CZ');
 const njPr=(a,b)=>b>0?Math.round(100*(a/b-1)):null;
 const njZm=(a,b)=>{const d=a-b;if(Math.abs(d)<1)return '<span class="mala">±0</span>';const p=njPr(a,b);return `<span class="${d>0?'nj-up':'nj-dn'}">${d>0?'+':'−'}${njC(Math.abs(d))}${p!=null?` <span class="mala">(${d>0?'+':'−'}${Math.abs(p)} %)</span>`:''}</span>`};
