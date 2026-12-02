@@ -286,6 +286,8 @@ async function nactiZDatabaze(ticho){
         ulozeno:{nast:JSON.stringify(vyber(D,NAST_KLICE())),osoby:JSON.parse(JSON.stringify(D.osoby)),upravy:JSON.stringify(D.upravy)}};
       if(!D.platiOd)D.platiOd=PLAN();
     }catch(e){DB=null;console.warn('app_nacti',e)}
+    // názvy křesel z tabulky analytika.kreslo (schémata provozoven, Keksa 2. 12. 2026) – jen kde je název prázdný
+    try{const kr=await rpc('prehled_kresla');kr.forEach(r=>{const k=D.kresla.find(x=>x.kod===r.kod);if(k&&!String(k.nazev||'').trim()&&r.nazev)k.nazev=String(r.nazev).slice(0,40)})}catch(e){console.warn('prehled_kresla',e)}
     st('');vykresli();
   }catch(e){st('');if(!ticho)alert(L('Načtení se nepovedlo: ','Loading failed: ')+(e.message||e))}
 }
