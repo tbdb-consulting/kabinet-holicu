@@ -95,6 +95,27 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .bar i{display:block;height:100%;background:var(--s3)}
 .skryt{display:none}
 @media (max-width:560px){th,td{padding:4px 3px;font-size:12px}.jm{font-size:11px;padding:1px 4px}.mriz button{font-size:11px;min-height:36px}}
+/* Nájem a ceník (js/najem.js) */
+.nj-sub{display:flex;gap:6px;margin:8px 0}.nj-sub button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--li);border-radius:6px;background:var(--karta);color:var(--text);cursor:pointer}.nj-sub button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.nj-zkus{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--tl);border-radius:8px;padding:8px 12px;margin:6px 0 12px;font-size:13px}
+.nj-zkus input[type=number]{width:62px;font:inherit;padding:2px 4px;border:1px solid var(--li);border-radius:4px;background:var(--karta);color:var(--text)}.nj-zkus select{font:inherit;font-size:13px}
+.nj-zkus input[type=range]{width:140px;vertical-align:middle}.nj-pozor{color:var(--chyba,#c62828);font-weight:bold;font-size:12px}
+.nj-rf{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:6px 0;font-size:13px}.nj-rf select{font:inherit;font-size:13px}
+table.nj-t{font-size:13px;width:100%}table.nj-t th,table.nj-t td{white-space:nowrap;padding:4px 6px}
+.nj-t th.r,.nj-t td.r{text-align:right}.nj-t th.l,.nj-t td.l{text-align:left}
+th.nj-sort{cursor:pointer;vertical-align:bottom}.nj-hn{border-bottom:1px dotted var(--se)}.nj-sm{font-size:11px;margin-left:2px}
+tr.nj-flt th{padding:2px;vertical-align:top;font-weight:normal}
+label.nj-od{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin:1px 0;font-size:10.5px;color:var(--se)}
+input.nj-num{width:52px;font:12px Verdana,sans-serif;padding:2px 3px;border:1px solid var(--li);border-radius:3px;text-align:right;background:var(--karta);color:var(--text)}
+input.nj-txt{width:80px;font:12px Verdana,sans-serif;padding:2px 3px;border:1px solid var(--li);border-radius:3px;background:var(--karta);color:var(--text)}
+tr.nj-flt select{font-size:12px;max-width:100px}input.nj-num.akt,tr.nj-flt select.akt,input.nj-txt.akt{background:#fff3c4;color:#1a1a1a;border-color:#b5651d;font-weight:bold}
+.nj-up{color:#c62828}.nj-dn{color:#1a7f37}td.nj-st{background:#fff3c4;color:#1a1a1a}
+#njPop{position:absolute;z-index:30;display:none;background:var(--karta);border:1px solid var(--b);border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.2);padding:5px;gap:3px;align-items:center;white-space:nowrap}
+#njPop button{font:12.5px Verdana,sans-serif;padding:3px 7px;min-width:42px;border:1px solid var(--li);border-radius:4px;background:var(--karta);cursor:pointer}#njPop .minus{color:#1a7f37}#njPop .plus{color:#c62828}#njPop .x{min-width:0;color:var(--se)}#njPop .tit{font-size:11px;color:var(--se);margin:0 4px}
+#njTip{position:absolute;z-index:40;display:none;max-width:320px;background:#2b2118;color:#fff;font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.25);pointer-events:none}
+[data-njtip]{cursor:help}th.nj-sort[data-njtip],.nj-sub [data-njtip],button[data-njtip]{cursor:pointer}
+.nj-cen h3{font-size:15px;margin:16px 0 6px}.nj-kroky li,.nj-prav li{margin:4px 0;font-size:13.5px}
+table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas td,table.nj-pas th{padding:4px 10px}.nj-pas .r{text-align:right}.nj-pas .l{text-align:left}
 </style>
 </head>
 <body>
@@ -113,6 +134,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
 <script src="js/vypocet.js?v=20261202c"></script>
+<script src="js/najem.js?v=20261202b"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -434,7 +456,7 @@ function plneni(id){
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
 const TABY=()=>({holic:[['mesic',L('Můj měsíc','My month')],['prani',L('Přání','Wishes')],['volne',L('Volná křesla','Free chairs')]],
-  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Žádosti','Requests')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['holici',L('Holiči','Barbers')],['prehled',L('Přehled','Overview')]]});
+  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Žádosti','Requests')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['holici',L('Holiči','Barbers')],['prehled',L('Přehled','Overview')]]});
 
 function hlavicka(){
   document.documentElement.lang=jazyk;
@@ -464,8 +486,8 @@ const ukazka=()=>`<div class="ukazka"><b>${D.zdroj?L('Data z dotazníku','Questi
 function vykresli(){
   hlavicka();
   try{history.replaceState(null,'','#'+role+'/'+tab)}catch(e){}
-  document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
-  const f={mesic:vMesic,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,prednost:vPrednost,nastaveni:vPravidla,holici:vHolici,prehled:vPrehled}[tab];
+  document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
+  const f={mesic:vMesic,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,holici:vHolici,prehled:vPrehled}[tab];
   $('#obsah').innerHTML=ukazka()+f();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}

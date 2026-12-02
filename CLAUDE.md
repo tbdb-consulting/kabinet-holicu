@@ -10,6 +10,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Supabase** projekt `kabinet-holicu` (`bgnzfrxnvkifvpmrilgd`): od 1. 12. 2026 ho konektor Supabase v Claudovi vidí, migrace
   proto Claude nasazuje sám (`apply_migration`) a ověří je dotazem; soubor zůstává v `supabase/migrations/`. Když konektor
   nebude dostupný, nasazuje se ručně v SQL Editoru: https://supabase.com/dashboard/project/bgnzfrxnvkifvpmrilgd/sql
+- **Podklady se skutečnými daty (Keksa 2. 12. 2026):** statické HTML podklady pro Toma (ceník, dopad, dotazník, přání holičů)
+  jsou v tabulce `analytika.podklad` a v Přehledech → Podklady (jen admin a majitel), nikdy v repozitáři. Nahrává je Claude přes
+  `execute_sql` (insert … on conflict) a ověří md5 proti souboru. Živý ceník a nájem po holičích je v aplikaci Majitel → Nájem a ceník
+  (`web/js/najem.js`). Veřejně jen stránky bez osobních dat (např. `web/co-jsme-slyseli/`).
 - **Zkušební data** u skutečných jmen holičů mají vymyšlená přání, proto výstupy `testdata/` zůstávají v `.gitignore`.
   Do repozitáře žádné skutečné odpovědi ani osobní údaje.
 - Publishable klíč v `web/` je schválená výjimka (`.gitleaksignore`, Keksa 23. 11. 2026). Jiné klíče nikdy.

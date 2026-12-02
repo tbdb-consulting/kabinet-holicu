@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kabinet holičů – Podklady</title>
+<style>
+:root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--li:#d5dfe8;--text:#1a1a1a;--se:#5a6b7a;--mu:#8592a0;--chyba:#d03b3b;--vyb:#e6eef6}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212;--karta:#1a1a19;--li:#33332f;--text:#f0efec;--se:#c3c2b7;--mu:#8f8e86;--vyb:#23303c}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Verdana,Geneva,sans-serif}
+header{background:var(--b);color:#fff;padding:14px 16px}
+.hl{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;flex:1}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.karta{background:var(--karta);border:1px solid var(--li);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 4px}
+.mala{font-size:12.5px;color:var(--se)}
+.chyba{color:var(--chyba)}
+.skryte{display:none!important}
+.dva{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+.seznam{padding:8px 0}
+.seznam h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--se);margin:10px 14px 4px;font-weight:normal}
+.seznam h3:first-child{margin-top:2px}
+.seznam a{display:block;padding:6px 14px;color:var(--text);text-decoration:none;border-left:3px solid transparent;font-size:13.5px}
+.seznam a small{display:block;color:var(--se);font-size:11.5px;line-height:1.35}
+.seznam a:hover{background:var(--vyb)}
+.seznam a.on{background:var(--vyb);border-left-color:var(--b);font-weight:bold}
+.seznam a.on small{font-weight:normal}
+.holici{display:flex;flex-wrap:wrap;gap:4px;padding:2px 14px 6px}
+.holici a{display:inline-block;padding:3px 9px;border:1px solid var(--li);border-radius:14px;font-size:12.5px;border-left-width:1px}
+.holici a.on{border-color:var(--b)}
+.nahled{padding:0;overflow:hidden;position:sticky;top:10px}
+.lista{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--li);font-size:13px}
+.lista b{flex:1;min-width:160px}
+.lista button{font:inherit;font-size:12.5px;padding:4px 10px;border:1px solid var(--li);border-radius:5px;background:var(--karta);color:var(--text);cursor:pointer}
+.lista button:hover{border-color:var(--b)}
+iframe{display:block;width:100%;height:calc(100vh - 120px);min-height:480px;border:0;background:#fff}
+.prazdny{padding:40px 16px;text-align:center;color:var(--se)}
+@media (max-width:820px){
+  .dva{grid-template-columns:1fr}
+  .nahled{position:static}
+  iframe{height:75vh}
+}
+</style>
+</head>
+<body>
+<header><div class="hl"><h1>Kabinet holičů – Podklady</h1></div></header><script src="../zalozky.js"></script>
+<main>
+<div id="nacitam" class="karta">Načítám…</div>
+<div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
+  <p class="mala">Podklady obsahují skutečná data holičů. Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Podklady vidí jen majitel a TBDB.</p></div>
+
+<div id="obsah" class="skryte">
+  <div class="dva">
+    <div class="karta seznam" id="seznam"></div>
+    <div class="karta nahled">
+      <div class="lista"><b id="nazev">Vyber podklad vlevo</b>
+        <button type="button" id="tisk" class="skryte" title="Vytiskne podklad nebo ho uloží jako PDF">Tisk / PDF</button>
+        <button type="button" id="okno" class="skryte" title="Otevře podklad samostatně v nové kartě">Otevřít v nové kartě</button></div>
+      <div id="prazdny" class="prazdny">Vyber podklad vlevo.</div>
+      <iframe id="ram" class="skryte" title="Náhled podkladu" sandbox="allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+  </div>
+  <p class="mala">Podklady vznikly během návrhu ceníku a rozdělování křesel (prosinec 2026). Jsou to statické stránky ke čtení – živé výpočty
+  jsou v aplikaci: <a href="../../#majitel/najem">Nájem a ceník</a> a <a href="../../#majitel/nastaveni">Nastavení</a>.</p>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// Podklady za přihlášením (Keksa 2. 12. 2026): HTML podklady se skutečnými daty jsou v tabulce analytika.podklad,
+// ne v repozitáři. Funkce prehled_podklady / prehled_podklad je pustí jen adminovi a majiteli.
+const sb=supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ukaz(id){for(const x of ['nacitam','prihlasit','bez-pristupu','obsah'])$(x).classList.toggle('skryte',x!==id)}
+async function rpc(f,a){const {data,error}=await sb.rpc(f,a);if(error)throw error;return data}
+
+let SEZ=[],HTML={},AKT=null;
+function kresliSeznam(){
+  const sk=[];SEZ.forEach(p=>{let g=sk.find(x=>x.n===p.skupina);if(!g)sk.push(g={n:p.skupina,p:[]});g.p.push(p)});
+  $('seznam').innerHTML=sk.map(g=>{
+    const hol=g.p.every(p=>p.id.startsWith('holic-'));
+    return '<h3>'+esc(g.n)+(hol?' ('+g.p.length+')':'')+'</h3>'+(hol
+      ?'<div class="holici">'+g.p.map(p=>'<a href="#'+esc(p.id)+'" data-id="'+esc(p.id)+'" title="'+esc(p.popis)+'">'+esc(p.nazev)+'</a>').join('')+'</div>'
+      :g.p.map(p=>'<a href="#'+esc(p.id)+'" data-id="'+esc(p.id)+'">'+esc(p.nazev)+'<small>'+esc(p.popis)+'</small></a>').join(''));
+  }).join('');
+}
+async function otevri(id){
+  const p=SEZ.find(x=>x.id===id);
+  document.querySelectorAll('#seznam a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  if(!p){AKT=null;$('nazev').textContent='Vyber podklad vlevo';['ram','tisk','okno'].forEach(x=>$(x).classList.add('skryte'));$('prazdny').classList.remove('skryte');return}
+  AKT=id;$('nazev').textContent=(p.skupina.startsWith('Přání')?'Přání ke křeslům – ':'')+p.nazev;
+  $('prazdny').textContent='Načítám…';$('prazdny').classList.remove('skryte');$('ram').classList.add('skryte');
+  try{
+    if(!(id in HTML))HTML[id]=await rpc('prehled_podklad',{p_id:id});
+    if(AKT!==id)return;
+    // odkazy z podkladu otevírat mimo rámeček
+    $('ram').srcdoc=String(HTML[id]||'').replace(/<head>/i,'<head><base target="_blank">');
+    $('ram').classList.remove('skryte');$('prazdny').classList.add('skryte');
+    ['tisk','okno'].forEach(x=>$(x).classList.remove('skryte'));
+    if(matchMedia('(max-width:820px)').matches)$('ram').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){$('prazdny').innerHTML='<span class="chyba">Podklad se nepodařilo načíst: '+esc(e.message)+'</span>'}
+}
+$('tisk').onclick=()=>{try{$('ram').contentWindow.print()}catch(e){alert('Tisk se nepodařil – otevři podklad v nové kartě a vytiskni ho tam.')}};
+$('okno').onclick=()=>{if(!AKT)return;const u=URL.createObjectURL(new Blob([HTML[AKT]],{type:'text/html;charset=utf-8'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)};
+addEventListener('hashchange',()=>otevri(decodeURIComponent(location.hash.slice(1))));
+
+async function start(session){
+  if(!session){ukaz('prihlasit');return}
+  const r=await rpc('prehled_role').catch(()=>null);if(!r?.length||!r[0].role){ukaz('bez-pristupu');return}
+  try{SEZ=await rpc('prehled_podklady')}catch(e){ukaz('bez-pristupu');return}
+  kresliSeznam();ukaz('obsah');
+  const h=decodeURIComponent(location.hash.slice(1));
+  otevri(h||(matchMedia('(max-width:820px)').matches?'':SEZ[0]?.id));
+}
+let spusteno=false;
+sb.auth.onAuthStateChange((ev,s)=>{if(spusteno&&s)return;spusteno=!!s;setTimeout(()=>start(s).catch(e=>{ukaz('nacitam');$('nacitam').innerHTML='<span class="chyba">Data se nepodařilo načíst: '+esc(e.message)+'</span>'}),0)});
+</script>
+</body>
+</html>
