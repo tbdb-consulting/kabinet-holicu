@@ -49,6 +49,11 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
+- **Nabídka × poptávka po hodinách (rozbor 2. 12. 2026, Reservanto 9–11/2026, Po–Pá):** data o nabídnutých termínech nemáme
+  (jen rezervace); Keksa: „bez toho, dál“. Náhrada: nabídka = holič v práci od první do poslední rezervace dne. Vytíženost hodin
+  kopíruje počet holičů v práci (korelace 0,96 OP, 0,97 ZV); v práci mají holiči plno 85–95 %. Plnění podle hodin (i u holičů,
+  kteří plno nemají): nejvyšší 16–19 h a ráno 9–10 h, nejnižší 12–14 h (59–77 %; nejde odlišit oběd od menšího zájmu).
+  Důsledek: „obsazenost“ ve Variantě A měří spíš nabídku holičů než zájem zákazníků; lepší ukazatel poptávky = plnění.
 - **Křesla podle schémat (Keksa 2. 12. 2026, `Podklady\Kabinet Old Place schéma.jpeg`, `Kabinet zverimex schéma.jpeg`):**
   tabulka `analytika.kreslo`, sloupec `nazev` bez slova „křeslo“ (data jen v databázi). Old Place: OP1 Velký, OP2 Tomovo, OP3 U dveří,
   OP4 U okna, OP5 Prostřední, OP6 u WC (zadní řada 4–6). Zverimex: Z1–Z4 se jmény holičů (Z3 dva holiči, druhé jméno čteno nejistě).
