@@ -1128,7 +1128,9 @@ $('#jazyk').addEventListener('click',()=>{jazyk=jazyk==='en'?'cs':'en';try{local
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a,[data-jm],input[data-zapsano]'); if(!t||t.id==='jazyk')return;
   const ds=t.dataset;
-  if(t.tagName==='A')e.preventDefault();
+  if(t.tagName==='A'){   // skutečný odkaz (adresa, bez akce aplikace) nechat projít – #role/záložka/kotva pak zpracuje hashchange
+    const h=t.getAttribute('href')||'';if(h&&h!=='#'&&!Object.keys(ds).some(k=>!/tip$/.test(k)))return;
+    e.preventDefault();}
   if(ds.role){role=ds.role;tab=TABY()[role][0][0];return vykresli()}
   if(ds.tab){tab=ds.tab;return vykresli()}
   if(ds.zapsano){D.holici[ja].zapsano[ds.zapsano]=t.checked;return uloz()}
