@@ -88,6 +88,7 @@ input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 8px
 input[type=number]{width:90px}
 textarea{width:100%}
 .par{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--li);padding:8px 0}
+.par select{max-width:60%;min-width:0}.par>div:first-child{min-width:0}
 .par:first-of-type{border-top:0}
 dialog{border:1px solid var(--li);border-radius:10px;background:var(--karta);color:var(--text);max-width:420px;width:92%}
 dialog::backdrop{background:rgba(0,0,0,.35)}
@@ -134,7 +135,7 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
 <script src="js/vypocet.js?v=20261202c"></script>
-<script src="js/najem.js?v=20261202d"></script>
+<script src="js/najem.js?v=20261202e"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -911,6 +912,16 @@ function rozvrhKresel(X){
 }
 // laické vysvětlení vzorce p × T × Z × P^β s příkladem (Keksa 1. 12. 2026)
 // Varianta A – Podíl z výdělku (Keksa 1. 12. 2026: výchozí způsob ocenění hodiny)
+// Způsoby ocenění hodiny – každá možnost je varianta s krátkou nápovědou, jak funguje (Keksa 2. 12. 2026)
+const CENA_VAR=[
+ ['trzba','A','Podíl z výdělku','Share of earnings','Cena hodiny = stejné procento z toho, co si v ní holič průměrně vydělá (zájem zákazníků z Reservanta × tržba za hodinu). Kde o hodinu stojí víc holičů, než je křesel, mírně zdraží. Vždy mezi nejnižší a nejvyšší sazbou.','Hour price = the same percentage of what a barber earns in it on average (customer demand × revenue per hour); slightly higher where more barbers want it than there are chairs. Always between the lowest and highest rate.'],
+ ['zajem','B','Podle zájmu o křeslo','By demand for the chair','Cenu určuje jen zájem holičů z přání: kde se o křeslo přetahují, je hodina dražší, kde zůstává volné, levnější. Zákazníci z Reservanta cenu přímo neovlivní.','Only barbers’ demand from their wishes sets the price: contested hours cost more, free ones less. Customers do not affect it directly.'],
+ ['jednotna','C','Stejná cena za každou hodinu','Same price for every hour','Každá hodina stojí stejně – ráno, v poledne i večer, v obou provozovnách. Cena se dopočítá tak, aby majitel vybral cíl příjmu.','Every hour costs the same, in both shops; the price is solved to reach the income target.'],
+ ['pasma','D','4 pásma, poměr cen','4 bands, price ratio','Hodiny se podle atraktivity rozdělí do 4 pásem. Ceny pásem jsou pevný násobek základní sazby (např. 1,25 / 1,05 / 0,85 / 0,55), základ se může dopočítat na cíl příjmu.','Hours are split into 4 bands by attractiveness; band prices are fixed multiples of a base rate, the base can be solved to the income target.'],
+ ['pasmamm','E','4 pásma, nejnižší a nejvyšší sazba','4 bands, lowest and highest rate','4 pásma podle atraktivity. Zadáte nejvyšší (1. pásmo) a nejnižší sazbu (4. pásmo), 2. pásmo se dopočítá na cíl příjmu a 3. leží mezi 2. a nejnižší.','4 bands by attractiveness: you set the highest (band 1) and lowest (band 4) rate, band 2 is solved to the income target, band 3 lies between.'],
+ ['pomer','F','Poměrně podle atraktivity','Proportional to attractiveness','Bez pásem: nejatraktivnější hodina má nejvyšší sazbu, nejméně atraktivní nejnižší, ostatní hodiny plynule mezi nimi podle své atraktivity.','No bands: the most attractive hour gets the highest rate, the least attractive the lowest, the rest in proportion.']];
+const cenaVar=k=>CENA_VAR.find(x=>x[0]===k)||CENA_VAR[0];
+const cenaVarNazev=k=>{const v=cenaVar(k);return L('Varianta ','Variant ')+v[1]+' – '+L(v[2],v[3])+(k==='trzba'?L(' (výchozí)',' (default)'):'')};
 const VARIANTA_A_TEXT='Každá hodina v týdnu má cenu podle toho, kolik si v ní holič průměrně vydělá: z Reservanta víme, jak často je v tu hodinu a den u křesla zákazník, a vynásobíme to průměrnou tržbou za hodinu. Z tohoto očekávaného výdělku platí každý holič stejné procento, které aplikace nastaví tak, aby majitel vybral plánovaný příjem. Když o hodinu stojí víc holičů, než je křesel, cena se mírně zvedne, když ji nechce nikdo, mírně klesne. Cena přitom nikdy neklesne pod nejnižší ani nevystoupí nad nejvyšší sazbu.';
 const VARIANTA_C_TEXT='Každá hodina stojí stejně – ráno, v poledne i večer, v obou provozovnách. Holič platí jen za počet hodin, které na křesle má. Cenu jedné hodiny aplikace nastaví tak, aby majitel vybral plánovaný příjem. Je to nejjednodušší a nejlépe se vysvětluje; neodměňuje ale holiče, kteří berou méně žádané časy, a nezdražuje časy, o které je největší zájem.';
 function vysvetleniC(X){
@@ -1029,10 +1040,9 @@ function vPravidla(){
   const X=REAL?spoctiDopad():null,c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   // 1. krok procesu: atraktivita a cena hodinových bloků (Keksa 1. 12. 2026)
   const ovl=`${p('atrVaha',L('Atraktivita hodiny: vytíženost (%)','Hour attractiveness: occupancy (%)'),L(`pro každou hodinu v každém dni: ${D.atrVaha} % vytíženost křesel z Reservanta + <b>${100-D.atrVaha} % oblíbenost u holičů</b> (přání z dotazníku); výchozí 66 / 34`,`for every hour of every day: ${D.atrVaha} % occupancy + ${100-D.atrVaha} % popularity with barbers; default 66 / 34`),0,100,1)}
-  <div class="par"><div>${L('Cena hodiny křesla','Price of a chair hour')}<div class="mala">${L('podle atraktivity hodiny','by hour attractiveness')}</div></div>
-   <select data-parc="cena">${[['jednotna',L('Varianta C – Stejná cena za každou hodinu','Variant C – Same price for every hour')],['pasma',L('4 pásma – poměr cen','4 bands – price ratio')],
-     ['pasmamm',L('4 pásma – nejnižší a nejvyšší sazba','4 bands – lowest and highest rate')],['pomer',L('poměrně podle atraktivity','proportional to attractiveness')],['trzba',L('Varianta A – Podíl z výdělku (výchozí)','Variant A – Share of earnings (default)')],['zajem',L('Varianta B – Podle zájmu o křeslo','Variant B – By demand for the chair')]]
-     .map(([k,x])=>`<option value="${k}"${D.cena===k?' selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="par"><div>${L('Cena hodiny křesla','Price of a chair hour')}<div class="mala">${L(cenaVar(D.cena)[4],cenaVar(D.cena)[5])}</div></div>
+   <select data-parc="cena">${CENA_VAR.map(v=>`<option value="${v[0]}"${D.cena===v[0]?' selected':''} title="${esc(L(v[4],v[5]))}">${cenaVarNazev(v[0])}</option>`).join('')}</select></div>
+  <details class="mala" style="margin:-2px 0 8px"><summary style="cursor:pointer">${L('Jak fungují jednotlivé varianty','How the variants work')}</summary><ul style="margin:4px 0 0;padding-left:18px">${CENA_VAR.map(v=>`<li${D.cena===v[0]?' style="font-weight:bold"':''}><b>${L('Varianta','Variant')} ${v[1]} – ${L(v[2],v[3])}:</b> <span style="font-weight:normal">${L(v[4],v[5])}</span></li>`).join('')}</ul></details>
   ${selPar('vikend',L('Víkendové hodiny','Weekend hours'),L(`So–Ne z Reservanta za ${REAL?REAL.obdobi:L('poslední 3 měsíce','last 3 months')}; průměrná sazba = průměr cen všedních hodin vážený odstříhanými hodinami, víkend se započítá do cíle příjmu`+(X&&X.C.vikend!=null?` · <b>${c(X.C.vikend)} Kč/h</b>`:''),`Sat–Sun from Reservanto; average = weekday prices weighted by hours cut, counted toward the income target`),[['prumer',L('průměrná sazba','average rate')],['min',L('nejnižší sazba','lowest rate')]])}
   ${D.cena==='trzba'?`<div class="par"><div>${L('Zájem zákazníků (Z) podle','Customer demand (Z) from')}<div class="mala">${L('obsazenost = kolik křesel bylo obsazeno (ukazuje spíš, kolik holičů pracovalo); plnění = jaký podíl hodin, kdy byl holič v práci, se obsadil (rozbor 2. 12. 2026)','occupancy = chairs taken (mostly reflects how many barbers worked); fill rate = share of working hours that got booked')}${REAL&&!REAL.plneni?' · '+L('plnění zatím není k dispozici','fill rate not available yet'):''}</div></div>
    <select data-parc="zakZ"><option value="obsazenost"${D.zakZ!=='plneni'?' selected':''}>${L('obsazenost křesel','chair occupancy')}</option><option value="plneni"${D.zakZ==='plneni'?' selected':''}>${L('plnění nabídky','fill rate')}</option></select></div>`

@@ -57,7 +57,7 @@ function vNajem(){
 function njZkus(){
   const o=NJ.over,v=k=>o[k]??D[k],zm=Object.keys(o).length;
   return `<div class="nj-zkus"><b${njT('Dočasně změní výpočet jen tady, aby šlo vidět, co by se stalo. Nic se neukládá – trvale se ceník mění v Nastavení.')}>Zkusit jinak</b>
-  <label${njT('Způsob ocenění hodin. Varianta A: cena = stejné procento z očekávané tržby v hodině (podklad pro Toma). Pásma s poměry: základní sazba × pevný poměr pásma.')}>ceník <select data-njo="cena"><option value="trzba"${v('cena')==='trzba'?' selected':''}>Varianta A – podíl z tržby</option><option value="pasma"${v('cena')==='pasma'?' selected':''}>pásma s poměry</option>${['trzba','pasma'].includes(v('cena'))?'':`<option value="${esc(v('cena'))}" selected>${esc(v('cena'))}</option>`}</select></label>
+  <label${njT(cenaVarNazev(v('cena'))+': '+cenaVar(v('cena'))[4])}>ceník <select data-njo="cena">${CENA_VAR.map(x=>`<option value="${x[0]}"${v('cena')===x[0]?' selected':''} title="${esc(x[4])}">${esc(cenaVarNazev(x[0]))}</option>`).join('')}</select></label>
   <label${njT('O kolik víc má majitel vybrat proti dnešnímu nájmu (dotazník). Ceník se dopočítá tak, aby to vyšlo.')}>cíl +<input type="number" data-njo="prijem" value="${esc(v('prijem'))}" step="1" min="0" max="100"> %</label>
   <label${njT('Nejnižší cena hodiny křesla. Žádná hodina nebude levnější.')}>nejnižší <input type="number" data-njo="cMin" value="${esc(v('cMin'))}" step="5" min="0"> Kč/h</label>
   <label${njT('Nejvyšší cena hodiny křesla. Když na ni narazí 1. pásmo, ostatní pásma musí zdražit, aby se cíl vybral.')}>nejvyšší <input type="number" data-njo="cMax" value="${esc(v('cMax'))}" step="5" min="0"> Kč/h</label>
