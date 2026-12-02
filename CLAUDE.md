@@ -54,6 +54,14 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   kopíruje počet holičů v práci (korelace 0,96 OP, 0,97 ZV); v práci mají holiči plno 85–95 %. Plnění podle hodin (i u holičů,
   kteří plno nemají): nejvyšší 16–19 h a ráno 9–10 h, nejnižší 12–14 h (59–77 %; nejde odlišit oběd od menšího zájmu).
   Důsledek: „obsazenost“ ve Variantě A měří spíš nabídku holičů než zájem zákazníků; lepší ukazatel poptávky = plnění.
+- **Kalkulace ceny hodiny – zpřesnění Varianty A (Keksa 2. 12. 2026, volby v Nastavení, výchozí zapnuto):** (1) Z za obě provozovny
+  společně (plnění vážené hodinami v práci, obsazenost počtem křesel), rozdíl provozoven dělá jen převis holičů; (2) vyhlazení Z se
+  sousedními hodinami 25 / 50 / 25 % jen uvnitř 8–20 h; (3) ceník ve 4 pásmech – cena pásma = vážený průměr přesných cen jeho hodin
+  (váha odstříhané hodiny), po 5 Kč, podíl p se dopočítá na cíl (zaokrouhlením příjem vyjde o ~1–2 % nad cílem). **Víkend:** hodiny
+  So–Ne z Reservanta za období rozboru se oceňují **průměrnou sazbou** všedních hodin (vážený průměr) a **počítají se do cíle +15 %**
+  (volba Víkendové hodiny, alternativa nejnižší sazba). Výpočet `KV.upravZ` a `KV.cenik` ve `web/js/vypocet.js`.
+  Nevyřešeno (čeká na souhlas): poledne 12–14 nepouštět pod 3. pásmo, přepočet ceníku 1× za čtvrtletí s posunem nejvýš o 1 pásmo,
+  přechodový strop změny nájmu ±20 %.
 - **Křesla podle schémat (Keksa 2. 12. 2026, `Podklady\Kabinet Old Place schéma.jpeg`, `Kabinet zverimex schéma.jpeg`):**
   tabulka `analytika.kreslo`, sloupec `nazev` bez slova „křeslo“ (data jen v databázi). Old Place: OP1 Velký, OP2 Tomovo, OP3 U dveří,
   OP4 U okna, OP5 Prostřední, OP6 u WC (zadní řada 4–6). Zverimex: Z1–Z4 se jmény holičů (Z3 dva holiči, druhé jméno čteno nejistě).

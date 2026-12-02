@@ -73,16 +73,37 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil,ZP){
            pomer:x=>k=>Math.min(mx,Math.max(mn,x*V(k))),
            trzba:x=>k=>Math.min(mx,Math.max(mn,x*(+c.trzbaH||0)*((ZP&&ZP.V[k])||0))),
            zajem:x=>k=>Math.min(mx,Math.max(mn,x*((ZP&&ZP.V[k])||0)))}[c.cena]||(x=>k=>x);
-  const vyber=fn=>hodinyProVyber.reduce((s,k)=>s+(Array.isArray(k)?fn(k[0])*k[1]:fn(k)),0)*TYD_MES;   // položka = klíč hodiny (1 h týdně), nebo [klíč, hodin týdně]
+  // položka = klíč hodiny (1 h týdně), nebo [klíč, hodin týdně]; klíč 'vikend' = hodina o víkendu
+  const pol=hodinyProVyber.map(k=>Array.isArray(k)?k:[k,1]),W={};pol.forEach(([k,w])=>{if(k!=='vikend')W[k]=(W[k]||0)+w});
+  // Varianta A jako ceník ve 4 pásmech (Keksa 2. 12. 2026): cena pásma = vážený průměr cen jeho hodin (váha = odstříhané hodiny), po 5 Kč
+  const doPasem=c.cena==='trzba'&&!!+c.pasmaCen;
+  const zaPasma=g=>{if(!doPasem)return g;const s={};Object.keys(pasmo).forEach(k=>{const p=pasmo[k],a=s[p]||(s[p]=[0,0,0,0]),v=g(k),w=W[k]||0;a[0]+=v*w;a[1]+=w;a[2]+=v;a[3]++});
+    const cp={};Object.entries(s).forEach(([p,a])=>cp[p]=Math.round((a[1]?a[0]/a[1]:a[2]/a[3])/5)*5);
+    const fn=k=>pasmo[k]!=null?cp[pasmo[k]]:g(k);fn.ceny=cp;return fn};
+  // víkend (Keksa 2. 12. 2026): průměrná sazba všedních hodin vážená odstříhanými hodinami a započítá se do cíle příjmu; volitelně nejnižší sazba
+  const sazbaVik=g=>{if(c.vikend==='min')return mn;let s=0,h=0;pol.forEach(([k,w])=>{if(k!=='vikend'){s+=g(k)*w;h+=w}});return h?s/h:mn};
+  const plna=g0=>{const g=zaPasma(g0),pv=sazbaVik(g),fn=k=>k==='vikend'?pv:g(k);fn.ceny=g.ceny||null;fn.vikend=pv;return fn};
+  const F=x=>plna(f(x)),vyber=fn=>pol.reduce((s,[k,w])=>s+fn(k)*w,0)*TYD_MES;
   let x=c.cena==='trzba'?(+c.pPodil||0)/100:c.cena==='zajem'?NaN:+c.sazba,pozn='';
-  if(c.cena==='pomer'&&!+c.nacil)return {fn:k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1),pozn,param:null};
-  if((+c.nacil||!(x>0))&&cil>0&&hodinyProVyber.length){   // prázdná sazba = dopočítat na cíl příjmu
+  if(c.cena==='pomer'&&!+c.nacil){const fn=plna(k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1));return {fn,pozn,param:null,ceny:null,vikend:fn.vikend}}
+  if((+c.nacil||!(x>0))&&cil>0&&pol.length){   // prázdná sazba = dopočítat na cíl příjmu
     let a=0,b=c.cena==='trzba'?5:1000;   // zajem: x = Kč/h při zájmu 1
-    if(vyber(f(b))<cil)pozn='Cíl příjmu se v zadaném rozmezí nevybere ani při nejvyšší ceně – zvyš nejvyšší sazbu.';
-    else if(vyber(f(0))>cil)pozn='I při nejnižší ceně by se vybralo víc než cíl – sniž nejnižší sazbu.';
-    for(let i=0;i<60;i++){const m=(a+b)/2;if(vyber(f(m))<cil)a=m;else b=m}x=b;
+    if(vyber(F(b))<cil)pozn='Cíl příjmu se v zadaném rozmezí nevybere ani při nejvyšší ceně – zvyš nejvyšší sazbu.';
+    else if(vyber(F(0))>cil)pozn='I při nejnižší ceně by se vybralo víc než cíl – sniž nejnižší sazbu.';
+    for(let i=0;i<60;i++){const m=(a+b)/2;if(vyber(F(m))<cil)a=m;else b=m}x=b;
   }
-  return {fn:f(x),pozn,param:x};
+  const fn=F(x);return {fn,pozn,param:x,ceny:fn.ceny,vikend:fn.vikend};
+}
+// Z pro Variantu A (Keksa 2. 12. 2026): Z[klíč] po provozovnách; spol = jedna hodnota za obě provozovny (vážený průměr, váha wt[klíč]),
+// hlad = vyhlazení se sousedními hodinami téhož dne 25 / 50 / 25 %
+function upravZ(Z,{spol,hlad,wt}={}){
+  let R={...Z};
+  if(spol){const s={};Object.keys(Z).forEach(k=>{const [,d,h]=k.split('-'),q=d+'-'+h,a=s[q]||(s[q]=[0,0,0,0]),w=wt?(wt[k]||0):1;a[0]+=Z[k]*w;a[1]+=w;a[2]+=Z[k];a[3]++});
+    Object.keys(Z).forEach(k=>{const [,d,h]=k.split('-'),a=s[d+'-'+h];R[k]=a[1]?a[0]/a[1]:a[2]/a[3]})}
+  // jen uvnitř 8–20 h, okrajové časy 7–8 a 20–22 (málo vytížené) ceny nestahují
+  if(hlad){const S={},jadro=h=>h>=8&&h<20;Object.keys(R).forEach(k=>{const [pr,d,h]=k.split('-');if(!jadro(+h)){S[k]=R[k];return}let s=0,w=0;
+    [[-1,.25],[0,.5],[1,.25]].forEach(([o,v])=>{const hh=+h+o,q=pr+'-'+d+'-'+hh;if(jadro(hh)&&R[q]!=null){s+=R[q]*v;w+=v}});S[k]=w?s/w:R[k]});R=S}
+  return R;
 }
 // poptávka z přání: každý holič rozloží své hodiny týdně do časů, které chce (stupeň 3 plnou váhou, 2 váhou 0,6);
 // součet za hodinu / počet sdílených křesel = kolik křesel by v tu hodinu přání obsadila (stejně jako rozbor dotazníku B1)
@@ -99,5 +120,5 @@ function atraktivita(vyt,popt,vaha){
   k.forEach(x=>A[x]=vaha*(vyt[x]||0)+(1-vaha)*(popt[x]||0));
   return A;
 }
-g.KV={hodnotaZajmu,hodnotaTrzby,DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik,poptavka,atraktivita};
+g.KV={upravZ,hodnotaZajmu,hodnotaTrzby,DK,HODINY,TYD_MES,hranice,ucastnik,rozdel,skore,pasma,cenik,poptavka,atraktivita};
 })(window);
