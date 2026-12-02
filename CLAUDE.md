@@ -62,8 +62,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   (volba Víkendové hodiny, alternativa nejnižší sazba). Výpočet `KV.upravZ` a `KV.cenik` ve `web/js/vypocet.js`.
   **Schváleno (Keksa 2. 12. 2026):** poledne 12–14 nejníž 3. pásmo (u přesné ceny nejméně nejnižší cena 3. pásma, volba `poledne`);
   ceník se přepočítává 1× za čtvrtletí – tlačítko „Zafixovat tento ceník“ uloží pásma (`pasmaPred`, `pasmaPredKdy`) a proti nim se
-  hodina při přepočtu posune nejvýš o 1 pásmo (volba `pasmaPosun`, platí pro ceník v pásmech). Nepotvrzeno: přechodový strop změny
-  nájmu ±20 %. Období dat pro přepočet je zatím podle měsíců z dotazníku, ne klouzavé poslední 3 měsíce.
+  hodina při přepočtu posune nejvýš o 1 pásmo (volba `pasmaPosun`, platí pro ceník v pásmech). **Přechodný strop (Keksa 2. 12. 2026):**
+  první měsíce po zavedení se nájem holiče proti dnešku změní nejvýš o ±`strop` % (výchozí 20 %, `stropMes` 3 měsíce; výhradní a holiči
+  bez dnešního nájmu bez stropu); v Dopadu sloupec „Přechod Kč“ a příjem v přechodu (skutečná data 8–11/2026: +5 % místo +15 %). Období dat pro přepočet je zatím podle měsíců z dotazníku, ne klouzavé poslední 3 měsíce.
 - **Křesla podle schémat (Keksa 2. 12. 2026, `Podklady\Kabinet Old Place schéma.jpeg`, `Kabinet zverimex schéma.jpeg`):**
   tabulka `analytika.kreslo`, sloupec `nazev` bez slova „křeslo“ (data jen v databázi). Old Place: OP1 Velký, OP2 Tomovo, OP3 U dveří,
   OP4 U okna, OP5 Prostřední, OP6 u WC (zadní řada 4–6). Zverimex: Z1–Z4 se jmény holičů (Z3 dva holiči, druhé jméno čteno nejistě).
