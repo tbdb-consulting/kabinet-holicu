@@ -77,7 +77,10 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil,ZP){
   const pol=hodinyProVyber.map(k=>Array.isArray(k)?k:[k,1]),W={};pol.forEach(([k,w])=>{if(k!=='vikend')W[k]=(W[k]||0)+w});
   // Varianta A jako ceník ve 4 pásmech (Keksa 2. 12. 2026): cena pásma = vážený průměr cen jeho hodin (váha = odstříhané hodiny), po 5 Kč
   const doPasem=c.cena==='trzba'&&!!+c.pasmaCen;
-  const zaPasma=g=>{if(!doPasem)return g;const s={};Object.keys(pasmo).forEach(k=>{const p=pasmo[k],a=s[p]||(s[p]=[0,0,0,0]),v=g(k),w=W[k]||0;a[0]+=v*w;a[1]+=w;a[2]+=v;a[3]++});
+  // poledne (c.poledne): u přesné ceny hodiny 12–14 nejméně nejnižší cena 3. pásma; v ceníku po pásmech to zajistí pásmo samo
+  const podlaha=g=>{if(!+c.poledne||c.cena!=='trzba')return g;const p3=Object.keys(pasmo).filter(k=>pasmo[k]===3).map(g),f3=p3.length?Math.min(...p3):0;
+    return k=>{const h=+String(k).split('-')[2];return h>=12&&h<14?Math.max(g(k),f3):g(k)}};
+  const zaPasma=g=>{if(!doPasem)return podlaha(g);const s={};Object.keys(pasmo).forEach(k=>{const p=pasmo[k],a=s[p]||(s[p]=[0,0,0,0]),v=g(k),w=W[k]||0;a[0]+=v*w;a[1]+=w;a[2]+=v;a[3]++});
     const cp={};Object.entries(s).forEach(([p,a])=>cp[p]=Math.round((a[1]?a[0]/a[1]:a[2]/a[3])/5)*5);
     const fn=k=>pasmo[k]!=null?cp[pasmo[k]]:g(k);fn.ceny=cp;return fn};
   // víkend (Keksa 2. 12. 2026): průměrná sazba všedních hodin vážená odstříhanými hodinami a započítá se do cíle příjmu; volitelně nejnižší sazba

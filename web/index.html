@@ -112,7 +112,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261202b"></script>
+<script src="js/vypocet.js?v=20261202c"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -178,7 +178,7 @@ const extraText=x=>L(x.cs,x.en);
 const KRESLA_VYCH=[['OP1','OP','4h'],['OP2','OP','4h'],['OP3','OP','3h'],['OP4','OP','3h'],['OP5','OP','8–15 + 15–20'],['OP6','OP','9–15 + 15–20'],
   ['Z1','ZV','vyhradni'],['Z2','ZV','vyhradni'],['Z3','ZV','3h'],['Z4','ZV','8–15 + 15–20']].map(([kod,prov,rezim])=>({kod,prov,rezim,nazev:'',holic:''}));
 const KRIT_PORADI=['deti','hodiny','vernost','omezeni','sazba','novacek','tom','minule'];
-const CENA_VYCH={cena:'trzba',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:10000,atrVaha:66,trzbaH:500,beta:0.5,pPodil:null,gama:1,zakZ:'obsazenost',zakSpol:1,zakHlad:1,pasmaCen:1,vikend:'prumer',upravy:[],
+const CENA_VYCH={cena:'trzba',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:10000,atrVaha:66,trzbaH:500,beta:0.5,pPodil:null,gama:1,zakZ:'obsazenost',zakSpol:1,zakHlad:1,pasmaCen:1,vikend:'prumer',poledne:1,pasmaPosun:1,pasmaPred:null,pasmaPredKdy:null,upravy:[],
   kresla:KRESLA_VYCH,kritPoradi:KRIT_PORADI,kritZap:{deti:1,hodiny:1},sila:1,osoby:{}};
 const KRIT=()=>({
   deti:[L('Holič s dětmi','Barber with children'),L('zadáš u holiče (od–do)','set per barber (from–to)')],
@@ -711,7 +711,11 @@ function spoctiDopad(){
   const wt=Object.fromEntries(Object.keys(Z0).map(k=>[k,zakPlneni()?(REAL.plnN?.[k]||0):({OP:6,ZV:4})[k.split('-')[0]]]));
   const Zv=KV.upravZ(Z0,{spol:!!+D.zakSpol,hlad:!!+D.zakHlad,wt});
   if(D.cena==='trzba'||D.cena==='zajem'){const V=D.cena==='trzba'?KV.hodnotaTrzby(D,Zv,popt):KV.hodnotaZajmu(D,popt),mv=Math.max(...Object.values(V),1e-9);ZP={V};A={};Object.keys(REAL.pop).concat(Object.keys(V)).forEach(k=>A[k]=(V[k]||0)/mv)}
-  const pasmo=KV.pasma(A);
+  const pasmo=KV.pasma(A);let drzeno=0;
+  // stabilita (Keksa 2. 12. 2026): proti zafixovanému ceníku se hodina při přepočtu posune nejvýš o 1 pásmo
+  if(+D.pasmaPosun&&D.pasmaPred)Object.keys(pasmo).forEach(k=>{const p=D.pasmaPred[k];if(p==null)return;const n=Math.min(p+1,Math.max(p-1,pasmo[k]));if(n!==pasmo[k])drzeno++;pasmo[k]=n});
+  // poledne 12–14 nejníž 3. pásmo – nižší plnění může být oběd holiče, ne menší zájem (Keksa 2. 12. 2026)
+  if(+D.poledne)Object.keys(pasmo).forEach(k=>{const h=+k.split('-')[2];if(h>=12&&h<14&&pasmo[k]>3)pasmo[k]=3});
   // Dopad (Keksa 1. 12. 2026): holiči odstříhají stejné hodiny jako historicky (Reservanto, po dnech a hodinách) – nový nájem = tyto hodiny × nové ceny.
   // Ve všední den cena hodiny, holiči Zverimexu po 20 h za cenu Old Place. Víkend (Keksa 2. 12. 2026) za průměrnou sazbu všedních hodin
   // a započítá se do cíle příjmu +15 % (volba Víkend v Nastavení, jinak nejnižší sazba). Položky [klíč, hodin týdně].
@@ -728,7 +732,7 @@ function spoctiDopad(){
     return {h,r,v,pol,sk:v?null:sk[h.j],novH,novN,novS:novH?novN/novH:null,dnesS:h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null}});
   radky.sort((a,b)=>(!!b.v-!!a.v)||((b.sk??0)-(a.sk??0)));
   const vse=Object.keys(pasmo).filter(k=>+k.split('-')[2]>=8&&+k.split('-')[2]<20).map(C.fn);
-  return {RZ,sk,A,popt,pasmo,radky,C,cil,dnesDot,dnesPas:REAL.holici.reduce((s,h)=>s+(h.dnesPas||0),0),prijem:radky.reduce((s,x)=>s+(x.v||x.h.dnesDot!=null?x.novN:0),0),
+  return {RZ,sk,A,popt,pasmo,drzeno,radky,C,cil,dnesDot,dnesPas:REAL.holici.reduce((s,h)=>s+(h.dnesPas||0),0),prijem:radky.reduce((s,x)=>s+(x.v||x.h.dnesDot!=null?x.novN:0),0),
     vse:radky.reduce((s,x)=>s+x.novN,0),min:Math.min(...vse),max:Math.max(...vse)};
 }
 function mapyCen(X){
@@ -1011,6 +1015,10 @@ function vPravidla(){
     +selPar('zakSpol',L('Z za obě provozovny','Z for both shops'),L('ano = jedna hodnota pro danou hodinu v Old Place i Zverimexu (stabilnější, společné ceny); rozdíl pak dělá jen převis holičů','yes = one value per hour for both shops; shops then differ only by barber demand'),[['1',L('společně','combined')],['0',L('zvlášť','separately')]])
     +selPar('zakHlad',L('Vyhladit sousední hodiny','Smooth neighbouring hours'),L('ano = Z hodiny je 25 % předchozí + 50 % daná + 25 % následující (8–20 h), aby ceny neskákaly náhodou','yes = 25 % previous + 50 % this + 25 % next hour (8–20)'),[['1',L('ano','yes')],['0',L('ne','no')]])
     +selPar('pasmaCen',L('Zveřejnit jako ceník','Publish as price list'),L('4 pásma = každé pásmo jedna cena (vážený průměr cen jeho hodin, po 5 Kč), podíl se dorovná na cíl příjmu; přesně = vlastní cena každé hodiny','4 bands = one price per band (weighted average, rounded to 5 CZK); exact = own price per hour'),[['1',L('4 pásma','4 bands')],['0',L('přesná cena hodiny','exact hour price')]])
+    +selPar('poledne',L('Poledne 12–14 nejníž 3. pásmo','Midday 12–14 at least band 3'),L('nižší plnění v poledne může být oběd holiče, ne menší zájem zákazníků – polední hodiny proto nespadnou do nejlevnějšího pásma','lower midday fill may be the barber’s lunch, so midday never drops to the cheapest band'),[['1',L('ano','yes')],['0',L('ne','no')]])
+    +selPar('pasmaPosun',L('Přepočet nejvýš o 1 pásmo','Recalculation by at most 1 band'),L('ceník se přepočítává 1× za čtvrtletí; proti zafixovanému ceníku se hodina posune nejvýš o 1 pásmo, aby holič nedostal skok v nájmu','recalculated quarterly; vs. the fixed price list an hour moves by at most 1 band'),[['1',L('ano','yes')],['0',L('ne','no')]])
+    +`<p class="mala" style="margin:2px 0 8px">${D.pasmaPred?L(`Zafixovaný ceník: <b>${D.pasmaPredKdy?D.pasmaPredKdy.split('-').reverse().join('. '):'?'}</b>, další přepočet od <b>${(()=>{const d=new Date(D.pasmaPredKdy||Date.now());d.setMonth(d.getMonth()+3);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()})()}</b>`+(X&&+D.pasmaPosun?` · ${L('omezením drženo','held back by the limit')}: <b>${X.drzeno}</b> ${L('hodin','hours')}`:''),'Fixed price list: '+(D.pasmaPredKdy||'?')):L('Ceník zatím není zafixovaný – omezení posunu začne platit po zafixování.','Price list not fixed yet – the limit applies once it is fixed.')}
+     ${X?`<button type="button" class="tl mal" data-akce="fixCenik">${D.pasmaPred?L('Zafixovat nový ceník','Fix new price list'):L('Zafixovat tento ceník','Fix this price list')}</button>`:''}</p>`
     +(X&&X.C.ceny?`<p class="mala" style="margin:2px 0 8px">${L('Ceník','Price list')}: ${[1,2,3,4].filter(n=>X.C.ceny[n]!=null).map(n=>`${n}. ${L('pásmo','band')} <b>${c(X.C.ceny[n])} ${L('Kč/h','CZK/h')}</b>`).join(' · ')} · ${L('víkend','weekend')} <b>${c(X.C.vikend)} ${L('Kč/h','CZK/h')}</b></p>`:'')
     +p('trzbaH',L('Tržba za hodinu se zákazníkem (Kč)','Revenue per hour with a customer (CZK)'),L('T – průměrná cena střihu, dříve domluveno 500 Kč (pánský)','T – average haircut price, agreed earlier 500 CZK (men’s)'),0,5000,10)
     +p('beta',L('Síla převisu β','Strength of excess β'),L('0 = cena jen podle zákazníků; 0,5 = tlumeně; 1 = plně podle poměru zájemců ke křeslům','0 = customers only; 0.5 = damped; 1 = fully by barbers per chair'),0,2,0.1)
@@ -1184,6 +1192,9 @@ document.addEventListener('click',e=>{
     if(!confirm(otazka))return;
     (async()=>{clearTimeout(casUloz);await ulozDb();const {error}=await SB.rpc('app_stav_rozpisu',{p_mesic:PLAN(),p_stav:st,p_smeny:st==='schvaleno'?X.RZ.seg.map(s=>({prov:s.prov,kod:s.kod,d:s.d,a:s.a,b:s.b,j:s.j})):null});
       if(error){alert(error.message);return}DB.stav=st;vykresli()})();return}
+  // zafixovat ceník (Keksa 2. 12. 2026): současná pásma = výchozí bod pro další čtvrtletní přepočet (posun nejvýš o 1 pásmo)
+  if(a==='fixCenik'){const X=REAL?spoctiDopad():null;if(X&&confirm(L('Zafixovat současná pásma jako ceník? Při dalším přepočtu se hodina posune nejvýš o 1 pásmo. Pak Nastavení ulož.','Fix the current bands as the price list? Then save Settings.'))){
+    D.pasmaPred={...X.pasmo};const t=new Date();D.pasmaPredKdy=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');uloz()}return vykresli()}
   if(a==='upravyZrus'){if(confirm(L('Zrušit všechny ruční úpravy rozpisu?','Discard all manual schedule changes?'))){D.upravy=[];uloz()}return vykresli()}
   if(a==='reset'){if(confirm(L('Smazat změny v ukázce a začít znovu?','Discard your changes in the demo and start again?'))){D=vychoziData();role='holic';tab='mesic';ja=4}return vykresli()}
   if(a==='ulozPrani'){D.holici[ja].poznamka=$('#pozn').value;uloz();$('#ulozeno').textContent=L('Uloženo','Saved');return}
