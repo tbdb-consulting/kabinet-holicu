@@ -726,11 +726,33 @@ function vRozpisReal(){
           const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.pevny?' pev':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${tipSeg(x,k,d)}">${x.pevny?'📌 ':''}${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
       o+='</tr>'});
     o+='</table></div>'});
+  // proč není splněno 100 % (Keksa 3. 12. 2026): v číslech a v % chtěných hodin týdně
+  const proc=h=>{const C=h.u.cil,m=seg.filter(z=>z.j===h.j),ma=m.reduce((a,z)=>a+z.b-z.a,0),chyb=C-ma;if(!C||chyb<=0)return '';
+    const pc=n=>Math.round(100*n/C)+' %',[dmin,dmax]=h.u.den,nK=D.kresla.filter(k=>k.prov===h.prov).length,chce=(d,x)=>(h.u.L[d][x-7]??-1)>=2;
+    let W=0,cap=0,obs=0,vol=0,tenMax=0,tenJin=0,dnu=0;const kdo={};
+    for(let d=0;d<5;d++){let run=0,best=0;for(let x=7;x<22;x++){if(chce(d,x)){W++;run++;best=Math.max(best,run)}else run=0}
+      cap+=Math.min(best,dmax);const md=m.filter(z=>z.d===d),dl=md.reduce((a,z)=>a+z.b-z.a,0);if(md.length)dnu++;
+      for(let x=7;x<22;x++){if(!chce(d,x)||md.some(z=>z.a<=x&&x<z.b))continue;
+        if(md.length){dl>=dmax?tenMax++:tenJin++;continue}
+        const sx=seg.filter(z=>z.prov===h.prov&&z.d===d&&z.a<=x&&x<z.b&&z.j!==h.j);
+        if(sx.length>=nK){obs++;sx.forEach(z=>kdo[z.j]=(kdo[z.j]||0)+1)}else vol++}}
+    const r=[L(`Chybí <b>${chyb} h (${pc(chyb)})</b>.`,`Missing <b>${chyb} h (${pc(chyb)})</b>.`)];
+    if(W<C)r.push(L(`Přání („chci“ a „spíš chci“) má jen na ${W} h týdně, tj. ${pc(W)} – chybí ${C-W} h (${pc(C-W)}).`,`Wishes cover only ${W} h a week (${pc(W)}).`));
+    if(cap<Math.min(C,W))r.push(L(`Jedna směna denně, nejvýš ${dmax} h: i při volných křeslech by měl nejvýš ${cap} h (${pc(cap)}).`,`One shift a day, max ${dmax} h: at most ${cap} h (${pc(cap)}).`));
+    if(obs){const t=Object.entries(kdo).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([j,n])=>`${esc(j)} ${n} h`).join(', ');
+      r.push(L(`Ve dnech bez směny chtěl ${obs} h (${pc(obs)}), kdy byla všechna křesla obsazená jinými (nejvíc ${t}).`,`On days without a shift, ${obs} h (${pc(obs)}) wanted were taken by others (${t}).`))}
+    if(vol)r.push(L(`${vol} h (${pc(vol)}) chtěl ve dnech bez směny, kdy bylo křeslo volné, ale úsek byl kratší než jeho minimum ${dmin} h nebo nesedí na bloky křesla.`,`${vol} h (${pc(vol)}) wanted were free but shorter than the minimum ${dmin} h or off the chair blocks.`));
+    if(tenMax)r.push(L(`${tenMax} h (${pc(tenMax)}) chtěl navíc ve dnech, kdy už má směnu dlouhou ${dmax} h a víc – to je jeho nejdelší směna z dotazníku a víc směn za den nedostane.`,`${tenMax} h (${pc(tenMax)}) wanted on days where the shift already reaches his max ${dmax} h.`));
+    if(tenJin)r.push(L(`${tenJin} h (${pc(tenJin)}) chtěl ve dnech se směnou kratší než ${dmax} h – navazující hodiny měl někdo jiný nebo tam končí blok křesla (jedna směna denně).`,`${tenJin} h (${pc(tenJin)}) wanted next to a shorter shift – taken by others or beyond the chair block.`));
+    const pv=m.filter(z=>z.pevny).reduce((a,z)=>a+z.b-z.a,0);
+    if(pv)r.push(L(`Z toho ${pv} h jsou pevné bloky (Přednost → Pevné bloky) – v den s pevným blokem mu algoritmus další směnu nepřidá.`,`${pv} h are fixed blocks – no extra shift is added on those days.`));
+    r.push(L(`Směnu má ${dnu} z 5 dnů.`,`Shifts on ${dnu} of 5 days.`));
+    return r.join(' ')};
   // souhrn holičů
-  o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Holiči v rozpisu','Barbers in the schedule')}</h2><table><tr><th>${L('Holič','Barber')}</th><th class="r">${L('Chce h/týd','Wants h/wk')}</th><th class="r">${L('Má h/týd','Has h/wk')}</th><th class="r">${L('Splněno','Granted')}</th><th>${L('Směny','Shifts')}</th></tr>`
+  o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Holiči v rozpisu','Barbers in the schedule')}</h2><table><tr><th>${L('Holič','Barber')}</th><th class="r">${L('Chce h/týd','Wants h/wk')}</th><th class="r">${L('Má h/týd','Has h/wk')}</th><th class="r">${L('Splněno','Granted')}</th><th>${L('Směny','Shifts')}</th><th style="min-width:220px">${L('Proč ne 100 %','Why not 100 %')}</th></tr>`
    +(zamceno?X.radky.map(x=>{const m=seg.filter(z=>z.j===x.h.j),hh=m.reduce((a,z)=>a+z.b-z.a,0);
-     return `<tr><td>${esc(x.h.j)}</td><td class="r">${x.h.u.cil}</td><td class="r">${hh}</td><td class="r">${x.h.u.cil?Math.round(100*Math.min(1,hh/x.h.u.cil))+' %':'–'}</td><td class="mala">${m.sort((p,q)=>p.d-q.d||p.a-q.a).map(z=>DNY()[z.d]+' '+z.a+'–'+z.b).join(', ')}</td></tr>`}):X.radky.map(x=>`<tr><td>${esc(x.h.j)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td class="r">${x.v?'–':x.h.u.cil}</td><td class="r">${x.v?D.kresla.filter(k=>k.holic===x.h.j).reduce((s,k)=>s+vyhrHod(k),0):x.r?x.r.h:0}</td><td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td>
-     <td class="mala">${x.r?x.r.smeny.map(([d,a,b])=>DNY()[d]+' '+a+'–'+b).join(', '):''}</td></tr>`)).join('')+'</table></div>';
+     return `<tr><td>${esc(x.h.j)}</td><td class="r">${x.h.u.cil}</td><td class="r">${hh}</td><td class="r">${x.h.u.cil?Math.round(100*Math.min(1,hh/x.h.u.cil))+' %':'–'}</td><td class="mala">${m.sort((p,q)=>p.d-q.d||p.a-q.a).map(z=>DNY()[z.d]+' '+z.a+'–'+z.b).join(', ')}</td><td class="mala">${proc(x.h)}</td></tr>`}):X.radky.map(x=>`<tr><td>${esc(x.h.j)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td class="r">${x.v?'–':x.h.u.cil}</td><td class="r">${x.v?D.kresla.filter(k=>k.holic===x.h.j).reduce((s,k)=>s+vyhrHod(k),0):x.r?x.r.h:0}</td><td class="r">${x.v?L('výhr.','excl.'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td>
+     <td class="mala">${x.r?x.r.smeny.map(([d,a,b])=>DNY()[d]+' '+a+'–'+b).join(', '):''}</td><td class="mala">${x.v?'':proc(x.h)}</td></tr>`)).join('')+'</table></div>';
   return o+vDopad();
 }
 function vRozpis(){
