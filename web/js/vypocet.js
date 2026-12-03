@@ -26,9 +26,10 @@ function ucastnik(o,prov){
   return {j:o.jmeno,prov,cil:n*pref,den,L};
 }
 // rozdělení: v každém kole jde první ten, kdo má nejmenší splnění minus síla přednosti × skóre; blok = souvislý úsek mezi hranicemi křesla
-function rozdel(U,kresla,sk,sila){
+// blok (nepovinné): pro každé křeslo množina dnů 0–4, kdy je celé obsazené výhradním holičem (Keksa 3. 12. 2026)
+function rozdel(U,kresla,sk,sila,blok){
   U=U.map(x=>Object.assign({},x,{dost:0,dny:new Set(),smeny:[]}));
-  const K=kresla.map(h=>({h,obs:[{},{},{},{},{}]}));
+  const K=kresla.map((h,ci)=>({h,obs:[0,1,2,3,4].map(d=>{const o={};if(blok&&blok[ci]&&blok[ci].has(d))h.forEach((_,q)=>o[q]='#');return o})}));
   for(let kolo=0;kolo<30;kolo++){let nekdo=false;
     const por=U.filter(x=>x.cil>0).sort((a,b)=>(a.dost/a.cil-sila*(sk[a.j]||0))-(b.dost/b.cil-sila*(sk[b.j]||0))||a.j.localeCompare(b.j,'cs'));
     for(const x of por){const zb=x.cil-x.dost;if(zb<=0)continue;const [dmin,dmax]=x.den,tgt=Math.max(dmin,Math.min(dmax,zb));let best=null;

@@ -89,7 +89,7 @@ input[type=number]{width:90px}
 textarea{width:100%}
 .par{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--li);padding:8px 0}
 .par select{max-width:60%;min-width:0}.par>div:first-child{min-width:0}
-.par:first-of-type{border-top:0}
+.par:first-of-type{border-top:0}.vyhr-obd{margin:2px 0;font-size:12.5px;min-width:150px}.vyhr-obd label{white-space:nowrap;display:inline-block;margin-right:4px}.vyhr-obd input[type=date]{font:inherit;font-size:12.5px;max-width:140px}
 .var-st{display:inline-flex;gap:2px;margin-right:6px;vertical-align:1px}.var-st b{font-size:10.5px;line-height:1;padding:2px 4px;border-radius:3px;border:1px solid var(--li);color:var(--se);font-weight:bold}.var-st b.on{background:var(--b,#1F4E78);border-color:var(--b,#1F4E78);color:#fff}
 .var-st:not(:has(b)){font-size:10.5px;padding:1px 5px;border:1px solid var(--li);border-radius:3px;color:var(--se);font-weight:bold}
 .par.nepl{opacity:.45}.par.nepl input,.par.nepl select{cursor:not-allowed}
@@ -137,7 +137,7 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261202c"></script>
+<script src="js/vypocet.js?v=20261203a"></script>
 <script src="js/najem.js?v=20261202e"></script>
 <script>
 'use strict';
@@ -629,9 +629,9 @@ function vRozpisReal(){
       L(`Cena úseku: ${cz(c)} Kč týdně (${cz(c/(b-a))} Kč/h).`,`Price: ${cz(c)} CZK a week.`),L('Klikni a přiděl holiče.','Click to assign a barber.')])};
   ['OP','ZV'].forEach(pr=>{
     o+=`<div class="karta" style="overflow-x:auto"><h2>${pr==='OP'?'Old Place':'Zverimex'}</h2><table class="rozpis-r"><tr><th>${L('Křeslo','Chair')}</th>${DNY().map(d=>`<th>${d}</th>`).join('')}</tr>`;
-    D.kresla.filter(k=>k.prov===pr).forEach(k=>{const H=k.rezim==='vyhradni'?[8,20]:KV.hranice(k.rezim,pr)||[];
-      o+=`<tr><td><b>${k.kod}</b>${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${k.rezim==='vyhradni'?L('výhradní','exclusive'):k.rezim}</div></td>`;
-      for(let d=0;d<5;d++){const s=seg.filter(x=>x.kod===k.kod&&x.d===d).sort((a,b)=>a.a-b.a);
+    D.kresla.filter(k=>k.prov===pr).forEach(k=>{const vd=vyhrDny(k);
+      o+=`<tr><td><b>${k.kod}</b>${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${k.rezim==='vyhradni'?L('výhradní','exclusive')+(vd.length&&vd.length<5?' '+vd.map(d=>DNY()[d]).join(', '):'')+(vd.length<5?' · '+(k.jinak||'4h'):''):k.rezim}</div></td>`;
+      for(let d=0;d<5;d++){const H=vd.includes(d)?[8,20]:hranK(k,pr)||[],s=seg.filter(x=>x.kod===k.kod&&x.d===d).sort((a,b)=>a.a-b.a);
         // volno = úseky mezi hranicemi křesla (8–20), které nikdo nemá
         const vol=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];if(a<8||b>20)continue;if(!s.some(x=>x.a<b&&a<x.b))vol.push({a,b})}
         const vse=[...s.map(x=>({...x,typ:'s'})),...vol.map(x=>({...x,typ:'v'}))].sort((a,b)=>a.a-b.a);
@@ -707,27 +707,33 @@ function vZadosti(){
 
 /* --- Panel „Dopad změny“ (Keksa 1. 12. 2026): dnes (dotazník i pásma a dohody) → nově podle nastavení a přednosti --- */
 // rozpis: rozdělení podle přání a přednosti na sdílených křeslech, výhradní křesla celý den Po–Pá 8–20, pak ruční úpravy (D.upravy)
+// výhradní křeslo jen na období od–do a ve vybrané dny (Keksa 3. 12. 2026): prázdné od/do = bez omezení, dny '01234' = Po–Pá;
+// ve zbylé dny a mimo období jede křeslo jako sdílené v režimu k.jinak (výchozí 4h). Období se porovnává s plánovaným měsícem.
+const vyhrDny=k=>{if(k.rezim!=='vyhradni'||!k.holic)return [];const m=PLAN().slice(0,7);
+  if((k.od&&k.od>m+'-31')||(k.do&&k.do<m+'-01'))return [];const s=String(k.dny??'01234');return [0,1,2,3,4].filter(d=>s.includes(d))};
+const sdileneK=k=>k.rezim!=='vyhradni'||vyhrDny(k).length<5;
+const hranK=(k,pr)=>KV.hranice(k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,pr);
 function rozpisReal(sk,vyhr){
   const seg=[];
-  ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr&&k.rezim!=='vyhradni'),kr=K.map(k=>KV.hranice(k.rezim,pr));
-    const ok=K.filter((k,i)=>kr[i]),krOk=kr.filter(Boolean);
+  ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr&&sdileneK(k)),kr=K.map(k=>hranK(k,pr));
+    const ok=K.filter((k,i)=>kr[i]),krOk=kr.filter(Boolean),blok=ok.map(k=>new Set(vyhrDny(k)));
     const U=REAL.holici.filter(h=>h.prov===pr&&!vyhr[h.j]).map(h=>h.u);
-    KV.rozdel(U,krOk,sk,+D.sila).forEach(x=>x.smeny.forEach(([d,a,b,ci])=>seg.push({prov:pr,kod:ok[ci].kod,d,a,b,j:x.j})));
-    D.kresla.filter(k=>k.prov===pr&&k.rezim==='vyhradni'&&k.holic).forEach(k=>{for(let d=0;d<5;d++)seg.push({prov:pr,kod:k.kod,d,a:8,b:20,j:k.holic,vyhr:true})})});
+    KV.rozdel(U,krOk,sk,+D.sila,blok).forEach(x=>x.smeny.forEach(([d,a,b,ci])=>seg.push({prov:pr,kod:ok[ci].kod,d,a,b,j:x.j})));
+    D.kresla.filter(k=>k.prov===pr).forEach(k=>vyhrDny(k).forEach(d=>seg.push({prov:pr,kod:k.kod,d,a:8,b:20,j:k.holic,vyhr:true})))});
   (D.upravy||[]).forEach(u=>{for(let i=seg.length-1;i>=0;i--){const s=seg[i];if(s.kod===u.kod&&s.d===u.d&&s.a<u.b&&u.a<s.b)seg.splice(i,1)}
     if(u.j){const k=D.kresla.find(x=>x.kod===u.kod);if(k)seg.push({prov:k.prov,kod:u.kod,d:u.d,a:u.a,b:u.b,j:u.j,rucne:true})}});
   return {seg};
 }
 function spoctiDopad(){
   if(!REAL)return null;
-  const vyhr={};D.kresla.filter(k=>k.rezim==='vyhradni'&&k.holic).forEach(k=>vyhr[k.holic]=k.kod);
+  const vyhr={};D.kresla.filter(k=>vyhrDny(k).length).forEach(k=>vyhr[k.holic]=k.kod);
   const hodn={};REAL.holici.forEach(h=>hodn[h.j]=hodnotyKrit(h.j,h.krit));
   const {skore:sk}=KV.skore(hodn,D.kritPoradi,D.kritZap),R={};
   const RZ=rozpisReal(sk,vyhr);
   REAL.holici.filter(h=>!vyhr[h.j]).forEach(h=>{const sg=RZ.seg.filter(s=>s.j===h.j).sort((a,b)=>a.d-b.d||a.a-b.a),r={h:0,cil:h.u.cil,smeny:sg.map(s=>[s.d,s.a,s.b]),hod:[]};
     sg.forEach(s=>{r.h+=s.b-s.a;for(let x=s.a;x<s.b;x++)r.hod.push(s.prov+'-'+s.d+'-'+x)});R[h.j]=r});
   // atraktivita hodin: vytíženost z Reservanta + poptávka z přání holičů (bez výhradních křesel), váha z Nastavení
-  const kresel={OP:D.kresla.filter(k=>k.prov==='OP'&&k.rezim!=='vyhradni').length,ZV:D.kresla.filter(k=>k.prov==='ZV'&&k.rezim!=='vyhradni').length};
+  const kresel={OP:0,ZV:0};D.kresla.forEach(k=>{if(kresel[k.prov]!=null)kresel[k.prov]+=1-vyhrDny(k).length/5});
   const popt=KV.poptavka(REAL.holici.filter(h=>!vyhr[h.j]).map(h=>h.u),kresel);
   // režim trzba: pořadí a pásma podle hodnoty hodiny Z × P^β (normovaná 0–1), jinak podle atraktivity
   let A=KV.atraktivita(REAL.pop,popt,(+D.atrVaha||0)/100),ZP=null;
@@ -896,12 +902,12 @@ function rozvrhKresel(X){
     `Columns = chairs, rows = hours. Each block shows time and ${X?'average CZK/h Mon–Fri (colour = band 1–4); hover for per-day prices':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
   const amax=X?Math.max(...Object.values(X.A),.01):1;
   ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr);
-    const bloky=K.map(k=>{const Hr=k.rezim==='vyhradni'?[7,8,20,...(pr==='OP'?[22]:[])]:KV.hranice(k.rezim,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
-    o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${pr==='OP'?'Old Place':'Zverimex'}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${k.rezim==='vyhradni'?L('výhradní','exclusive')+(k.holic?' – '+esc(k.holic):''):k.rezim}</div></th>`).join('')}</tr>`;
+    const bloky=K.map(k=>{const Hr=vyhrDny(k).length?[7,8,20,...(pr==='OP'?[22]:[])]:hranK(k,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
+    o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${pr==='OP'?'Old Place':'Zverimex'}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${k.rezim==='vyhradni'?L('výhradní','exclusive')+(k.holic?' – '+esc(k.holic):'')+(vyhrDny(k).length<5?' ('+(vyhrDny(k).map(d=>DNY()[d]).join(', ')||L('neplatí','not valid'))+')':''):k.rezim}</div></th>`).join('')}</tr>`;
     H7.forEach(hd=>{o+=`<tr><td class="mala">${hd}</td>`;
       K.forEach((k,ki)=>{if(pr==='ZV'&&hd>=20){o+=`<td class="rk zav">${hd===20?L('zavřeno','closed'):''}</td>`;return}
         const b=bloky[ki].find(([a,z])=>a===hd);if(!b){if(!bloky[ki].some(([a,z])=>a<hd&&hd<z))o+='<td class="rk"></td>';return}
-        const [a,z]=b,okr=a<8||a>=20,vyhr=k.rezim==='vyhradni'&&!okr;
+        const [a,z]=b,okr=a<8||a>=20,vyhr=vyhrDny(k).length>0&&!okr;
         let cena='',bg='',trida='',tip=`${k.kod} · ${a}–${z} (${z-a} h)${okr?' · '+L('okrajový čas','edge hours'):''}`;
         if(X&&!vyhr){const den=[0,1,2,3,4].map(d=>{let s=0,at=0;for(let x=a;x<z;x++){s+=X.C.fn(pr+'-'+d+'-'+x);at+=X.A[pr+'-'+d+'-'+x]||0}return [s/(z-a),at/(z-a)]});
           const pr_=den.reduce((s,v)=>s+v[0],0)/5,at=den.reduce((s,v)=>s+v[1],0)/5;cena=`<b>${c(pr_)}</b> ${L('Kč/h','CZK/h')}`;
@@ -1109,10 +1115,17 @@ function vPravidla(){
   <div class="karta" id="kresla" style="overflow-x:auto"><h2>${L('3. Křesla a výhradní křeslo','3. Chairs and exclusive chair')}</h2><p class="mala">${L('Každé křeslo jede celý týden v jednom režimu. Výhradní křeslo dostane jeho holič jako první, ostatním se nenabízí. Název je volitelný (např. „u okna“).',
    'Each chair runs one mode all week. An exclusive chair goes to its barber first and isn’t offered to others. The name is optional (e.g. “by the window”).')}</p>
   ${p('vyhrCena',L('Výhradní křeslo (Kč/měs)','Exclusive chair (CZK/mo)'),L('zatím 10 000 Kč, bude se řešit','10 000 CZK for now, to be decided'),0,50000)}
-  <table><tr><th>${L('Křeslo','Chair')}</th><th>${L('Název','Name')}</th><th>${L('Režim','Mode')}</th><th>${L('Výhradně pro','Exclusive for')}</th></tr>
-  ${D.kresla.map((k,i)=>`<tr><td><b>${k.kod}</b></td><td><input type="text" data-krn="${i}" value="${esc(k.nazev)}" maxlength="40" style="width:110px"></td>
-   <td><select data-krr="${i}">${[['4h','4h'],['3h','3h'],['8–15 + 15–20','8–15 + 15–20'],['9–15 + 15–20','9–15 + 15–20'],['8–13 + 13–20','8–13 + 13–20'],['vyhradni',L('výhradní','exclusive')]].map(([v,x])=>`<option value="${v}"${k.rezim===v?' selected':''}>${x}</option>`).join('')}</select></td>
-   <td>${k.rezim==='vyhradni'?`<select data-krh="${i}"><option value="">–</option>${(REAL?REAL.holici.filter(h=>h.prov===k.prov).map(h=>h.j):D.holici.map(h=>h.jmeno)).map(j=>`<option${k.holic===j?' selected':''}>${esc(j)}</option>`).join('')}</select>`:''}</td></tr>`).join('')}</table>
+  <p class="mala">${L('Výhradní křeslo může platit jen na období od–do a jen ve vybrané dny. Ve zbylé dny a mimo období se křeslo rozděluje jako sdílené v režimu „jinak“. Prázdné od/do = bez omezení. Období se porovnává s plánovaným měsícem – platí celý měsíc, do kterého zasahuje.',
+   'An exclusive chair can apply only for a from–to period and on chosen days. On the other days and outside the period it is shared in the “otherwise” mode. Empty from/to = no limit. The period is compared with the planned month.')}</p>
+  <table><tr><th>${L('Křeslo','Chair')}</th><th>${L('Název','Name')}</th><th>${L('Režim','Mode')}</th><th>${L('Výhradně pro','Exclusive for')}</th><th>${L('Období a dny výhradní rezervace','Period and days of the exclusive booking')}</th></tr>
+  ${D.kresla.map((k,i)=>{const RZ=[['4h','4h'],['3h','3h'],['8–15 + 15–20','8–15 + 15–20'],['9–15 + 15–20','9–15 + 15–20'],['8–13 + 13–20','8–13 + 13–20']],dny=String(k.dny??'01234'),vd=vyhrDny(k);
+   return `<tr><td><b>${k.kod}</b></td><td><input type="text" data-krn="${i}" value="${esc(k.nazev)}" maxlength="40" style="width:110px"></td>
+   <td><select data-krr="${i}">${[...RZ,['vyhradni',L('výhradní','exclusive')]].map(([v,x])=>`<option value="${v}"${k.rezim===v?' selected':''}>${x}</option>`).join('')}</select></td>
+   <td>${k.rezim==='vyhradni'?`<select data-krh="${i}"><option value="">–</option>${(REAL?REAL.holici.filter(h=>h.prov===k.prov).map(h=>h.j):D.holici.map(h=>h.jmeno)).map(j=>`<option${k.holic===j?' selected':''}>${esc(j)}</option>`).join('')}</select>`:''}</td>
+   <td>${k.rezim==='vyhradni'?`<div class="vyhr-obd"><label>${L('od','from')} <input type="date" data-kro="${i}" value="${esc(k.od||'')}"></label> <label>${L('do','to')} <input type="date" data-krd="${i}" value="${esc(k.do||'')}"></label></div>
+     <div class="vyhr-obd">${DNY().map((dn,d)=>`<label><input type="checkbox" data-krdn="${i}|${d}"${dny.includes(d)?' checked':''}> ${dn}</label>`).join(' ')}</div>
+     <div class="vyhr-obd">${L('jinak','otherwise')} <select data-krj="${i}">${RZ.map(([v,x])=>`<option value="${v}"${(k.jinak||'4h')===v?' selected':''}>${x}</option>`).join('')}</select></div>
+     <div class="mala">${!k.holic?L('Vyber holiče.','Choose a barber.'):vd.length?L(`V plánovaném měsíci výhradní: ${vd.map(d=>DNY()[d]).join(', ')}`,`Exclusive in the planned month: ${vd.map(d=>DNY()[d]).join(', ')}`):L('V plánovaném měsíci neplatí – křeslo je sdílené.','Not valid in the planned month – the chair is shared.')}</div>`:''}</td></tr>`}).join('')}</table>
   ${rozvrhKresel(X)}</div>`+vDopad();
 }
 
@@ -1277,6 +1290,10 @@ document.addEventListener('change',e=>{
   if(t.dataset.krn!=null){D.kresla[+t.dataset.krn].nazev=t.value.slice(0,40);uloz();return}
   if(t.dataset.krr!=null){const k=D.kresla[+t.dataset.krr];k.rezim=t.value;if(t.value!=='vyhradni')k.holic='';uloz();return vykresli()}
   if(t.dataset.krh!=null){D.kresla[+t.dataset.krh].holic=t.value;uloz();return vykresli()}
+  if(t.dataset.kro!=null){D.kresla[+t.dataset.kro].od=t.value;uloz();return vykresli()}
+  if(t.dataset.krd!=null){D.kresla[+t.dataset.krd].do=t.value;uloz();return vykresli()}
+  if(t.dataset.krj!=null){D.kresla[+t.dataset.krj].jinak=t.value;uloz();return vykresli()}
+  if(t.dataset.krdn!=null){const [i,d]=t.dataset.krdn.split('|'),k=D.kresla[+i],s=new Set(String(k.dny??'01234'));t.checked?s.add(d):s.delete(d);k.dny=[...s].sort().join('');uloz();return vykresli()}
   if(t.dataset.zv){const v=+t.value;if(!isNaN(v)){D.zv[t.dataset.zv]=v;uloz();return vykresli()}}
   if(t.dataset.parc){D[t.dataset.parc]=t.dataset.parc==='nacil'?+t.value:t.value;if(t.dataset.parc==='platiOd'&&DB)DB.ulozeno.nast='';uloz();return vykresli()}
   if(t.dataset.par){const v=t.value===''&&['sazba','uzaverka','pPodil'].includes(t.dataset.par)?null:+t.value;if(v===null||!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz();if(['sazba','cMin','cMax','r1','r2','r3','r4','prijem','vyhrCena','atrVaha','trzbaH','beta','pPodil','gama','strop','stropMes'].includes(t.dataset.par))vykresli()}}
