@@ -27,9 +27,16 @@ function ucastnik(o,prov){
 }
 // rozdělení: v každém kole jde první ten, kdo má nejmenší splnění minus síla přednosti × skóre; blok = souvislý úsek mezi hranicemi křesla
 // blok (nepovinné): pro každé křeslo množina dnů 0–4, kdy je celé obsazené výhradním holičem (Keksa 3. 12. 2026)
-function rozdel(U,kresla,sk,sila,blok){
+// pevne (nepovinné): [{j,d,a,b}] pevné úseky holičů po hodinách – přidělí se první, na volné křeslo s nejmenší ztrátou
+// (úseky křesla, do kterých pevný blok zasahuje, jsou pak obsazené celé; Keksa 3. 12. 2026)
+function rozdel(U,kresla,sk,sila,blok,pevne){
   U=U.map(x=>Object.assign({},x,{dost:0,dny:new Set(),smeny:[]}));
   const K=kresla.map((h,ci)=>({h,obs:[0,1,2,3,4].map(d=>{const o={};if(blok&&blok[ci]&&blok[ci].has(d))h.forEach((_,q)=>o[q]='#');return o})}));
+  (pevne||[]).forEach(p=>{const x=U.find(u=>u.j===p.j);if(!x||!(p.b>p.a))return;let best=null;
+    K.forEach((k,ci)=>{const H=k.h,q=[];for(let i=0;i<H.length-1;i++)if(H[i]<p.b&&p.a<H[i+1])q.push(i);
+      if(!q.length||H[q[0]]>p.a||H[q[q.length-1]+1]<p.b||q.some(i=>k.obs[p.d][i]))return;
+      const z=H[q[q.length-1]+1]-H[q[0]]-(p.b-p.a);if(!best||z<best.z)best={ci,q,z}});
+    if(!best)return;best.q.forEach(i=>K[best.ci].obs[p.d][i]=x.j);x.dost+=p.b-p.a;x.dny.add(p.d);x.smeny.push([p.d,p.a,p.b,best.ci,1])});
   for(let kolo=0;kolo<30;kolo++){let nekdo=false;
     const por=U.filter(x=>x.cil>0).sort((a,b)=>(a.dost/a.cil-sila*(sk[a.j]||0))-(b.dost/b.cil-sila*(sk[b.j]||0))||a.j.localeCompare(b.j,'cs'));
     for(const x of por){const zb=x.cil-x.dost;if(zb<=0)continue;const [dmin,dmax]=x.den,tgt=Math.max(dmin,Math.min(dmax,zb));let best=null;
