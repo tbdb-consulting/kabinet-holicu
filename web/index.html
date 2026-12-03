@@ -460,7 +460,7 @@ function plneni(id){
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
 const TABY=()=>({holic:[['mesic',L('Můj měsíc','My month')],['prani',L('Přání','Wishes')],['volne',L('Volná křesla','Free chairs')]],
-  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Žádosti','Requests')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['holici',L('Holiči','Barbers')],['prehled',L('Přehled','Overview')]]});
+  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Žádosti','Requests')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['holici',L('Holiči','Barbers')],['zajem',L('Zájem o hodiny','Demand by hour')],['prehled',L('Přehled','Overview')]]});
 
 function hlavicka(){
   document.documentElement.lang=jazyk;
@@ -491,7 +491,7 @@ function vykresli(){
   hlavicka();
   try{history.replaceState(null,'','#'+role+'/'+tab)}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
-  const f={mesic:vMesic,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,holici:vHolici,prehled:vPrehled}[tab];
+  const f={mesic:vMesic,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,holici:vHolici,zajem:vZajem,prehled:vPrehled}[tab];
   $('#obsah').innerHTML=ukazka()+f();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
@@ -1163,6 +1163,26 @@ function zajemTab(bloky){
   return `<table><tr><th></th>${bloky.map(b=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>${DNY().map((dn,d)=>`<tr><td>${dn}</td>${bloky.map(b=>{
     const z=D.holici.filter(h=>h.prani[d][b]>=2&&!h.nemuzu[d][b]&&(BL[b].t===4?h.smen4:h.smen3)>0).length;
     const k=kreselTyp(BL[b].t);return `<td class="c ${z>k?'warn':''}"><b>${z}</b> / ${k}</td>`}).join('')}</tr>`).join('')}</table>`;
+}
+// Zájem o hodiny (Keksa 3. 12. 2026): v každém poli počet holičů – první číslo „určitě chci“, druhé „spíše chci“ (z dotazníku)
+function vZajem(){
+  if(!REAL)return `<div class="karta"><h2>${L('Zájem o hodiny','Demand by hour')}</h2><p class="mala">${L('Přání ze skutečných dat vidí jen Tom a admin – klikni nahoře na „Načíst data z dotazníku“ (s přihlášením).',
+    'Real wishes are for Tom and the admin only – click “Load questionnaire data” at the top (with login).')}</p></div>`;
+  const H=REAL.holici.filter(h=>(!FPROV||h.prov===FPROV)&&h.u&&h.u.L).sort((a,b)=>a.j.localeCompare(b.j,'cs'));
+  const jm=a=>a.length?a.join(', '):'–';let mx=1;
+  const G=KV.HODINY.map((hd,i)=>[0,1,2,3,4].map(d=>{const u=H.filter(h=>h.u.L[d][i]===3).map(h=>h.j),s=H.filter(h=>h.u.L[d][i]===2).map(h=>h.j),
+    n=H.filter(h=>h.u.L[d][i]<0).map(h=>h.j);mx=Math.max(mx,u.length+s.length);return {u,s,n}}));
+  let o=`<div class="karta" style="overflow-x:auto"><h2>${L('Zájem o hodiny','Demand by hour')} ${selProv()}</h2>
+   <p class="mala">${L(`V každém poli je počet holičů, kteří o danou hodinu stojí: <b>první číslo = určitě chci</b>, <b>druhé = spíše chci</b>. Z dotazníku, ${H.length} holičů${FPROV?' ('+FPROV+')':''}. Klikni nebo najeď na pole – ukáže jména.`,
+     `Each cell: number of barbers who want that hour – <b>first = definitely</b>, <b>second = rather yes</b>. From the questionnaire, ${H.length} barbers. Hover or click for names.`)}</p>
+   <table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
+  KV.HODINY.forEach((hd,i)=>{o+=`<tr><td class="mala">${hd}–${hd+1}</td>${[0,1,2,3,4].map(d=>{const g=G[i][d],k=g.u.length+g.s.length,a=(k/mx*0.85).toFixed(2);
+    return `<td class="c" style="white-space:nowrap;background:rgba(31,78,120,${a});color:${k/mx>0.5?'#fff':'inherit'}"${njT(L(
+      `${DNY()[d]} ${hd}–${hd+1}\nUrčitě chci (${g.u.length}): ${jm(g.u)}\nSpíše chci (${g.s.length}): ${jm(g.s)}\nNemůžu (${g.n.length}): ${jm(g.n)}`+(hd<8||hd>=20?'\nOkrajový čas: v dotazníku se hodnotí jako 1 (spíše nechci), proto tu bývá 0/0.':''),
+      `${DNY()[d]} ${hd}–${hd+1}\nDefinitely (${g.u.length}): ${jm(g.u)}\nRather yes (${g.s.length}): ${jm(g.s)}\nCan’t (${g.n.length}): ${jm(g.n)}`))}><b>${g.u.length}</b>/${g.s.length}</td>`}).join('')}</tr>`});
+  o+=`</table><p class="mala">${L('Čím tmavší pole, tím víc holičů o hodinu stojí (určitě + spíše).',
+    'Darker = more barbers want it (definitely + rather).')}</p></div><div id="njTip"></div>`;
+  return o;
 }
 function vPrehled(){
   if(!D.rozpis)return `<div class="karta"><h2>${L('Přehled','Overview')}</h2><p>${L('Přehled bude po rozdělení křesel.','The overview will be ready after the chairs are allocated.')}</p></div>`;
