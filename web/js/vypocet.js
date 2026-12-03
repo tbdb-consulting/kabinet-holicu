@@ -34,7 +34,11 @@ function ucastnik(o,prov){
 function rozdel(U,kresla,sk,sila,blok,pevne,vlast){
   const mojeK=(ci,j)=>!!(vlast&&vlast[ci]&&vlast[ci].includes(j)),ciziK=(ci,j)=>!!(vlast&&vlast[ci]&&vlast[ci].length&&!vlast[ci].includes(j));
   U=U.map(x=>Object.assign({},x,{dost:0,dny:new Set(),smeny:[]}));
-  const K=kresla.map((h,ci)=>({h,obs:[0,1,2,3,4].map(d=>{const o={};if(blok&&blok[ci]&&blok[ci].has(d))h.forEach((_,q)=>o[q]='#');return o})}));
+  // blok[ci]: Set dnů (celý den obsazený), nebo pole výhradních úseků [[den, od, do]] – obsadí úseky křesla, do kterých zasahují (Keksa 3. 12. 2026)
+  const K=kresla.map((h,ci)=>({h,obs:[0,1,2,3,4].map(d=>{const o={},bl=blok&&blok[ci];
+    if(bl instanceof Set){if(bl.has(d))h.forEach((_,q)=>o[q]='#')}
+    else if(Array.isArray(bl))bl.forEach(([dd,a,b])=>{if(dd===d)for(let q=0;q<h.length-1;q++)if(h[q]<b&&a<h[q+1])o[q]='#'});
+    return o})}));
   (pevne||[]).slice().sort((x,y)=>(y.ci!=null)-(x.ci!=null)).forEach(p=>{   // nejdřív pevné bloky na konkrétním křesle
   const x=U.find(u=>u.j===p.j);if(!x||!(p.b>p.a))return;let best=null;
     K.forEach((k,ci)=>{if(p.ci!=null&&ci!==p.ci)return;   // pevný blok na konkrétním křesle
