@@ -29,7 +29,10 @@ function ucastnik(o,prov){
 // blok (nepovinné): pro každé křeslo množina dnů 0–4, kdy je celé obsazené výhradním holičem (Keksa 3. 12. 2026)
 // pevne (nepovinné): [{j,d,a,b,ci?}] pevné úseky holičů po hodinách – přidělí se první, na volné křeslo s nejmenší ztrátou
 // (úseky křesla, do kterých pevný blok zasahuje, jsou pak obsazené celé; Keksa 3. 12. 2026)
-function rozdel(U,kresla,sk,sila,blok,pevne){
+// vlast (nepovinné): pro každé křeslo jména holičů, kterým podle názvu patří (např. „Tomovo“ → Tom); svému holiči se dává přednost,
+// ostatní se mu mírně vyhýbají (Keksa 3. 12. 2026)
+function rozdel(U,kresla,sk,sila,blok,pevne,vlast){
+  const mojeK=(ci,j)=>!!(vlast&&vlast[ci]&&vlast[ci].includes(j)),ciziK=(ci,j)=>!!(vlast&&vlast[ci]&&vlast[ci].length&&!vlast[ci].includes(j));
   U=U.map(x=>Object.assign({},x,{dost:0,dny:new Set(),smeny:[]}));
   const K=kresla.map((h,ci)=>({h,obs:[0,1,2,3,4].map(d=>{const o={};if(blok&&blok[ci]&&blok[ci].has(d))h.forEach((_,q)=>o[q]='#');return o})}));
   (pevne||[]).slice().sort((x,y)=>(y.ci!=null)-(x.ci!=null)).forEach(p=>{   // nejdřív pevné bloky na konkrétním křesle
@@ -37,7 +40,7 @@ function rozdel(U,kresla,sk,sila,blok,pevne){
     K.forEach((k,ci)=>{if(p.ci!=null&&ci!==p.ci)return;   // pevný blok na konkrétním křesle
       const H=k.h,q=[];for(let i=0;i<H.length-1;i++)if(H[i]<p.b&&p.a<H[i+1])q.push(i);
       if(!q.length||H[q[0]]>p.a||H[q[q.length-1]+1]<p.b||q.some(i=>k.obs[p.d][i]))return;
-      const z=H[q[q.length-1]+1]-H[q[0]]-(p.b-p.a);if(!best||z<best.z)best={ci,q,z}});
+      const z=H[q[q.length-1]+1]-H[q[0]]-(p.b-p.a)-(mojeK(ci,p.j)?100:0)+(ciziK(ci,p.j)?20:0);if(!best||z<best.z)best={ci,q,z}});
     if(!best)return;best.q.forEach(i=>K[best.ci].obs[p.d][i]=x.j);x.dost+=p.b-p.a;x.dny.add(p.d);x.smeny.push([p.d,p.a,p.b,best.ci,1])});
   for(let kolo=0;kolo<30;kolo++){let nekdo=false;
     const por=U.filter(x=>x.cil>0).sort((a,b)=>(a.dost/a.cil-sila*(sk[a.j]||0))-(b.dost/b.cil-sila*(sk[b.j]||0))||a.j.localeCompare(b.j,'cs'));
@@ -46,7 +49,7 @@ function rozdel(U,kresla,sk,sila,blok,pevne){
         for(let i=0;i<H.length-1;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j],L=b-a;
           if(L>dmax+1||L>zb+1)break;let obs=false;for(let q=i;q<j;q++)if(k.obs[d][q])obs=true;if(obs)break;
           const lv=[];for(let h=a;h<b;h++)lv.push(x.L[d][h-7]??-1);if(Math.min(...lv)<2)break;
-          const s=lv.reduce((p,c)=>p+c,0)/lv.length*10-Math.abs(L-tgt)*2-(L<dmin?15:0);
+          const s=lv.reduce((p,c)=>p+c,0)/lv.length*10-Math.abs(L-tgt)*2-(L<dmin?15:0)+(mojeK(ci,x.j)?4:0)-(ciziK(ci,x.j)?2:0);
           if(!best||s>best.s)best={s,ci,d,i,j}}}});
       if(best){const k=K[best.ci];for(let q=best.i;q<best.j;q++)k.obs[best.d][q]=x.j;const a=k.h[best.i],b=k.h[best.j];
         x.dost+=b-a;x.dny.add(best.d);x.smeny.push([best.d,a,b,best.ci]);nekdo=true}}

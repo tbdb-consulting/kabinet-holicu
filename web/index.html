@@ -143,7 +143,7 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261203c"></script>
+<script src="js/vypocet.js?v=20261203d"></script>
 <script src="js/najem.js?v=20261202e"></script>
 <script>
 'use strict';
@@ -794,6 +794,9 @@ function vZadosti(){
 // ve zbylé dny a mimo období jede křeslo jako sdílené v režimu k.jinak (výchozí 4h). Období se porovnává s plánovaným měsícem.
 const vyhrDny=k=>{if(k.rezim!=='vyhradni'||!k.holic)return [];const m=PLAN().slice(0,7);
   if((k.od&&k.od>m+'-31')||(k.do&&k.do<m+'-01'))return [];const s=String(k.dny??'01234');return [0,1,2,3,4].filter(d=>s.includes(d))};
+// čí je křeslo podle názvu (Keksa 3. 12. 2026): „Tomovo“ → Tom, „Halis (Ondra)“ → Halis i Ondřej; slovo názvu začíná prvními 4 písmeny jména
+const bezDia=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const majitelKresla=(k,jmena)=>{const sl=bezDia(k.nazev).split(/[^a-z]+/).filter(Boolean);return jmena.filter(j=>{const p=bezDia(j).slice(0,4);return p.length>=3&&sl.some(w=>w.startsWith(p))})};
 const sdileneK=k=>k.rezim!=='vyhradni'||vyhrDny(k).length<5;
 const hranK=(k,pr)=>KV.hranice(k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,pr);
 function rozpisReal(sk,vyhr){
@@ -802,7 +805,8 @@ function rozpisReal(sk,vyhr){
     const ok=K.filter((k,i)=>kr[i]),krOk=kr.filter(Boolean),blok=ok.map(k=>new Set(vyhrDny(k)));
     const U=REAL.holici.filter(h=>h.prov===pr&&!vyhr[h.j]).map(h=>h.u);
     const pev=REAL.holici.filter(h=>h.prov===pr&&!vyhr[h.j]).flatMap(h=>pevneJ(h.j).filter(p=>pevPlati(p,parT())).map(([d,a,b,,k])=>{const ci=k?ok.findIndex(x=>x.kod===k):-1;return Object.assign({j:h.j,d,a,b},ci>=0?{ci}:{})}));
-    KV.rozdel(U,krOk,sk,+D.sila,blok,pev).forEach(x=>x.smeny.forEach(([d,a,b,ci,pv])=>seg.push(Object.assign({prov:pr,kod:ok[ci].kod,d,a,b,j:x.j},pv?{pevny:true}:{}))));
+    const jm=REAL.holici.map(h=>h.j),vlast=ok.map(k=>majitelKresla(k,jm));
+    KV.rozdel(U,krOk,sk,+D.sila,blok,pev,vlast).forEach(x=>x.smeny.forEach(([d,a,b,ci,pv])=>seg.push(Object.assign({prov:pr,kod:ok[ci].kod,d,a,b,j:x.j},pv?{pevny:true}:{}))));
     D.kresla.filter(k=>k.prov===pr).forEach(k=>vyhrDny(k).forEach(d=>seg.push({prov:pr,kod:k.kod,d,a:8,b:20,j:k.holic,vyhr:true})))});
   (D.upravy||[]).forEach(u=>{for(let i=seg.length-1;i>=0;i--){const s=seg[i];if(s.kod===u.kod&&s.d===u.d&&s.a<u.b&&u.a<s.b)seg.splice(i,1)}
     if(u.j){const k=D.kresla.find(x=>x.kod===u.kod);if(k)seg.push({prov:k.prov,kod:u.kod,d:u.d,a:u.a,b:u.b,j:u.j,rucne:true})}});
