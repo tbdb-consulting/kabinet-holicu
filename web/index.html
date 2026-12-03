@@ -71,7 +71,7 @@ td.c,th.c{text-align:center}td.r,th.r{text-align:right}
 .mriz-k{border-collapse:separate;border-spacing:2px}.mriz-k td,.mriz-k th{padding:3px 6px;font-size:12px}
 .krit-l{list-style:none;padding:0;margin:6px 0}.krit{border:1px solid var(--li);border-radius:7px;padding:5px 8px;margin:4px 0;cursor:grab;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.krit label{flex:1}.krit.vyp{opacity:.55}.krit.tah{opacity:.4;border-style:dashed}.drz{color:var(--se)}.vaha{font-weight:bold;font-size:12px}@media (hover:hover){.krit .sip{display:none}}
 .par-t{font-size:10px;font-weight:normal;opacity:.75;border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-left:2px}
-.rozpis-r td{vertical-align:top;min-width:96px}.seg{display:block;width:100%;text-align:left;margin:2px 0;padding:3px 6px;border-radius:5px;border:1px solid var(--li);background:var(--s2);color:var(--text);font:12px Verdana,sans-serif;cursor:pointer}.seg.vol{background:none;opacity:.6;border-style:dashed}.seg.vyhr{background:#1F4E78;color:#fff}.seg.ruc{border-color:var(--text)}.seg.spat{background:var(--warn);color:#fff}
+.rozpis-r td{vertical-align:top;min-width:96px}.seg{display:block;width:100%;text-align:left;margin:2px 0;padding:3px 6px;border-radius:5px;border:1px solid var(--li);background:var(--s2);color:var(--text);font:12px Verdana,sans-serif;cursor:pointer}.seg.vol{background:none;opacity:.6;border-style:dashed}.seg.vyhr{background:#1F4E78;color:#fff}.seg.ruc{border-color:var(--text)}.seg.spat{background:var(--warn);color:#fff}.seg.pev{border-left:5px solid var(--text);font-weight:bold}.leg-pev{display:inline-block;border:1px solid var(--li);border-left:5px solid var(--text);border-radius:4px;padding:0 5px;font-weight:bold}
 body.siroka main,body.siroka .hl{max-width:1400px}
 .vedle{display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,1.6fr);gap:20px;align-items:start}.vedle-mapy{position:sticky;top:8px;overflow-x:auto}@media (max-width:1000px){.vedle{grid-template-columns:1fr}.vedle-mapy{position:static}}
 .rozvrh-k{border-collapse:separate;border-spacing:2px;margin-top:4px}.rozvrh-k th{font-size:12px;font-weight:normal;min-width:92px;vertical-align:bottom}.rozvrh-k td.rk{border:1px dashed var(--li);border-radius:4px;font-size:12px;padding:2px 5px;vertical-align:top;height:18px}.rozvrh-k td.blk{border:1px solid var(--li);background:var(--s1)}.rozvrh-k td.okr{opacity:.65;border-style:dashed}.rozvrh-k td.zav{border:0;color:var(--se);font-size:11px}
@@ -87,7 +87,7 @@ body.siroka main,body.siroka .hl{max-width:1400px}
 .blr .cas{min-width:46px;color:var(--se)}
 .blr .cas.t3{font-style:italic}
 .jm{display:inline-block;background:var(--tl);border:1px solid var(--tlb);border-radius:5px;padding:1px 6px;margin:2px 2px 0 0;cursor:pointer;font-size:12px;color:var(--text)}
-.jm.warn{border-color:var(--warn);border-width:2px}
+.jm.warn{border-color:var(--warn);border-width:2px}.jm.pev{border-left:5px solid var(--text);font-weight:bold}
 .plus{font-size:11.5px;padding:0 6px}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.chyba{color:var(--chyba)}
 input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--li);border-radius:6px;background:var(--karta);color:var(--text)}
@@ -681,9 +681,9 @@ function vRozpisReal(){
   let o=`<div class="karta"><h2>${L('Klouzavý plán','Rolling plan')}${TYD()?` <span class="mala">(${tydenText(TYD())}, ${parText(TYD().od)})</span>`:''}</h2>${pasTydnu()}<p class="mala">${L(`Plán je na ${D.tydnu||7} týdnů dopředu. ${velke(genText())} (${datum(g.kdy)}) se přidá týden ${tydenText(g)} podle aktuálního nastavení a přání. Ze skutečných dat se zatím počítá jeden typický týden Po–Pá níže; ${DB&&DB.tydny?'Týdny, jejich stav a ruční úpravy se ukládají do databáze po týdnech; nové týdny přidává databáze sama. Návrh týdne se počítá z aktuálních přání, schválením se rozpis týdne uloží a dál se nemění.':'Po přihlášení se týdny ukládají do databáze.'}`,
     `The plan covers ${D.tydnu||7} weeks ahead. On ${genText()} (${datum(g.kdy)}) the week ${tydenText(g)} is added from current settings and wishes. From real data one typical Mon–Fri week is computed below for now; ${DB&&DB.tydny?'Weeks, their state and manual changes are saved per week; the database adds new weeks itself. Approval stores the week and it no longer changes.':'After login weeks are saved to the database.'}`)}</p></div>
   <div class="karta"><h2>${L('Rozpis ze skutečných dat','Schedule from real data')}</h2><p class="mala">${L(`Jeden typický týden Po–Pá podle přání z dotazníku, křesel a přednosti (Nastavení, Přednost). Klikni na směnu nebo na volno a změň holiče – ruční úprava se pamatuje a přepočítá i Dopad.
-  Oranžově = holič v té době nechce nebo nemůže. Uložení rozpisu do databáze, schválení a zveřejnění holičům přijde v dalším kroku.`,
+  Oranžově = holič v té době nechce nebo nemůže. <span class="leg-pev">📌 tučně</span> = pevná směna holiče (Přednost → Pevné bloky), přidělí se jako první. Uložení rozpisu do databáze, schválení a zveřejnění holičům přijde v dalším kroku.`,
   `One typical week Mon–Fri by questionnaire wishes, chairs and priority. Click a shift or a free slot to change the barber – the manual change is kept and the Impact recalculates.
-  Orange = the barber doesn’t want or can’t at that time. Saving to the database, approval and publishing come next.`)}</p>
+  Orange = the barber doesn’t want or can’t at that time. <span class="leg-pev">📌 bold</span> = barber’s fixed shift (Priority → Fixed blocks), allocated first. Saving to the database, approval and publishing come next.`)}</p>
   <p>${L('Ručních úprav','Manual changes')}: <b>${(D.upravy||[]).length}</b> ${(D.upravy||[]).length&&!zamceno?`<button type="button" class="tl mal" data-akce="upravyZrus">${L('Zrušit ruční úpravy','Discard manual changes')}</button>`:''}</p>
   ${tw&&(DB.role==='admin'||DB.role==='majitel')?`<p><b>${L('Stav týdne','Week state')} ${tydenText(tw)}:</b> ${({schvaleno:L('schválený','approved'),zverejneno:L('zveřejněný holičům','published to barbers'),vyuctovano:L('vyúčtovaný','billed')})[tw.stav]||L('návrh ke kontrole','draft to check')}
     ${!zamceno?`<button type="button" class="tl hl-tl" data-akce="schvalit">${L('Schválit týden','Approve week')}</button>`:''}
@@ -717,7 +717,7 @@ function vRozpisReal(){
         const vol=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];if(a<8||b>20)continue;if(!s.some(x=>x.a<b&&a<x.b))vol.push({a,b})}
         const vse=[...s.map(x=>({...x,typ:'s'})),...vol.map(x=>({...x,typ:'v'}))].sort((a,b)=>a.a-b.a);
         o+=`<td>${vse.map(x=>{if(x.typ==='v')return `<button type="button" class="seg vol" data-seg="${k.kod}|${d}|${x.a}|${x.b}|" title="${tipVol(k,d,x.a,x.b)}">${x.a}–${x.b} ${L('volno','free')}</button>`;
-          const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${tipSeg(x,k,d)}">${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
+          const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.pevny?' pev':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${tipSeg(x,k,d)}">${x.pevny?'📌 ':''}${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
       o+='</tr>'});
     o+='</table></div>'});
   // souhrn holičů
@@ -752,7 +752,7 @@ function vRozpis(){
       return `<span class="${n>=D.kresel?'pl':n>=D.kresel-1?'sk':''}" title="${h}:00 – ${n}/${D.kresel}">${n}</span>`}).join('')}</div>`;
     BL.forEach((B,b)=>{const l=obs[d][b], vol=volnoBlok(obs,d,b);
       if(!l.length&&(zam||vol<=0))return;
-      o+=`<div class="blr"><span class="cas${B.t===3?' t3':''}">${blokText(b)}</span><span>${l.map(id=>`<span class="jm${porusuje(id).length?' warn':''}" data-jm="${id}-${d}-${b}" title="${esc(duvodText(D.rozpis.duvod[id+'-'+d+'-'+b]))}">${esc(D.holici[id].jmeno)}</span>`).join('')}
+      o+=`<div class="blr"><span class="cas${B.t===3?' t3':''}">${blokText(b)}</span><span>${l.map(id=>`<span class="jm${porusuje(id).length?' warn':''}${(D.rozpis.duvod[id+'-'+d+'-'+b]||{}).k==='pevny'?' pev':''}" data-jm="${id}-${d}-${b}" title="${esc(duvodText(D.rozpis.duvod[id+'-'+d+'-'+b]))}">${(D.rozpis.duvod[id+'-'+d+'-'+b]||{}).k==='pevny'?'📌 ':''}${esc(D.holici[id].jmeno)}</span>`).join('')}
         ${!zam&&vol>0?`<button type="button" class="tl plus" data-pridat="${d}-${b}">+</button>`:''}</span></div>`});
     o+='</div>';
   });
@@ -1405,7 +1405,7 @@ document.addEventListener('click',e=>{
   if(a==='schvalit'||a==='zverejnit2'||a==='vratit'){const X=spoctiDopad(),tw=tydenDb(),st={schvalit:'schvaleno',zverejnit2:'zverejneno',vratit:'navrh'}[a];if(!tw)return;
     const otazka={schvalit:L(`Schválit týden ${tydenText(tw)}? Rozpis se uloží a dál se nepřepočítává; ruční úpravy půjdou až po vrácení do úprav.`,'Approve the week? It is saved and no longer recalculated.'),zverejnit2:L(`Zveřejnit týden ${tydenText(tw)} holičům? Každý uvidí své směny.`,'Publish the week to barbers? Each will see their shifts.'),vratit:L(`Vrátit týden ${tydenText(tw)} do úprav?`,'Return the week to editing?')}[a];
     if(!confirm(otazka))return;
-    (async()=>{clearTimeout(casUloz);await ulozDb();const sm=st==='schvaleno'?X.RZ.seg.map(s=>({prov:s.prov,kod:s.kod,d:s.d,a:s.a,b:s.b,j:s.j})):null;
+    (async()=>{clearTimeout(casUloz);await ulozDb();const sm=st==='schvaleno'?X.RZ.seg.map(s=>Object.assign({prov:s.prov,kod:s.kod,d:s.d,a:s.a,b:s.b,j:s.j},s.pevny?{pevny:true}:{})):null;
       const {error}=await SB.rpc('app_stav_tydne',{p_od:tw.od,p_stav:st,p_smeny:sm});
       if(error){alert(error.message);return}tw.stav=st;if(sm)tw.smeny=sm;TYD().stav=st;vykresli()})();return}
   // zafixovat ceník (Keksa 2. 12. 2026): současná pásma = výchozí bod pro další čtvrtletní přepočet (posun nejvýš o 1 pásmo)
