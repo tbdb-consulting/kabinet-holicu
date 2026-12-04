@@ -50,7 +50,7 @@ function vNajem(){
   setTimeout(njKresli,0);
   return `<div class="karta nj"><h2>Nájem a ceník <span class="mala">(jen Tom a admin · Reservanto ${esc(REAL.obdobi)})</span></h2>
   <div class="nj-sub"><button type="button" data-njsub="tab" class="${NJ.sub==='tab'?'on':''}"${njT('Co platí každý holič dnes, podle plného ceníku a v přechodu se stropem. Filtry, řazení a součty.')}>Tabulka nájmu</button>
-  <button type="button" data-njsub="cenik" class="${NJ.sub==='cenik'?'on':''}"${njT('Jak vznikly ceny hodin ve 4 pásmech: postup, mapa týdne, tabulka pásem, kontrola cíle a pravidla.')}>Jak vznikl ceník</button></div>
+  <button type="button" data-njsub="cenik" class="${NJ.sub==='cenik'?'on':''}"${njT(D.cena==='blok'?'Jak vznikla cena hodiny v bloku: postup, ceník, výhradní křesla, kontrola cíle a pravidla.':'Jak vznikly ceny hodin ve 4 pásmech: postup, mapa týdne, tabulka pásem, kontrola cíle a pravidla.')}>Jak vznikl ceník</button></div>
   <div id="njZkus"></div><div id="njObsah"></div></div><div id="njTip"></div><div id="njPop"></div>`;
 }
 
@@ -124,8 +124,43 @@ function njTabulka(){
 }
 
 /* --- Jak vznikl ceník --- */
+// varianta G – jednotná cena hodiny v bloku (Keksa 4. 12. 2026): místo pásem postup výpočtu ceny bloku, výhradní křesla a kontrola cíle
+function njCenikG(X,v){
+  const n10=x=>Math.ceil(Math.round(x*100)/1000)*10,c=X.cenaBloku,pr=+v('prijem')||0,podil=+v('blokPodil')>0?+v('blokPodil'):60;
+  const vk=D.kresla.filter(k=>vyhrDny(k).length),vH=vk.reduce((s,k)=>s+vyhrHod(k),0),dnesV=(X.cilB+X.pausal)/(1+pr/100);
+  const kapT=D.kresla.length*60-vH,pv=X.pausal>0;
+  return `<div class="nj-cen">
+  <h3>1. Postup krok za krokem</h3><ol class="nj-kroky">
+  <li${njT('Součet dnešních nájmů všech holičů podle dotazníku (průměr uvedených měsíců), včetně holičů s výhradním křeslem.')}><b>Dnes holiči platí</b> dohromady <b>${njC(dnesV)} Kč</b> měsíčně. Cíl je o ${pr} % víc: <b>${njC(X.cilB+X.pausal)} Kč</b>.</li>
+  <li${njT('Holič s výhradním křeslem platí pevnou částku za své hodiny bez ohledu na to, kolik jich odstříhá. Cena se počítá poměrně z ceny výhradního křesla v Nastavení.')}><b>Odečtou se paušály výhradních křesel</b>${pv?` (${vk.length} křesla, ${vH} h týdně): − ${njC(X.pausal)} Kč`:': žádné (výhradní cena je v Nastavení vypnutá)'}. Zbývá vybrat <b>${njC(X.cilB)} Kč</b> ze sdílených hodin.</li>
+  <li${njT('Všední dny 8–20 = 12 h × 5 dní = 60 h týdně na křeslo. Výhradní hodiny se odečtou, měsíc = 4,33 týdne.')}><b>Sdílená kapacita</b>: ${D.kresla.length} křesel × 60 h − ${vH} výhradních h = ${njC(kapT)} h týdně × 4,33 = <b>${njC(X.kapS)} h měsíčně</b>.</li>
+  <li${njT('Počítá se s tím, že si holiči zarezervují jen část sdílených hodin. Podíl se mění v Nastavení (Zarezervovaný podíl).')}><b>Zarezervuje se ${podil} %</b> sdílené kapacity = <b>${njC(X.blokH)} h měsíčně</b>.</li>
+  <li${njT('Zaokrouhluje se nahoru na celé koruny, platby (směny, nájmy, paušály) nahoru na desetikoruny.')}><b>Cena hodiny v bloku</b> = ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = <b>${c} Kč</b> (nahoru na celé koruny). Stejná pro každou hodinu Po–Pá 8–20 v obou provozovnách.</li></ol>
+  <h3>2. Ceník</h3>
+  <table class="nj-pas"><tr><th class="l">Co</th><th class="r">Kč</th></tr>
+  <tr><td class="l">Hodina ve směně, Po–Pá 8–20</td><td class="r"><b>${c}</b></td></tr>
+  <tr><td class="l">3hodinová směna</td><td class="r">${njC(n10(3*c))}</td></tr>
+  <tr><td class="l">4hodinová směna</td><td class="r">${njC(n10(4*c))}</td></tr>
+  <tr><td class="l"${njT('Volba Víkend v Nastavení: cena hodiny v bloku, vlastní sazba, průměrná nebo nejnižší sazba.')}>Víkend${v('vikend')==='blok'?' a okrajové časy 7–8 a 20–22':''} za odstříhanou hodinu</td><td class="r">${njC(C_vik(X))}</td></tr></table>
+  <h3>3. Výhradní křesla</h3>
+  ${vk.length?`<table class="nj-pas"><tr><th class="l">Křeslo</th><th class="l">Holič a časy</th><th class="r">h týdně</th><th class="r"${njT('Cena výhradního křesla × výhradní hodiny ÷ hodiny, za které cena platí (Nastavení), nahoru na desetikoruny.')}>Paušál Kč/měs.</th></tr>
+   ${vk.map(k=>`<tr><td class="l"><b>${esc(k.kod)}</b> ${esc(k.nazev||'')}</td><td class="l">${esc(k.holic)}: ${esc(vyhrText(k))}</td><td class="r">${vyhrHod(k)}</td><td class="r">${pv?njC(n10(vyhrNajem(k))):'podle ceníku'}</td></tr>`).join('')}</table>`:'<p class="mala">Žádné výhradní křeslo.</p>'}
+  <h3>4. Kontrola cíle</h3>
+  <table class="nj-pas"><tr><td class="l">Cíl: dnes + ${pr} %</td><td class="r"><b>${njC(X.cilB+X.pausal)} Kč</b></td></tr>
+  <tr><td class="l">Paušály výhradních křesel</td><td class="r">${njC(X.pausal)} Kč</td></tr>
+  <tr><td class="l">${njC(X.blokH)} zarezervovaných h × ${c} Kč</td><td class="r">${njC(X.blokH*c)} Kč</td></tr>
+  <tr class="soucet"><td class="l"${njT('Rozdíl proti cíli vzniká zaokrouhlením ceny hodiny nahoru.')}><b>Celkem při ${podil} % rezervací</b></td><td class="r"><b>${njC(X.pausal+X.blokH*c)} Kč</b></td></tr></table>
+  <p class="mala">Když si holiči zarezervují víc než ${podil} % sdílených hodin, majitel vybere víc, když méně, vybere méně. Kolik kdo zaplatí za přidělené směny, je v záložce <a href="#majitel/holici/vsichni">Holiči a křesla</a>; tabulka nájmu tady počítá se stejnými hodinami, jaké holiči odstříhali v Reservantu.</p>
+  <h3>5. Pravidla</h3><ul class="nj-prav">
+  <li><b>Zaokrouhlení</b>: cena hodiny nahoru na celé koruny, směny, nájmy a paušály nahoru na desetikoruny.</li>
+  <li><b>Přechodný strop</b>: první ${esc(v('stropMes')??D.stropMes)} měsíce se nájem proti dnešku změní nejvýš o ±${esc(v('strop'))} % (výhradní křesla bez stropu).</li>
+  <li><b>Zverimex po 20 h</b> zavřeno – večerní hodiny holičů Zverimexu se počítají v Old Place.</li>
+  <li>Jiný způsob ceny (pásma, podíl z výdělku) lze vyzkoušet v panelu „Zkusit jinak“ nahoře, trvale v <a href="#majitel/nastaveni">Nastavení</a>.</li></ul></div>`;
+}
+const C_vik=X=>X.C&&X.C.vikend!=null?X.C.vikend:X.sazbaVO;
 function njCenik(X){
   const o=NJ.over,v=k=>o[k]??D[k],C=X.C,P=X.pasmo,NM=REAL.nM||3;
+  if(v('cena')==='blok'&&X.cenaBloku)return njCenikG(X,v);
   const all=Object.keys(P).filter(k=>/^(OP|ZV)-\d-\d+$/.test(k)),hod=k=>+k.split('-')[2],okraj=k=>hod(k)<8||hod(k)>=20,vo=v('vikend')==='blok';
   const PT={1:'nejoblíbenější',2:'oblíbené',3:'méně oblíbené',4:'neoblíbené'};
   // odstříhané hodiny holičů v pásmech (bez výhradních křesel)
