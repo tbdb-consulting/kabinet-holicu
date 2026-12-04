@@ -26,9 +26,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   `Data\Generatory\smeny_z_hodin.js` (lokálně, skutečná jména), výstup v Přehledy → Podklady → Simulace.
 - **Dotazník pro holiče, 2. verze po hodinách (Keksa 5. 12. 2026, `Otázky\261205_dotaznik_v2_po_hodinach_pripominky.html`):**
   klikací ukázka `web/dotaznik-pro-holice-hodiny/` (nic neukládá, vymyšlená data). Otázky: (1) hodin týdně jedním číslem, předvyplněné
-  z rozhodnutí o nájmu; (2) mřížka Po–Pá 8–20 po hodinách, tři stavy: chci · můžu, když bude potřeba · nemůžu, volitelně zvlášť sudý
-  a lichý týden; (3) nejkratší a nejdelší doba v kuse pro každý den zvlášť; (4) míň delších dnů · víc kratších dnů · je mi to jedno;
-  (5) pořadí křesel klikáním nebo „je mi to jedno“; (6) poznámka. Okrajové časy a víkend se neptáme (není tam problém s kapacitou, volné
+  z rozhodnutí o nájmu; (2) mřížka Po–Pá 8–20 po hodinách, kliknutím určitě chci · spíše chci · nemůžu (obě „chci“ barevně, prázdné = můžu, když bude potřeba), výrazná volba zvlášť sudý
+  a lichý týden s přehledem tohoto týdne a dalších 6 (parita jako v aplikaci, od 5. 1. 2026); (3) nejmenší a největší počet hodin v kuse pro každý den zvlášť;
+  (4) míň delších dnů · víc kratších dnů · rozložit rovnoměrně · je mi to jedno;
+  (5) pořadí křesel klikáním z obou provozoven, u názvu vždy kód (OP1 Velký, Z1), nebo „je mi to jedno“; (6) poznámka. Okrajové časy a víkend se neptáme (není tam problém s kapacitou, volné
   pro kohokoli). Holič s fixem vyplní jen hodiny mimo fix, a jen když má nebo chce směny navíc. Ostrá verze: nová stránka po přihlášení
   e-mailem, česky a anglicky, předvyplněná („nemůžu“ z 1. verze, „chci“ podle Reservanta), odpovědi se uloží jako přání holiče
   a stejnou mřížku dostane obrazovka Přání. Databáze a rozeslání zatím nejsou.
