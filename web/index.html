@@ -975,17 +975,24 @@ function rozvrhHolice(h,X){
     const cl=['b',v<0?'nx':v===3?'st3':v===2?'st2':'',s?'d '+(s.b-s.a===4?'l4':s.b-s.a===3?'l3':'lx'):'',s&&s.a===hd?'z':'',s&&s.b===hd+1?'k':'',s&&!s.vyhr&&(v<2)?'pr':''].filter(Boolean).join(' ');
     const tip=(v<0?L(`${kdy}: ${J} – v dotazníku „nemůžu“.`,`${kdy}: can’t.`):L(`${kdy}: přání ${v} = ${S[v]?.t||''}.`,`${kdy}: wish ${v}.`))
       +(s?'\n'+L(`Přidělená ${s.b-s.a}h směna ${DNY()[s.d]} ${s.a}–${s.b}, křeslo ${s.kod}${s.vyhr?' (výhradní)':s.pevny?' (pevný blok)':s.rucne?' (upravil Tom)':''}.`,`Shift ${s.a}–${s.b}, chair ${s.kod}.`)+(!s.vyhr&&v<2?'\n'+L('Směna je v hodině, kterou holič nechce nebo nemůže.','Shift in an hour the barber doesn’t want.'):''):'');
-    return `<td class="${cl}"${T(tip)}><span class="pf">${v<0?'×':v}</span>${s&&s.a===hd?`<span class="kr">${esc(s.kod)}</span>`:''}</td>`}).join('')+'</tr>'});
+    return `<td class="${cl}"${T(tip)}><span class="pf">${v<0?'×':v}</span>${s?`<span class="kr">${esc(s.kod)}</span>`:''}</td>`}).join('')+'</tr>'});
   t+='</table>';
   const hD=sg.reduce((a,s)=>a+s.b-s.a,0),cil=h.u.cil||0,vy=sg.some(s=>s.vyhr);
   const sm=sg.map(s=>`${DNY()[s.d]} ${s.a}–${s.b} (${s.kod}${s.vyhr?', '+L('výhradní','exclusive'):s.pevny?', 📌':''})`).join(', ')||L('žádná','none');
   const proti=dost[1]+dost[0]+dost.x;
+  // nájem za přidělené směny (Keksa 4. 12. 2026): každá hodina × cena hodiny podle ceníku v Nastavení × 4,33 týdne, nahoru na desetikoruny; výhradní křeslo = paušál
+  const n10=v=>Math.ceil(Math.round(v*100)/1000)*10,cH=[];sg.filter(s=>!s.vyhr).forEach(s=>{for(let x=s.a;x<s.b;x++){const k=(s.prov==='ZV'&&x>=20?'OP':s.prov)+'-'+s.d+'-'+x;cH.push([DNY()[s.d]+' '+x+'–'+(x+1),X.C?X.C.fn(k):0])}});
+  const tydK=cH.reduce((a,q)=>a+q[1],0),rx=X.radky&&X.radky.find(r=>r.h.j===J),najS=n10(tydK*KV.TYD_MES),najV=vy&&rx?n10(rx.novN):0,naj=vy?najV:najS;
+  const tN=vy?L(`Výhradní křeslo: nájem podle Nastavení (pevná cena za výhradní hodiny), ${c(najV)} Kč měsíčně.`,'Exclusive chair rent.')
+    :L(`Nájem za přidělené směny = součet cen všech přidělených hodin podle ceníku v Nastavení (${c(tydK)} Kč týdně) × 4,33 týdne, nahoru na desetikoruny.\n`+cH.map(q=>q[0]+': '+c(q[1])+' Kč').join('\n'),'Rent for granted shifts: sum of hour prices × 4.33.');
+  const nT=`${L('Nájem za přidělené směny','Rent for granted shifts')}: <b>${c(naj)} ${L('Kč měsíčně','CZK a month')}</b>`+(!vy&&hD?` (${c(hD*KV.TYD_MES)} h ${L('měsíčně','a month')}, ${L('v průměru','on average')} ${c(tydK/hD)} ${L('Kč za hodinu','CZK/h')})`:'')+(h.dnesDot!=null?` · ${L('dnes','today')} ${c(h.dnesDot)} ${L('Kč','CZK')}${h.dnesDot?` (${naj>=h.dnesDot?'+':'−'}${Math.abs(Math.round((naj/h.dnesDot-1)*100))} %)`:''}`:'');
   const roz=`<ul class="mala" style="margin:6px 0 0;padding-left:18px">
    <li${T(L(`Přání = počet směn × délka směny z dotazníku (${J}). Dostal = součet hodin přidělených směn v jednom typickém týdnu.`,'Wished vs granted hours a week.'))}>${vy?L('Výhradní křeslo','Exclusive chair')+': <b>'+c(hD)+' h</b> '+L('týdně','a week'):L('Přál si','Wished')+' <b>'+c(cil)+' h</b> '+L('týdně, dostal','a week, got')+' <b>'+c(hD)+' h</b>'+(cil?` (${Math.round(100*hD/cil)} %)`:'')}</li>
    <li${T(L('Kolik přidělených hodin padlo do kterého stupně přání.','Granted hours by wish level.'))}>${L('Přidělené hodiny podle přání','Granted hours by wish')}: 3 → <b>${dost[3]} h</b>, 2 → <b>${dost[2]} h</b>, 1 → ${dost[1]} h, 0 → ${dost[0]} h${dost.x?`, ${L('nemůže','can’t')} → <b style="color:var(--sx)">${dost.x} h</b>`:''}${proti&&!vy?` · <span style="color:var(--sx)">${L('proti přání','against wish')} ${proti} h</span>`:''}</li>
    <li${T(L('Hodiny se stupněm 3 a 2, které holič v rozpisu nedostal.','Wished hours not granted.'))}>${L('Nedostal z hodin, které chtěl','Not granted of wished hours')}: ${L('stupeň','level')} 3 <b>${miss[3]}</b> ${L('z','of')} ${chce[3]} h, ${L('stupeň','level')} 2 <b>${miss[2]}</b> ${L('z','of')} ${chce[2]} h</li>
    <li${T(L(`Průměr hodin se zákazníky podle Reservanta za ${REAL.obdobi}: ${c(h.hod||0)} h měsíčně ÷ 4,33 týdne.`,'Average booked hours a week in Reservanto.'))}>${L('Odpracoval v průměru','Worked on average')} <b>${(Math.round((h.hod||0)/KV.TYD_MES*10)/10).toLocaleString(L('cs','en'))} h</b> ${L('týdně','a week')} (Reservanto ${REAL.obdobi})</li>
-   <li>${L('Směny','Shifts')}: ${sm}</li></ul>`;
+   <li>${L('Směny','Shifts')}: ${sm}</li>
+   <li${T(tN)}>${nT}</li></ul>`;
   const leg=`<p class="mala" style="margin:6px 0 0">${L('Přání','Wish')}:<span class="leg-r st3"></span>3 ${S[3].t}<span class="leg-r st2"></span>2 ${S[2].t}<span class="leg-r" style="background:var(--s0)"></span>0–1 · <span style="color:var(--sx);font-weight:bold">×</span> ${NEMUZU()} · ${L('číslo v rohu = stupeň přání','number in the corner = wish level')} · ${L('přidělená směna (kód křesla)','granted shift (chair code)')}:<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--c4)"></span>4 h<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--c3)"></span>3 h<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--cx)"></span>${L('jiná délka','other length')}<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--sx)"></span>${L('směna proti přání','shift against wish')} · ${L('okrajové časy 7–8 a 20–22 se počítají jako 1','edge hours count as 1')}</p>`;
   return {t,roz,leg,hD,cil,proti,miss3:miss[3]};
 }

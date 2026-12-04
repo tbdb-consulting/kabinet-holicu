@@ -53,7 +53,7 @@ function rozdel(U,kresla,sk,sila,blok,pevne,vlast){
         for(let i=0;i<H.length-1;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j],L=b-a;
           if(L>dmax+1||L>zb+1)break;let obs=false;for(let q=i;q<j;q++)if(k.obs[d][q])obs=true;if(obs)break;
           const lv=[];for(let h=a;h<b;h++)lv.push(x.L[d][h-7]??-1);if(Math.min(...lv)<2)break;
-          const s=lv.reduce((p,c)=>p+c,0)/lv.length*10-Math.abs(L-tgt)*2-(L<dmin?15:0)+(mojeK(ci,x.j)?4:0)-(ciziK(ci,x.j)?2:0);
+          const s=lv.reduce((p,c)=>p+c,0)/lv.length*10-Math.abs(L-tgt)*2-(L<dmin?15:0)+(mojeK(ci,x.j)?4:0)-(ciziK(ci,x.j)?2:0)+(x.smeny.some(m=>m[3]===ci)?3:0);   // stejné křeslo jako v jiný den = holič se nestěhuje (Keksa 4. 12. 2026)
           if(!best||s>best.s)best={s,ci,d,i,j}}}});
       if(best){const k=K[best.ci];for(let q=best.i;q<best.j;q++)k.obs[best.d][q]=x.j;const a=k.h[best.i],b=k.h[best.j];
         x.dost+=b-a;x.dny.add(best.d);x.smeny.push([best.d,a,b,best.ci]);nekdo=true}}
