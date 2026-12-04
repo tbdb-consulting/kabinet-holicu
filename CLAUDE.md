@@ -23,6 +23,12 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   nemůže, nejkratší a nejdelší rezervace) musí být i v aplikaci jako měsíční přání, aby se zohlednily při každém
   plánování; předvyplnit z minulého měsíce. Změna v dotazníku = změna i v návrhu obrazovky Přání (Keksa 25. 11. 2026).
 - Aplikace se používá hlavně v mobilu – každou změnu zkontrolovat i v úzkém zobrazení.
+- **Cena rezervované hodiny pevně 60 Kč (Keksa 4. 12. 2026):** hodina mimo výhradní bloky (sdílené 3h a 4h směny, víkend
+  a okrajové časy) stojí od 1. 1. 2027 pevně 60 Kč, nedopočítává se na cíl. V aplikaci Nastavení → „Pevná cena hodiny v bloku“
+  (`blokPevna`, prázdné = dopočítat); v Jak vznikl ceník je vidět dopočtená cena a rozdíl proti cíli. Výhradní křesla dál paušálem 12 200 Kč za 50 h týdně.
+- **Čas vygenerování na HTML stránkách (Keksa 4. 12. 2026):** každá HTML stránka – i lokální podklad, formulář nebo podklad
+  v `analytika.podklad` – ukazuje vlevo nebo vpravo nahoře čas, kdy byla vygenerována (např. „vygenerováno 4. 12. 2026 14:35“);
+  každá nová verze má čas aktuální.
 - **Tón dotazníků i aplikace (Keksa 26. 11. 2026):** přátelsky, tykat, krátce, bez technického vyjadřování
   a bez vysvětlování, proč se ptáme. Vibe firmy: volnomyšlenkářská komunita, ne příliš svázaná pravidly.
   Pravidla podávat jako domluvu, ne jako příkazy. Psát „klikni“, ne „ťukni“ ani „klepni“, anglicky „click“, ne „tap“ (Keksa 28. 11. 2026).
@@ -46,6 +52,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   Ukázka `Claude outputs\261201_KABINET_navrh_web_zakaznici.html`. Rozhodnuto: stejná doména kabinetholicu.cz, všechny 4 provozovny (i Masna
   a Kabinet Naproti), fotky holičů z webu, jazyky podle zkratek u holičů na webu, platba hotově nebo QR Platbou s variabilním symbolem
   = číslo zákazníka (je-li v systému) a jménem zákazníka ve zprávě (další obsah zprávy doplní Keksa).
+- **Klouzavý plán 7 týdnů (Keksa 3. 12. 2026):** rozpis křesel se generuje zatím na 7 týdnů dopředu. Po každém dokončeném týdnu
+  se v **pátek v 15:00** automaticky dogeneruje další (nejvzdálenější) týden podle aktuálního nastavení a aktuálních přání holičů.
+  Už vygenerované týdny se tím nepřepočítávají (mění se jen ručně, uvolněním nebo převzetím bloku). Nahrazuje měsíční cyklus
+  s uzávěrkou 15. – v architektuře a prototypu („Můj měsíc“) je potřeba upravit. Délka horizontu a den a čas generování jsou parametry.
 - **Okrajové časy (Keksa 1. 12. 2026):** 7–8 v obou provozovnách a 20–22 v Old Place nebývají vytížené – evidovat je, ale nekalkulovat
   s nimi do kapacity; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
 - **Parametry ze vstupního mailu neplatí (Keksa 1. 12. 2026):** sazba 50 Kč/h, uzávěrka přání 15., pravidlo aspoň 25 % hodin před
