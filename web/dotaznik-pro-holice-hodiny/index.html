@@ -30,6 +30,9 @@ p{margin:0 0 8px}
 .tydny div{border:1px solid var(--li);border-radius:6px;background:#fff;padding:4px 2px;text-align:center;font-size:11px;line-height:1.35}
 .tydny div.ted{border:2px solid var(--b);background:#fff8e1}
 .tydny b{display:block;font-size:12px}
+.fixb{background:#e8f0f7;border:2px solid var(--b);border-radius:8px;padding:10px;margin:0 0 10px}
+.fixb.upr{background:#fff8e1;border-color:#e65100}
+.b.fx.jde{cursor:pointer;outline:2px solid #e65100}
 .sk{font-weight:bold;color:var(--se);font-size:12.5px;margin:10px 0 2px}
 .kr small{color:var(--se);font-weight:bold;min-width:34px}.kr.on small{color:#fff}
 .dl em{font-style:normal;font-size:12px;color:var(--se);flex-basis:100%;margin:0 0 4px 32px}
@@ -69,13 +72,13 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4f7fa
 </style>
 </head>
 <body>
-<header><div><span class="cas">vygenerováno 5. 12. 2026 00:26</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
+<header><div><span class="cas">vygenerováno 5. 12. 2026 00:45</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
 <main id="m"></main>
 <script>
 // Druhá verze dotazníku pro holiče – po hodinách (Keksa 5. 12. 2026). KLIKACÍ UKÁZKA: nic se neukládá, data jsou vymyšlená.
 // Směny 3, 4 a 5 hodin skládá až plánování; holič říká jen kdy chce, kdy může a kdy nemůže.
 const DNY=[['Po','Po','Mon'],['Ut','Út','Tue'],['St','St','Wed'],['Ct','Čt','Thu'],['Pa','Pá','Fri']],H0=8,H1=20;
-const KRESLA=[['Old Place',[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']]],['Zverimex',[['Z1',''],['Z2',''],['Z3',''],['Z4','']]]];
+const KRESLA=[['Old Place',[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']]],['Zverimex',[['Z1','Banána'],['Z2','Josef'],['Z3','Halis (Ondra)'],['Z4','Klára']]]];
 // sudý a lichý týden se počítá souvisle od pondělí 5. 1. 2026 – stejně jako v aplikaci (PAR_OD)
 const PAR_OD=Date.UTC(2026,0,5),TYD=6048e5;
 function tydny(){const d=new Date(),po=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-((d.getDay()+6)%7)*864e5,o=[];
@@ -87,8 +90,12 @@ let EN=null;const L=(c,e)=>EN?e:c;
 const prazdna=()=>DNY.map(()=>Array(H1-H0).fill(0));
 // stav hodiny: 0 = nevyplněno (můžu, když bude potřeba) · 1 = určitě chci · 2 = spíše chci · 3 = nemůžu
 function ukazkova(){const g=prazdna();for(let d=0;d<5;d++)for(let h=H0;h<H1;h++){if(h<9||h>=18)g[d][h-H0]=3;else if(d!==2&&h>=9&&h<13)g[d][h-H0]=1;else if(d!==2&&h<15)g[d][h-H0]=2}g[2].fill(3);return g}
-const S={fix:false,hodin:15,stridani:false,tyden:'S',mriz:{S:ukazkova(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{}};
-const jeFix=(d,h)=>S.fix&&FIX.some(([dd,a,b])=>dd===d&&a<=h&&h<b);
+const fixVychozi=()=>DNY.map((_,d)=>Array.from({length:H1-H0},(_,i)=>FIX.some(([dd,a,b])=>dd===d&&a<=i+H0&&i+H0<b)));
+const S={fixy:fixVychozi(),upravFix:false,fix:false,hodin:15,stridani:false,tyden:'S',mriz:{S:ukazkova(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{}};
+const jeFix=(d,h)=>S.fix&&S.fixy[d][h-H0];
+// fixní bloky jako text: „Po 15–20, Út 15–20“
+function fixText(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;h++){const f=h<H1&&S.fixy[d][h-H0];if(f&&a===null)a=h;if(!f&&a!==null){o.push(L(x[1],x[2])+' '+a+'–'+h);a=null}}});return o.join(', ')||L('žádný','none')}
+const fixZmenen=()=>JSON.stringify(S.fixy)!==JSON.stringify(fixVychozi());
 const kc=h=>(Math.ceil(h*4.33*60/10)*10).toLocaleString(EN?'en':'cs');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const G=()=>S.mriz[S.stridani?S.tyden:'S'];
@@ -104,7 +111,7 @@ function kresli(){
     <div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA – uložilo by se:','TEST DEMO – this would be saved:')}</b><pre>${esc(JSON.stringify(vystup(),null,1))}</pre><button class="tl" data-akce="zpet">${L('Zpět do dotazníku','Back to the form')}</button></div>`;return}
   const g=G(),so=soucty(g),e=S.chyby,ch=k=>e[k]?`<p class="chyba">${e[k]}</p>`:'';
   let o=`<div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA:','TEST DEMO:')}</b> ${L('nic se neukládá, údaje jsou vymyšlené. Ostrá verze bude po přihlášení e-mailem a předvyplní se tím, co o tobě víme.','nothing is saved, the data is made up. The real one opens after e-mail sign-in, pre-filled with what we know.')}
-    <div class="radek"><button class="tl${S.fix?' on':''}" data-akce="fix">${L('mám fix (Po a Út 15–20)','I have a fix (Mon, Tue 15–20)')}</button><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`;
+    <div class="radek"><button class="tl${S.fix?' on':''}" data-akce="fix">${L('ukázka: holič s fixem','demo: barber with a fix')}</button><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`;
   // 1. hodiny týdně
   o+=`<div class="karta"><h2>1. ${L('Kolik hodin týdně chceš křeslo','How many chair hours a week do you want')}</h2>
     <p>${S.fix?L('Jen hodiny navíc mimo tvůj fix. Když nechceš nic navíc, nech 0.','Only extra hours outside your fix. Leave 0 if you want none.'):L('Platíš za hodiny, které si zarezervuješ – 60 Kč za hodinu.','You pay for the hours you book – CZK 60 an hour.')}</p>
@@ -116,11 +123,14 @@ function kresli(){
       <div class="tydny">${tydny().map((t,i)=>`<div class="${i?'':'ted'}"><b>${t.kod} · ${t.par==='S'?L('sudý','even'):L('lichý','odd')}</b>${t.od}–${t.do}${i?'':'<br><b>'+L('tento týden','this week')+'</b>'}</div>`).join('')}</div>
       <p class="mala" style="margin:4px 0 0">${L('Tento týden a dalších 6 – ať víš, který je sudý a který lichý.','This week and the next 6 – so you know which is even and which is odd.')}</p></div>
     <p>${L('Klikni na hodinu: jednou = <b>určitě chci</b>, podruhé = <b>spíše chci</b>, potřetí = <b>nemůžu</b>. Co necháš prázdné, bereme jako „můžu, když bude potřeba“. Kliknutím na den nebo na čas vlevo označíš celý sloupec nebo řádek.','Click an hour: once = <b>definitely want</b>, twice = <b>rather want</b>, three times = <b>can’t</b>. Anything left empty means “I can if needed”. Click a day or a time on the left to mark a whole column or row.')}</p>
+    ${S.fix?`<div class="fixb${S.upravFix?' upr':''}"><b>${L('Tvůj fix','Your fix')}:</b> ${fixText()}${fixZmenen()?' <b>('+L('změněno','changed')+')</b>':''}
+      <p class="mala" style="margin:4px 0 8px">${S.upravFix?L('Teď měníš fix: klikni na hodinu, kterou chceš do fixu přidat, nebo na „fix“, který chceš zrušit. Změna je návrh, platí až po schválení.','You are editing your fix: click an hour to add it, or click a “fix” to remove it. The change is a proposal until it is approved.'):L('Fix se ti předvyplnil podle toho, jak je domluvený. Když ho chceš jinak, klikni na „Změnit fix“.','Your fix is pre-filled as agreed. If you want it differently, click “Change fix”.')}</p>
+      <div class="radek" style="margin:0"><button class="tl${S.upravFix?' on':''}" data-akce="upravfix">${S.upravFix?L('Hotovo, fix je nastavený','Done, fix is set'):L('Změnit fix','Change fix')}</button>${fixZmenen()?`<button class="tl" data-akce="fixzpet">${L('Vrátit původní fix','Restore original fix')}</button>`:''}</div></div>`:''}
     ${S.stridani?`<div class="radek"><button class="tl${S.tyden==='S'?' on':''}" data-tyden="S">${L('Sudý týden','Even week')}</button><button class="tl${S.tyden==='L'?' on':''}" data-tyden="L">${L('Lichý týden','Odd week')}</button></div>`:''}
     <div class="leg"><span><i style="background:var(--chci)"></i>${L('určitě chci','definitely want')}</span><span><i style="background:#aed581"></i>${L('spíše chci','rather want')}</span><span><i style="background:var(--ne)"></i>${L('nemůžu','can’t')}</span><span><i></i>${L('prázdné = můžu, když bude potřeba','empty = can if needed')}</span>${S.fix?`<span><i style="background:#c7d7e6"></i>${L('tvůj fix','your fix')}</span>`:''}</div>
     <table><tr><th></th>${DNY.map((x,d)=>`<th><button class="den" data-den="${d}">${L(x[1],x[2])}</button></th>`).join('')}</tr>`;
   for(let h=H0;h<H1;h++)o+=`<tr><td class="h"><button class="den" style="font-weight:normal;font-size:11.5px;color:var(--se)" data-hodina="${h}">${h}–${h+1}</button></td>${DNY.map((_,d)=>{const v=g[d][h-H0];
-    return jeFix(d,h)?`<td><button class="b fx" disabled>fix</button></td>`:`<td><button class="b s${v}" data-b="${d}-${h}">${v===1?L('určitě','sure'):v===2?L('spíše','rather'):v===3?'✕':''}</button></td>`}).join('')}</tr>`;
+    return jeFix(d,h)?(S.upravFix?`<td><button class="b fx jde" data-b="${d}-${h}">fix</button></td>`:`<td><button class="b fx" disabled>fix</button></td>`):`<td><button class="b s${v}" data-b="${d}-${h}">${v===1?L('určitě','sure'):v===2?L('spíše','rather'):v===3?'✕':''}</button></td>`}).join('')}</tr>`;
   o+=`</table><p class="mala" style="margin-top:8px">${L(`Určitě chceš ${so.urc} h, spíše chceš ${so.spis} h, dalších ${so.muzu} h můžeš.`,`Definitely want ${so.urc} h, rather want ${so.spis} h, can do another ${so.muzu} h.`)}</p>
     ${S.hodin>0&&so.chci+so.muzu<S.hodin?`<p class="pozor">⚠ ${L(`Nesedí to: v otázce 1 chceš ${S.hodin} h týdně, ale v rozvrhu máš volných jen ${so.chci+so.muzu} h. Uvolni tu víc hodin, nebo uber v otázce 1.`,`This doesn’t add up: question 1 says ${S.hodin} h a week, but only ${so.chci+so.muzu} h are open here. Free up more hours or lower question 1.`)}</p>`
       :S.hodin>0&&so.chci<S.hodin?`<p class="pozor">⚠ ${L(`V otázce 1 chceš ${S.hodin} h týdně, ale označených „chci“ máš jen ${so.chci} h. Zbylých ${S.hodin-so.chci} h ti dáme tam, kde máš prázdno.`,`Question 1 says ${S.hodin} h a week, but you marked only ${so.chci} h as wanted. The other ${S.hodin-so.chci} h will go where you left it empty.`)}</p>`:''}${ch('mriz')}</div>`;
@@ -145,7 +155,7 @@ function kresli(){
   m.innerHTML=o;
 }
 function vystup(){const mr=g=>Object.fromEntries(DNY.map((x,d)=>[x[0],{urcite:g[d].map((v,i)=>v===1&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),spise:g[d].map((v,i)=>v===2&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),nemuzu:g[d].map((v,i)=>v===3&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null)}]));
-  return {hodin_tyden:S.hodin,hodiny:S.stridani?{sudy:mr(S.mriz.S),lichy:mr(S.mriz.L)}:{kazdy:mr(S.mriz.S)},
+  return {fix:S.fix?{bloky:fixText(),zmenen:fixZmenen()}:null,hodin_tyden:S.hodin,hodiny:S.stridani?{sudy:mr(S.mriz.S),lichy:mr(S.mriz.L)}:{kazdy:mr(S.mriz.S)},
     delka:Object.fromEntries(Object.entries(S.delka).filter(([,r])=>r&&r[1]!=null).map(([d,r])=>[DNY[d][0],{min:r[0],max:r[1]}])),dny:S.dny,kresla:S.jedno?'jedno':S.kresla.slice(),poznamka:S.pozn||null,jazyk:EN?'en':'cs'}}
 function over(){const e={},so=soucty(S.mriz.S),dl=Object.values(S.delka).filter(r=>r&&r[1]!=null);
   if(S.hodin>0){
@@ -166,8 +176,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(d.jaz){EN=d.jaz==='en';if(Object.keys(S.chyby).length)over();return prekresli()}
   if(d.hod){S.hodin=Math.max(0,Math.min(60,S.hodin+ +d.hod));return prekresli()}
   if(d.tyden){S.tyden=d.tyden;return prekresli()}
-  if(d.b){const [dd,h]=d.b.split('-').map(Number),g=G();g[dd][h-H0]=(g[dd][h-H0]+1)%4;return prekresli()}
-  if(d.den!=null||d.hodina!=null){const g=G(),b=[];for(let dd=0;dd<5;dd++)for(let h=H0;h<H1;h++)if((d.den!=null?dd===+d.den:h===+d.hodina)&&!jeFix(dd,h))b.push([dd,h-H0]);
+  if(d.b){const [dd,h]=d.b.split('-').map(Number),g=G();if(S.upravFix){S.fixy[dd][h-H0]=!S.fixy[dd][h-H0];return prekresli()}g[dd][h-H0]=(g[dd][h-H0]+1)%4;return prekresli()}
+  if(d.den!=null||d.hodina!=null){if(S.upravFix)return;const g=G(),b=[];for(let dd=0;dd<5;dd++)for(let h=H0;h<H1;h++)if((d.den!=null?dd===+d.den:h===+d.hodina)&&!jeFix(dd,h))b.push([dd,h-H0]);
     if(!b.length)return;// celý sloupec nebo řádek: je-li jednotný, na další stav, jinak na „určitě“
     const vse=b.every(([x,y])=>g[x][y]===g[b[0][0]][b[0][1]]),cil=vse?(g[b[0][0]][b[0][1]]+1)%4:1;b.forEach(([x,y])=>g[x][y]=cil);return prekresli()}
   if(d.dl){const [dd,n]=d.dl.split('-').map(Number),r=S.delka[dd];
@@ -175,7 +185,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(d.dny){S.dny=d.dny;return prekresli()}
   if(d.kr){const i=S.kresla.indexOf(d.kr);if(i<0)S.kresla.push(d.kr);else S.kresla.splice(i,1);S.jedno=false;return prekresli()}
   const a=d.akce;
-  if(a==='fix'){S.fix=!S.fix;S.hodin=S.fix?0:15;return prekresli()}
+  if(a==='fix'){S.fix=!S.fix;S.upravFix=false;S.hodin=S.fix?0:15;return prekresli()}
+  if(a==='upravfix'){S.upravFix=!S.upravFix;return prekresli()}
+  if(a==='fixzpet'){S.fixy=fixVychozi();return prekresli()}
   if(a==='jedno'){S.jedno=!S.jedno;if(S.jedno)S.kresla=[];return prekresli()}
   if(a==='pondeli'){const r=S.delka[0];if(r&&r[1]!=null)for(let i=1;i<5;i++)S.delka[i]=r.slice();return prekresli()}
   if(a==='zpet'){S.hotovo=false;kresli();return}
