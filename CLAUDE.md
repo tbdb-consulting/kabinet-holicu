@@ -4,6 +4,23 @@ Rezervace křesel pro Kabinet holičů, zakázka TBDB **T26-09-1**. Web HTML + J
 Stav a historie: `README.md`. Kontext zakázky: repozitář `tbdb-consulting/tbdb`, soubor `Klienti/Kabinet-holicu/KONTEXT.md`.
 Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplikace; dotazníky každý na vlastní adrese, např. `dotaznik-pro-holice-pronajem-kresel/`)
 
+## Platný stav (Keksa 4. 12. 2026) – při rozporu vyhrává nad staršími body níže
+
+- **Cena:** hodina ve sdílené směně pevně 60 Kč od 1. 1. 2027 (i víkend a okrajové časy), nedopočítává se na cíl. Výhradní křeslo
+  paušál 12 200 Kč měsíčně za 50 h týdně (10 h denně Po–Pá), menší okno poměrně. Nájem za směny = hodin týdně × 4,33 × 60 Kč.
+  Zaokrouhlení: platby nahoru na desetikoruny, cena hodiny nahoru na celé koruny. Cíl +15 % je jen kontrola, rozdíl se přijímá a ukazuje Tomovi.
+- **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, křesla a okna v `analytika.najem_rozhodnuti_kreslo`,
+  čtení `public.app_najem_rozhodnuti()`); Nastavení drží jen ceny a parametry. Počítá se z povinných rezervovaných směn (3h a 4h,
+  6h blok = dvě 3h směny), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí.
+- **Výhradní okna:** holič má primární, sekundární a případně další křeslo; dva výhradní holiči na jednom křesle jen bez překryvu časů
+  (hlídá databáze). Okna se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
+- **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
+  V Nastavení přepínač „Starší varianty ceníku“.
+- **Přednost:** skóre (děti, víc hodin) je vypnuté; stačí pevné bloky a ruční úprava rozpisu.
+- **Klouzavý plán po týdnech:** týden se značí „T50 (7.–13. 12.)“, plán „T50+7“ (číslo prvního týdne + počet týdnů). Sudý a lichý
+  týden se počítá souvisle, ne podle čísla týdne. Verze nastavení platí od pondělí zvoleného týdne (starší verze od 1. dne měsíce).
+  Svátky se počítají (pevné + Velký pátek a Velikonoční pondělí).
+
 ## Pravidla projektu (vždy)
 
 - **Repozitář je veřejný.** Push do `main` spustí `.github/workflows/nasadit.yml` a zveřejní složku `web` – jen s výslovným souhlasem uživatele.
@@ -55,12 +72,12 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Klouzavý plán 7 týdnů (Keksa 3. 12. 2026):** rozpis křesel se generuje zatím na 7 týdnů dopředu. Po každém dokončeném týdnu
   se v **pátek v 15:00** automaticky dogeneruje další (nejvzdálenější) týden podle aktuálního nastavení a aktuálních přání holičů.
   Už vygenerované týdny se tím nepřepočítávají (mění se jen ručně, uvolněním nebo převzetím bloku). Nahrazuje měsíční cyklus
-  s uzávěrkou 15. – v architektuře a prototypu („Můj měsíc“) je potřeba upravit. Délka horizontu a den a čas generování jsou parametry.
+  s uzávěrkou 15.; v prototypu upraveno (týdny, označení T50+7). Délka horizontu a den a čas generování jsou parametry.
 - **Okrajové časy (Keksa 1. 12. 2026):** 7–8 v obou provozovnách a 20–22 v Old Place nebývají vytížené – evidovat je, ale nekalkulovat
   s nimi do kapacity; přidělovat jen holičům, kteří je chtějí (z dotazníku Can 20–22, Jakub 1× týdně do 22).
 - **Parametry ze vstupního mailu neplatí (Keksa 1. 12. 2026):** sazba 50 Kč/h, uzávěrka přání 15., pravidlo aspoň 25 % hodin před
   i po 14:00 a zveřejnění rozpisu kolem 20. – zapomenout a nikde nepoužívat. Pracuje se s tím, co se vymýšlí teď (Nastavení, Přednost).
-- **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Sjednocení sazeb Old Place a Zverimexu (Keksa 1. 12. 2026, `Otázky\261201_sjednoceni_sazeb_otazky.html`):** společná pásma
   (hodiny obou provozoven v jednom pořadí podle atraktivity, stejná atraktivita = stejná cena), bez koeficientu provozovny, jeden společný
   cíl příjmu, večer 20–22 ve 4. pásmu jako ostatní okrajové časy, výhradní křeslo stejná pevná částka v obou provozovnách.
 - **Nabídka × poptávka po hodinách (rozbor 2. 12. 2026, Reservanto 9–11/2026, Po–Pá):** data o nabídnutých termínech nemáme
@@ -68,7 +85,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   kopíruje počet holičů v práci (korelace 0,96 OP, 0,97 ZV); v práci mají holiči plno 85–95 %. Plnění podle hodin (i u holičů,
   kteří plno nemají): nejvyšší 16–19 h a ráno 9–10 h, nejnižší 12–14 h (59–77 %; nejde odlišit oběd od menšího zájmu).
   Důsledek: „obsazenost“ ve Variantě A měří spíš nabídku holičů než zájem zákazníků; lepší ukazatel poptávky = plnění.
-- **Kalkulace ceny hodiny – zpřesnění Varianty A (Keksa 2. 12. 2026, volby v Nastavení, výchozí zapnuto):** (1) Z za obě provozovny
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Kalkulace ceny hodiny – zpřesnění Varianty A (Keksa 2. 12. 2026, volby v Nastavení, výchozí zapnuto):** (1) Z za obě provozovny
   společně (plnění vážené hodinami v práci, obsazenost počtem křesel), rozdíl provozoven dělá jen převis holičů; (2) vyhlazení Z se
   sousedními hodinami 25 / 50 / 25 % jen uvnitř 8–20 h; (3) ceník ve 4 pásmech – cena pásma = vážený průměr přesných cen jeho hodin
   (váha odstříhané hodiny), po 5 Kč, podíl p se dopočítá na cíl (zaokrouhlením příjem vyjde o ~1–2 % nad cílem). **Víkend:** hodiny
@@ -83,7 +100,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   tabulka `analytika.kreslo`, sloupec `nazev` bez slova „křeslo“ (data jen v databázi). Old Place: OP1 Velký, OP2 Tomovo, OP3 U dveří,
   OP4 U okna, OP5 Prostřední, OP6 u WC (zadní řada 4–6). Zverimex: Z1–Z4 se jmény holičů (Z3 dva holiči, druhé jméno čteno nejistě).
   Číslování Z1–Z4 ze schématu se liší od dřívějšího výchozího nastavení aplikace (tam Z1/Z2 výhradní). Josef a Klára mají ve schématu **každý své křeslo**.
-- **Josef a Klára – jedno křeslo? (Keksa 1. 12. 2026):** podle Keksy se střídají na jednom křesle (půl dne jeden, půl dne druhá).
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Josef a Klára – jedno křeslo? (Keksa 1. 12. 2026):** podle Keksy se střídají na jednom křesle (půl dne jeden, půl dne druhá).
   Reservanto 8–11/2026 tomu **neodpovídá**: oba pracují 69 dní, z toho 56 dní oba; 334 h rezervací souběžně (≈ 84 h/měs), typický den
   Klára 8–15/16, Josef 9–21. Spolu 1 121 h za 4 měsíce (≈ 280 h/měs ≈ plná kapacita jednoho křesla 8–21). **Ověřit u Jakuba/Toma**,
   jestli mají dvě křesla, nebo Reservanto eviduje jinak. Výhradní křesla Keksa 1. 12. vypnul (všechna křesla sdílená).
@@ -129,7 +146,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   úroveň, ve stejné úrovni rozhoduje algoritmus jako dosud. (3) Ruční úprava rozpisu před schválením je nutnost.
   Přednost vidí a mění jen Tom (holiči vidí jen svůj rozpis), každá má platnost od–do a poznámku, změny se zaznamenávají.
   Před zavedením vyzkoušet v simulaci rozpisu (`web/leden-2027.html`).
-- **Nájem holičů – návrh spravedlivějšího rozdělení (Keksa 1. 12. 2026, odpovědi z `Otázky\261201_najem_holicu_navrh_otazky.html`):**
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Nájem holičů – návrh spravedlivějšího rozdělení (Keksa 1. 12. 2026, odpovědi z `Otázky\261201_najem_holicu_navrh_otazky.html`):**
   podklad `Claude outputs\261201_KABINET_najem_holicu\` (stránka každého holiče + přehled, skript `Data\Dotaznik\najem_holicu.py`).
   Základ nájmu = přidělené bloky z rozpisu, do té doby čas na křesle z Reservanta – klíčové, ještě probrat s Tomem. **Všechny parametry
   řešení (základ, pásma podle zájmu a jejich poměr, cíl příjmu, výhradní křeslo) musí jít nastavit v Nastavení a použít v algoritmu rozpisu.**
@@ -140,7 +157,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   jako jeden z klíčových výchozích údajů výpočtu (zadá se min a max, ostatní se dopočítá na cíl příjmu) – i v Nastavení aplikace.
   **Výhradní křeslo (Keksa 1. 12. 2026):** sazba ve 2–3 časových pásmech, pásma odvodit z časů, kdy výhradní holiči chtějí / skutečně stříhají
   (v podkladu: Po–Pá 9–15 / 15–19 / 8–9 a 19–20, cena = průměrná cena hodiny v těch časech × koeficient výhradnosti). Koeficient zatím 1, probere se.
-- **Komu rozpis vychází vstříc přednostně (Keksa 1. 12. 2026):** při obsazování bloků se primárně zohledňují přání (1) holičů, kteří chtějí celé
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Komu rozpis vychází vstříc přednostně (Keksa 1. 12. 2026):** při obsazování bloků se primárně zohledňují přání (1) holičů, kteří chtějí celé
   (výhradní) křeslo, (2) holičů, kteří pracují víc, (3) holičů s dětmi – Tom je chce zvýhodnit. Z dotazníku: výhradní Josef, Klára; děti Jakub,
   Aňa (střídavá péče), Banána (8–15), Ivet (ranní, zmínila slevu pro matky). Rozhodnutí (Keksa 1. 12. 2026, `Otázky\261201_zvyhodneni_pri_obsazovani_bloku.html`):
   pořadí výhradní › děti › víc hodin a zároveň body (součet rozhoduje); víc hodin = skutečné hodiny na křesle za 3 měsíce (později z rozpisu),
@@ -158,7 +175,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   rozpis ze skutečných dat s ručními úpravami); leden 2027 i Simulace nájmu přesměrované do aplikace. Krok 6 hotový: schéma `aplikace`
   (nastavení s platností od měsíce a historií verzí, údaje u holičů, rozpis měsíce se stavem a ručními úpravami, záznam změn), funkce
   `public.app_*`, aplikace po přihlášení načítá a ukládá sama; schválený rozpis se uloží, po zveřejnění holič vidí jen své směny (`app_muj_rozpis`).
-- **Proces – 1. krok je atraktivita a cena hodinových bloků (Keksa 1. 12. 2026):** stanovení atraktivity a z ní ceny jednotlivých
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Proces – 1. krok je atraktivita a cena hodinových bloků (Keksa 1. 12. 2026):** stanovení atraktivity a z ní ceny jednotlivých
   hodinových bloků je první krok, který se v procesu postupně zafixuje (pak teprve přednost, rozdělení a rozpis). Na PC musí být
   nastavení (ceník, váha atraktivity, cíl příjmu) a mapy atraktivity a cen vidět vedle sebe, aby šlo změnou nastavení hned sledovat dopad.
 - **Atraktivita hodin pro ceník (Keksa 1. 12. 2026):** atraktivita hodiny = váha × vytíženost křesel z Reservanta (poslední 3 měsíce)
@@ -167,17 +184,17 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   **4 pásma místo 3 (Keksa 1. 12. 2026):** po čtvrtinách atraktivity Po–Pá 8–20: 1 nejoblíbenější, 2 oblíbené, 3 méně oblíbené, 4 neoblíbené
   (+ okrajové 7–8 a 20–22). Ceník: poměr 4 cen (výchozí návrh 1,25 / 1,05 / 0,85 / 0,55), nebo nejnižší a nejvyšší sazba (1 = nejvyšší,
   4 = nejnižší, 2 se dopočítá na cíl příjmu, 3 mezi 2 a nejnižší).
-- **Varianta A – Podíl z výdělku = výchozí způsob ocenění hodiny (Keksa 1. 12. 2026):** „Každá hodina v týdnu má cenu podle toho, kolik
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Varianta A – Podíl z výdělku = výchozí způsob ocenění hodiny (Keksa 1. 12. 2026):** „Každá hodina v týdnu má cenu podle toho, kolik
   si v ní holič průměrně vydělá: z Reservanta víme, jak často je v tu hodinu a den u křesla zákazník, a vynásobíme to průměrnou tržbou
   za hodinu. Z tohoto očekávaného výdělku platí každý holič stejné procento, které aplikace nastaví tak, aby majitel vybral plánovaný
   příjem. Když o hodinu stojí víc holičů, než je křesel, cena se mírně zvedne, když ji nechce nikdo, mírně klesne. Cena přitom nikdy
   neklesne pod nejnižší ani nevystoupí nad nejvyšší sazbu.“ V aplikaci režim `trzba`, vzorec níže.
-- **Varianta C – Stejná cena za každou hodinu (pro porovnání, Keksa 1. 12. 2026):** jedna cena za hodinu pro všechny časy i obě provozovny,
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Varianta C – Stejná cena za každou hodinu (pro porovnání, Keksa 1. 12. 2026):** jedna cena za hodinu pro všechny časy i obě provozovny,
   dopočtená na cíl příjmu (režim `jednotna`). Porovnání A / B / C po holičích v Nastavení.
-- **Varianta B – Podle zájmu o křeslo (pro porovnání, Keksa 1. 12. 2026):** cena = základ × P^γ (P = zájem holičů z přání na sdílené křeslo,
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Varianta B – Podle zájmu o křeslo (pro porovnání, Keksa 1. 12. 2026):** cena = základ × P^γ (P = zájem holičů z přání na sdílené křeslo,
   γ = citlivost, výchozí 1), základ se dopočítá na cíl příjmu, oříznuto na nejnižší a nejvyšší sazbu; zákazníci z Reservanta cenu přímo
   neovlivňují. V aplikaci režim `zajem`; v Nastavení karta „Porovnání variant A a B“ po holičích (dnes / A / B).
-- **Cena jako podíl z očekávané tržby (Keksa 1. 12. 2026, režim „trzba“ v Nastavení):** cena(den, hodina) = p × T × Z × P^β, oříznutá
+- **NEPLATÍ od 4. 12. 2026 (viz Platný stav nahoře; ponecháno jako historie):** **Cena jako podíl z očekávané tržby (Keksa 1. 12. 2026, režim „trzba“ v Nastavení):** cena(den, hodina) = p × T × Z × P^β, oříznutá
   na nejnižší a nejvyšší sazbu. Z = vytíženost zákazníky (Reservanto), T = tržba za hodinu se zákazníkem (500 Kč), P = převis (poptávka holičů
   z přání na sdílené křeslo), β = síla převisu (výchozí 0,5), p = stejný podíl pro všechny – dopočítá se na cíl příjmu. Pásma podle hodnoty Z × P^β. **Je to výchozí režim ceny** (Keksa 1. 12. 2026); v Nastavení je laické vysvětlení s příkladem.
 - **Práva – 4 úrovně (Keksa 1. 12. 2026):** admin (TBDB Consulting – Keksa, oba e-maily), majitel (Tom), odpovědný = pověřený provozní
