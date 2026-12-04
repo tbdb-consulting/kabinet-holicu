@@ -20,6 +20,12 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   se skládá ze 3h, 4h a 5h směn bez pevné mřížky (`'3h+4h+5h'`; 5h úsek = jedna 5h směna, delší úseky se dělí na 4h a 3h; `KV.kryti`, `KV.dlazba`, kontrola v `KV.rozdel`); směna nesmí ve volném úseku nechat nepoužitelnou
   mezeru navíc. Má platit pro všechna křesla; starší režimy (3h, 4h, vlastní hranice) zůstávají na výběr. Okrajové časy 7–8 a 20–22
   se v tomto režimu automaticky nepřidělují.
+- **Směny 3, 4 a 5 hodin jen při plánování, ne při dotazování (Keksa 4. 12. 2026):** původní dotazník pro holiče se už neupravuje.
+  V dalším kole bude nový dotazník, kde se ptáme po jednotlivých hodinách; délky směn řeší až rozdělování (`KV.rozdel`) a rozhodnutí o nájmu.
+  Do druhé verze dotazníku patří i pořadí preferovaných křesel u každého holiče (Keksa 4. 12. 2026). Zkušební převod hodin „kdy nemůžu“ na směny:
+  `Data\Generatory\smeny_z_hodin.js` (lokálně, skutečná jména), výstup v Přehledy → Podklady → Simulace.
+- **Co se při plánování nevejde (Keksa 4. 12. 2026):** plánovač dostane konkrétní položky, které se nevešly, a u každé navržená řešení
+  – i taková, která poruší pravidlo o mezeře na křesle kratší než 3 h (s popisem, co přesně poruší). Řešení se vybírá kliknutím z možností.
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma
   a jejich barvy v rozvrhu křesel jsou v aplikaci skryté spolu se staršími variantami ceníku; smazat s nimi (D10).
   Vytíženost z Reservanta v Přehledech zůstává jako manažerská data pro Toma.
