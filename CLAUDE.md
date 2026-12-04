@@ -24,6 +24,14 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   V dalším kole bude nový dotazník, kde se ptáme po jednotlivých hodinách; délky směn řeší až rozdělování (`KV.rozdel`) a rozhodnutí o nájmu.
   Do druhé verze dotazníku patří i pořadí preferovaných křesel u každého holiče (Keksa 4. 12. 2026). Zkušební převod hodin „kdy nemůžu“ na směny:
   `Data\Generatory\smeny_z_hodin.js` (lokálně, skutečná jména), výstup v Přehledy → Podklady → Simulace.
+- **Dotazník pro holiče, 2. verze po hodinách (Keksa 5. 12. 2026, `Otázky\261205_dotaznik_v2_po_hodinach_pripominky.html`):**
+  klikací ukázka `web/dotaznik-pro-holice-hodiny/` (nic neukládá, vymyšlená data). Otázky: (1) hodin týdně jedním číslem, předvyplněné
+  z rozhodnutí o nájmu; (2) mřížka Po–Pá 8–20 po hodinách, tři stavy: chci · můžu, když bude potřeba · nemůžu, volitelně zvlášť sudý
+  a lichý týden; (3) nejkratší a nejdelší doba v kuse pro každý den zvlášť; (4) míň delších dnů · víc kratších dnů · je mi to jedno;
+  (5) pořadí křesel klikáním nebo „je mi to jedno“; (6) poznámka. Okrajové časy a víkend se neptáme (není tam problém s kapacitou, volné
+  pro kohokoli). Holič s fixem vyplní jen hodiny mimo fix, a jen když má nebo chce směny navíc. Ostrá verze: nová stránka po přihlášení
+  e-mailem, česky a anglicky, předvyplněná („nemůžu“ z 1. verze, „chci“ podle Reservanta), odpovědi se uloží jako přání holiče
+  a stejnou mřížku dostane obrazovka Přání. Databáze a rozeslání zatím nejsou.
 - **Co se při plánování nevejde (Keksa 4. 12. 2026):** plánovač dostane konkrétní položky, které se nevešly, a u každé navržená řešení
   – i taková, která poruší pravidlo o mezeře na křesle kratší než 3 h (s popisem, co přesně poruší). Řešení se vybírá kliknutím z možností.
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma

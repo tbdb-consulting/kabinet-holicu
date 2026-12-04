@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kabinet holičů – kdy chceš stříhat (ukázka)</title>
+<style>
+:root{--b:#1F4E78;--li:#d5dfe8;--se:#5a6b7a;--chci:#2e7d32;--ne:#90a4ae;--fix:#1F4E78;--chyba:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:#1a1a1a;font:15px/1.55 Verdana,Geneva,sans-serif}
+header{background:var(--b);color:#fff;padding:16px}
+header div{max-width:640px;margin:0 auto}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.cas{font-size:11px;opacity:.8;float:right;margin-left:8px}
+main{max-width:640px;margin:0 auto;padding:14px 12px 60px}
+.karta{background:#fff;border:1px solid var(--li);border-radius:8px;padding:14px;margin:0 0 14px}
+.test{background:#fff3cd;border-color:#e6c200;font-size:13px}
+h2{font-size:15px;color:var(--b);margin:0 0 8px}
+p{margin:0 0 8px}
+.mala{font-size:12.5px;color:var(--se)}
+.chyba{color:var(--chyba);font-size:13px;font-weight:bold}
+.pozor{color:#8a5a00;font-size:13px}
+button{font:inherit;cursor:pointer}
+.tl{border:1px solid var(--li);background:#fff;border-radius:6px;padding:8px 12px;min-height:40px}
+.tl.on{background:var(--b);color:#fff;border-color:var(--b)}
+.hl{background:var(--b);color:#fff;border:0;border-radius:6px;padding:12px 18px;font-weight:bold;font-size:16px;width:100%}
+.krok{display:flex;align-items:center;gap:12px}
+.krok b{font-size:26px;min-width:64px;text-align:center}
+.krok .tl{width:48px;font-size:20px}
+table{border-collapse:collapse;width:100%}
+th{color:var(--se);font-weight:normal;font-size:12px;padding:2px}
+td{padding:2px;text-align:center}
+td.h{font-size:11.5px;color:var(--se);white-space:nowrap;width:44px}
+.b{width:100%;min-height:34px;border:1px solid var(--li);border-radius:5px;background:#fff;color:var(--se);font-size:11.5px;padding:0}
+.b.s1{background:var(--chci);color:#fff;border-color:var(--chci)}
+.b.s2{background:var(--ne);color:#fff;border-color:var(--ne)}
+.b.fx{background:repeating-linear-gradient(45deg,#dbe6f0,#dbe6f0 5px,#c7d7e6 5px,#c7d7e6 10px);color:var(--fix);font-weight:bold;cursor:default}
+.den{width:100%;border:0;background:none;color:var(--b);font-weight:bold;font-size:13px;padding:6px 0;text-decoration:underline}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin:6px 0 8px}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{width:16px;height:16px;border-radius:4px;border:1px solid var(--li);display:inline-block}
+.radek{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.dl{display:flex;align-items:center;gap:4px;margin:5px 0;flex-wrap:wrap}
+.dl b{width:28px;font-size:13px}
+.dl .tl{min-width:34px;min-height:36px;padding:4px 0;font-size:13px}
+.dl .tl.mezi{background:#cfe0ee;border-color:#cfe0ee}
+.kr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0}
+.kr .c{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#e8eef4;font-weight:bold;font-size:13px}
+.kr.on .c{background:#fff;color:var(--b)}
+textarea{width:100%;font:15px Verdana,sans-serif;padding:8px 10px;border:1px solid var(--li);border-radius:6px;min-height:70px;resize:vertical}
+.mic{border:1px solid var(--li);background:#fff;border-radius:6px;font-size:18px;padding:4px 10px;margin-top:6px}.mic.on{background:#ffd9d6;border-color:#b3261e}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4f7fa;border:1px solid var(--li);border-radius:6px;padding:8px}
+@media(max-width:380px){td.h{width:36px;font-size:10.5px}.b{font-size:10.5px}}
+</style>
+</head>
+<body>
+<header><div><span class="cas">vygenerováno 5. 12. 2026 00:13</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
+<main id="m"></main>
+<script>
+// Druhá verze dotazníku pro holiče – po hodinách (Keksa 5. 12. 2026). KLIKACÍ UKÁZKA: nic se neukládá, data jsou vymyšlená.
+// Směny 3, 4 a 5 hodin skládá až plánování; holič říká jen kdy chce, kdy může a kdy nemůže.
+const DNY=[['Po','Po','Mon'],['Ut','Út','Tue'],['St','St','Wed'],['Ct','Čt','Thu'],['Pa','Pá','Fri']],H0=8,H1=20;
+const KRESLA={OP:[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']],ZV:[['Z1','Z1'],['Z2','Z2'],['Z3','Z3'],['Z4','Z4']]};
+const FIX=[[0,15,20],[1,15,20]];   // ukázkové fixní bloky (Po a Út 15–20)
+let EN=null;const L=(c,e)=>EN?e:c;
+const prazdna=()=>DNY.map(()=>Array(H1-H0).fill(0));
+// stav hodiny: 0 = můžu, když bude potřeba · 1 = chci · 2 = nemůžu
+function ukazkova(){const g=prazdna();for(let d=0;d<5;d++)for(let h=H0;h<H1;h++){if(h<9||h>=18)g[d][h-H0]=2;else if(d!==2&&h>=9&&h<14)g[d][h-H0]=1}g[2].fill(2);return g}
+const S={prov:'OP',fix:false,hodin:15,stridani:false,tyden:'S',mriz:{S:ukazkova(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{}};
+const jeFix=(d,h)=>S.fix&&FIX.some(([dd,a,b])=>dd===d&&a<=h&&h<b);
+const kc=h=>(Math.ceil(h*4.33*60/10)*10).toLocaleString(EN?'en':'cs');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const G=()=>S.mriz[S.stridani?S.tyden:'S'];
+function soucty(g){let chci=0,muzu=0;g.forEach((r,d)=>r.forEach((v,i)=>{if(jeFix(d,i+H0))return;if(v===1)chci++;else if(v===0)muzu++}));return {chci,muzu}}
+
+function kresli(){
+  document.documentElement.lang=EN?'en':'cs';
+  document.getElementById('nadpis').textContent=L('Kdy chceš stříhat','When do you want to cut');
+  document.getElementById('pod').textContent=L('Kabinet holičů · druhé kolo, zabere to asi 5 minut','Kabinet holičů · second round, takes about 5 minutes');
+  const m=document.getElementById('m');
+  if(EN===null){m.innerHTML=`<div class="karta"><p>Would you like to continue in Czech or English?</p><div class="radek"><button class="tl" data-jaz="cs">Česky</button><button class="tl" data-jaz="en">English</button></div></div>`;return}
+  if(S.hotovo){m.innerHTML=`<div class="karta"><h2>${L('Díky!','Thanks!')}</h2><p>${L('Máme to. Kdyby se ti něco změnilo, vyplň to klidně znovu.','Got it. If anything changes, just fill it in again.')}</p></div>
+    <div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA – uložilo by se:','TEST DEMO – this would be saved:')}</b><pre>${esc(JSON.stringify(vystup(),null,1))}</pre><button class="tl" data-akce="zpet">${L('Zpět do dotazníku','Back to the form')}</button></div>`;return}
+  const g=G(),so=soucty(g),e=S.chyby,ch=k=>e[k]?`<p class="chyba">${e[k]}</p>`:'';
+  let o=`<div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA:','TEST DEMO:')}</b> ${L('nic se neukládá, údaje jsou vymyšlené. Ostrá verze bude po přihlášení e-mailem a předvyplní se tím, co o tobě víme.','nothing is saved, the data is made up. The real one opens after e-mail sign-in, pre-filled with what we know.')}
+    <div class="radek"><button class="tl${S.prov==='OP'?' on':''}" data-prov="OP">Old Place</button><button class="tl${S.prov==='ZV'?' on':''}" data-prov="ZV">Zverimex</button>
+    <button class="tl${S.fix?' on':''}" data-akce="fix">${L('mám fix (Po a Út 15–20)','I have a fix (Mon, Tue 15–20)')}</button><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`;
+  // 1. hodiny týdně
+  o+=`<div class="karta"><h2>1. ${L('Kolik hodin týdně chceš křeslo','How many chair hours a week do you want')}</h2>
+    <p>${S.fix?L('Jen hodiny navíc mimo tvůj fix. Když nechceš nic navíc, nech 0.','Only extra hours outside your fix. Leave 0 if you want none.'):L('Platíš za hodiny, které si zarezervuješ – 60 Kč za hodinu.','You pay for the hours you book – CZK 60 an hour.')}</p>
+    <div class="krok"><button class="tl" data-hod="-1">−</button><b>${S.hodin} h</b><button class="tl" data-hod="1">+</button>
+    <span class="mala">${L(`to je asi ${kc(S.hodin)} Kč měsíčně`,`about CZK ${kc(S.hodin)} a month`)}</span></div>${ch('hodin')}</div>`;
+  // 2. mřížka hodin
+  o+=`<div class="karta"><h2>2. ${L('Kdy chceš a kdy nemůžeš','When you want to and when you can’t')}</h2>
+    <p>${L('Klikni na hodiny, kdy <b>chceš</b> stříhat. Klikni podruhé, když v tu hodinu <b>nemůžeš</b>. Kliknutím na den nebo na čas vlevo označíš celý sloupec nebo řádek.','Click the hours when you <b>want</b> to cut. Click again if you <b>can’t</b> at that hour. Click a day or a time on the left to mark a whole column or row.')}</p>
+    <p><label><input type="checkbox" data-akce="stridani"${S.stridani?' checked':''}> ${L('Mám jiný rozvrh v sudém a lichém týdnu','My schedule differs in even and odd weeks')}</label></p>
+    ${S.stridani?`<div class="radek"><button class="tl${S.tyden==='S'?' on':''}" data-tyden="S">${L('Sudý týden','Even week')}</button><button class="tl${S.tyden==='L'?' on':''}" data-tyden="L">${L('Lichý týden','Odd week')}</button></div>`:''}
+    <div class="leg"><span><i style="background:var(--chci)"></i>${L('chci','want')}</span><span><i></i>${L('můžu, když bude potřeba','can if needed')}</span><span><i style="background:var(--ne)"></i>${L('nemůžu','can’t')}</span>${S.fix?`<span><i style="background:#c7d7e6"></i>${L('tvůj fix','your fix')}</span>`:''}</div>
+    <table><tr><th></th>${DNY.map((x,d)=>`<th><button class="den" data-den="${d}">${L(x[1],x[2])}</button></th>`).join('')}</tr>`;
+  for(let h=H0;h<H1;h++)o+=`<tr><td class="h"><button class="den" style="font-weight:normal;font-size:11.5px;color:var(--se)" data-hodina="${h}">${h}–${h+1}</button></td>${DNY.map((_,d)=>{const v=g[d][h-H0];
+    return jeFix(d,h)?`<td><button class="b fx" disabled>fix</button></td>`:`<td><button class="b s${v}" data-b="${d}-${h}">${v===1?L('chci','want'):v===2?'✕':''}</button></td>`}).join('')}</tr>`;
+  o+=`</table><p class="mala" style="margin-top:8px">${L(`Chceš ${so.chci} h, dalších ${so.muzu} h můžeš.`,`You want ${so.chci} h and can do another ${so.muzu} h.`)}</p>
+    ${S.hodin>0&&so.chci+so.muzu<S.hodin?`<p class="pozor">${L(`Chceš ${S.hodin} h týdně, ale volných máš jen ${so.chci+so.muzu} h – přidej hodiny, nebo uber v otázce 1.`,`You want ${S.hodin} h a week but only ${so.chci+so.muzu} h are open – add hours or lower question 1.`)}</p>`:''}${ch('mriz')}</div>`;
+  // 3. jak dlouho v kuse
+  o+=`<div class="karta"><h2>3. ${L('Kolik hodin v kuse dáš','How many hours in a row')}</h2>
+    <p>${L('U každého dne klikni na <b>nejkratší</b> dobu, která se ti vyplatí, a pak na <b>nejdelší</b>, kterou v kuse zvládneš. Den, kdy nestříháš, nech prázdný.','For each day click the <b>shortest</b> stretch worth coming for, then the <b>longest</b> you can do in a row. Leave a day empty if you don’t cut then.')}</p>`;
+  DNY.forEach((x,d)=>{const r=S.delka[d];o+=`<div class="dl"><b>${L(x[1],x[2])}</b>${[3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="tl${r&&(n===r[0]||n===r[1])?' on':r&&r[1]!=null&&n>r[0]&&n<r[1]?' mezi':''}" data-dl="${d}-${n}">${n}</button>`).join('')}</div>`});
+  o+=`<button class="tl" data-akce="pondeli">${L('Použít pondělí pro všechny dny','Use Monday for all days')}</button>${ch('delka')}</div>`;
+  // 4. míň delších dnů, nebo víc kratších
+  o+=`<div class="karta"><h2>4. ${L('Radši míň delších dnů, nebo víc kratších?','Fewer long days, or more short ones?')}</h2><div class="radek">
+    ${[['min',L('míň delších dnů','fewer long days')],['vic',L('víc kratších dnů','more short days')],['jedno',L('je mi to jedno','I don’t mind')]].map(([k,t])=>`<button class="tl${S.dny===k?' on':''}" data-dny="${k}">${t}</button>`).join('')}</div>${ch('dny')}</div>`;
+  // 5. pořadí křesel
+  o+=`<div class="karta"><h2>5. ${L('Na kterém křesle chceš stříhat nejradši','Which chair do you like best')}</h2>
+    <p>${L('Klikej postupně od nejoblíbenějšího. Stačí první dvě tři; dalším kliknutím křeslo z pořadí vyndáš.','Click them in order, favourite first. Two or three are enough; click again to remove one.')}</p>
+    ${KRESLA[S.prov].map(([k,n])=>{const i=S.kresla.indexOf(k);return `<button class="tl kr${i>=0?' on':''}" data-kr="${k}"><span class="c">${i>=0?i+1:''}</span><span>${esc(n)}</span></button>`}).join('')}
+    <button class="tl kr${S.jedno?' on':''}" data-akce="jedno"><span class="c">${S.jedno?'✓':''}</span><span>${L('Je mi to jedno','I don’t mind')}</span></button>${ch('kresla')}</div>`;
+  // 6. poznámka
+  o+=`<div class="karta"><h2>6. ${L('Ještě něco?','Anything else?')} <span class="mala">(${L('nepovinné','optional')})</span></h2>
+    <textarea id="pozn" placeholder="${L('Cokoli, co bychom měli vědět','Anything we should know')}">${esc(S.pozn)}</textarea><br><button class="mic" data-akce="mic" title="${L('Diktovat','Dictate')}">🎤</button></div>
+    ${Object.keys(e).length?`<p class="chyba">${L('Ještě něco chybí – mrkni nahoru na červené řádky.','Something is still missing – check the red lines above.')}</p>`:''}
+    <button class="hl" data-akce="odeslat">${L('Odeslat','Send')}</button>`;
+  m.innerHTML=o;
+}
+function vystup(){const mr=g=>Object.fromEntries(DNY.map((x,d)=>[x[0],{chci:g[d].map((v,i)=>v===1&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),nemuzu:g[d].map((v,i)=>v===2&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null)}]));
+  return {provozovna:S.prov,hodin_tyden:S.hodin,hodiny:S.stridani?{sudy:mr(S.mriz.S),lichy:mr(S.mriz.L)}:{kazdy:mr(S.mriz.S)},
+    delka:Object.fromEntries(Object.entries(S.delka).filter(([,r])=>r&&r[1]!=null).map(([d,r])=>[DNY[d][0],{min:r[0],max:r[1]}])),dny:S.dny,kresla:S.jedno?'jedno':S.kresla.slice(),poznamka:S.pozn||null,jazyk:EN?'en':'cs'}}
+function over(){const e={},so=soucty(S.mriz.S),dl=Object.values(S.delka).filter(r=>r&&r[1]!=null);
+  if(S.hodin>0){
+    if(S.hodin<3)e.hodin=L('Nejkratší směna má 3 hodiny – dej aspoň 3 h, nebo 0.','The shortest shift is 3 hours – pick at least 3 h, or 0.');
+    if(so.chci+so.muzu<3)e.mriz=L('Nech si v mřížce aspoň 3 hodiny, kdy můžeš.','Leave at least 3 hours in the grid when you can.');
+    if(!dl.length)e.delka=L('Vyplň aspoň jeden den (nejkratší a nejdelší dobu).','Fill in at least one day (shortest and longest).');
+    else if(Object.values(S.delka).some(r=>r&&r[1]==null))e.delka=L('U některého dne chybí nejdelší doba – klikni ještě jednou.','A day is missing its longest stretch – click once more.');
+    else if(dl.reduce((s,r)=>s+r[1],0)<S.hodin)e.delka=L(`Za dny, které jsi vyplnil(a), dáš nejvýš ${dl.reduce((s,r)=>s+r[1],0)} h, ale chceš ${S.hodin} h týdně.`,`The days you filled in add up to ${dl.reduce((s,r)=>s+r[1],0)} h at most, but you want ${S.hodin} h a week.`);
+    else if(Math.min(...dl.map(r=>r[0]))>S.hodin)e.delka=L(`Nejkratší doba je delší než tvých ${S.hodin} h týdně.`,`Your shortest stretch is longer than your ${S.hodin} h a week.`);
+    if(!S.dny)e.dny=L('Vyber jednu možnost.','Pick one option.');
+    if(!S.jedno&&!S.kresla.length)e.kresla=L('Klikni aspoň na jedno křeslo, nebo na „Je mi to jedno“.','Click at least one chair, or “I don’t mind”.')}
+  S.chyby=e;return !Object.keys(e).length}
+let rec=null;
+document.addEventListener('input',e=>{if(e.target.id==='pozn')S.pozn=e.target.value});
+document.addEventListener('change',e=>{if(e.target.dataset.akce==='stridani'){S.stridani=e.target.checked;if(S.stridani&&!S.mriz.L)S.mriz.L=S.mriz.S.map(r=>r.slice());S.tyden='S';prekresli()}});
+function prekresli(){const y=window.scrollY;kresli();window.scrollTo(0,y)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.jaz){EN=d.jaz==='en';if(Object.keys(S.chyby).length)over();return prekresli()}
+  if(d.prov){S.prov=d.prov;S.kresla=[];return prekresli()}
+  if(d.hod){S.hodin=Math.max(0,Math.min(60,S.hodin+ +d.hod));return prekresli()}
+  if(d.tyden){S.tyden=d.tyden;return prekresli()}
+  if(d.b){const [dd,h]=d.b.split('-').map(Number),g=G();g[dd][h-H0]=(g[dd][h-H0]+1)%3;return prekresli()}
+  if(d.den!=null||d.hodina!=null){const g=G(),b=[];for(let dd=0;dd<5;dd++)for(let h=H0;h<H1;h++)if((d.den!=null?dd===+d.den:h===+d.hodina)&&!jeFix(dd,h))b.push([dd,h-H0]);
+    if(!b.length)return;const n=(Math.max(...b.map(([x,y])=>g[x][y]))+1)%3;   // celý sloupec nebo řádek na další stav
+    const vse=b.every(([x,y])=>g[x][y]===g[b[0][0]][b[0][1]]),cil=vse?(g[b[0][0]][b[0][1]]+1)%3:1;b.forEach(([x,y])=>g[x][y]=cil);return prekresli()}
+  if(d.dl){const [dd,n]=d.dl.split('-').map(Number),r=S.delka[dd];
+    if(!r||r[1]!=null)S.delka[dd]=[n,null];else if(n>=r[0])r[1]=n;else S.delka[dd]=[n,null];return prekresli()}
+  if(d.dny){S.dny=d.dny;return prekresli()}
+  if(d.kr){const i=S.kresla.indexOf(d.kr);if(i<0)S.kresla.push(d.kr);else S.kresla.splice(i,1);S.jedno=false;return prekresli()}
+  const a=d.akce;
+  if(a==='fix'){S.fix=!S.fix;S.hodin=S.fix?0:15;return prekresli()}
+  if(a==='jedno'){S.jedno=!S.jedno;if(S.jedno)S.kresla=[];return prekresli()}
+  if(a==='pondeli'){const r=S.delka[0];if(r&&r[1]!=null)for(let i=1;i<5;i++)S.delka[i]=r.slice();return prekresli()}
+  if(a==='zpet'){S.hotovo=false;kresli();return}
+  if(a==='odeslat'){if(over()){S.hotovo=true;kresli();window.scrollTo(0,0)}else{prekresli();const c=document.querySelector('.chyba');if(c)c.scrollIntoView({block:'center'})}return}
+  if(a==='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=document.getElementById('pozn');
+    if(!SR){ta.focus();alert(L('Diktování tenhle prohlížeč neumí. Použij mikrofon na klávesnici.','This browser can’t dictate. Use the microphone on your keyboard.'));return}
+    if(rec){rec.stop();return}const r=new SR();r.lang=EN?'en-US':'cs-CZ';r.continuous=true;rec=r;t.classList.add('on');
+    r.onresult=x=>{for(let i=x.resultIndex;i<x.results.length;i++)if(x.results[i].isFinal){ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+x.results[i][0].transcript.trim();S.pozn=ta.value}};
+    r.onend=r.onerror=()=>{rec=null;const b=document.querySelector('.mic');if(b)b.classList.remove('on')};r.start()}
+});
+kresli();
+</script>
+</body>
+</html>
