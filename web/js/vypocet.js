@@ -97,12 +97,14 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil,ZP){
   // poledne (c.poledne): u přesné ceny hodiny 12–14 nejméně nejnižší cena 3. pásma; v ceníku po pásmech to zajistí pásmo samo
   const podlaha=g=>{if(!+c.poledne||c.cena!=='trzba')return g;const p3=Object.keys(pasmo).filter(k=>pasmo[k]===3).map(g),f3=p3.length?Math.min(...p3):0;
     return k=>{const h=+String(k).split('-')[2];return h>=12&&h<14?Math.max(g(k),f3):g(k)}};
-  const zaPasma=g=>{if(!doPasem)return podlaha(g);const s={};Object.keys(pasmo).forEach(k=>{const p=pasmo[k],a=s[p]||(s[p]=[0,0,0,0]),v=g(k),w=W[k]||0;a[0]+=v*w;a[1]+=w;a[2]+=v;a[3]++});
+  const zaPasma=g=>{if(!doPasem)return podlaha(g);const s={};Object.keys(pasmo).forEach(k=>{if(vo!=null&&okrK(k))return;const p=pasmo[k],a=s[p]||(s[p]=[0,0,0,0]),v=g(k),w=W[k]||0;a[0]+=v*w;a[1]+=w;a[2]+=v;a[3]++});
     const cp={};Object.entries(s).forEach(([p,a])=>cp[p]=Math.round((a[1]?a[0]/a[1]:a[2]/a[3])/5)*5);
     const fn=k=>pasmo[k]!=null?cp[pasmo[k]]:g(k);fn.ceny=cp;return fn};
   // víkend (Keksa 2. 12. 2026): průměrná sazba všedních hodin vážená odstříhanými hodinami a započítá se do cíle příjmu; volitelně nejnižší sazba
-  const sazbaVik=g=>{if(c.vikend==='min')return mn;let s=0,h=0;pol.forEach(([k,w])=>{if(k!=='vikend'){s+=g(k)*w;h+=w}});return h?s/h:mn};
-  const plna=g0=>{const g=zaPasma(g0),pv=sazbaVik(g),fn=k=>k==='vikend'?pv:g(k);fn.ceny=g.ceny||null;fn.vikend=pv;return fn};
+  // víkend a okrajové časy za cenu hodiny v bloku (Keksa 4. 12. 2026): c._vo = sazba z Nastavení, nebo vypočtená cena bloku
+  const vo=c.vikend==='blok'&&+c._vo>0?+c._vo:null,okrK=k=>{const h=+String(k).split('-')[2];return h<8||h>=20};
+  const sazbaVik=g=>{if(vo!=null)return vo;if(c.vikend==='min')return mn;let s=0,h=0;pol.forEach(([k,w])=>{if(k!=='vikend'){s+=g(k)*w;h+=w}});return h?s/h:mn};
+  const plna=g0=>{const g=zaPasma(g0),pv=sazbaVik(g),fn=k=>k==='vikend'||(vo!=null&&okrK(k))?pv:g(k);fn.ceny=g.ceny||null;fn.vikend=pv;return fn};
   const F=x=>plna(f(x)),vyber=fn=>pol.reduce((s,[k,w])=>s+fn(k)*w,0)*TYD_MES;
   let x=c.cena==='trzba'?(+c.pPodil||0)/100:c.cena==='zajem'?NaN:+c.sazba,pozn='';
   if(c.cena==='pomer'&&!+c.nacil){const fn=plna(k=>mn+(mx-mn)*(V(k)-vmin)/((vmax-vmin)||1));return {fn,pozn,param:null,ceny:null,vikend:fn.vikend}}
