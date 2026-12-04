@@ -378,7 +378,7 @@ let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
 if(!D||!D.holici)D=vychoziData();
 if(D.cenaVer!==2){if(D.cena==='jednotna')D.cena='trzba';D.cenaVer=2}   // výchozí režim ceny: podíl z očekávané tržby (Keksa 1. 12. 2026)
 if(D.cenaVer!==3){if(D.cena==='trzba')D.cena='blok';D.cenaVer=3}   // výchozí: jednotná cena hodiny v bloku (Keksa 4. 12. 2026)
-if(D.cenyVer!==4){if(+D.vyhrCena===11500)D.vyhrCena=12200;if(!(+D.blokPevna>0))D.blokPevna=60;if(+D.strop===20)D.strop=0;D.cenyVer=4}   // 60 Kč pevně, výhradní křeslo 12 200 Kč, přechodný strop zrušen (Keksa 4. 12. 2026)
+if(D.cenyVer!==5){if([10000,11500].includes(+D.vyhrCena))D.vyhrCena=12200;if(!(+D.blokPevna>0))D.blokPevna=60;if(+D.strop===20)D.strop=0;D.cenyVer=5}   // 60 Kč pevně, výhradní křeslo 12 200 Kč, přechodný strop zrušen (Keksa 4. 12. 2026)
 if(D.atrVer!==2){if(D.atrVaha===50)D.atrVaha=66;D.atrVer=2}   // výchozí 66 % vytíženost / 34 % oblíbenost (Keksa 1. 12. 2026)
 if(D.r4===undefined)['r1','r2','r3','r4'].forEach(k=>D[k]=CENA_VYCH[k]);
 if(D.podil!==undefined){delete D.podil;if(D.sazba===50)D.sazba=null;if(D.uzaverka===15)D.uzaverka=null}   // parametry ze vstupního mailu (Keksa 1. 12. 2026: zapomenout)   // přechod ze 3 na 4 pásma (Keksa 1. 12. 2026)
