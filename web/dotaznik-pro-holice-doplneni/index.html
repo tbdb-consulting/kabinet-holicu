@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kabinet holičů – tvoje doplňující otázky</title>
+<style>
+:root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--li:#d5dfe8;--text:#1a1a1a;--se:#5a6b7a;--ok:#1a7f37;--chyba:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--karta:#1d1d1c;--li:#33332f;--text:#f0efec;--se:#b9b8ae;--ok:#4cc06a;--chyba:#ff7b7b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Verdana,Geneva,sans-serif}
+header{background:var(--b);color:#fff;padding:14px 16px}
+.hl{max-width:680px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:18px}
+header button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:680px;margin:0 auto;padding:16px}
+.karta{background:var(--karta);border:1px solid var(--li);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.karta h2{margin:0 0 8px;font-size:16px}
+.mala{font-size:13px;color:var(--se)}
+.skryt{display:none}
+select,input,textarea{font:inherit;padding:9px 10px;border:1px solid var(--li);border-radius:8px;background:var(--karta);color:var(--text);width:100%}
+textarea{min-height:78px;resize:vertical}
+label{display:block;margin:10px 0 4px;font-size:14px}
+.tl{background:var(--b);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer;margin-top:12px}
+.tl:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%}
+td{border-top:1px solid var(--li);padding:7px 4px;vertical-align:top;font-size:14px}
+tr:first-child td{border-top:0}
+td:first-child{width:38%;font-weight:bold}
+.pod{font-size:12.5px;color:var(--se);margin-top:2px}
+.otazka{border-top:1px solid var(--li);padding:12px 0 4px}.otazka:first-of-type{border-top:0}
+.otazka p{margin:0 0 6px}
+.stav{font-size:12.5px;margin-left:8px}
+.ok{color:var(--ok)}.chyba{color:var(--chyba)}
+</style>
+</head>
+<body>
+<header><div class="hl"><h1 id="nadpis">Kabinet holičů – doplňující otázky</h1><button type="button" id="jazykTl">English</button></div></header>
+<main>
+<div id="nacitam" class="karta"><p class="mala" id="tNacitam">Načítám…</p></div>
+
+<div id="prihlaseni" class="karta skryt">
+  <h2 id="tAhoj">Ahoj! Doplň nám prosím pár věcí k dotazníku.</h2>
+  <p class="mala" id="tUvod">Vyber své jméno a napiš e-mail, který jsi dal(a) v dotazníku. Přijde ti odkaz – po kliknutí se přihlásíš (bez hesla) a uvidíš svoje otázky.</p>
+  <label for="jmeno" id="tJmeno">Kdo jsi</label><select id="jmeno"><option value=""></option></select>
+  <div id="emailBlok"><label for="email" id="tEmail">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email"></div>
+  <button type="button" class="tl" id="poslat">Poslat odkaz</button>
+  <p id="zprava" class="mala"></p>
+</div>
+
+<div id="ceka" class="karta skryt"><h2 id="tCeka">Skoro hotovo</h2><p id="tCekaText">Tvůj e-mail nesedí s e-mailem z dotazníku, takže tě ještě musíme potvrdit. Ozveme se – pak tu najdeš svoje otázky.</p></div>
+
+<div id="obsah" class="skryt">
+  <div class="karta"><h2 id="tSouhrn">Takhle jsme pochopili tvoje přání</h2><table id="souhrn"></table></div>
+  <div class="karta"><h2 id="tOtazky">Potřebujeme upřesnit</h2><p class="mala" id="tUklada">Odpověď se uloží sama, když klikneš jinam. Můžeš se sem kdykoli vrátit a změnit ji.</p><div id="otazky"></div></div>
+</div>
+<p class="mala" style="text-align:center"><a href="#" id="odhlasit" class="skryt">Odhlásit</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// Projekt Supabase kabinet-holicu (veřejný publishable klíč smí být ve stránce). Data jen přes funkce doplneni_* (migrace 20261201120000).
+const sb=supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let EN=false;try{EN=localStorage.getItem('kh_doplneni_jazyk')==='en'}catch(e){}
+const T={
+ nadpis:['Kabinet holičů – doplňující otázky','Kabinet holičů – follow-up questions'],tNacitam:['Načítám…','Loading…'],
+ tAhoj:['Ahoj! Doplň nám prosím pár věcí k dotazníku.','Hi! Please help us with a few more details from the questionnaire.'],
+ tUvod:['Vyber své jméno a napiš e-mail, který jsi dal(a) v dotazníku. Přijde ti odkaz – po kliknutí se přihlásíš (bez hesla) a uvidíš svoje otázky.',
+        'Pick your name and enter the e-mail you gave in the questionnaire. You’ll get a link – click it to log in (no password) and see your questions.'],
+ tJmeno:['Kdo jsi','Who are you'],tEmail:['E-mail','E-mail'],poslat:['Poslat odkaz','Send the link'],
+ tCeka:['Skoro hotovo','Almost there'],tCekaText:['Tvůj e-mail nesedí s e-mailem z dotazníku, takže tě ještě musíme potvrdit. Ozveme se – pak tu najdeš svoje otázky.',
+        'Your e-mail doesn’t match the one from the questionnaire, so we still need to confirm you. We’ll be in touch – then your questions will be here.'],
+ tSouhrn:['Takhle jsme pochopili tvoje přání','This is how we understood your wishes'],tOtazky:['Potřebujeme upřesnit','Please confirm'],
+ tUklada:['Odpověď se uloží sama, když klikneš jinam. Můžeš se sem kdykoli vrátit a změnit ji.','Your answer saves itself when you click elsewhere. You can come back and change it any time.'],
+ odhlasit:['Odhlásit','Log out'],jazykTl:['English','Česky']};
+const L=(c,e)=>EN?e:c;
+function preloz(){document.documentElement.lang=EN?'en':'cs';for(const[k,v]of Object.entries(T)){const el=$(k);if(el)el.textContent=v[EN?1:0]}}
+function ukaz(id){for(const x of ['nacitam','prihlaseni','ceka','obsah'])$(x).classList.toggle('skryt',x!==id)}
+$('jazykTl').onclick=()=>{EN=!EN;try{localStorage.setItem('kh_doplneni_jazyk',EN?'en':'cs')}catch(e){}preloz();if(MOJE)kresli(MOJE)};
+
+let MOJE=null;
+async function jmena(){
+ const {data,error}=await sb.rpc('doplneni_jmena');
+ if(error){$('zprava').innerHTML='<span class="chyba">'+esc(error.message)+'</span>';return}
+ let ul='';try{ul=localStorage.getItem('kh_doplneni_jmeno')||''}catch(e){}
+ $('jmeno').innerHTML='<option value="">'+L('– vyber –','– choose –')+'</option>'+(data||[]).map(r=>`<option${r.jmeno===ul?' selected':''}>${esc(r.jmeno)}</option>`).join('');
+}
+$('poslat').onclick=async()=>{
+ const j=$('jmeno').value,z=$('zprava');
+ if(!j){z.innerHTML='<span class="chyba">'+L('Vyber své jméno.','Pick your name.')+'</span>';return}
+ try{localStorage.setItem('kh_doplneni_jmeno',j)}catch(e){}
+ const {data:{session}}=await sb.auth.getSession();
+ if(session){await sparuj(j);return}          // už přihlášený (třeba na jiném zařízení) – jen vybrat jméno
+ const em=$('email').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(em)){z.innerHTML='<span class="chyba">'+L('Napiš e-mail.','Enter your e-mail.')+'</span>';return}
+ $('poslat').disabled=true;
+ const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('poslat').disabled=false;
+ z.innerHTML=error?'<span class="chyba">'+esc(error.message)+'</span>':'<span class="ok">'+L('Hotovo – v e-mailu máš odkaz pro přihlášení. Klikni na něj (podívej se i do spamu).','Done – check your e-mail for the login link (look in spam too).')+'</span>';
+};
+async function sparuj(j){
+ const {error}=await sb.rpc('doplneni_prihlasit',{p_jmeno:j});
+ if(error){$('zprava').innerHTML='<span class="chyba">'+esc(error.message)+'</span>';return}
+ nacti();
+}
+function kresli(m){
+ let volba=null;try{volba=localStorage.getItem('kh_doplneni_jazyk')}catch(e){}
+ if(m.jazyk==='en'&&!EN&&!volba){EN=true;preloz()}
+ $('souhrn').innerHTML=(m.souhrn||[]).map(([a,b,c])=>`<tr><td>${esc(a)}</td><td>${esc(b)}${c?`<div class="pod">${esc(c)}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="2" class="mala">–</td></tr>';
+ $('otazky').innerHTML=(m.otazky||[]).map(o=>`<div class="otazka"><p>${esc(o.text)}</p><textarea data-id="${o.id}" aria-label="${esc(o.text)}">${esc(o.odpoved||'')}</textarea><span class="stav" id="st${o.id}">${o.odpoved?'<span class="ok">'+L('uloženo','saved')+'</span>':''}</span></div>`).join('');
+}
+$('otazky').addEventListener('change',async e=>{
+ const t=e.target.closest('textarea');if(!t)return;const s=$('st'+t.dataset.id);
+ s.textContent=L('ukládám…','saving…');
+ const {error}=await sb.rpc('doplneni_uloz',{p_otazka:+t.dataset.id,p_odpoved:t.value});
+ s.innerHTML=error?'<span class="chyba">'+esc(error.message)+'</span>':'<span class="ok">'+L('uloženo','saved')+'</span>';
+});
+async function nacti(){
+ const {data:{session}}=await sb.auth.getSession();
+ $('odhlasit').classList.toggle('skryt',!session);
+ if(!session){await jmena();$('emailBlok').classList.remove('skryt');ukaz('prihlaseni');return}
+ const {data,error}=await sb.rpc('doplneni_moje');
+ if(error){$('tNacitam').textContent=error.message;ukaz('nacitam');return}
+ if(data.stav==='zadny'){                    // přihlášený, ale ještě bez jména
+  let ul='';try{ul=localStorage.getItem('kh_doplneni_jmeno')||''}catch(e){}
+  if(ul){await sparuj(ul);return}
+  await jmena();$('emailBlok').classList.add('skryt');$('poslat').textContent=L('Pokračovat','Continue');ukaz('prihlaseni');return}
+ if(data.stav==='ceka'){ukaz('ceka');return}
+ MOJE=data;kresli(data);ukaz('obsah');
+}
+$('odhlasit').onclick=async e=>{e.preventDefault();await sb.auth.signOut();try{localStorage.removeItem('kh_doplneni_jmeno')}catch(x){}location.reload()};
+preloz();
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN')nacti()});
+nacti();
+</script>
+</body>
+</html>
