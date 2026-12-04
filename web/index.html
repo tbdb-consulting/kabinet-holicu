@@ -153,8 +153,8 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261203e"></script>
-<script src="js/najem.js?v=20261202e"></script>
+<script src="js/vypocet.js?v=20261204b"></script>
+<script src="js/najem.js?v=20261204b"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -746,10 +746,11 @@ function vRozpisReal0(){
   ['OP','ZV'].forEach(pr=>{
     o+=`<div class="karta" style="overflow-x:auto"><h2>${pr==='OP'?'Old Place':'Zverimex'}</h2><table class="rozpis-r"><tr><th>${L('Křeslo','Chair')}</th>${DNY().map(d=>`<th>${d}</th>`).join('')}</tr>`;
     D.kresla.filter(k=>k.prov===pr).forEach(k=>{const vd=vyhrDny(k);
-      o+=`<tr><td><b>${k.kod}</b>${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vd.length?L('výhradní','exclusive')+' '+esc(vyhrZ(k).map(z=>z.holic+' '+casText(z.cas)).join('; '))+(vyhrHod(k)<60?' · '+L('jinak','otherwise')+' '+(k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim):''):k.rezim==='vyhradni'?L('výhradní','exclusive'):k.rezim}</div></td>`;
+      o+=`<tr><td><b>${k.kod}</b>${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vd.length?L('výhradní','exclusive')+' '+esc(vyhrZ(k).map(z=>z.holic+' '+casText(z.cas)).join('; '))+(vyhrHod(k)<60?' · '+L('jinak','otherwise')+' '+rezT(rezK(k)):''):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim)}</div></td>`;
       for(let d=0;d<5;d++){const H=hranK(k,pr)||[],s=seg.filter(x=>x.kod===k.kod&&x.d===d).sort((a,b)=>a.a-b.a);
         // volno = úseky mezi hranicemi křesla (8–20), které nikdo nemá
-        const vol=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];if(a<8||b>20)continue;if(!s.some(x=>x.a<b&&a<x.b)){const p=vol[vol.length-1];if(p&&p.b===a&&H.includes(a)&&vyhrCas(k).some(q=>q[1]===a||q[2]===a)&&!KV.hranice(k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,pr).includes(a))p.b=b;else vol.push({a,b})}}
+        const vol=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];if(a<8||b>20)continue;if(!s.some(x=>x.a<b&&a<x.b)){const p=vol[vol.length-1];if(p&&p.b===a&&H.includes(a)&&vyhrCas(k).some(q=>q[1]===a||q[2]===a)&&!KV.hranice(rezK(k),pr).includes(a))p.b=b;else vol.push({a,b})}}
+        if(flexK(k)){vol.length=0;let a=null;for(let x=8;x<=20;x++){const fr=x<20&&!s.some(q=>q.a<x+1&&x<q.b);if(fr&&a==null)a=x;if(!fr&&a!=null){KV.dlazba(a,x).forEach(([p,q])=>vol.push({a:p,b:q}));a=null}}}   // volno rozložené na 3h a 4h směny
         const vse=[...s.map(x=>({...x,typ:'s'})),...vol.map(x=>({...x,typ:'v'}))].sort((a,b)=>a.a-b.a);
         o+=`<td>${vse.map(x=>{if(x.typ==='v')return `<button type="button" class="seg vol" data-seg="${k.kod}|${d}|${x.a}|${x.b}|" title="${tipVol(k,d,x.a,x.b)}">${x.a}–${x.b} ${L('volno','free')}</button>`;
           const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.pevny?' pev':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${tipSeg(x,k,d)}">${x.pevny?'📌 ':''}${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
@@ -889,8 +890,10 @@ const bezDia=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCas
 const majitelKresla=(k,jmena)=>{const sl=bezDia(k.nazev).split(/[^a-z]+/).filter(Boolean);return jmena.filter(j=>{const p=bezDia(j).slice(0,4);return p.length>=3&&sl.some(w=>w.startsWith(p))})};
 const sdileneK=k=>k.rezim!=='vyhradni'||vyhrHod(k)<60;
 // hranice úseků křesla: režim (u výhradního „jinak“) + začátky a konce výhradních úseků, ať zbytek dne zůstane volný pro ostatní
-const hranK=(k,pr)=>{const z=KV.hranice(k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,pr);if(!z)return z;
-  const x=vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>z[0]&&h<z[z.length-1]);return [...new Set([...z,...x])].sort((a,b)=>a-b)};
+// režim křesla mimo výhradní okna; '3h+4h' = volný čas se skládá ze 3h a 4h směn bez pevné mřížky (Keksa 4. 12. 2026)
+const REZ_FLEX='3h+4h',rezK=k=>k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,flexK=k=>rezK(k)===REZ_FLEX,rezT=v=>v===REZ_FLEX?L('3h nebo 4h směna','3h or 4h shift'):v;
+const hranK=(k,pr)=>{const z=KV.hranice(rezK(k),pr);if(!z)return z;
+  const x=vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>z[0]&&h<z[z.length-1]),r=[...new Set([...z,...x])].sort((a,b)=>a-b);if(flexK(k))r.flex=true;return r};
 function rozpisReal(sk,vyhr){
   const seg=[];
   ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr&&sdileneK(k)),kr=K.map(k=>hranK(k,pr));
@@ -1012,7 +1015,7 @@ function vKresla(H){
   const X=spoctiDopad(),T=t=>njT(t),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),n10=v=>Math.ceil(Math.round(v*100)/1000)*10,pct=v=>Math.round(100*v)+' %';
   const BAR=['#f6c4c4','#c9e4f6','#d4f0c4','#f6e2b3','#e3d0f5','#c4f0ea','#f5d0e6','#e6e6b8','#cfd8f7','#f7d6bf','#d0ecd9','#efc9c9'],jm=H.map(h=>h.j),bar=j=>BAR[Math.max(0,jm.indexOf(j))%BAR.length];
   const seg=X.RZ.seg,cena=(s,x)=>X.C.fn((s.prov==='ZV'&&x>=20?'OP':s.prov)+'-'+s.d+'-'+x),pev=vyhrPevna();
-  const prani=(j,d,x)=>{const h=H.find(y=>y.j===j);return h?h.u.L[d][x-7]:null},rez=k=>vyhrZ(k).length?L('výhradní','exclusive')+' '+vyhrZ(k).map(z=>z.holic).join(' + ')+', '+L('jinak','otherwise')+' '+(k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim):k.rezim==='vyhradni'?L('výhradní','exclusive'):k.rezim;
+  const prani=(j,d,x)=>{const h=H.find(y=>y.j===j);return h?h.u.L[d][x-7]:null},rez=k=>vyhrZ(k).length?L('výhradní','exclusive')+' '+vyhrZ(k).map(z=>z.holic).join(' + ')+', '+L('jinak','otherwise')+' '+rezT(rezK(k)):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim);
   const info=k=>{const sg=seg.filter(s=>s.kod===k.kod).sort((a,b)=>a.d-b.d||a.a-b.a);let jadro=0,okr=0,tyd=0,vyh=0;const hol={};
     sg.forEach(s=>{for(let x=s.a;x<s.b;x++){if(x>=8&&x<20)jadro++;else okr++;if(s.vyhr)vyh++;if(!s.vyhr||!pev)tyd+=cena(s,x);hol[s.j]=(hol[s.j]||0)+1}});
     const vN=pev&&vyh?vyhrNajem(k):0;return {sg,jadro,okr,vyh,hol,tyd,naj:n10(tyd*KV.TYD_MES+vN),vN}};
@@ -1223,8 +1226,8 @@ function rozvrhKresel(X){
     `Columns = chairs, rows = hours. Each block shows time and ${X?'average CZK/h Mon–Fri (colour = band 1–4); hover for per-day prices':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
   const amax=X?Math.max(...Object.values(X.A),.01):1;
   ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr);
-    const bloky=K.map(k=>{const Hr=vyhrHod(k)>=60?[7,8,20,...(pr==='OP'?[22]:[])]:hranK(k,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
-    o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${pr==='OP'?'Old Place':'Zverimex'}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vyhrZ(k).length?L('výhradní','exclusive')+' – '+esc(vyhrZ(k).map(z=>z.holic).join(' + '))+(vyhrHod(k)<60?' ('+vyhrText(k)+')':''):k.rezim==='vyhradni'?L('výhradní','exclusive'):k.rezim}</div></th>`).join('')}</tr>`;
+    const bloky=K.map(k=>{const Hr=vyhrHod(k)>=60?[7,8,20,...(pr==='OP'?[22]:[])]:flexK(k)?[...new Set([7,8,20,...(pr==='OP'?[22]:[]),...vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>8&&h<20)])].sort((a,b)=>a-b):hranK(k,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
+    o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${pr==='OP'?'Old Place':'Zverimex'}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vyhrZ(k).length?L('výhradní','exclusive')+' – '+esc(vyhrZ(k).map(z=>z.holic).join(' + '))+(vyhrHod(k)<60?' ('+vyhrText(k)+')':''):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim)}</div></th>`).join('')}</tr>`;
     H7.forEach(hd=>{o+=`<tr><td class="mala">${hd}</td>`;
       K.forEach((k,ki)=>{if(pr==='ZV'&&hd>=20){o+=`<td class="rk zav">${hd===20?L('zavřeno','closed'):''}</td>`;return}
         const b=bloky[ki].find(([a,z])=>a===hd);if(!b){if(!bloky[ki].some(([a,z])=>a<hd&&hd<z))o+='<td class="rk"></td>';return}
@@ -1462,7 +1465,7 @@ function vPravidla(){
   <p class="mala">${L('Výhradní křeslo může platit jen na období od–do a v každý den jen v čase od–do – každý den jinak a klidně ve víc úsecích (např. Po 9–13 a 15–19, Út 8–20). Mimo výhradní čas se křeslo rozděluje jako sdílené v režimu „jinak“. Nájem = pevná cena za pásmo hodin v kuse (výchozí 10 h denně Po–Pá) přepočtená poměrně podle výhradních hodin, nebo podle ceníku, když je pevná cena vypnutá. Prázdné období od/do = bez omezení; porovnává se s plánovaným měsícem.',
    'An exclusive chair can apply for a from–to period and on each day only from–to – different every day and in several slots. Outside the exclusive time the chair is shared in the “otherwise” mode. Rent = full-chair price × exclusive hours a week ÷ 60. Empty period = no limit.')}</p>
   <div style="overflow-x:auto"><table><tr><th>${L('Křeslo','Chair')}</th><th>${L('Název','Name')}</th><th>${L('Režim','Mode')}</th><th>${L('Výhradně pro','Exclusive for')}</th><th>${L('Období a dny výhradní rezervace','Period and days of the exclusive booking')}</th></tr>
-  ${D.kresla.map((k,i)=>{const RZ=[['4h','4h'],['3h','3h'],['8–15 + 15–20','8–15 + 15–20'],['9–15 + 15–20','9–15 + 15–20'],['8–13 + 13–20','8–13 + 13–20']],dny=String(k.dny??'01234'),vd=vyhrDny(k);
+  ${D.kresla.map((k,i)=>{const RZ=[[REZ_FLEX,rezT(REZ_FLEX)],['4h','4h'],['3h','3h'],['8–15 + 15–20','8–15 + 15–20'],['9–15 + 15–20','9–15 + 15–20'],['8–13 + 13–20','8–13 + 13–20']],dny=String(k.dny??'01234'),vd=vyhrDny(k);
    return `<tr><td><b>${k.kod}</b></td><td><input type="text" data-krn="${i}" value="${esc(k.nazev)}" maxlength="40" style="width:110px"></td>
    <td><select data-krr="${i}">${[...RZ,['vyhradni',L('výhradní','exclusive')]].map(([v,x])=>`<option value="${v}"${k.rezim===v?' selected':''}>${x}</option>`).join('')}</select></td>
    <td>${k.rezim==='vyhradni'?`<select data-krh="${i}"><option value="">–</option>${(REAL?REAL.holici.filter(h=>h.prov===k.prov).map(h=>h.j):D.holici.map(h=>h.jmeno)).map(j=>`<option${k.holic===j?' selected':''}>${esc(j)}</option>`).join('')}</select>`:''}</td>

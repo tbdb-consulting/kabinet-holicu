@@ -16,6 +16,10 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   (hlídá databáze). Okna se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
 - **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
   V Nastavení přepínač „Starší varianty ceníku“.
+- **Režim křesla „3h nebo 4h směna“ (Keksa 4. 12. 2026):** volný čas křesla mimo výhradní okna (Po–Pá 8–20) se skládá ze 3h a 4h směn
+  bez pevné mřížky (`'3h+4h'`, `KV.kryti`, `KV.dlazba`, kontrola v `KV.rozdel`); směna nesmí ve volném úseku nechat nepoužitelnou
+  mezeru navíc. Má platit pro všechna křesla; starší režimy (3h, 4h, vlastní hranice) zůstávají na výběr. Okrajové časy 7–8 a 20–22
+  se v tomto režimu automaticky nepřidělují.
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma
   a jejich barvy v rozvrhu křesel jsou v aplikaci skryté spolu se staršími variantami ceníku; smazat s nimi (D10).
   Vytíženost z Reservanta v Přehledech zůstává jako manažerská data pro Toma.
