@@ -7,16 +7,16 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 ## Platný stav (Keksa 4. 12. 2026) – při rozporu vyhrává nad staršími body níže
 
 - **Cena:** hodina ve sdílené směně pevně 60 Kč od 1. 1. 2027 (i víkend a okrajové časy), nedopočítává se na cíl. Výhradní křeslo
-  paušál 12 200 Kč měsíčně za 50 h týdně (10 h denně Po–Pá), menší okno poměrně. Nájem za směny = hodin týdně × 4,33 × 60 Kč.
+  paušál 12 200 Kč měsíčně za 50 h týdně (10 h denně Po–Pá), menší fixní blok poměrně. Nájem za směny = hodin týdně × 4,33 × 60 Kč.
   Zaokrouhlení: platby nahoru na desetikoruny, cena hodiny nahoru na celé koruny. Cíl +15 % je jen kontrola, rozdíl se přijímá a ukazuje Tomovi.
-- **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, křesla a okna v `analytika.najem_rozhodnuti_kreslo`,
+- **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, křesla a fixní bloky v `analytika.najem_rozhodnuti_kreslo`,
   čtení `public.app_najem_rozhodnuti()`); Nastavení drží jen ceny a parametry. Počítá se z povinných rezervovaných směn (3h, 4h a 5h,
   6h blok = dvě 3h směny; délky ve sloupci `smeny`, např. `{"5":2}`), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí.
-- **Výhradní okna:** holič má primární, sekundární a případně další křeslo; dva výhradní holiči na jednom křesle jen bez překryvu časů
-  (hlídá databáze). Okna se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
+- **Fixní bloky (dřív „výhradní okna“ a „pevné bloky“; Keksa 4. 12. 2026):** v textech se čas, který má holič na křesle pevně daný, jmenuje fixní blok, zkratka v rozpisu „(fix)“, holič „s fixem“, směny „mimo fixní bloky“; „výhradní křeslo“ zůstává jako název křesla a ceny, názvy v kódu a databázi (`vyhradni`, `okno`, `pevne`) se nemění. holič má primární, sekundární a případně další křeslo; dva holiči s fixem na jednom křesle jen bez překryvu časů
+  (hlídá databáze). Fixní bloky se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
 - **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
   V Nastavení přepínač „Starší varianty ceníku“.
-- **Režim křesla „3h, 4h nebo 5h směna“ (Keksa 4. 12. 2026, 5h směna přidána týž den):** volný čas křesla mimo výhradní okna (Po–Pá 8–20)
+- **Režim křesla „3h, 4h nebo 5h směna“ (Keksa 4. 12. 2026, 5h směna přidána týž den):** volný čas křesla mimo fixní bloky (Po–Pá 8–20)
   se skládá ze 3h, 4h a 5h směn bez pevné mřížky (`'3h+4h+5h'`; 5h úsek = jedna 5h směna, delší úseky se dělí na 4h a 3h; `KV.kryti`, `KV.dlazba`, kontrola v `KV.rozdel`); směna nesmí ve volném úseku nechat nepoužitelnou
   mezeru navíc. Má platit pro všechna křesla; starší režimy (3h, 4h, vlastní hranice) zůstávají na výběr. Okrajové časy 7–8 a 20–22
   se v tomto režimu automaticky nepřidělují.
@@ -29,7 +29,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma
   a jejich barvy v rozvrhu křesel jsou v aplikaci skryté spolu se staršími variantami ceníku; smazat s nimi (D10).
   Vytíženost z Reservanta v Přehledech zůstává jako manažerská data pro Toma.
-- **Přednost:** skóre (děti, víc hodin) je vypnuté; stačí pevné bloky a ruční úprava rozpisu.
+- **Přednost:** skóre (děti, víc hodin) je vypnuté; stačí fixní bloky a ruční úprava rozpisu.
 - **Klouzavý plán po týdnech:** týden se značí „T50 (7.–13. 12.)“, plán „T50+7“ (číslo prvního týdne + počet týdnů). Sudý a lichý
   týden se počítá souvisle, ne podle čísla týdne. Verze nastavení platí od pondělí zvoleného týdne (starší verze od 1. dne měsíce).
   Svátky se počítají (pevné + Velký pátek a Velikonoční pondělí).

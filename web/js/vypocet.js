@@ -29,9 +29,9 @@ function ucastnik(o,prov){
   return {j:o.jmeno,prov,cil:n*pref,den,L};
 }
 // rozdělení: v každém kole jde první ten, kdo má nejmenší splnění minus síla přednosti × skóre; blok = souvislý úsek mezi hranicemi křesla
-// blok (nepovinné): pro každé křeslo množina dnů 0–4, kdy je celé obsazené výhradním holičem (Keksa 3. 12. 2026)
+// blok (nepovinné): pro každé křeslo množina dnů 0–4, kdy je celé obsazené holičem s fixem (Keksa 3. 12. 2026)
 // pevne (nepovinné): [{j,d,a,b,ci?}] pevné úseky holičů po hodinách – přidělí se první, na volné křeslo s nejmenší ztrátou
-// (úseky křesla, do kterých pevný blok zasahuje, jsou pak obsazené celé; Keksa 3. 12. 2026)
+// (úseky křesla, do kterých fixní blok zasahuje, jsou pak obsazené celé; Keksa 3. 12. 2026)
 // vlast (nepovinné): pro každé křeslo jména holičů, kterým podle názvu patří (např. „Tomovo“ → Tom); svému holiči se dává přednost,
 // ostatní se mu mírně vyhýbají (Keksa 3. 12. 2026)
 // kolik hodin z volného úseku délky L jde obsadit směnami 3, 4 a 5 h (1 a 2 h nic, od 3 h vše)
@@ -42,14 +42,14 @@ function dlazba(a,b){const c=kryti(b-a),o=[];if(!c||c===5)return [[a,b]];let n4=
 function rozdel(U,kresla,sk,sila,blok,pevne,vlast){
   const mojeK=(ci,j)=>!!(vlast&&vlast[ci]&&vlast[ci].includes(j)),ciziK=(ci,j)=>!!(vlast&&vlast[ci]&&vlast[ci].length&&!vlast[ci].includes(j));
   U=U.map(x=>Object.assign({},x,{dost:0,dny:new Set(),smeny:[]}));
-  // blok[ci]: Set dnů (celý den obsazený), nebo pole výhradních úseků [[den, od, do]] – obsadí úseky křesla, do kterých zasahují (Keksa 3. 12. 2026)
+  // blok[ci]: Set dnů (celý den obsazený), nebo pole fixních bloků [[den, od, do]] – obsadí úseky křesla, do kterých zasahují (Keksa 3. 12. 2026)
   const K=kresla.map((h,ci)=>({h,obs:[0,1,2,3,4].map(d=>{const o={},bl=blok&&blok[ci];
     if(bl instanceof Set){if(bl.has(d))h.forEach((_,q)=>o[q]='#')}
     else if(Array.isArray(bl))bl.forEach(([dd,a,b])=>{if(dd===d)for(let q=0;q<h.length-1;q++)if(h[q]<b&&a<h[q+1])o[q]='#'});
     return o})}));
-  (pevne||[]).slice().sort((x,y)=>(y.ci!=null)-(x.ci!=null)).forEach(p=>{   // nejdřív pevné bloky na konkrétním křesle
+  (pevne||[]).slice().sort((x,y)=>(y.ci!=null)-(x.ci!=null)).forEach(p=>{   // nejdřív fixní bloky na konkrétním křesle
   const x=U.find(u=>u.j===p.j);if(!x||!(p.b>p.a))return;let best=null;
-    K.forEach((k,ci)=>{if(p.ci!=null&&ci!==p.ci)return;   // pevný blok na konkrétním křesle
+    K.forEach((k,ci)=>{if(p.ci!=null&&ci!==p.ci)return;   // fixní blok na konkrétním křesle
       const H=k.h,q=[];for(let i=0;i<H.length-1;i++)if(H[i]<p.b&&p.a<H[i+1])q.push(i);
       if(!q.length||H[q[0]]>p.a||H[q[q.length-1]+1]<p.b||q.some(i=>k.obs[p.d][i]))return;
       const z=H[q[q.length-1]+1]-H[q[0]]-(p.b-p.a)-(mojeK(ci,p.j)?100:0)+(ciziK(ci,p.j)?20:0);if(!best||z<best.z)best={ci,q,z}});
