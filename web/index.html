@@ -570,7 +570,7 @@ const ukazka=()=>`<div class="ukazka"><b>${D.zdroj?L('Data z dotazníku','Questi
 
 function vykresli(){
   hlavicka();
-  try{history.replaceState(null,'','#'+role+'/'+tab)}catch(e){}
+  try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&kartaJ?'/'+encodeURIComponent(kartaJ==='*'?'vsichni':kartaJ):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,holici:vHolici,zajem:vZajem,prehled:vPrehled}[tab];
   $('#obsah').innerHTML=ukazka()+f();
@@ -995,7 +995,7 @@ function vHolici(){
   if(kartaJ==='*'){const X=spoctiDopad();let o=`<div class="karta"><div class="radek" style="align-items:center">${vyb('*')}<span class="mala">${L('Rozvrh přání a přidělených směn u všech holičů – jeden typický týden Po–Pá podle aktuálních přání z dotazníku, křesel a přednosti.','Wishes and granted shifts for all barbers.')}</span></div></div>`;
     H.forEach(h=>{const r=rozvrhHolice(h,X);o+=`<div class="karta" style="overflow-x:auto"><h2>${esc(h.j)} <span class="mala">${h.prov==='OP'?'Old Place':'Zverimex'}</span></h2>${r.t}${r.roz}</div>`});
     return o+`<div class="karta">${rozvrhHolice(H[0],X).leg}</div>`}
-  if(!H.some(h=>h.j===kartaJ))kartaJ=H[0].j;
+  if(!H.some(h=>h.j===kartaJ)){const z=H.find(h=>normJ(h.j)===normJ(kartaJ));kartaJ=z?z.j:H[0].j}
   const h=H.find(x=>x.j===kartaJ),X=spoctiDopad(),x=X.radky.find(r=>r.h.j===h.j),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   // nápověda u každého čísla (Keksa 3. 12. 2026) – stejná bublina jako v Nájmu a ceníku, funguje i dotykem v mobilu
   const T=t=>njT(t),J=h.j,mesN=Object.keys(h.najMes).filter(m=>h.najMes[m]!=null).sort(),obd=REAL.obdobi,tydR=h.hod/KV.TYD_MES;
@@ -1561,13 +1561,16 @@ let tahK=null;
 document.addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('li[data-krit]');if(li){tahK=li;li.classList.add('tah');e.dataTransfer.effectAllowed='move'}});
 document.addEventListener('dragover',e=>{const li=e.target.closest&&e.target.closest('li[data-krit]');if(!tahK||!li||li===tahK)return;e.preventDefault();const r=li.getBoundingClientRect();li.parentNode.insertBefore(tahK,e.clientY<r.top+r.height/2?li:li.nextSibling)});
 document.addEventListener('dragend',()=>{if(!tahK)return;tahK.classList.remove('tah');D.kritPoradi=[...$('#krit').children].map(x=>x.dataset.krit);tahK=null;uloz();vykresli()});
-let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';   // např. #majitel/nastaveni/atraktivita – sjede na mapu, až je zobrazená
+let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';
+// #majitel/holici/vsichni nebo #majitel/holici/<jméno> – otevře kartu holiče (Keksa 4. 12. 2026)
+const holicZAdresy=(tb,k)=>{if(tb==='holici'&&k){kartaJ=normJ(k)==='VSICHNI'?'*':k;return true}return false};
+if(holicZAdresy(decodeURIComponent(location.hash.slice(1)).split('/')[1],KOTVA))KOTVA='';   // např. #majitel/nastaveni/atraktivita – sjede na mapu, až je zobrazená
 (function(){const [r,tb]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
   if(T[r]){role=r;tab=T[r].some(x=>x[0]===tb)?tb:(tb==='pravidla'?'nastaveni':T[r][0][0])}})();   // #holic/mesic → Moje týdny
 // odkazy uvnitř aplikace (#role/záložka/kotva) – adresa se mění bez načtení stránky, proto přepnout záložku tady
 addEventListener('hashchange',()=>{const [r,tb,k]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
-  if(!T[r]||!T[r].some(x=>x[0]===tb))return;if(r===role&&tb===tab&&!k)return;
-  role=r;tab=tb;KOTVA=k||'';if(tb==='najem'&&k==='cenik'&&typeof NJ!=='undefined')NJ.sub='cenik';vykresli();if(!k)scrollTo(0,0)});
+  if(!T[r]||!T[r].some(x=>x[0]===tb))return;if(r===role&&tb===tab&&(!k||(tb==='holici'&&normJ(k)===normJ(kartaJ==='*'?'vsichni':kartaJ))))return;
+  role=r;tab=tb;KOTVA=holicZAdresy(tb,k)?'':k||'';if(tb==='najem'&&k==='cenik'&&typeof NJ!=='undefined')NJ.sub='cenik';vykresli();if(!k)scrollTo(0,0)});
 vykresli();
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))nactiZDatabaze(true)}catch(e){}
 </script>
