@@ -128,14 +128,14 @@ function njTabulka(){
 function njCenikG(X,v){
   const n10=x=>Math.ceil(Math.round(x*100)/1000)*10,c=X.cenaBloku,pr=+v('prijem')||0,podil=+v('blokPodil')>0?+v('blokPodil'):60;
   const vk=D.kresla.filter(k=>vyhrDny(k).length),vH=vk.reduce((s,k)=>s+vyhrHod(k),0),dnesV=(X.cilB+X.pausal)/(1+pr/100);
-  const kapT=D.kresla.length*60-vH,pv=X.pausal>0;
+  const kapT=D.kresla.length*60-vH,pv=X.pausal>0,pev=+v('blokPevna')>0;
   return `<div class="nj-cen">
   <h3>1. Postup krok za krokem</h3><ol class="nj-kroky">
   <li${njT('Součet dnešních nájmů všech holičů podle dotazníku (průměr uvedených měsíců), včetně holičů s výhradním křeslem.')}><b>Dnes holiči platí</b> dohromady <b>${njC(dnesV)} Kč</b> měsíčně. Cíl je o ${pr} % víc: <b>${njC(X.cilB+X.pausal)} Kč</b>.</li>
   <li${njT('Holič s výhradním křeslem platí pevnou částku za své hodiny bez ohledu na to, kolik jich odstříhá. Cena se počítá poměrně z ceny výhradního křesla v Nastavení.')}><b>Odečtou se paušály výhradních křesel</b>${pv?` (${vk.length} křesla, ${vH} h týdně): − ${njC(X.pausal)} Kč`:': žádné (výhradní cena je v Nastavení vypnutá)'}. Zbývá vybrat <b>${njC(X.cilB)} Kč</b> ze sdílených hodin.</li>
   <li${njT('Všední dny 8–20 = 12 h × 5 dní = 60 h týdně na křeslo. Výhradní hodiny se odečtou, měsíc = 4,33 týdne.')}><b>Sdílená kapacita</b>: ${D.kresla.length} křesel × 60 h − ${vH} výhradních h = ${njC(kapT)} h týdně × 4,33 = <b>${njC(X.kapS)} h měsíčně</b>.</li>
   <li${njT('Počítá se s tím, že si holiči zarezervují jen část sdílených hodin. Podíl se mění v Nastavení (Zarezervovaný podíl).')}><b>Zarezervuje se ${podil} %</b> sdílené kapacity = <b>${njC(X.blokH)} h měsíčně</b>.</li>
-  <li${njT('Zaokrouhluje se nahoru na celé koruny, platby (směny, nájmy, paušály) nahoru na desetikoruny.')}><b>Cena hodiny v bloku</b> = ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = <b>${c} Kč</b> (nahoru na celé koruny). Stejná pro každou hodinu Po–Pá 8–20 v obou provozovnách.</li></ol>
+  <li${njT('Zaokrouhluje se nahoru na celé koruny, platby (směny, nájmy, paušály) nahoru na desetikoruny.')}>${pev?`Dopočtem na cíl by cena hodiny vyšla ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = ${njC(X.cenaBlokuVyp)} Kč, <b>cena je ale stanovená pevně: ${c} Kč</b> (Nastavení → Pevná cena hodiny v bloku).`:`<b>Cena hodiny v bloku</b> = ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = <b>${c} Kč</b> (nahoru na celé koruny).`} Stejná pro každou hodinu Po–Pá 8–20 v obou provozovnách.</li></ol>
   <h3>2. Ceník</h3>
   <table class="nj-pas"><tr><th class="l">Co</th><th class="r">Kč</th></tr>
   <tr><td class="l">Hodina ve směně, Po–Pá 8–20</td><td class="r"><b>${c}</b></td></tr>
@@ -149,7 +149,8 @@ function njCenikG(X,v){
   <table class="nj-pas"><tr><td class="l">Cíl: dnes + ${pr} %</td><td class="r"><b>${njC(X.cilB+X.pausal)} Kč</b></td></tr>
   <tr><td class="l">Paušály výhradních křesel</td><td class="r">${njC(X.pausal)} Kč</td></tr>
   <tr><td class="l">${njC(X.blokH)} zarezervovaných h × ${c} Kč</td><td class="r">${njC(X.blokH*c)} Kč</td></tr>
-  <tr class="soucet"><td class="l"${njT('Rozdíl proti cíli vzniká zaokrouhlením ceny hodiny nahoru.')}><b>Celkem při ${podil} % rezervací</b></td><td class="r"><b>${njC(X.pausal+X.blokH*c)} Kč</b></td></tr></table>
+  <tr class="soucet"><td class="l"${njT((pev?'Cena hodiny je stanovená pevně, proto se celkem liší od cíle.':'Rozdíl proti cíli vzniká zaokrouhlením ceny hodiny nahoru.'))}><b>Celkem při ${podil} % rezervací</b></td><td class="r"><b>${njC(X.pausal+X.blokH*c)} Kč</b></td></tr>
+  <tr><td class="l"${njT('Kladné číslo = majitel vybere víc než cíl.')}>Rozdíl proti cíli</td><td class="r">${(X.pausal+X.blokH*c-X.cilB-X.pausal)>=0?'+':'−'}${njC(Math.abs(X.pausal+X.blokH*c-X.cilB-X.pausal))} Kč</td></tr></table>
   <p class="mala">Když si holiči zarezervují víc než ${podil} % sdílených hodin, majitel vybere víc, když méně, vybere méně. Kolik kdo zaplatí za přidělené směny, je v záložce <a href="#majitel/holici/vsichni">Holiči a křesla</a>; tabulka nájmu tady počítá se stejnými hodinami, jaké holiči odstříhali v Reservantu.</p>
   <h3>5. Pravidla</h3><ul class="nj-prav">
   <li><b>Zaokrouhlení</b>: cena hodiny nahoru na celé koruny, směny, nájmy a paušály nahoru na desetikoruny.</li>
