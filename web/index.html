@@ -68,14 +68,14 @@ td.c,th.c{text-align:center}td.r,th.r{text-align:right}
 .smena label{font-size:12.5px;color:var(--se);display:flex;gap:5px;align-items:center;cursor:pointer}
 .stitek{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--s0);color:var(--se);margin-left:4px}
 .stitek.pev{background:#1F4E78;color:#fff}.stitek.ruc{background:var(--s1);color:var(--text)}.stitek.dok{background:var(--s2);color:var(--text)}
-.rozv{--sh:#0d47a1;border-collapse:separate;border-spacing:3px 0}.rozv th{font-size:12px;padding:2px 4px}.rozv td.h{font-size:11px;color:var(--se);padding:0 6px 0 0;white-space:nowrap;text-align:right}
+.rozv,.leg-r{--c4:#0d47a1;--c3:#8e24aa;--cx:#00897b}.rozv{--sh:#0d47a1;border-collapse:separate;border-spacing:3px 0}.rozv th{font-size:12px;padding:2px 4px}.rozv td.h{font-size:11px;color:var(--se);padding:0 6px 0 0;white-space:nowrap;text-align:right}
 .rozv td.b{position:relative;width:58px;height:24px;padding:0;background:var(--s0);border-top:1px solid var(--karta);font-size:11px}
 .rozv td.b.nx{background:repeating-linear-gradient(45deg,var(--s0) 0 5px,var(--li) 5px 8px)}
 .rozv td.b.d{box-shadow:inset 4px 0 0 var(--sh),inset -4px 0 0 var(--sh)}.rozv td.b.d.z{box-shadow:inset 4px 0 0 var(--sh),inset -4px 0 0 var(--sh),inset 0 4px 0 var(--sh)}
 .rozv td.b.d.k{box-shadow:inset 4px 0 0 var(--sh),inset -4px 0 0 var(--sh),inset 0 -4px 0 var(--sh)}.rozv td.b.d.z.k{box-shadow:inset 0 0 0 4px var(--sh)}
-.rozv td.b.d.pr{--sh:var(--sx)}.rozv .pf{position:absolute;top:2px;left:7px;font-size:10px;line-height:1;opacity:.9}.rozv td.st3 .pf{color:#fff}
+.rozv td.b.d.l4{--sh:var(--c4)}.rozv td.b.d.l3{--sh:var(--c3)}.rozv td.b.d.lx{--sh:var(--cx)}.rozv td.b.d.pr{--sh:var(--sx)}.rozv .pf{position:absolute;top:2px;left:7px;font-size:10px;line-height:1;opacity:.9}.rozv td.st3 .pf{color:#fff}
 .rozv .nx .pf{font-size:13px;font-weight:bold;color:var(--sx);opacity:1}.rozv .kr{position:absolute;right:7px;bottom:3px;font-size:10px;font-weight:bold;color:var(--sh)}.rozv td.st3 .kr{color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rozv,:root:not([data-theme="light"]) .leg-r{--sh:#8ec5ff}}:root[data-theme="dark"] .rozv,:root[data-theme="dark"] .leg-r{--sh:#8ec5ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rozv,:root:not([data-theme="light"]) .leg-r{--sh:#8ec5ff;--c4:#8ec5ff;--c3:#e1a6ff;--cx:#5fd3c3}}:root[data-theme="dark"] .rozv,:root[data-theme="dark"] .leg-r{--sh:#8ec5ff;--c4:#8ec5ff;--c3:#e1a6ff;--cx:#5fd3c3}
 .leg-r{--sh:#0d47a1;display:inline-block;width:18px;height:12px;vertical-align:middle;margin:0 3px 0 8px;border-radius:2px}
 .mriz-k{border-collapse:separate;border-spacing:2px}.mriz-k td,.mriz-k th{padding:3px 6px;font-size:12px}
 .krit-l{list-style:none;padding:0;margin:6px 0}.krit{border:1px solid var(--li);border-radius:7px;padding:5px 8px;margin:4px 0;cursor:grab;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.krit label{flex:1}.krit.vyp{opacity:.55}.krit.tah{opacity:.4;border-style:dashed}.drz{color:var(--se)}.vaha{font-weight:bold;font-size:12px}@media (hover:hover){.krit .sip{display:none}}
@@ -966,14 +966,15 @@ function rozvrhHolice(h,X){
   const J=h.j,T=t=>njT(t),S=STUPNE(),c=n=>Math.round(n).toLocaleString(L('cs','en'));
   const sg=X.RZ.seg.filter(s=>s.j===J).sort((a,b)=>a.d-b.d||a.a-b.a),M=[0,1,2,3,4].map(()=>({}));sg.forEach(s=>{for(let x=s.a;x<s.b;x++)M[s.d][x]=s});
   const dost={3:0,2:0,1:0,0:0,x:0},chce={3:0,2:0},miss={3:0,2:0};
-  let t=`<table class="rozv"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
-  KV.HODINY.forEach((hd,i)=>{t+=`<tr><td class="h">${hd}–${hd+1}</td>`+[0,1,2,3,4].map(d=>{
+  const nD=d=>sg.filter(s=>s.d===d).reduce((a,s)=>a+s.b-s.a,0);
+  let t=`<table class="rozv"><tr><th${T(L(`Hodina dne. Okrajové časy 7–8 a 20–22 dotazník nehodnotil, počítají se jako přání 1.`,'Hour of the day.'))}></th>${DNY().map((d,i)=>`<th class="c"${T(L(`${d}: ${J} má přiděleno ${nD(i)} h.`,`${d}: ${nD(i)} h granted.`))}>${d}</th>`).join('')}</tr>`;
+  KV.HODINY.forEach((hd,i)=>{t+=`<tr><td class="h"${T(L(`${hd}–${hd+1} h`+(hd<8||hd>=20?' – okrajový čas, v dotazníku se nehodnotil, počítá se jako přání 1.':''),`${hd}–${hd+1}`))}>${hd}–${hd+1}</td>`+[0,1,2,3,4].map(d=>{
     const v=h.u.L[d][i],s=M[d][hd],kdy=`${DNY()[d]} ${hd}–${hd+1}`;
     if(v===3||v===2){chce[v]++;if(!s)miss[v]++}
     if(s){if(v<0)dost.x++;else dost[v]++}
-    const cl=['b',v<0?'nx':v===3?'st3':v===2?'st2':'',s?'d':'',s&&s.a===hd?'z':'',s&&s.b===hd+1?'k':'',s&&!s.vyhr&&(v<2)?'pr':''].filter(Boolean).join(' ');
+    const cl=['b',v<0?'nx':v===3?'st3':v===2?'st2':'',s?'d '+(s.b-s.a===4?'l4':s.b-s.a===3?'l3':'lx'):'',s&&s.a===hd?'z':'',s&&s.b===hd+1?'k':'',s&&!s.vyhr&&(v<2)?'pr':''].filter(Boolean).join(' ');
     const tip=(v<0?L(`${kdy}: ${J} – v dotazníku „nemůžu“.`,`${kdy}: can’t.`):L(`${kdy}: přání ${v} = ${S[v]?.t||''}.`,`${kdy}: wish ${v}.`))
-      +(s?'\n'+L(`Přidělená směna ${DNY()[s.d]} ${s.a}–${s.b}, křeslo ${s.kod}${s.vyhr?' (výhradní)':s.pevny?' (pevný blok)':s.rucne?' (upravil Tom)':''}.`,`Shift ${s.a}–${s.b}, chair ${s.kod}.`)+(!s.vyhr&&v<2?'\n'+L('Směna je v hodině, kterou holič nechce nebo nemůže.','Shift in an hour the barber doesn’t want.'):''):'');
+      +(s?'\n'+L(`Přidělená ${s.b-s.a}h směna ${DNY()[s.d]} ${s.a}–${s.b}, křeslo ${s.kod}${s.vyhr?' (výhradní)':s.pevny?' (pevný blok)':s.rucne?' (upravil Tom)':''}.`,`Shift ${s.a}–${s.b}, chair ${s.kod}.`)+(!s.vyhr&&v<2?'\n'+L('Směna je v hodině, kterou holič nechce nebo nemůže.','Shift in an hour the barber doesn’t want.'):''):'');
     return `<td class="${cl}"${T(tip)}><span class="pf">${v<0?'×':v}</span>${s&&s.a===hd?`<span class="kr">${esc(s.kod)}</span>`:''}</td>`}).join('')+'</tr>'});
   t+='</table>';
   const hD=sg.reduce((a,s)=>a+s.b-s.a,0),cil=h.u.cil||0,vy=sg.some(s=>s.vyhr);
@@ -983,8 +984,9 @@ function rozvrhHolice(h,X){
    <li${T(L(`Přání = počet směn × délka směny z dotazníku (${J}). Dostal = součet hodin přidělených směn v jednom typickém týdnu.`,'Wished vs granted hours a week.'))}>${vy?L('Výhradní křeslo','Exclusive chair')+': <b>'+c(hD)+' h</b> '+L('týdně','a week'):L('Přál si','Wished')+' <b>'+c(cil)+' h</b> '+L('týdně, dostal','a week, got')+' <b>'+c(hD)+' h</b>'+(cil?` (${Math.round(100*hD/cil)} %)`:'')}</li>
    <li${T(L('Kolik přidělených hodin padlo do kterého stupně přání.','Granted hours by wish level.'))}>${L('Přidělené hodiny podle přání','Granted hours by wish')}: 3 → <b>${dost[3]} h</b>, 2 → <b>${dost[2]} h</b>, 1 → ${dost[1]} h, 0 → ${dost[0]} h${dost.x?`, ${L('nemůže','can’t')} → <b style="color:var(--sx)">${dost.x} h</b>`:''}${proti&&!vy?` · <span style="color:var(--sx)">${L('proti přání','against wish')} ${proti} h</span>`:''}</li>
    <li${T(L('Hodiny se stupněm 3 a 2, které holič v rozpisu nedostal.','Wished hours not granted.'))}>${L('Nedostal z hodin, které chtěl','Not granted of wished hours')}: ${L('stupeň','level')} 3 <b>${miss[3]}</b> ${L('z','of')} ${chce[3]} h, ${L('stupeň','level')} 2 <b>${miss[2]}</b> ${L('z','of')} ${chce[2]} h</li>
+   <li${T(L(`Průměr hodin se zákazníky podle Reservanta za ${REAL.obdobi}: ${c(h.hod||0)} h měsíčně ÷ 4,33 týdne.`,'Average booked hours a week in Reservanto.'))}>${L('Odpracoval v průměru','Worked on average')} <b>${(Math.round((h.hod||0)/KV.TYD_MES*10)/10).toLocaleString(L('cs','en'))} h</b> ${L('týdně','a week')} (Reservanto ${REAL.obdobi})</li>
    <li>${L('Směny','Shifts')}: ${sm}</li></ul>`;
-  const leg=`<p class="mala" style="margin:6px 0 0">${L('Přání','Wish')}:<span class="leg-r st3"></span>3 ${S[3].t}<span class="leg-r st2"></span>2 ${S[2].t}<span class="leg-r" style="background:var(--s0)"></span>0–1 · <span style="color:var(--sx);font-weight:bold">×</span> ${NEMUZU()} · ${L('číslo v rohu = stupeň přání','number in the corner = wish level')} · <span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--sh,#0d47a1)"></span>${L('přidělená směna (kód křesla)','granted shift (chair code)')}<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--sx)"></span>${L('směna proti přání','shift against wish')} · ${L('okrajové časy 7–8 a 20–22 se počítají jako 1','edge hours count as 1')}</p>`;
+  const leg=`<p class="mala" style="margin:6px 0 0">${L('Přání','Wish')}:<span class="leg-r st3"></span>3 ${S[3].t}<span class="leg-r st2"></span>2 ${S[2].t}<span class="leg-r" style="background:var(--s0)"></span>0–1 · <span style="color:var(--sx);font-weight:bold">×</span> ${NEMUZU()} · ${L('číslo v rohu = stupeň přání','number in the corner = wish level')} · ${L('přidělená směna (kód křesla)','granted shift (chair code)')}:<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--c4)"></span>4 h<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--c3)"></span>3 h<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--cx)"></span>${L('jiná délka','other length')}<span class="leg-r" style="box-shadow:inset 0 0 0 3px var(--sx)"></span>${L('směna proti přání','shift against wish')} · ${L('okrajové časy 7–8 a 20–22 se počítají jako 1','edge hours count as 1')}</p>`;
   return {t,roz,leg,hD,cil,proti,miss3:miss[3]};
 }
 function vHolici(){
@@ -994,7 +996,7 @@ function vHolici(){
   const vyb=y=>`<select id="kartaJ" style="font-size:15px"><option value="*"${kartaJ==='*'?' selected':''}>— ${L('všichni holiči','all barbers')} —</option>${H.map(z=>`<option${z.j===y?' selected':''}>${esc(z.j)}</option>`).join('')}</select>`;
   if(kartaJ==='*'){const X=spoctiDopad();let o=`<div class="karta"><div class="radek" style="align-items:center">${vyb('*')}<span class="mala">${L('Rozvrh přání a přidělených směn u všech holičů – jeden typický týden Po–Pá podle aktuálních přání z dotazníku, křesel a přednosti.','Wishes and granted shifts for all barbers.')}</span></div></div>`;
     H.forEach(h=>{const r=rozvrhHolice(h,X);o+=`<div class="karta" style="overflow-x:auto"><h2>${esc(h.j)} <span class="mala">${h.prov==='OP'?'Old Place':'Zverimex'}</span></h2>${r.t}${r.roz}</div>`});
-    return o+`<div class="karta">${rozvrhHolice(H[0],X).leg}</div>`}
+    return o+`<div class="karta">${rozvrhHolice(H[0],X).leg}</div><div id="njTip"></div>`}
   if(!H.some(h=>h.j===kartaJ)){const z=H.find(h=>normJ(h.j)===normJ(kartaJ));kartaJ=z?z.j:H[0].j}
   const h=H.find(x=>x.j===kartaJ),X=spoctiDopad(),x=X.radky.find(r=>r.h.j===h.j),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   // nápověda u každého čísla (Keksa 3. 12. 2026) – stejná bublina jako v Nájmu a ceníku, funguje i dotykem v mobilu
