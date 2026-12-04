@@ -9,8 +9,8 @@ const njPr=(a,b)=>b>0?Math.round(100*(a/b-1)):null;
 const njZm=(a,b)=>{const d=a-b;if(Math.abs(d)<1)return '<span class="mala">±0</span>';const p=njPr(a,b);return `<span class="${d>0?'nj-up':'nj-dn'}">${d>0?'+':'−'}${njC(Math.abs(d))}${p!=null?` <span class="mala">(${d>0?'+':'−'}${Math.abs(p)} %)</span>`:''}</span>`};
 const njT=t=>` data-njtip="${esc(t)}"`;
 const NJ_PUV={'stejný':'každý měsíc stejná částka','kolísá':'průměr měsíců, které se liší','jen průměr':'měsíce neuvedené nebo 0, platí uvedený průměr','neplatí':'všechny měsíce 0 Kč'};
-const NJ_KROKY={h:[1,10],pp:[1,10],d:[100,1000],dh:[1,10,100],n:[100,1000],np:[1,10],st:[100,1000],sh:[1,10,100],sp:[1,10],ss:[100,1000]};
-const NJ_JED={pp:' %',np:' %',sp:' %',d:' Kč',n:' Kč',st:' Kč',ss:' Kč',dh:' Kč/h',sh:' Kč/h',h:' h'};
+const NJ_KROKY={dg:[100,1000],h:[1,10],pp:[1,10],d:[100,1000],dh:[1,10,100],n:[100,1000],np:[1,10],st:[100,1000],sh:[1,10,100],sp:[1,10],ss:[100,1000]};
+const NJ_JED={dg:' Kč',pp:' %',np:' %',sp:' %',d:' Kč',n:' Kč',st:' Kč',ss:' Kč',dh:' Kč/h',sh:' Kč/h',h:' h'};
 const NJ_COL=[
  {k:'i',n:'#',tip:'Pořadí podle změny nájmu po plném ceníku (od největšího zdražení).'},
  {k:'j',n:'Holič',l:1,t:'txt',s:1,tip:'Jméno holiče. Do pole „hledat“ stačí napsat část jména.'},
@@ -20,6 +20,7 @@ const NJ_COL=[
  {k:'d',n:'Dnes',t:'od',s:1,tip:'Kolik holič platí dnes měsíčně podle dotazníku (průměr uvedených měsíců). Odkud přesně je částka, ukazuje sloupec Původ.'},
  {k:'o',n:'Původ<br>dnešního nájmu',l:1,t:'sel',s:1,opt:Object.keys(NJ_PUV),tip:'Jak spolehlivá je dnešní částka: stejný = každý měsíc stejně; kolísá = průměr různých měsíců; jen průměr = měsíce chybí nebo jsou 0, bere se uvedený průměr; neplatí = 0 Kč.'},
  {k:'dh',n:'Dnes<br>Kč/h',t:'od',s:1,tip:'Dnešní nájem ÷ odstříhané hodiny – kolik holič dnes skutečně platí za hodinu křesla.'},
+ {k:'dg',n:'Dohodnuto<br>4. 12.',t:'od',s:1,tip:'Měsíční platba podle posledního rozhodnutí ze schůzky s Tomem (databáze): paušál výhradního křesla, nebo povinné směny × cena hodiny, nahoru na desetikoruny. Prázdné = holič rozhodnutí nemá.'},
  {k:'n',n:'Plný ceník',t:'od',s:1,tip:'Nájem po přechodu: stejné hodiny jako dosud × ceny hodin podle ceníku (víkend za víkendovou sazbu). U výhradního křesla jeho cena.'},
  {k:'np',n:'Změna proti<br>dnešku (%)',t:'od',s:1,tip:'Plný ceník minus dnešní nájem, v Kč a v %. Červeně zdražení, zeleně zlevnění. Filtr od–do se zadává v %.'},
  {k:'st',n:'Se stropem',t:'od',s:1,tip:'Nájem v přechodném období: plný ceník, ale změna proti dnešku je omezená stropem. Žlutě = strop částku upravil.'},
@@ -39,7 +40,7 @@ function njRadky(X){
     const mv=Object.values(h.najMes||{}).filter(v=>v!=null).map(Number);
     const o=d===0?'neplatí':(h.jenPrumer||!mv.length)?'jen průměr':new Set(mv).size>1?'kolísá':'stejný';
     const st=x.v||!(d>0)?n:Math.min(d*(1+s),NJ.dolu?Math.max(d*(1-s),n):n),hh=Math.round(h.hod*10)/10;
-    return {j:h.j,p:h.prov==='ZV'?'Zverimex':'Old Place',h:Math.round(h.hod),pp:x.v||!t?null:Math.round(100*p12/t),d,o,n,st,v:x.v,
+    return {dg:h.rozh&&h.rozh.castka_mesic!=null?+h.rozh.castka_mesic:null,j:h.j,p:h.prov==='ZV'?'Zverimex':'Old Place',h:Math.round(h.hod),pp:x.v||!t?null:Math.round(100*p12/t),d,o,n,st,v:x.v,
       dh:hh>0&&d>0?d/hh:null,sh:hh>0?st/hh:null,np:njPr(n,d),sp:njPr(st,d),ss:st-n,u:Math.abs(st-n)>=1,hh}});
   R.sort((a,b)=>(b.n-b.d)-(a.n-a.d)).forEach((x,i)=>x.i=i+1);
   return R;
@@ -55,15 +56,15 @@ function vNajem(){
 }
 
 function njZkus(){
-  const o=NJ.over,v=k=>o[k]??D[k],zm=Object.keys(o).length;
+  const o=NJ.over,v=k=>o[k]??D[k],zm=Object.keys(o).length,ST=starsi();
   return `<div class="nj-zkus"><b${njT('Dočasně změní výpočet jen tady, aby šlo vidět, co by se stalo. Nic se neukládá – trvale se ceník mění v Nastavení.')}>Zkusit jinak</b>
-  <label${njT(cenaVarNazev(v('cena'))+': '+cenaVar(v('cena'))[4])}>ceník <select data-njo="cena">${CENA_VAR.map(x=>`<option value="${x[0]}"${v('cena')===x[0]?' selected':''} title="${esc(x[4])}">${esc(cenaVarNazev(x[0]))}</option>`).join('')}</select></label>
+  ${ST?`<label${njT(cenaVarNazev(v('cena'))+': '+cenaVar(v('cena'))[4])}>ceník <select data-njo="cena">${CENA_VAR.map(x=>`<option value="${x[0]}"${v('cena')===x[0]?' selected':''} title="${esc(x[4])}">${esc(cenaVarNazev(x[0]))}</option>`).join('')}</select></label>`:''}
   <label${njT('O kolik víc má majitel vybrat proti dnešnímu nájmu (dotazník). Ceník se dopočítá tak, aby to vyšlo.')}>cíl +<input type="number" data-njo="prijem" value="${esc(v('prijem'))}" step="1" min="0" max="100"> %</label>
-  <label${njT('Nejnižší cena hodiny křesla. Žádná hodina nebude levnější.')}>nejnižší <input type="number" data-njo="cMin" value="${esc(v('cMin'))}" step="5" min="0"> Kč/h</label>
-  <label${njT('Nejvyšší cena hodiny křesla. Když na ni narazí 1. pásmo, ostatní pásma musí zdražit, aby se cíl vybral.')}>nejvyšší <input type="number" data-njo="cMax" value="${esc(v('cMax'))}" step="5" min="0"> Kč/h</label>
+  ${ST?`<label${njT('Nejnižší cena hodiny křesla. Žádná hodina nebude levnější.')}>nejnižší <input type="number" data-njo="cMin" value="${esc(v('cMin'))}" step="5" min="0"> Kč/h</label>
+  <label${njT('Nejvyšší cena hodiny křesla. Když na ni narazí 1. pásmo, ostatní pásma musí zdražit, aby se cíl vybral.')}>nejvyšší <input type="number" data-njo="cMax" value="${esc(v('cMax'))}" step="5" min="0"> Kč/h</label>`:''}
   <label${njT('Víkend (a u ceny bloku i okrajové časy 7–8 a 20–22): za cenu hodiny v bloku, za průměrnou sazbu všedních hodin (počítají se do cíle), nebo za nejnižší sazbu.')}>víkend <select data-njo="vikend"><option value="blok"${v('vikend')==='blok'?' selected':''}>cena hodiny v bloku</option><option value="prumer"${v('vikend')==='prumer'?' selected':''}>průměrná sazba</option><option value="min"${v('vikend')==='min'?' selected':''}>nejnižší sazba</option></select></label>
-  <label${njT('Přechodné období: nájem se proti dnešku změní nejvýš o tolik procent. 0 = rovnou plný ceník.')}>strop přechodu ±<input type="range" data-njo="strop" min="0" max="100" step="5" value="${esc(v('strop'))}"> <b>${esc(v('strop'))} %</b></label>
-  <label${njT('Zaškrtnuto: strop brzdí zdražení i zlevnění. Odškrtnuto: zlevnění platí hned celé, strop brzdí jen zdražení.')}><input type="checkbox" data-njdolu${NJ.dolu?' checked':''}> strop i na snížení</label>
+  ${ST?`<label${njT('Přechodné období: nájem se proti dnešku změní nejvýš o tolik procent. 0 = rovnou plný ceník.')}>strop přechodu ±<input type="range" data-njo="strop" min="0" max="100" step="5" value="${esc(v('strop'))}"> <b>${esc(v('strop'))} %</b></label>
+  <label${njT('Zaškrtnuto: strop brzdí zdražení i zlevnění. Odškrtnuto: zlevnění platí hned celé, strop brzdí jen zdražení.')}><input type="checkbox" data-njdolu${NJ.dolu?' checked':''}> strop i na snížení</label>`:''}
   ${zm?`<button type="button" class="tl mal" data-njreset${njT('Vrátí hodnoty uložené v Nastavení.')}>vrátit uložené</button> <span class="nj-pozor">zkouška – neuloženo</span>`:''}
   <a class="mala" href="#majitel/nastaveni/atraktivita"${njT('Trvalé nastavení ceníku (uloží se pro všechny).')}>Nastavení ceníku →</a></div>`;
 }
@@ -75,7 +76,7 @@ function njKresli(){
   if(NJ.sub==='cenik'){el.innerHTML=njCenik(NJ.X);return}
   el.innerHTML=`<div class="dlazdice" id="njDl"></div>
   <div class="nj-rf"><label${njT('Jen holiči, kterým plný ceník nájem zvýší, nebo jen ti, kterým ho sníží.')}>Plný ceník: <select data-njq="smer"><option value="">všichni</option><option value="up"${NJ.smer==='up'?' selected':''}>zdraží</option><option value="dn"${NJ.smer==='dn'?' selected':''}>zlevní</option></select></label>
-  <label${njT('Jen holiči se žlutým polem – nájem by se změnil víc, než strop dovolí.')}><input type="checkbox" data-njq="jenSt"${NJ.jenSt?' checked':''}> jen holiči, kterým strop upraví nájem</label>
+  ${+(NJ.over.strop??D.strop)>0?`<label${njT('Jen holiči se žlutým polem – nájem by se změnil víc, než strop dovolí.')}><input type="checkbox" data-njq="jenSt"${NJ.jenSt?' checked':''}> jen holiči, kterým strop upraví nájem</label>`:''}
   <label${njT('Skryje holiče, kteří dnes nájem neplatí – nedá se u nich spočítat změna v % ani strop.')}><input type="checkbox" data-njq="bezNul"${NJ.bezNul?' checked':''}> skrýt holiče, kteří dnes neplatí</label>
   <label${njT('Skryje holiče pod 20 hodin měsíčně – jejich dnešní nájem s hodinami skoro nesouvisí.')}><input type="checkbox" data-njq="malo"${NJ.malo?' checked':''}> skrýt holiče pod 20 h měsíčně</label>
   <button type="button" class="tl mal" data-njzrus${njT('Vyprázdní filtry a vrátí původní pořadí. Panel Zkusit jinak nechá.')}>Zrušit filtry a řazení</button>
@@ -85,8 +86,12 @@ function njKresli(){
   Holiči, kteří v dotazníku neuvedli dnešní nájem, v tabulce nejsou. Výhradní křesla mají plný ceník = cena výhradního křesla.</p>`;
   njHlava();njTabulka();
 }
+// sloupec podílu pásem jen u ceníku v pásmech, sloupce se stropem jen když je strop zapnutý
+function njSkryj(){const pp=(NJ.over.cena??D.cena)==='blok',st=!(+(NJ.over.strop??D.strop)>0);
+  ['njTh','njTb'].forEach(id=>{const e=document.getElementById(id);if(e){e.classList.toggle('nj-bezpp',pp);e.classList.toggle('nj-bezst',st)}});
+  if(!document.getElementById('njSkrCss')){const c=document.createElement('style');c.id='njSkrCss';c.textContent='.nj-bezpp tr>*:nth-child(5),.nj-bezst tr>*:nth-child(n+12){display:none}';document.head.appendChild(c)}}
 function njHlava(){
-  const F=NJ.F,S=NJ.SORT;
+  const F=NJ.F,S=NJ.SORT;njSkryj();
   document.getElementById('njTh').innerHTML=`<tr>${NJ_COL.map(x=>`<th class="${x.l?'l ':'r '}${x.s?'nj-sort':''}" data-njk="${x.k}"${njT(x.tip+(x.s?' Klik = řadit.':''))}><span class="nj-hn">${x.n}</span>${S.k===x.k?`<span class="nj-sm">${S.dir<0?'▼':'▲'}</span>`:''}</th>`).join('')}</tr>
   <tr class="nj-flt">${NJ_COL.map(x=>x.t==='od'?`<th>${['od','do'].map(m=>`<label class="nj-od"${njT(m==='od'?'Jen hodnoty od tohoto čísla výš. Klikněte do pole – ukážou se tlačítka −/+.':'Jen hodnoty do tohoto čísla. Klikněte do pole – ukážou se tlačítka −/+.')}>${m}<input class="nj-num${F[x.k]?.[m]?' akt':''}" data-f="${x.k}" data-m="${m}" placeholder="${m==='od'?'min':'max'}" inputmode="decimal" autocomplete="off" value="${esc(F[x.k]?.[m]??'')}"></label>`).join('')}</th>`
    :x.t==='txt'?`<th class="l"><input class="nj-txt" data-f="${x.k}" data-m="txt" placeholder="hledat" value="${esc(F[x.k]?.txt??'')}"></th>`
@@ -96,11 +101,13 @@ const njNum=v=>{const x=parseFloat(String(v??'').replace(',','.').replace(/[\s 
 function njTabulka(){
   const R=NJ.R,X=NJ.X,s=+(NJ.over.strop??D.strop)||0;
   const T=f=>R.reduce((a,x)=>a+f(x),0),tD=T(x=>x.d),tN=T(x=>x.n),tS=T(x=>x.st),tU=R.filter(x=>x.u).length;
+  const rzL=REAL.rozhL||[],rzS=rzL.reduce((a,r)=>a+(+r.castka_mesic||0),0),rzN=rzL.length,rzD=rzL.reduce((a,r)=>a+(+r.dnes_mesic||0),0),rzC=rzD*(1+(+(NJ.over.prijem??D.prijem)||0)/100);
   const dl=document.getElementById('njDl');
   if(dl)dl.innerHTML=`<div${njT('Součet dnešních nájmů holičů v tabulce (podle dotazníku).')}><b>${njC(tD)} Kč</b><span>majitel vybírá dnes</span></div>
    <div${njT(`Kolik majitel vybere, až všichni platí plný ceník. Cíl: dnešek + ${NJ.over.prijem??D.prijem} %; zaokrouhlením cen na 5 Kč může vyjít o kousek víc.`)}><b>${njC(tN)} Kč (${tN>=tD?'+':'−'}${Math.abs(njPr(tN,tD))} %)</b><span>po přechodu, plný ceník</span></div>
-   <div${njT('Kolik majitel vybere v přechodném období se zvoleným stropem.')}><b>${njC(tS)} Kč (${tS>=tD?'+':'−'}${Math.abs(njPr(tS,tD))} %)</b><span>v přechodu se stropem ±${s} %</span></div>
-   <div${njT('U kolika holičů by se nájem změnil víc, než strop dovolí – v tabulce žlutě.')}><b>${tU}</b><span>holičů strop upraví</span></div>`;
+   <div${njT('Součet měsíčních plateb podle posledních rozhodnutí všech holičů (i těch, kteří v tabulce nejsou). V závorce rozdíl proti cíli: dnešek + cíl % z Nastavení.')}><b>${njC(rzS)} Kč${rzC?` (${rzS>=rzC?'+':'−'}${njC(Math.abs(rzS-rzC))})`:''}</b><span>podle rozhodnutí, ${rzN} holičů</span></div>
+   ${s>0?`<div${njT('Kolik majitel vybere v přechodném období se zvoleným stropem.')}><b>${njC(tS)} Kč (${tS>=tD?'+':'−'}${Math.abs(njPr(tS,tD))} %)</b><span>v přechodu se stropem ±${s} %</span></div>
+   <div${njT('U kolika holičů by se nájem změnil víc, než strop dovolí – v tabulce žlutě.')}><b>${tU}</b><span>holičů strop upraví</span></div>`:''}`;
   const F=NJ.F;
   let V=R.filter(x=>{
     if(NJ.smer==='up'&&!(x.n>x.d))return false;if(NJ.smer==='dn'&&!(x.n<x.d))return false;
@@ -114,25 +121,25 @@ function njTabulka(){
   if(S.k){const k=S.k;V.sort((a,b)=>{const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'cs'):x-y)*S.dir})}
   const kh=(k,h)=>h>0?njC(k/h):'–';
   let o='';V.forEach(x=>{o+=`<tr><td class="mala">${x.i}</td><td class="l">${esc(x.j)}${x.v?` <span class="stitek pev">${esc(x.v)}</span>`:''}</td><td class="l">${x.p}</td><td class="r">${x.h}</td><td class="r">${x.pp==null?'–':x.pp+' %'}</td>
-   <td class="r">${njC(x.d)}</td><td class="l mala"${njT(NJ_PUV[x.o])}>${x.o}</td><td class="r">${kh(x.d,x.hh)}</td><td class="r">${njC(x.n)}</td><td class="r">${njZm(x.n,x.d)}</td>
+   <td class="r">${njC(x.d)}</td><td class="l mala"${njT(NJ_PUV[x.o])}>${x.o}</td><td class="r">${kh(x.d,x.hh)}</td><td class="r"><b>${x.dg==null?'–':njC(x.dg)}</b></td><td class="r">${njC(x.n)}</td><td class="r">${njZm(x.n,x.d)}</td>
    <td class="r${x.u?' nj-st':''}"><b>${njC(x.st)}</b></td><td class="r${x.u?' nj-st':''}">${kh(x.st,x.hh)}</td><td class="r">${njZm(x.st,x.d)}</td><td class="r">${x.u?`<span class="${x.ss>0?'nj-up':'nj-dn'}">${x.ss>0?'+':'−'}${njC(Math.abs(x.ss))}</span>`:''}</td></tr>`});
   const Su=f=>V.reduce((a,x)=>a+f(x),0),sD=Su(x=>x.d),sN=Su(x=>x.n),sS=Su(x=>x.st),sH=Su(x=>x.h),sHD=Su(x=>x.d>0?x.hh:0),sHH=Su(x=>x.hh),sPH=Su(x=>x.pp!=null?x.hh:0),sPP=sPH?Su(x=>x.pp!=null?x.pp*x.hh:0)/sPH:null;
-  o+=`<tr class="soucet"><td></td><td class="l" colspan="2"${njT('Součty a průměry jen za zobrazené holiče; Kč/h a podíl pásem vážené hodinami.')}><b>Celkem zobrazených</b></td><td class="r">${njC(sH)}</td><td class="r">${sPP==null?'–':Math.round(sPP)+' %'}</td><td class="r"><b>${njC(sD)}</b></td><td></td><td class="r">${kh(sD,sHD)}</td>
+  o+=`<tr class="soucet"><td></td><td class="l" style="white-space:nowrap"${njT('Součty a průměry jen za zobrazené holiče; Kč/h a podíl pásem vážené hodinami.')}><b>Celkem zobrazených</b></td><td></td><td class="r">${njC(sH)}</td><td class="r">${sPP==null?'–':Math.round(sPP)+' %'}</td><td class="r"><b>${njC(sD)}</b></td><td></td><td class="r">${kh(sD,sHD)}</td><td class="r"><b>${njC(Su(x=>x.dg||0))}</b></td>
    <td class="r"><b>${njC(sN)}</b></td><td class="r">${njZm(sN,sD)}</td><td class="r"><b>${njC(sS)}</b></td><td class="r">${kh(sS,sHH)}</td><td class="r">${njZm(sS,sD)}</td><td class="r">${njZm(sS,sN).replace(/ <span class="mala">.*?<\/span>/,'')}</td></tr>`;
   document.getElementById('njTb').innerHTML=(V.length?'':`<tr><td colspan="${NJ_COL.length}" class="l mala">Filtrům neodpovídá žádný holič.</td></tr>`)+o;
-  document.getElementById('njPoc').textContent=V.length+' z '+R.length;
+  njSkryj();document.getElementById('njPoc').textContent=V.length+' z '+R.length;
 }
 
 /* --- Jak vznikl ceník --- */
 // varianta G – jednotná cena hodiny v bloku (Keksa 4. 12. 2026): místo pásem postup výpočtu ceny bloku, výhradní křesla a kontrola cíle
 function njCenikG(X,v){
   const n10=x=>Math.ceil(Math.round(x*100)/1000)*10,c=X.cenaBloku,pr=+v('prijem')||0,podil=+v('blokPodil')>0?+v('blokPodil'):60;
-  const vk=D.kresla.filter(k=>vyhrDny(k).length),vH=vk.reduce((s,k)=>s+vyhrHod(k),0),dnesV=(X.cilB+X.pausal)/(1+pr/100);
+  const vk=vyhrUseky(),vB=vyhrBez(),vH=vk.reduce((s,k)=>s+k.hod,0)+vB.reduce((s,r)=>s+(+r.hodin_tyden||0),0),dnesV=(X.cilB+X.pausal)/(1+pr/100);
   const kapT=D.kresla.length*60-vH,pv=X.pausal>0,pev=+v('blokPevna')>0;
   return `<div class="nj-cen">
   <h3>1. Postup krok za krokem</h3><ol class="nj-kroky">
   <li${njT('Součet dnešních nájmů všech holičů podle dotazníku (průměr uvedených měsíců), včetně holičů s výhradním křeslem.')}><b>Dnes holiči platí</b> dohromady <b>${njC(dnesV)} Kč</b> měsíčně. Cíl je o ${pr} % víc: <b>${njC(X.cilB+X.pausal)} Kč</b>.</li>
-  <li${njT('Holič s výhradním křeslem platí pevnou částku za své hodiny bez ohledu na to, kolik jich odstříhá. Cena se počítá poměrně z ceny výhradního křesla v Nastavení.')}><b>Odečtou se paušály výhradních křesel</b>${pv?` (${vk.length} křesla, ${vH} h týdně): − ${njC(X.pausal)} Kč`:': žádné (výhradní cena je v Nastavení vypnutá)'}. Zbývá vybrat <b>${njC(X.cilB)} Kč</b> ze sdílených hodin.</li>
+  <li${njT('Holič s výhradním křeslem platí pevnou částku za své hodiny bez ohledu na to, kolik jich odstříhá. Cena se počítá poměrně z ceny výhradního křesla v Nastavení.')}><b>Odečtou se paušály výhradních křesel</b>${pv?` (${new Set(vk.map(k=>k.holic)).size+vB.length} holičů, ${vH} h týdně): − ${njC(X.pausal)} Kč`:': žádné (výhradní cena je v Nastavení vypnutá)'}. Zbývá vybrat <b>${njC(X.cilB)} Kč</b> ze sdílených hodin.</li>
   <li${njT('Všední dny 8–20 = 12 h × 5 dní = 60 h týdně na křeslo. Výhradní hodiny se odečtou, měsíc = 4,33 týdne.')}><b>Sdílená kapacita</b>: ${D.kresla.length} křesel × 60 h − ${vH} výhradních h = ${njC(kapT)} h týdně × 4,33 = <b>${njC(X.kapS)} h měsíčně</b>.</li>
   <li${njT('Počítá se s tím, že si holiči zarezervují jen část sdílených hodin. Podíl se mění v Nastavení (Zarezervovaný podíl).')}><b>Zarezervuje se ${podil} %</b> sdílené kapacity = <b>${njC(X.blokH)} h měsíčně</b>.</li>
   <li${njT('Zaokrouhluje se nahoru na celé koruny, platby (směny, nájmy, paušály) nahoru na desetikoruny.')}>${pev?`Dopočtem na cíl by cena hodiny vyšla ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = ${njC(X.cenaBlokuVyp)} Kč, <b>cena je ale stanovená pevně: ${c} Kč</b> (Nastavení → Pevná cena hodiny v bloku).`:`<b>Cena hodiny v bloku</b> = ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = <b>${c} Kč</b> (nahoru na celé koruny).`} Stejná pro každou hodinu Po–Pá 8–20 v obou provozovnách.</li></ol>
@@ -143,8 +150,8 @@ function njCenikG(X,v){
   <tr><td class="l">4hodinová směna</td><td class="r">${njC(n10(4*c))}</td></tr>
   <tr><td class="l"${njT('Volba Víkend v Nastavení: cena hodiny v bloku, vlastní sazba, průměrná nebo nejnižší sazba.')}>Víkend${v('vikend')==='blok'?' a okrajové časy 7–8 a 20–22':''} za odstříhanou hodinu</td><td class="r">${njC(C_vik(X))}</td></tr></table>
   <h3>3. Výhradní křesla</h3>
-  ${vk.length?`<table class="nj-pas"><tr><th class="l">Křeslo</th><th class="l">Holič a časy</th><th class="r">h týdně</th><th class="r"${njT('Cena výhradního křesla × výhradní hodiny ÷ hodiny, za které cena platí (Nastavení), nahoru na desetikoruny.')}>Paušál Kč/měs.</th></tr>
-   ${vk.map(k=>`<tr><td class="l"><b>${esc(k.kod)}</b> ${esc(k.nazev||'')}</td><td class="l">${esc(k.holic)}: ${esc(vyhrText(k))}</td><td class="r">${vyhrHod(k)}</td><td class="r">${pv?njC(n10(vyhrNajem(k))):'podle ceníku'}</td></tr>`).join('')}</table>`:'<p class="mala">Žádné výhradní křeslo.</p>'}
+  ${vk.length||vB.length?`<table class="nj-pas"><tr><th class="l">Křeslo</th><th class="l">Holič a časy</th><th class="r">h týdně</th><th class="r"${njT('Cena výhradního křesla × výhradní hodiny ÷ hodiny, za které cena platí (Nastavení), nahoru na desetikoruny.')}>Paušál Kč/měs.</th></tr>
+   ${vk.map(k=>`<tr><td class="l"><b>${esc(k.kod)}</b> ${esc(k.nazev||'')}</td><td class="l">${esc(k.holic)}: ${esc(casText(k.cas))}</td><td class="r">${k.hod}</td><td class="r">${pv?njC(n10(k.najem)):'podle ceníku'}</td></tr>`).join('')}${vB.map(r=>`<tr><td class="l">neurčeno</td><td class="l">${esc(r.j)}: křeslo a časy zatím neurčené</td><td class="r">${njC(+r.hodin_tyden)}</td><td class="r">${njC(+r.pausal)}</td></tr>`).join('')}</table>`:'<p class="mala">Žádné výhradní křeslo.</p>'}
   <h3>4. Kontrola cíle</h3>
   <table class="nj-pas"><tr><td class="l">Cíl: dnes + ${pr} %</td><td class="r"><b>${njC(X.cilB+X.pausal)} Kč</b></td></tr>
   <tr><td class="l">Paušály výhradních křesel</td><td class="r">${njC(X.pausal)} Kč</td></tr>
@@ -154,9 +161,9 @@ function njCenikG(X,v){
   <p class="mala">Když si holiči zarezervují víc než ${podil} % sdílených hodin, majitel vybere víc, když méně, vybere méně. Kolik kdo zaplatí za přidělené směny, je v záložce <a href="#majitel/holici/vsichni">Holiči a křesla</a>; tabulka nájmu tady počítá se stejnými hodinami, jaké holiči odstříhali v Reservantu.</p>
   <h3>5. Pravidla</h3><ul class="nj-prav">
   <li><b>Zaokrouhlení</b>: cena hodiny nahoru na celé koruny, směny, nájmy a paušály nahoru na desetikoruny.</li>
-  <li><b>Přechodný strop</b>: první ${esc(v('stropMes')??D.stropMes)} měsíce se nájem proti dnešku změní nejvýš o ±${esc(v('strop'))} % (výhradní křesla bez stropu).</li>
+  ${+v('strop')>0?`<li><b>Přechodný strop</b>: první ${esc(v('stropMes')??D.stropMes)} měsíce se nájem proti dnešku změní nejvýš o ±${esc(v('strop'))} % (výhradní křesla bez stropu).</li>`:''}
   <li><b>Zverimex po 20 h</b> zavřeno – večerní hodiny holičů Zverimexu se počítají v Old Place.</li>
-  <li>Jiný způsob ceny (pásma, podíl z výdělku) lze vyzkoušet v panelu „Zkusit jinak“ nahoře, trvale v <a href="#majitel/nastaveni">Nastavení</a>.</li></ul></div>`;
+  ${starsi()?`<li>Jiný způsob ceny (pásma, podíl z výdělku) lze vyzkoušet v panelu „Zkusit jinak“ nahoře, trvale v <a href="#majitel/nastaveni">Nastavení</a>.</li>`:''}</ul></div>`;
 }
 const C_vik=X=>X.C&&X.C.vikend!=null?X.C.vikend:X.sazbaVO;
 function njCenik(X){

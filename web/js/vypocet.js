@@ -13,9 +13,11 @@ function hranice(rezim,prov){
 }
 // účastník rozdělování z odpovědi dotazníku: cíl hodin (varianta podle preferované délky), délka směny, úroveň přání po hodinách
 function ucastnik(o,prov){
-  const b=o.bloky||{},s=b.smeny_tyden||{},pref=(b.poradi||[]).find(x=>x===3||x===4)||4,n=+s[pref]||0;
+  // 6h blok na prvním místě = dva 3h bloky za sebou (Keksa 4. 12. 2026): počítá se ve 3h směnách a den smí mít až 6 hodin
+  const b=o.bloky||{},s=b.smeny_tyden||{},sest=+(b.poradi||[])[0]===6,p0=(b.poradi||[]).find(x=>x===3||x===4)||4,pref=sest&&(+s[3]||0)>0?3:p0,n=+s[pref]||0;
   const del=Object.values(o.delka||{});
   const den=del.length?[Math.min(...del.map(x=>+x.min)),Math.max(...del.map(x=>+x.max))]:[pref,pref];
+  if(sest){den[0]=Math.min(den[0],3);den[1]=Math.max(den[1],6)}
   const delky=[3,4].filter(x=>(+s[x]||0)>0),pouzit=delky.length?delky:[3,4];
   const L=DK.map(d=>HODINY.map(h=>{
     if(h>=KONEC[prov])return -1;
