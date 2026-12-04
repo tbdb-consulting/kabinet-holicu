@@ -16,6 +16,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   (hlídá databáze). Okna se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
 - **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
   V Nastavení přepínač „Starší varianty ceníku“.
+- **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma
+  a jejich barvy v rozvrhu křesel jsou v aplikaci skryté spolu se staršími variantami ceníku; smazat s nimi (D10).
+  Vytíženost z Reservanta v Přehledech zůstává jako manažerská data pro Toma.
 - **Přednost:** skóre (děti, víc hodin) je vypnuté; stačí pevné bloky a ruční úprava rozpisu.
 - **Klouzavý plán po týdnech:** týden se značí „T50 (7.–13. 12.)“, plán „T50+7“ (číslo prvního týdne + počet týdnů). Sudý a lichý
   týden se počítá souvisle, ne podle čísla týdne. Verze nastavení platí od pondělí zvoleného týdne (starší verze od 1. dne měsíce).

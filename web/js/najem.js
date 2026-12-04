@@ -66,7 +66,7 @@ function njZkus(){
   ${ST?`<label${njT('Přechodné období: nájem se proti dnešku změní nejvýš o tolik procent. 0 = rovnou plný ceník.')}>strop přechodu ±<input type="range" data-njo="strop" min="0" max="100" step="5" value="${esc(v('strop'))}"> <b>${esc(v('strop'))} %</b></label>
   <label${njT('Zaškrtnuto: strop brzdí zdražení i zlevnění. Odškrtnuto: zlevnění platí hned celé, strop brzdí jen zdražení.')}><input type="checkbox" data-njdolu${NJ.dolu?' checked':''}> strop i na snížení</label>`:''}
   ${zm?`<button type="button" class="tl mal" data-njreset${njT('Vrátí hodnoty uložené v Nastavení.')}>vrátit uložené</button> <span class="nj-pozor">zkouška – neuloženo</span>`:''}
-  <a class="mala" href="#majitel/nastaveni/atraktivita"${njT('Trvalé nastavení ceníku (uloží se pro všechny).')}>Nastavení ceníku →</a></div>`;
+  <a class="mala" href="#majitel/nastaveni"${njT('Trvalé nastavení ceníku (uloží se pro všechny).')}>Nastavení ceníku →</a></div>`;
 }
 
 function njKresli(){
