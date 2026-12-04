@@ -10,14 +10,14 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   paušál 12 200 Kč měsíčně za 50 h týdně (10 h denně Po–Pá), menší okno poměrně. Nájem za směny = hodin týdně × 4,33 × 60 Kč.
   Zaokrouhlení: platby nahoru na desetikoruny, cena hodiny nahoru na celé koruny. Cíl +15 % je jen kontrola, rozdíl se přijímá a ukazuje Tomovi.
 - **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, křesla a okna v `analytika.najem_rozhodnuti_kreslo`,
-  čtení `public.app_najem_rozhodnuti()`); Nastavení drží jen ceny a parametry. Počítá se z povinných rezervovaných směn (3h a 4h,
-  6h blok = dvě 3h směny), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí.
+  čtení `public.app_najem_rozhodnuti()`); Nastavení drží jen ceny a parametry. Počítá se z povinných rezervovaných směn (3h, 4h a 5h,
+  6h blok = dvě 3h směny; délky ve sloupci `smeny`, např. `{"5":2}`), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí.
 - **Výhradní okna:** holič má primární, sekundární a případně další křeslo; dva výhradní holiči na jednom křesle jen bez překryvu časů
   (hlídá databáze). Okna se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
 - **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
   V Nastavení přepínač „Starší varianty ceníku“.
-- **Režim křesla „3h nebo 4h směna“ (Keksa 4. 12. 2026):** volný čas křesla mimo výhradní okna (Po–Pá 8–20) se skládá ze 3h a 4h směn
-  bez pevné mřížky (`'3h+4h'`, `KV.kryti`, `KV.dlazba`, kontrola v `KV.rozdel`); směna nesmí ve volném úseku nechat nepoužitelnou
+- **Režim křesla „3h, 4h nebo 5h směna“ (Keksa 4. 12. 2026, 5h směna přidána týž den):** volný čas křesla mimo výhradní okna (Po–Pá 8–20)
+  se skládá ze 3h, 4h a 5h směn bez pevné mřížky (`'3h+4h+5h'`; 5h úsek = jedna 5h směna, delší úseky se dělí na 4h a 3h; `KV.kryti`, `KV.dlazba`, kontrola v `KV.rozdel`); směna nesmí ve volném úseku nechat nepoužitelnou
   mezeru navíc. Má platit pro všechna křesla; starší režimy (3h, 4h, vlastní hranice) zůstávají na výběr. Okrajové časy 7–8 a 20–22
   se v tomto režimu automaticky nepřidělují.
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma

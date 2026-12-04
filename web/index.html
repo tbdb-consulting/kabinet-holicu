@@ -153,7 +153,7 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261204b"></script>
+<script src="js/vypocet.js?v=20261204c"></script>
 <script src="js/najem.js?v=20261204b"></script>
 <script>
 'use strict';
@@ -332,7 +332,8 @@ async function nactiZDatabaze(ticho){
       const nem=['Po','Ut','St','Ct','Pa'].reduce((s,d)=>s+(o.nemuzu?.[d]||[]).filter(h=>+h>=8&&+h<20).length,0);
       const h3=(hod[k]||0)/nM,rz=rozh[k]||rozh[normJ(o.jmeno)]||null,u=KV.ucastnik(o,prov);
       // cíl hodin ve sdílených směnách: u směn hodiny z rozhodnutí, u výhradního okna jen povinné směny mimo okno
-      if(rz){u.cilDot=u.cil;u.cil=rz.zpusob==='smeny'?(+rz.hodin_tyden||0):(+rz.hodin_smeny_tyden||0)}
+      if(rz){u.cilDot=u.cil;u.cil=rz.zpusob==='smeny'?(+rz.hodin_tyden||0):(+rz.hodin_smeny_tyden||0);
+        u.denDot=u.den;u.den=rozhDen(u.denDot,rz)}
       return {j:o.jmeno,prov,obe:o.provozovna==='OBE',jenPrumer:mv.length>0&&pr0>0&&mv.every(v=>!+v),u,rozh:rz,realita:realita[k]||null,slot:slot[k]||{},mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
         vyhrAno:o.najem?.vyhradni==='ano'||(o.najem?.vyhradni==='castecne'&&!KV.ucastnik(o,prov).cil),
         krit:{hodiny:h3,vernost:mesicu(prvni[k]),omezeni:nem,sazba:dnesDot!=null&&h3?dnesDot/h3:0}}});
@@ -750,7 +751,7 @@ function vRozpisReal0(){
       for(let d=0;d<5;d++){const H=hranK(k,pr)||[],s=seg.filter(x=>x.kod===k.kod&&x.d===d).sort((a,b)=>a.a-b.a);
         // volno = úseky mezi hranicemi křesla (8–20), které nikdo nemá
         const vol=[];for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];if(a<8||b>20)continue;if(!s.some(x=>x.a<b&&a<x.b)){const p=vol[vol.length-1];if(p&&p.b===a&&H.includes(a)&&vyhrCas(k).some(q=>q[1]===a||q[2]===a)&&!KV.hranice(rezK(k),pr).includes(a))p.b=b;else vol.push({a,b})}}
-        if(flexK(k)){vol.length=0;let a=null;for(let x=8;x<=20;x++){const fr=x<20&&!s.some(q=>q.a<x+1&&x<q.b);if(fr&&a==null)a=x;if(!fr&&a!=null){KV.dlazba(a,x).forEach(([p,q])=>vol.push({a:p,b:q}));a=null}}}   // volno rozložené na 3h a 4h směny
+        if(flexK(k)){vol.length=0;let a=null;for(let x=8;x<=20;x++){const fr=x<20&&!s.some(q=>q.a<x+1&&x<q.b);if(fr&&a==null)a=x;if(!fr&&a!=null){KV.dlazba(a,x).forEach(([p,q])=>vol.push({a:p,b:q}));a=null}}}   // volno rozložené na 3h, 4h a 5h směny
         const vse=[...s.map(x=>({...x,typ:'s'})),...vol.map(x=>({...x,typ:'v'}))].sort((a,b)=>a.a-b.a);
         o+=`<td>${vse.map(x=>{if(x.typ==='v')return `<button type="button" class="seg vol" data-seg="${k.kod}|${d}|${x.a}|${x.b}|" title="${tipVol(k,d,x.a,x.b)}">${x.a}–${x.b} ${L('volno','free')}</button>`;
           const pp=prani(x.j,d,x.a,x.b);return `<button type="button" class="seg${x.vyhr?' vyhr':''}${x.pevny?' pev':''}${x.rucne?' ruc':''}${pp<2?' spat':''}" data-seg="${k.kod}|${d}|${x.a}|${x.b}|${esc(x.j)}" title="${tipSeg(x,k,d)}">${x.pevny?'📌 ':''}${x.a}–${x.b} ${esc(x.j)}${x.rucne?' ✎':''}</button>`}).join('')}</td>`}
@@ -854,12 +855,15 @@ const casK=k=>Array.isArray(k.cas)?normCas(k.cas):[0,1,2,3,4].filter(d=>String(k
 const maOkno=x=>Array.isArray(x.okno)&&x.okno.length>0;
 // rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí (ROZH_DEN), Nájem a Holiči poslední rozhodnutí (ROZH_DEN = null)
 let ROZH_DEN=null;
+// délky směn z rozhodnutí (3h, 4h, 5h) rozšíří povolenou délku dne z dotazníku; víc směn než dní = dvě směny za sebou
+function rozhDen(den,rz){const s=(rz&&rz.smeny)||{},dl=Object.keys(s).filter(x=>+s[x]>0).map(Number),ns=dl.reduce((a,x)=>a+(+s[x]),0);
+  return dl.length?[Math.min(den[0],...dl),Math.max(den[1],...dl,ns>5?2*Math.max(...dl):0)]:den}
 const rozhAkt=()=>{if(!REAL||!REAL.rozhL)return [];if(!ROZH_DEN)return REAL.rozhL;const m={};
   (REAL.rozhVse||REAL.rozhL).forEach(r=>{if(String(r.plati_od||'')>ROZH_DEN)return;const q=m[r.jmeno];if(!q||String(r.rozhodnuto)>String(q.rozhodnuto)||(r.rozhodnuto===q.rozhodnuto&&r.id>q.id))m[r.jmeno]=r});return Object.values(m)};
 function sTydnem(den,f){const z=ROZH_DEN,zm=[];ROZH_DEN=den||null;
   try{if(ROZH_DEN&&REAL){const pl=rozhAkt();REAL.holici.forEach(h=>{if(!h.rozh)return;const rv=pl.find(r=>r.jmeno===h.rozh.jmeno)||null;if(rv===h.rozh)return;
-      zm.push([h,h.u.cil,h.rozh]);h.rozh=rv;h.u.cil=rv?(rv.zpusob==='smeny'?(+rv.hodin_tyden||0):(+rv.hodin_smeny_tyden||0)):(h.u.cilDot??h.u.cil)})}
-    return f()}finally{zm.forEach(([h,c,r])=>{h.u.cil=c;h.rozh=r});ROZH_DEN=z}}
+      zm.push([h,h.u.cil,h.rozh,h.u.den]);h.rozh=rv;h.u.den=rozhDen(h.u.denDot||h.u.den,rv);h.u.cil=rv?(rv.zpusob==='smeny'?(+rv.hodin_tyden||0):(+rv.hodin_smeny_tyden||0)):(h.u.cilDot??h.u.cil)})}
+    return f()}finally{zm.forEach(([h,c,r,dn])=>{h.u.cil=c;h.rozh=r;h.u.den=dn});ROZH_DEN=z}}
 const rozhOkna=()=>rozhAkt().some(r=>(r.kresla||[]).some(maOkno));
 const vyhrZ=k=>{if(rozhOkna())return rozhAkt().flatMap(r=>(r.kresla||[]).filter(x=>x.kod===k.kod&&maOkno(x)).map(x=>({holic:r.j,cas:normCas(x.okno),r})));
   if(k.rezim!=='vyhradni'||!k.holic)return [];const t=TYD()||(D.tydny&&D.tydny[0]),a=t?t.od:PLAN_ZAC;   // platnost od–do se posuzuje podle zobrazeného týdne, ne podle měsíce
@@ -890,8 +894,8 @@ const bezDia=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCas
 const majitelKresla=(k,jmena)=>{const sl=bezDia(k.nazev).split(/[^a-z]+/).filter(Boolean);return jmena.filter(j=>{const p=bezDia(j).slice(0,4);return p.length>=3&&sl.some(w=>w.startsWith(p))})};
 const sdileneK=k=>k.rezim!=='vyhradni'||vyhrHod(k)<60;
 // hranice úseků křesla: režim (u výhradního „jinak“) + začátky a konce výhradních úseků, ať zbytek dne zůstane volný pro ostatní
-// režim křesla mimo výhradní okna; '3h+4h' = volný čas se skládá ze 3h a 4h směn bez pevné mřížky (Keksa 4. 12. 2026)
-const REZ_FLEX='3h+4h',rezK=k=>k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,flexK=k=>rezK(k)===REZ_FLEX,rezT=v=>v===REZ_FLEX?L('3h nebo 4h směna','3h or 4h shift'):v;
+// režim křesla mimo výhradní okna; '3h+4h+5h' = volný čas se skládá ze 3h, 4h a 5h směn bez pevné mřížky (Keksa 4. 12. 2026)
+const REZ_FLEX='3h+4h+5h',rezK=k=>k.rezim==='vyhradni'?(k.jinak||'4h'):k.rezim,flexK=k=>rezK(k)===REZ_FLEX,rezT=v=>v===REZ_FLEX?L('3h, 4h nebo 5h směna','3h, 4h or 5h shift'):v;
 const hranK=(k,pr)=>{const z=KV.hranice(rezK(k),pr);if(!z)return z;
   const x=vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>z[0]&&h<z[z.length-1]),r=[...new Set([...z,...x])].sort((a,b)=>a-b);if(flexK(k))r.flex=true;return r};
 function rozpisReal(sk,vyhr){
