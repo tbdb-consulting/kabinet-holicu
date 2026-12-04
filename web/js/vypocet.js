@@ -104,6 +104,8 @@ function cenik(c,pop,pasmo,hodinyProVyber,cil,ZP){
   // víkend a okrajové časy za cenu hodiny v bloku (Keksa 4. 12. 2026): c._vo = sazba z Nastavení, nebo vypočtená cena bloku
   const vo=c.vikend==='blok'&&+c._vo>0?+c._vo:null,okrK=k=>{const h=+String(k).split('-')[2];return h<8||h>=20};
   const sazbaVik=g=>{if(vo!=null)return vo;if(c.vikend==='min')return mn;let s=0,h=0;pol.forEach(([k,w])=>{if(k!=='vikend'){s+=g(k)*w;h+=w}});return h?s/h:mn};
+  // varianta G – jednotná cena hodiny v bloku (Keksa 4. 12. 2026): každá hodina za c._blok (vypočtená cena bloku), víkend a okrajové časy za c._vo
+  if(c.cena==='blok'&&+c._blok>0){const b=+c._blok,pv=vo!=null?vo:b,fn=k=>k==='vikend'||okrK(k)?pv:b;fn.vikend=pv;return {fn,pozn:'',param:b,ceny:null,vikend:pv}}
   const plna=g0=>{const g=zaPasma(g0),pv=sazbaVik(g),fn=k=>k==='vikend'||(vo!=null&&okrK(k))?pv:g(k);fn.ceny=g.ceny||null;fn.vikend=pv;return fn};
   const F=x=>plna(f(x)),vyber=fn=>pol.reduce((s,[k,w])=>s+fn(k)*w,0)*TYD_MES;
   let x=c.cena==='trzba'?(+c.pPodil||0)/100:c.cena==='zajem'?NaN:+c.sazba,pozn='';
