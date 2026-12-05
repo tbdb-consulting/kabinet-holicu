@@ -20,6 +20,7 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 60px}
 h2{font-size:15px;color:var(--b);margin:0 0 8px}
 p{margin:0 0 8px}
 .mala{font-size:12.5px;color:var(--se)}
+body.vlozeno{background:transparent}body.vlozeno header{display:none}body.vlozeno main{padding:0 0 4px;max-width:none}
 .chyba,.pozor{font-size:13.5px;font-weight:bold;border-radius:6px;padding:9px 11px;margin:10px 0 0}
 .chyba{color:#fff;background:var(--chyba)}
 .pozor{color:#5c2a00;background:#ffe0b2;border:2px solid #e65100}
@@ -72,7 +73,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4f7fa
 </style>
 </head>
 <body>
-<header><div><span class="cas">vygenerováno 5. 12. 2026 00:59</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
+<header><div><span class="cas">vygenerováno 5. 12. 2026 15:09</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
 <main id="m"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -90,10 +91,12 @@ function tydny(){const d=new Date(),po=Date.UTC(d.getFullYear(),d.getMonth(),d.g
     o.push({kod:'T'+String(c).padStart(2,'0'),od:a.getUTCDate()+'. '+(a.getUTCMonth()+1)+'.',do:b.getUTCDate()+'. '+(b.getUTCMonth()+1)+'.',par:Math.round((po+i*TYD-PAR_OD)/TYD)%2?'L':'S'})}return o}
 let FIX=[[0,15,20],[1,15,20]];   // fixní bloky [den 0–4, od, do]; v ukázce Po a Út 15–20, v ostré verzi z rozhodnutí o nájmu
 const TEST=new URLSearchParams(location.search).has('test');
+// K7 (Keksa 5. 12. 2026): stejný formulář slouží jako obrazovka Přání v aplikaci – adresa s ?vlozeno (bez hlavičky, jazyk a odhlášení řeší aplikace)
+const VLOZENO=new URLSearchParams(location.search).has('vlozeno');if(VLOZENO)document.body.classList.add('vlozeno');
 // Projekt Supabase kabinet-holicu (veřejný publishable klíč smí být ve stránce).
 const sb=TEST?null:supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
 const A={stav:'nacitam',zprava:'',ok:'',email:'',d:null,posilam:false};let NAHLED=null;
-let EN=null;if(!TEST){EN=false;try{EN=localStorage.getItem('kh_hodiny_jazyk')==='en'}catch(e){}}const L=(c,e)=>EN?e:c;
+let EN=null;if(!TEST){EN=false;try{EN=localStorage.getItem('kh_hodiny_jazyk')==='en'}catch(e){}}if(VLOZENO)EN=new URLSearchParams(location.search).get('jazyk')==='en';const L=(c,e)=>EN?e:c;
 const prazdna=()=>DNY.map(()=>Array(H1-H0).fill(0));
 // stav hodiny: 0 = nevyplněno (můžu, když bude potřeba) · 1 = určitě chci · 2 = spíše chci · 3 = nemůžu
 function ukazkova(){const g=prazdna();for(let d=0;d<5;d++)for(let h=H0;h<H1;h++){if(h<9||h>=18)g[d][h-H0]=3;else if(d!==2&&h>=9&&h<13)g[d][h-H0]=1;else if(d!==2&&h<15)g[d][h-H0]=2}g[2].fill(3);return g}
@@ -134,12 +137,12 @@ async function nacti(){
   const {data,error}=await sb.rpc('hodiny_nacist',{p_jmeno:NAHLED});
   if(error){A.stav='chyba';A.zprava=error.message;return kresli()}
   A.d=data;A.stav=data.stav;A.zprava='';
-  if(data.stav==='ok'){let v=null;try{v=localStorage.getItem('kh_hodiny_jazyk')}catch(e){}if(!v&&!data.nahled)EN=data.jazyk==='en';predvypln(data)}
+  if(data.stav==='ok'){let v=null;try{v=localStorage.getItem('kh_hodiny_jazyk')}catch(e){}if(!v&&!data.nahled&&!VLOZENO)EN=data.jazyk==='en';predvypln(data)}
   kresli();window.scrollTo(0,0);
 }
 // správa (admin, majitel): náhled stránky za kteréhokoli holiče
 const nahledHtml=()=>A.d&&A.d.jmena?`<p style="margin:8px 0 0"><label class="mala">${L('Náhled za holiče (jen správa, odeslat nejde)','Preview as a barber (admins only, cannot send)')}: <select id="nahled"><option value="">${L('– já –','– me –')}</option>${A.d.jmena.map(j=>`<option${j===NAHLED?' selected':''}>${esc(j)}</option>`).join('')}</select></label></p>`:'';
-const patickaHtml=()=>`<div class="radek"><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button><button class="tl" data-akce="odhlasit">${L('Odhlásit','Log out')}</button></div>`;
+const patickaHtml=()=>VLOZENO?'':`<div class="radek"><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button><button class="tl" data-akce="odhlasit">${L('Odhlásit','Log out')}</button></div>`;
 const fixZmenen=()=>JSON.stringify(S.fixy)!==JSON.stringify(fixVychozi());
 const kc=h=>(Math.ceil(h*4.33*60/10)*10).toLocaleString(EN?'en':'cs');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -160,6 +163,7 @@ function kresli(){
         <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" value="${esc(A.email)}" style="width:100%;font:15px Verdana,sans-serif;padding:10px;border:1px solid var(--li);border-radius:6px;margin:0 0 10px">
         <button class="hl" data-akce="poslat"${A.posilam?' disabled':''}>${L('Poslat odkaz','Send the link')}</button>${z}
         <div class="radek" style="margin-top:12px"><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`
+     :A.stav==='neznamy'&&VLOZENO&&A.d.jmena?`<div class="karta"><h2>${L('Přání holiče','Barber’s wishes')}</h2><p>${L('Jsi přihlášený(á) jako správa. Vyber holiče a uvidíš jeho přání tak, jak je vidí on; uložit je může jen on sám.','You are logged in as an admin. Pick a barber to see their wishes as they do; only the barber can save them.')}</p>${nahledHtml()}</div>`
      :A.stav==='neznamy'?`<div class="karta"><h2>${L('Tenhle e-mail u nás nemáme','We don’t have this e-mail')}</h2>
         <p>${L(`Jsi přihlášený(á) jako <b>${esc(A.d.email||'')}</b>, ale k téhle adrese nemáme žádného holiče. Zkus e-mail z prvního dotazníku, nebo napiš Tomovi, ať ti ho doplní.`,`You are logged in as <b>${esc(A.d.email||'')}</b>, but we have no barber with this address. Try the e-mail from the first questionnaire, or ask Tom to add it.`)}</p>${nahledHtml()}${patickaHtml()}</div>`
      :A.stav==='neaktivni'?`<div class="karta"><h2>${L('Tenhle dotazník pro tebe teď není','This questionnaire isn’t for you right now')}</h2>
@@ -167,7 +171,7 @@ function kresli(){
      :`<div class="karta"><h2>${L('Něco se nepovedlo','Something went wrong')}</h2>${z}<div class="radek"><button class="tl" data-akce="znovu">${L('Zkusit znovu','Try again')}</button></div></div>`;
     return}
   if(S.hotovo&&!TEST){m.innerHTML=`<div class="karta"><h2>${L('Díky, máme to!','Thanks, got it!')}</h2><p>${L('Kdyby se ti něco změnilo, klidně to uprav a pošli znovu – platí poslední odeslání.','If anything changes, just edit it and send again – the latest one counts.')}</p>
-    <div class="radek"><button class="tl" data-akce="zpet">${L('Zpět do dotazníku','Back to the form')}</button><button class="tl" data-akce="odhlasit">${L('Odhlásit','Log out')}</button></div></div>`;return}
+    <div class="radek"><button class="tl" data-akce="zpet">${VLOZENO?L('Zpět na přání','Back to wishes'):L('Zpět do dotazníku','Back to the form')}</button>${VLOZENO?'':`<button class="tl" data-akce="odhlasit">${L('Odhlásit','Log out')}</button>`}</div></div>`;return}
   if(S.hotovo){m.innerHTML=`<div class="karta"><h2>${L('Díky!','Thanks!')}</h2><p>${L('Máme to. Kdyby se ti něco změnilo, vyplň to klidně znovu.','Got it. If anything changes, just fill it in again.')}</p></div>
     <div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA – uložilo by se:','TEST DEMO – this would be saved:')}</b><pre>${esc(JSON.stringify(vystup(),null,1))}</pre><button class="tl" data-akce="zpet">${L('Zpět do dotazníku','Back to the form')}</button></div>`;return}
   const g=G(),so=soucty(g),e=S.chyby,ch=k=>e[k]?`<p class="chyba">${e[k]}</p>`:'';
@@ -216,7 +220,7 @@ function kresli(){
   o+=`<div class="karta"><h2>6. ${L('Ještě něco?','Anything else?')} <span class="mala">(${L('nepovinné','optional')})</span></h2>
     <textarea id="pozn" placeholder="${L('Cokoli, co bychom měli vědět','Anything we should know')}">${esc(S.pozn)}</textarea><br><button class="mic" data-akce="mic" title="${L('Diktovat','Dictate')}">🎤</button></div>
     ${Object.keys(e).length?`<p class="chyba">${L('Ještě něco chybí – mrkni nahoru na červené řádky.','Something is still missing – check the red lines above.')}</p>`:''}
-    ${ch('odeslani')}<button class="hl" data-akce="odeslat"${!TEST&&(A.posilam||A.d.nahled)?' disabled style="opacity:.5"':''}>${A.posilam?L('Odesílám…','Sending…'):L('Odeslat','Send')}</button>`;
+    ${ch('odeslani')}<button class="hl" data-akce="odeslat"${!TEST&&(A.posilam||A.d.nahled)?' disabled style="opacity:.5"':''}>${A.posilam?L('Odesílám…','Sending…'):VLOZENO?L('Uložit přání','Save wishes'):L('Odeslat','Send')}</button>`;
   m.innerHTML=o;
 }
 function vystup(){const mr=g=>Object.fromEntries(DNY.map((x,d)=>[x[0],{urcite:g[d].map((v,i)=>v===1&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),spise:g[d].map((v,i)=>v===2&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),nemuzu:g[d].map((v,i)=>v===3&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null)}]));
@@ -267,7 +271,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
     if(!over()){prekresli();const c=document.querySelector('.chyba');if(c)c.scrollIntoView({block:'center'});return}
     A.posilam=true;prekresli();
     sb.rpc('hodiny_odeslat',{p_data:vystup()}).then(({error})=>{A.posilam=false;
-      if(error){S.chyby.odeslani=L('Nepodařilo se odeslat: ','Could not send: ')+error.message;prekresli()}else{S.hotovo=true;kresli();window.scrollTo(0,0)}});return}
+      if(error){S.chyby.odeslani=L('Nepodařilo se odeslat: ','Could not send: ')+error.message;prekresli()}else{S.hotovo=true;kresli();window.scrollTo(0,0);if(VLOZENO)parent.postMessage({khNahoru:1},location.origin)}});return}
   if(a==='odeslat'){if(over()){S.hotovo=true;kresli();window.scrollTo(0,0)}else{prekresli();const c=document.querySelector('.chyba');if(c)c.scrollIntoView({block:'center'})}return}
   if(a==='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=document.getElementById('pozn');
     if(!SR){ta.focus();alert(L('Diktování tenhle prohlížeč neumí. Použij mikrofon na klávesnici.','This browser can’t dictate. Use the microphone on your keyboard.'));return}
@@ -275,6 +279,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
     r.onresult=x=>{for(let i=x.resultIndex;i<x.results.length;i++)if(x.results[i].isFinal){ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+x.results[i][0].transcript.trim();S.pozn=ta.value}};
     r.onend=r.onerror=()=>{rec=null;const b=document.querySelector('.mic');if(b)b.classList.remove('on')};r.start()}
 });
+// vložená obrazovka hlásí aplikaci svou výšku, ať rám nemá vlastní posuvník
+if(VLOZENO&&window.parent!==window){let vy=0;const hlas=()=>{const v=Math.ceil(document.getElementById('m').getBoundingClientRect().height)+24;if(v!==vy){vy=v;parent.postMessage({khVyska:v},location.origin)}};
+  if(window.ResizeObserver)new ResizeObserver(hlas).observe(document.getElementById('m'));setInterval(hlas,600)}
 if(TEST)kresli();else{kresli();sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&A.stav!=='ok')nacti()});nacti()}
 </script>
 </body>

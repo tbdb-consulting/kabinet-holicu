@@ -109,7 +109,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   z plánovače, návrhy řešení jsou v Simulaci směn. Holič bez rozhodnutí o nájmu se neplánuje (teď mají rozhodnutí všichni).
   Schválené týdny se nepřepočítávají; týden v návrhu se po nasazení přepočítá novým plánovačem. Ověřeno v náhledu se zkušebními
   daty v paměti (všechny záložky majitele i holiče, mobilní šířka, bez chyb) a obě funkce v DB testem; 5. 12. odpoledne ověřeno i s přihlášením (admin) na živém webu: Rozpis shodný se Simulací směn, ruční úprava, uložení přednosti, Nájem, Kontrola fixu – bez chyb.
-  **K6 (5. 12., migrace `20261205110000_k6_smena_jako_tabulka.sql`, v DB nasazeno; web čeká na commit a push):** směna je řádek
+  **K6 (5. 12., migrace `20261205110000_k6_smena_jako_tabulka.sql`, nasazeno 5. 12., commit `7e807bb`; s přihlášením (admin) na živém webu ověřeno schválení – 83 řádků, vrácení – řádky smazány, a Moje týdny s výběrem holiče; zveřejnění a pohled přihlášeného holiče ne):** směna je řádek
   v `aplikace.smena` (týden, křeslo, holič číslem, den 0–6, `hod_od`, `hod_do`, `druh` smena/fix, `rucne`); pravidlo databáze
   `smena_bez_prekryvu` nedovolí dvě směny na jednom křesle ve stejnou dobu. Rozhodnuto (Claude, Keksa má potvrdit): plán se
   neukládá po hodinách – převzetí části směny v K8 = rozdělení řádku. Sloupec `aplikace.tyden.smeny` je zrušen (obsah
@@ -120,6 +120,14 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   Obrazovka Moje týdny (`vMojeTydny` v `index.html`) se po přihlášení bere z této funkce, bez přihlášení zůstává ukázka.
   Zbývá na K8: přepínač „Zobrazit jako“ a výběr ukázkového holiče v hlavičce, částka nájmu u týdne (K9). Ověřeno testem v DB
   (zápis, překryv, neznámý holič, zveřejnění, pohled holiče, vrácení) a v náhledu se zkušebními daty; ne s přihlášením.
+  **K7 (5. 12., bez migrace; web čeká na commit a push):** obrazovka Přání je po přihlášení tatáž mřížka jako 2. dotazník –
+  aplikace (`vPraniReal` v `index.html`) vkládá stránku `dotaznik-pro-holice-hodiny/?vlozeno&jazyk=cs|en` do rámu. Režim `vlozeno`
+  v dotazníku skryje hlavičku, přepínač jazyka a odhlášení, tlačítko se jmenuje „Uložit přání“ a stránka hlásí aplikaci svou
+  výšku (zprávy `khVyska`, `khNahoru`), takže rám nemá vlastní posuvník. Čtení, předvyplnění a uložení dělají dál `hodiny_nacist`
+  a `hodiny_odeslat` (každé uložení = nový řádek v `public.dotaznik_hodiny`, platí poslední; plánovač ho čte jako první zdroj).
+  Admin a majitel si ve formuláři vyberou holiče (náhled, uložit nejde). Úprava formuláře se tak dělá na jednom místě – v dotazníku.
+  Bez přihlášení zůstává stará ukázka Přání po blocích (zmizí s ukázkovým modelem v K8/K10). Formulář má vlastní světlý vzhled
+  i v tmavém režimu aplikace. Ověřeno v náhledu ve zkušebním režimu (`?test&vlozeno`), i na mobilní šířce; ne s přihlášením.
   Zbývá mimo K1 (vyřeší K8): aplikace pořád vede osoby podle jména
   (`app_nacti`, `app_uloz_osobu`), `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na jméno v `holic_kontakt` – proto
   `holic_kontakt` zatím nejde zrušit. `analytika.holic_provozovna` (historie s platností) dál čte `v_rezervace` – nerušit bez

@@ -627,7 +627,18 @@ function mrizka(h,bloky,zam){
   });
   return o+'</table>';
 }
+/* --- Holič: Přání po hodinách (K7, Keksa 5. 12. 2026) ---
+   Po přihlášení je obrazovka Přání tatáž mřížka jako 2. dotazník (dotaznik-pro-holice-hodiny/?vlozeno): předvyplní poslední uložená přání,
+   jinak rozhodnutí o nájmu, 1. dotazník a rezervace; uložení = nový záznam v public.dotaznik_hodiny, platí poslední. Plánovač je čte jako první zdroj.
+   Admin a majitel si ve formuláři vyberou holiče a vidí jeho přání (uložit je může jen holič). Bez přihlášení zůstává ukázka. */
+function vPraniReal(){
+  return `<div class="karta"><h2>${L('Moje přání','My wishes')}</h2><p class="mala">${L('Kdy chceš stříhat a kdy nemůžeš. Podle toho se sestavují další týdny; už zveřejněné týdny se nemění. Přání můžeš kdykoli upravit a uložit znovu – platí poslední uložení.','When you want to cut and when you can’t. Coming weeks are planned from this; published weeks don’t change. You can edit and save again any time – the latest one counts.')}</p></div>
+  <iframe id="praniRam" src="dotaznik-pro-holice-hodiny/?vlozeno&jazyk=${jazyk==='en'?'en':'cs'}" title="${L('Moje přání','My wishes')}" style="width:100%;border:0;display:block;height:1400px"></iframe>`;
+}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const f=document.getElementById('praniRam');if(!f)return;
+  if(e.data.khVyska)f.style.height=Math.max(300,+e.data.khVyska||0)+'px';if(e.data.khNahoru)f.scrollIntoView({block:'start'})});
 function vPrani(){
+  if(mojePrihl())return vPraniReal();
   const hz=D.holici[ja], zam=false, g=dalsiGen(), pg=parita(g.od), ps=hz.stridani?(sadaP||pg):'S', h=Object.assign({},hz,sada(hz,ps));
   const chtene=t=>{let r=0,o=0;h.prani.forEach((dd,d)=>dd.forEach((v,b)=>{if(BL[b].t===t&&v>=2&&!h.nemuzu[d][b]){if(BL[b].od<14)r++;if(BL[b].do>14)o++}}));return {r,o}};
   const krok=(k,t,n)=>`<div class="krok"><span class="co">${t}</span><button type="button" class="tl" data-smen="${k}:-1"${zam?' disabled':''}>−</button><b>${n}</b>
