@@ -3,7 +3,7 @@
    rozhodnutí o nájmu (hodiny týdně, křesla, fixní bloky), poslední odpověď z dotazníku po hodinách (2. verze),
    a dokud ji holič nemá, údaje z 1. dotazníku (kdy nemůže, hodin v kuse) a rezervace z Reservanta jako přednost hodin.
    Postup schválený 4. 12. 2026 (Otázky\261204_algoritmus_smeny_z_hodin_pripominky.html): fixní bloky napřed, pak kola po jedné
-   směně (první ten, kdo má splněno nejméně), směna nesmí na křesle nechat mezeru kratší než 3 h, opravné kolo, návrhy řešení.
+   směně (první holič s vyšší osobní předností, pak ten, kdo má splněno nejméně), směna nesmí na křesle nechat mezeru kratší než 3 h, opravné kolo, návrhy řešení.
    Nic neukládá. Používá globální SB, SB_URL, SB_KEY, nactiSkript(), esc() z index.html. */
 const SM={stav:'',V:null,R:null,par:'S',chyba:''};
 const SM_DK=['Po','Ut','St','Ct','Pa'],SM_DN=['Po','Út','St','Čt','Pá'],SM_H0=8,SM_H1=20,SM_NH=12;
@@ -44,7 +44,7 @@ function smSpocti(V,par){
         pozn.push('nevyplnil(a) žádný dotazník – počítá se, že může kdykoli Po–Pá 8–20')}
     }
     const pl=p0===6?6:p0,ps=p0===6?3:p0;   // 6 h = dvě 3h směny za sebou
-    return {j:o.jmeno,prov:o.provozovna||'OBE',cil,free,w,pl,ps,dl,okna:o._okna.length?o._okna:null,vlastni:(o.kresla||[]).map(k=>k.kod),pref,zdroj,kdy:(o.v2||o.v1||{}).kdy||null,dost:0,dny:new Set(),bl:[],pozn}}).filter(Boolean);
+    return {j:o.jmeno,pr:+o.prednost||0,prov:o.provozovna||'OBE',cil,free,w,pl,ps,dl,okna:o._okna.length?o._okna:null,vlastni:(o.kresla||[]).map(k=>k.kod),pref,zdroj,kdy:(o.v2||o.v1||{}).kdy||null,dost:0,dny:new Set(),bl:[],pozn}}).filter(Boolean);
   const provOk=(x,k)=>x.prov==='OBE'||x.prov===k.prov;
   // pořadí křesel: vlastní křeslo, pak pořadí z nového dotazníku, pak podle volného místa v hodinách, kdy holič může a chce
   U.forEach(x=>{const sk=KR.map((k,ci)=>{if(!provOk(x,k)&&!x.vlastni.includes(k.kod)&&!x.pref.includes(k.kod))return null;let s=0;
@@ -78,9 +78,9 @@ function smSpocti(V,par){
   function poloz(x,c){for(let h=c.a;h<c.b;h++)obs[c.ci][c.d][h-H0]=x.j;x.dost+=c.L;x.dny.add(c.d);x.bl.push(c)}
   function zvedni(x,c){for(let h=c.a;h<c.b;h++)obs[c.ci][c.d][h-H0]=null;x.dost-=c.L;x.dny.delete(c.d);x.bl.splice(x.bl.indexOf(c),1)}
   const volnychH=x=>x.free.reduce((s,r,d)=>s+(x.dl[d]?r.filter(Boolean).length:0),0);
-  // kola po jedné směně; první ten, kdo má splněno nejméně, při shodě ten s nejméně volnými hodinami
+  // kola po jedné směně; první holič s vyšší osobní předností (0–3 od Toma, K5), pak ten, kdo má splněno nejméně, při shodě ten s nejméně volnými hodinami
   for(let kolo=0;kolo<30;kolo++){let nekdo=false;
-    const por=U.filter(x=>x.dost<x.cil).sort((a,b)=>a.dost/a.cil-b.dost/b.cil||volnychH(a)/a.cil-volnychH(b)/b.cil||a.j.localeCompare(b.j,'cs'));
+    const por=U.filter(x=>x.dost<x.cil).sort((a,b)=>b.pr-a.pr||a.dost/a.cil-b.dost/b.cil||volnychH(a)/a.cil-volnychH(b)/b.cil||a.j.localeCompare(b.j,'cs'));
     for(const x of por){const k=kandidati(x)[0];if(k){poloz(x,k);nekdo=true}}
     if(!nekdo)break}
   // opravné kolo – kratší směna, prodloužení dne, posun směny jiného holiče
@@ -169,11 +169,11 @@ function smKresli(){
    ${R.stridani?`<span style="white-space:nowrap">Týden: <button type="button" class="tl mal${SM.par==='S'?' on':''}" data-sm="S">sudý</button> <button type="button" class="tl mal${SM.par==='L'?' on':''}" data-sm="L">lichý</button></span>`:''}</p>
   <details><summary class="mala">Jak se počítá</summary><p class="mala">Hodiny týdně, křesla a fixní bloky jsou z rozhodnutí o nájmu. Fixní bloky se zapíšou na křesla jako první. Volné hodiny holiče = Po–Pá 8–20 bez hodin, kdy nemůže, a bez jeho fixu; den bez vyplněného počtu hodin v kuse = nestříhá.
    Kdo vyplnil nový dotazník, má přednost v hodinách „určitě chci“, pak „spíše chci“, a platí jeho pořadí křesel; u ostatních mají přednost hodiny, kdy podle Reservanta skutečně stříhal, a pořadí křesel je odvozené (vlastní křeslo, pak křesla s nejvíc volným místem).
-   Holiči jdou po kolech po jedné směně, první vždy ten, kdo má splněno nejméně. Směna nesmí na křesle nechat mezeru kratší než 3 hodiny. Den se pak rozloží na směny 3, 4 a 5 hodin.</p></details>
+   Holiči jdou po kolech po jedné směně, první vždy holič s vyšší osobní předností (záložka Přednost), pak ten, kdo má splněno nejméně. Směna nesmí na křesle nechat mezeru kratší než 3 hodiny. Den se pak rozloží na směny 3, 4 a 5 hodin.</p></details>
   ${R.bezNm.length?`<div class="sm-w">V 1. dotazníku nevyplnil(a), kdy nemůže, a směny mimo fix dostává: <b>${R.bezNm.map(esc).join(', ')}</b>. Počítá se, že může kdykoli Po–Pá 8–20, dokud nevyplní nový dotazník.</div>`:''}
   <h3>Holiči se směnami</h3><div class="sc"><table><tr><th>Holič</th><th>Kde</th><th>Podle čeho</th><th class="r">Cíl h</th><th class="r">Přiděleno h</th><th>Směny</th><th class="r">3h</th><th class="r">4h</th><th class="r">5h</th><th>Pořadí křesel</th><th>Poznámka</th></tr>`;
   U.slice().sort((a,b)=>a.j.localeCompare(b.j,'cs')).forEach(x=>{const c=t=>x.bl.reduce((q,b)=>q+b.sm.filter(v=>v===t).length,0);
-    h+=`<tr class="${x.dost<x.cil?'sm-pl':''}"><td><b>${esc(x.j)}</b></td><td>${x.prov==='OBE'?'obě':x.prov==='OP'?'Old Place':'Zverimex'}</td><td><span class="sm-z ${x.zdroj}">${zd[x.zdroj]}</span>${x.kdy?` <span class="sm-o">${smDat(x.kdy)}</span>`:''}</td><td class="r">${x.cil}</td><td class="r">${x.dost}</td><td>${x.bl.map(b=>`${DN[b.d]} ${smT(b)} (${KR[b.ci].kod})`).join('<br>')||'–'}</td><td class="r">${c(3)}</td><td class="r">${c(4)}</td><td class="r">${c(5)}</td><td>${x.kres.map(ci=>KR[ci].kod).join(' › ')}${x.pref.length?' <span class="sm-o">(z dotazníku: '+x.pref.map(esc).join(', ')+')</span>':''}</td><td>${esc([x.chybi?`chybí ${x.chybi} h: ${x.duvod}`:'',...x.pozn].filter(Boolean).join('; '))}</td></tr>`});
+    h+=`<tr class="${x.dost<x.cil?'sm-pl':''}"><td><b>${esc(x.j)}</b>${x.pr?` <span class="sm-z">přednost ${x.pr}</span>`:''}</td><td>${x.prov==='OBE'?'obě':x.prov==='OP'?'Old Place':'Zverimex'}</td><td><span class="sm-z ${x.zdroj}">${zd[x.zdroj]}</span>${x.kdy?` <span class="sm-o">${smDat(x.kdy)}</span>`:''}</td><td class="r">${x.cil}</td><td class="r">${x.dost}</td><td>${x.bl.map(b=>`${DN[b.d]} ${smT(b)} (${KR[b.ci].kod})`).join('<br>')||'–'}</td><td class="r">${c(3)}</td><td class="r">${c(4)}</td><td class="r">${c(5)}</td><td>${x.kres.map(ci=>KR[ci].kod).join(' › ')}${x.pref.length?' <span class="sm-o">(z dotazníku: '+x.pref.map(esc).join(', ')+')</span>':''}</td><td>${esc([x.chybi?`chybí ${x.chybi} h: ${x.duvod}`:'',...x.pozn].filter(Boolean).join('; '))}</td></tr>`});
   const nev=U.filter(x=>x.dost<x.cil);
   h+=`</table></div><h3>Nevešlo se – návrhy řešení</h3><div class="sm-n" id="smNev">${nev.length?`<p class="mala">U každé položky klikněte na řešení (jde jich zkombinovat víc). Návrhy smí porušit pravidlo o mezeře kratší než 3 h na křesle; u každého je napsáno, co přesně poruší. Výběr se nikam neukládá – tlačítkem ho zkopírujete.</p>`
     +nev.map(x=>`<div data-j="${esc(x.j)}"><p><b>${esc(x.j)}</b>: chybí ${x.chybi} h z ${x.cil} – ${esc(x.duvod)}</p>${x.navrhy.map(q=>`<label><input type="checkbox" value="${esc('+'+q.e+' h: '+q.t)}"><b>+${q.e} h</b>: ${esc(q.t)} – ${esc(q.por)}</label>`).join('')}<label><input type="checkbox" value="nechat tak">nechat tak (${esc(x.j)} bude mít ${x.dost} h místo ${x.cil} h)</label></div>`).join('')

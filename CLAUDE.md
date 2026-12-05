@@ -9,14 +9,14 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
 - **Cena:** hodina ve sdílené směně pevně 60 Kč od 1. 1. 2027 (i víkend a okrajové časy), nedopočítává se na cíl. Výhradní křeslo
   paušál 12 200 Kč měsíčně za 50 h týdně (10 h denně Po–Pá), menší fixní blok poměrně. Nájem za směny = hodin týdně × 4,33 × 60 Kč.
   Zaokrouhlení: platby nahoru na desetikoruny, cena hodiny nahoru na celé koruny. Cíl +15 % je jen kontrola, rozdíl se přijímá a ukazuje Tomovi.
-- **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, křesla a fixní bloky v `analytika.najem_rozhodnuti_kreslo`,
+- **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, fixní bloky po řádcích v `analytika.fixni_blok`, počítaná pole v pohledu `analytika.v_najem_rozhodnuti`,
   čtení `public.app_najem_rozhodnuti()`); Nastavení drží jen ceny a parametry. Počítá se z povinných rezervovaných směn (3h, 4h a 5h,
   6h blok = dvě 3h směny; délky ve sloupci `smeny`, např. `{"5":2}`), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí;
   holič, kterému v tom týdnu ještě žádné neplatí, se plánuje podle svého nejbližšího budoucího rozhodnutí (fix i hodiny, Keksa 5. 12. 2026 –
   rozpis se rozhodnutím řídí už od týdne 7. 12., nájem dál až od „platí od“; `rozhAkt` ve `web/index.html`).
 - **Fixní bloky (dřív „výhradní okna“ a „pevné bloky“; Keksa 4. 12. 2026):** v textech se čas, který má holič na křesle pevně daný, jmenuje fixní blok, zkratka v rozpisu „(fix)“, holič „s fixem“, směny „mimo fixní bloky“; „výhradní křeslo“ zůstává jako název křesla a ceny, názvy v kódu a databázi (`vyhradni`, `okno`, `pevne`) se nemění. holič má primární, sekundární a případně další křeslo; dva holiči s fixem na jednom křesle jen bez překryvu časů
   (hlídá databáze).
-- **Fix jen z rozhodnutí (Keksa 5. 12. 2026, sjednocení):** jediný zdroj fixních bloků je `analytika.najem_rozhodnuti_kreslo`. Staré sloupce
+- **Fix jen z rozhodnutí (Keksa 5. 12. 2026, sjednocení):** jediný zdroj fixních bloků je `analytika.fixni_blok` (do K4 `analytika.najem_rozhodnuti_kreslo`). Staré sloupce
   `kreslo_kod` a `okno` přímo v `najem_rozhodnuti` jsou zrušené (migrace `20261205040000_fix_jen_z_rozhodnuti.sql`), v Nastavení → Křesla
   se holič a časy u ostrých dat nezadávají (jen se ukazují z rozhodnutí; zadávání zůstalo v ukázce bez přihlášení), fixní bloky u osoby
   (`aplikace.osoba.pevne`, Přednost → Fixní bloky) se nemají používat a žádné tam nejsou (Edita má od 5. 12. fix v rozhodnutí na OP4, Aňa zůstala na směnách). V rozpisu mají fixní směny značku „(fix)“ a při schválení týdne se ukládají s příznakem `vyhr`. Rozdíly hlídá
@@ -76,10 +76,39 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   `tydnu`, `genDen`, `genCas`, `maxDen`; dočasně `zv`, `kritPoradi`, `kritZap`, `sila` (odejdou v K5) a `kresel`, `kresel3` (ukázka, K10).
   Zrušená pole jsou v seznamu `MRTVA_POLE` – po načtení se z `D` mažou, takže se při dalším uložení nastavení do nové verze nedostanou.
   Aplikace už nenačítá `prehled_obsazenost` ani `prehled_plneni` (sloužily jen atraktivitě; Přehledy je používají dál).
-  `vypocet.js` má jen `kryti, dlazba, DK, HODINY, TYD_MES, hranice, ucastnik, rozdel, skore`. **Pozor:** prosincová verze nastavení
+  `vypocet.js` měl po K3 `kryti, dlazba, DK, HODINY, TYD_MES, hranice, ucastnik, rozdel, skore` (poslední dvě smazány v K5). **Pozor:** prosincová verze nastavení
   měla ceník „pomer“ – po nasazení se i prosincové týdny zobrazí s pevnou cenou hodiny z té verze (`blokPevna`, jinak 60 Kč).
   **Po pushi zbývá:** smazat mrtvá pole z `aplikace.nastaveni.data` (zálohu do `aplikace.zmena`). Ověřeno jen v náhledu se zkušebními
   daty v paměti (Nastavení, Nájem a ceník, Holiči a křesla, Přednost, Rozpis; bez chyb, mobilní šířka v pořádku) – ne s přihlášením.
+  **K1–K3 nasazeno 5. 12. (commit `13afd3f`):** po pushi smazán klíč `kresla` i mrtvá pole z obou verzí `aplikace.nastaveni.data`,
+  původní obsah je v `aplikace.zmena` (oblast `nastaveni`). Prosincová verze nemá `blokPevna` → zobrazuje výchozích 60 Kč.
+  **K4 (5. 12., migrace `20261205090000_k4_rozhodnuti_a_fixni_blok.sql`, v DB nasazeno; stránka Kontrola fixu čeká na commit a push):**
+  `analytika.najem_rozhodnuti` ukládá jen dohodnuté: holič, rozhodnuto, platí od, `hodin_smen_tyden` (jen směny mimo fix, vždy vyplněné),
+  `smeny` (složení), `castka_mesic`, `dnes_mesic`, přání (`prani_hodin_tyden`, `prani_text`, `prani_vyjit`), stav, poznámka, zdroj.
+  Sloupce `zpusob`, `hodin_tyden`, `cena_hodiny`, `pausal` a tabulka `najem_rozhodnuti_kreslo` jsou zrušené (obsah v `aplikace.zmena`,
+  oblast `najem_rozhodnuti`). Fixní blok = řádek v `analytika.fixni_blok` (rozhodnutí, křeslo, den 0–4, `hod_od`, `hod_do`); trigger
+  `fixni_blok_kontrola` odmítne překryv s fixem jiného holiče na křesle i překryv uvnitř jednoho rozhodnutí. Počítaná pole dává pohled
+  `analytika.v_najem_rozhodnuti` (a `_posledni`): způsob = má fixní bloky, hodiny fixu = součet bloků, paušál a cena hodiny z ceníku
+  platného v den „platí od“ (`analytika.cenik(den)` čte `aplikace.nastaveni`), `vypocet_mesic` a `rozdil_vypoctu` proti dohodnuté částce.
+  Výstupy `app_najem_rozhodnuti()` a pohledu mají stejné klíče jako dřív (porovnáno, shodné), navíc `vypocet_mesic` – web se měnit nemusel.
+  Nové rozhodnutí se zapisuje: řádek do `najem_rozhodnuti` + řádky do `fixni_blok` (způsob ani paušál se nezadávají).
+  Přehledy → Kontrola fixu nově hlásí, když dohodnutá částka nesedí s výpočtem nebo složení směn s hodinami, a má tabulku
+  „Dohodnutá částka a výpočet“ (teď 0 rozdílů u všech 22 rozhodnutí). Stránku nešlo vyzkoušet s přihlášením.
+  **K5 (5. 12., migrace `20261205100000_k5_jeden_planovac_osobni_prednost.sql`, v DB nasazeno; web čeká na commit a push):**
+  jediný plánovač směn je `smSpocti` v `web/js/simulace.js`. Rozpis ze skutečných dat ho volá přes `simTydne()` / `rozpisReal()`
+  v `index.html`: vstupy `REAL.simV` = `app_simulace_vstupy()` (načtou se při „Načíst data z dotazníku“), pro zobrazený týden se
+  u holiče přepíše způsob, hodiny a fixní bloky rozhodnutím platným v pondělí týdne (`rozhAkt()`, párování `rozhodnutí.jmeno` =
+  `klic`); den z plánovače se do rozpisu zapíše po jednotlivých směnách 3, 4 a 5 h. Výsledek se pamatuje v `SIM_KES` (týden + parita).
+  Starý plánovač (`KV.rozdel`), bodová přednost (`KV.skore`, kritéria, síla, strop, děti, nováček, ruční úroveň) a fixní bloky
+  u osoby jsou smazané; `vypocet.js` má jen `kryti, dlazba, DK, HODINY, TYD_MES, hranice, ucastnik`. Pole `kritPoradi`, `kritZap`,
+  `sila`, `zv` jsou v `MRTVA_POLE` (**po pushi smazat z `aplikace.nastaveni.data`, zálohu do `aplikace.zmena`**).
+  Přednost = jen osobní číslo 0–3 u holiče (`analytika.holic.prednost`), ukládá `app_uloz_prednost(holic_id, prednost)` se záznamem
+  do `aplikace.zmena` (oblast `prednost`). Pravidlo v plánovači (zvolil Claude, Keksa má potvrdit): v každém kole jde první holič
+  s vyšší předností, při shodě ten, kdo má splněno nejméně. Aplikace už neukládá ani nenačítá `aplikace.osoba` (úklid tabulky
+  a `app_uloz_osobu` v K10); v ukázce zůstává přednost u osoby jen v prohlížeči. „Proč ne 100 %“ v Rozpisu = důvody a poznámky
+  z plánovače, návrhy řešení jsou v Simulaci směn. Holič bez rozhodnutí o nájmu se neplánuje (teď mají rozhodnutí všichni).
+  Schválené týdny se nepřepočítávají; týden v návrhu se po nasazení přepočítá novým plánovačem. Ověřeno v náhledu se zkušebními
+  daty v paměti (všechny záložky majitele i holiče, mobilní šířka, bez chyb) a obě funkce v DB testem; ne s přihlášením.
   Zbývá mimo K1 (vyřeší K8): aplikace pořád vede osoby podle jména
   (`app_nacti`, `app_uloz_osobu`), `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na jméno v `holic_kontakt` – proto
   `holic_kontakt` zatím nejde zrušit. `analytika.holic_provozovna` (historie s platností) dál čte `v_rezervace` – nerušit bez
