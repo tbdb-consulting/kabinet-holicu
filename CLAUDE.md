@@ -40,7 +40,9 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   v polovině týdnů = určitě, ve čtvrtině = spíše), křesla z `analytika.kreslo`; kdo už odeslal, vidí svou poslední odpověď.
   `public.hodiny_odeslat()` ukládá do `public.dotaznik_hodiny` (každé odeslání nový řádek, platí poslední; změna fixu je jen návrh).
   Admin a majitel mají náhled za kteréhokoli holiče (odeslat za něj nejde) a `public.prehled_dotaznik_hodiny()`. Neaktivní holič
-  (`analytika.holic.aktivni = false`) dotazník nedostane. Zbývá: zobrazení odpovědí v Přehledech, napojení na plánování a obrazovku Přání, rozeslání.
+  (`analytika.holic.aktivni = false`) dotazník nedostane. Odpovědi ukazuje Přehledy → Dotazník po hodinách (`web/prehledy/dotaznik-hodiny/`, migrace
+  `20261205030000_prehled_dotaznik_hodiny.sql`): kdo odpověděl a kdo ne (z aktivních holičů s rozhodnutím o nájmu), souhrn hodin,
+  u každého mřížka, hodiny proti rozhodnutí a návrh změny fixu. Zbývá: napojení na plánování a obrazovku Přání, rozeslání.
 - **Simulace směn v aplikaci (Keksa 5. 12. 2026):** Majitel → Simulace směn (`web/js/simulace.js`, jen admin a majitel). Při každém otevření
   načte živě `public.app_simulace_vstupy()` (migrace `20261205020000_simulace_vstupy.sql`): rozhodnutí o nájmu, poslední odpověď z dotazníku
   po hodinách, jinak 1. dotazník a Reservanto za poslední 3 kalendářní měsíce dat; u každého holiče je vidět, podle čeho se počítá.

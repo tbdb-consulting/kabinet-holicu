@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kabinet holičů – Dotazník po hodinách</title>
+<style>
+:root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--li:#d5dfe8;--text:#1a1a1a;--se:#5a6b7a;--chyba:#d03b3b;--vyb:#e6eef6;--urc:#2e7d32;--spis:#aed581;--ne:#90a4ae;--fix:#c7d7e6}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212;--karta:#1a1a19;--li:#33332f;--text:#f0efec;--se:#c3c2b7;--vyb:#23303c;--fix:#2f4558}
+}
+*{box-sizing:border-box}
+main a{color:var(--odkaz,#1F4E78)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--odkaz:#8fc1ee}}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Verdana,Geneva,sans-serif}
+header{background:var(--b);color:#fff;padding:14px 16px}
+.hl{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;flex:1}
+.cas{font-size:11px;opacity:.85}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.karta{background:var(--karta);border:1px solid var(--li);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:14.5px;margin:0 0 2px}
+.mala{font-size:12.5px;color:var(--se)}
+.chyba{color:var(--chyba)}
+.skryte{display:none!important}
+button{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--li);border-radius:6px;background:var(--karta);color:var(--text);cursor:pointer}
+.cipy{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.cip{display:inline-block;padding:2px 9px;border:1px solid var(--li);border-radius:14px;font-size:12.5px;text-decoration:none;color:var(--text)}
+.cip.ok{border-color:var(--urc)}.cip.bez{border-color:var(--chyba);color:var(--chyba)}
+.mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.mriz .karta{margin:0}
+table{border-collapse:collapse}
+.g td,.g th{width:34px;height:17px;border:1px solid var(--li);font-size:10.5px;text-align:center;padding:0;color:var(--se)}
+.g th{border:0;font-weight:normal}.g td.h{border:0;width:42px;text-align:right;padding-right:5px}
+.g td.s1{background:var(--urc);color:#fff}.g td.s2{background:var(--spis);color:#1b3d0a}.g td.s3{background:var(--ne);color:#fff}.g td.fx{background:var(--fix);color:var(--text)}
+.dve{display:flex;gap:14px;flex-wrap:wrap}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:6px 0}
+.leg i{display:inline-block;width:13px;height:13px;border:1px solid var(--li);border-radius:3px;vertical-align:-2px;margin-right:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:13px}
+dt{color:var(--se)}dd{margin:0}
+.pozor{background:#ffe0b2;color:#5c2a00;border-radius:5px;padding:1px 6px;font-weight:bold}
+.souh td,.souh th{width:44px;height:22px;font-size:11.5px}
+</style>
+</head>
+<body>
+<header><div class="hl"><h1>Kabinet holičů – Dotazník po hodinách</h1><span class="cas" id="cas">stránka vygenerována 5. 12. 2026 01:29</span></div></header><script src="../zalozky.js"></script>
+<main>
+<div id="nacitam" class="karta">Načítám…</div>
+<div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
+  <p class="mala">Odpovědi holičů jsou skutečná data. Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Odpovědi vidí jen majitel a TBDB.</p></div>
+<div id="obsah" class="skryte"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// Přehledy → Dotazník po hodinách (Keksa 5. 12. 2026): odpovědi z 2. verze dotazníku pro holiče (web/dotaznik-pro-holice-hodiny/).
+// Data jen přes public.prehled_dotaznik_hodiny() – admin a majitel. Nic se neukládá.
+const sb=supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ukaz(id){for(const x of ['nacitam','prihlasit','bez-pristupu','obsah'])$(x).classList.toggle('skryte',x!==id)}
+const DK=['Po','Ut','St','Ct','Pa'],DN=['Po','Út','St','Čt','Pá'],H0=8,H1=20;
+const kdy=s=>{const d=new Date(s);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const norm=s=>String(s||'').toUpperCase();
+const DNY_T={min:'míň delších dnů',vic:'víc kratších dnů',rovno:'rozložit rovnoměrně',jedno:'je mi to jedno'};
+// mřížka jednoho týdne: stav hodiny z odpovědi + fixní bloky
+function mrizka(g,fix){
+  const st=(k,h)=>{const q=(g||{})[k]||{};return (q.urcite||[]).includes(h)?1:(q.spise||[]).includes(h)?2:(q.nemuzu||[]).includes(h)?3:0};
+  let t='<table class="g"><tr><th></th>'+DN.map(d=>'<th>'+d+'</th>').join('')+'</tr>';
+  for(let h=H0;h<H1;h++)t+='<tr><td class="h">'+h+'–'+(h+1)+'</td>'+DK.map((k,d)=>{const f=fix.some(([dd,a,b])=>dd===d&&a<=h&&h<b),s=st(k,h);
+    return f?'<td class="fx">fix</td>':'<td class="s'+s+'">'+(s===1?'urč':s===2?'spíš':s===3?'✕':'')+'</td>'}).join('')+'</tr>';
+  return t+'</table>'}
+const pocet=(g,co)=>DK.reduce((s,k)=>s+(((g||{})[k]||{})[co]||[]).length,0);
+function kresli(D){
+  const od=D.odpovedi||[],hol=D.holici||[],maOdp=j=>od.some(o=>norm(o.jmeno)===norm(j));
+  const bez=hol.filter(h=>!maOdp(h.jmeno)),cizi=od.filter(o=>!hol.some(h=>norm(h.jmeno)===norm(o.jmeno)));
+  let h='<div class="karta"><h2>Odpovědělo '+(od.length-cizi.length)+' z '+hol.length+' holičů</h2>'
+   +'<p class="mala">Stav k '+kdy(D.kdy)+'. Počítají se aktivní holiči s rozhodnutím o nájmu. U každého platí poslední odeslání. '
+   +'<button type="button" id="znovu">Načíst znovu</button></p>'
+   +(od.length?'<div class="cipy">'+od.map(o=>'<a class="cip ok" href="#o-'+encodeURIComponent(o.jmeno)+'">'+esc(o.jmeno)+'</a>').join('')+'</div>':'')
+   +'<p style="margin:10px 0 0"><b>Ještě neodpověděli ('+bez.length+'):</b></p><div class="cipy">'+(bez.map(x=>'<span class="cip'+(x.ma_email?'':' bez')+'" title="'+(x.ma_email?'':'nemáme e-mail – do dotazníku se nepřihlásí')+'">'+esc(x.jmeno)+(x.ma_email?'':' – bez e-mailu')+'</span>').join('')||'<span class="mala">nikdo</span>')+'</div>'
+   +(cizi.length?'<p class="mala">Odpověď mimo seznam (bez rozhodnutí o nájmu nebo neaktivní): '+cizi.map(o=>esc(o.jmeno)).join(', ')+'</p>':'')
+   +'<p class="mala">Dotazník pro holiče: <a href="../../dotaznik-pro-holice-hodiny/">ostrá verze</a> (po přihlášení tam máš náhled za kteréhokoli holiče) · výpočet směn z odpovědí: <a href="../../#majitel/simulace">Aplikace – Simulace směn</a>.</p></div>';
+  if(od.length){
+    // souhrn: kolik holičů hodinu chce (určitě + spíše) a kolik nemůže
+    const sou=(co)=>'<table class="g souh"><tr><th></th>'+DN.map(d=>'<th>'+d+'</th>').join('')+'</tr>'+Array.from({length:H1-H0},(_,i)=>{const hh=i+H0;return '<tr><td class="h">'+hh+'–'+(hh+1)+'</td>'+DK.map(k=>{
+        const n=od.filter(o=>{const g=(o.data.hodiny||{}).kazdy||(o.data.hodiny||{}).sudy||{},q=g[k]||{};return co.some(c=>(q[c]||[]).includes(hh))}).length;
+        return '<td'+(n?' style="background:'+(co[0]==='nemuzu'?'rgba(144,164,174,':'rgba(46,125,50,')+Math.min(1,.15+n/od.length*.85).toFixed(2)+');color:#fff"':'')+'>'+(n||'')+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+    h+='<div class="karta"><h2>Souhrn hodin</h2><p class="mala">Kolik holičů z těch, kdo odpověděli, hodinu chce a kolik v ní nemůže. U holičů s jiným sudým a lichým týdnem se bere sudý.</p>'
+      +'<div class="dve"><div><b class="mala">Chce (určitě nebo spíše)</b>'+sou(['urcite','spise'])+'</div><div><b class="mala">Nemůže</b>'+sou(['nemuzu'])+'</div></div></div>';
+    h+='<div class="leg"><span><i style="background:var(--urc)"></i>určitě chci</span><span><i style="background:var(--spis)"></i>spíše chci</span><span><i style="background:var(--ne)"></i>nemůžu</span><span><i></i>prázdné = můžu, když bude potřeba</span><span><i style="background:var(--fix)"></i>fix</span></div><div class="mriz">';
+    od.forEach(o=>{const d=o.data||{},r=hol.find(x=>norm(x.jmeno)===norm(o.jmeno)),hh=d.hodiny||{},stri=!!hh.sudy;
+      const fixR=r?(r.kresla||[]).flatMap(k=>(k.okno||[]).map(([dd,a,b])=>[dd,a,b,k.kod])):[];
+      const fix=d.fix&&Array.isArray(d.fix.seznam)?d.fix.seznam:fixR;
+      const cil=r?(r.zpusob==='smeny'?+r.hodin_tyden:+r.hodin_smeny_tyden||0):null;
+      const g0=stri?hh.sudy:hh.kazdy,dl=DK.map((k,i)=>{const q=(d.delka||{})[k];return q?DN[i]+' '+(q.min===q.max?q.min:q.min+'–'+q.max)+' h':null}).filter(Boolean);
+      h+='<div class="karta" id="o-'+esc(encodeURIComponent(o.jmeno))+'"><h3>'+esc(o.jmeno)+'</h3><p class="mala" style="margin:0 0 8px">odesláno '+kdy(o.odeslano)+(o.pocet>1?' · '+o.pocet+'. odeslání':'')+(d.jazyk==='en'?' · anglicky':'')+'</p>'
+       +(stri?'<div class="dve"><div><b class="mala">Sudý týden</b>'+mrizka(hh.sudy,fix)+'</div><div><b class="mala">Lichý týden</b>'+mrizka(hh.lichy,fix)+'</div></div>':mrizka(hh.kazdy,fix))
+       +'<dl><dt>Hodin týdně</dt><dd><b>'+esc(d.hodin_tyden??'–')+' h</b>'+(cil!=null?(+d.hodin_tyden===cil?' <span class="mala">(stejně jako v rozhodnutí o nájmu)</span>':' <span class="pozor">v rozhodnutí o nájmu '+cil+' h</span>'):'')+'</dd>'
+       +'<dt>Označil(a)</dt><dd>určitě '+pocet(g0,'urcite')+' h · spíše '+pocet(g0,'spise')+' h · nemůže '+pocet(g0,'nemuzu')+' h'+(stri?' <span class="mala">(sudý týden)</span>':'')+'</dd>'
+       +'<dt>Hodin v kuse</dt><dd>'+(dl.join(', ')||'–')+'</dd>'
+       +'<dt>Rozložení</dt><dd>'+esc(DNY_T[d.dny]||'–')+'</dd>'
+       +'<dt>Křesla</dt><dd>'+(d.kresla==='jedno'?'je mi to jedno':Array.isArray(d.kresla)&&d.kresla.length?d.kresla.map((k,i)=>(i+1)+'. '+esc(k)).join(' · '):'–')+'</dd>'
+       +(d.fix?'<dt>Fix</dt><dd>'+esc(d.fix.bloky||'')+(d.fix.zmenen?' <span class="pozor">navrhuje změnu</span>'+(fixR.length?' <span class="mala">(v rozhodnutí: '+fixR.map(([dd,a,b,k])=>DN[dd]+' '+a+'–'+b+' '+esc(k)).join(', ')+')</span>':''):' <span class="mala">(beze změny)</span>')+'</dd>':'')
+       +(d.poznamka?'<dt>Poznámka</dt><dd>'+esc(d.poznamka)+'</dd>':'')+'</dl></div>'});
+    h+='</div>'}
+  $('obsah').innerHTML=h;ukaz('obsah');
+  $('znovu').onclick=()=>{ukaz('nacitam');nacti()};
+}
+async function nacti(){
+  const {data,error}=await sb.rpc('prehled_dotaznik_hodiny');
+  if(error){if(error.code==='42501'){ukaz('bez-pristupu');return}ukaz('nacitam');$('nacitam').innerHTML='<span class="chyba">Data se nepodařilo načíst: '+esc(error.message)+'</span>';return}
+  kresli(data);
+}
+let spusteno=false;
+sb.auth.onAuthStateChange((ev,s)=>{if(spusteno&&s)return;spusteno=!!s;setTimeout(()=>{if(!s){ukaz('prihlasit');return}nacti()},0)});
+</script>
+</body>
+</html>
