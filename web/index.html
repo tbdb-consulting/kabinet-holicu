@@ -515,8 +515,8 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
-const TABY=()=>({holic:[['tydny',L('Moje týdny','My weeks')],['prani',L('Přání','Wishes')],['volne',L('Volné směny','Free shifts')]],
-  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')],['prehled',L('Přehled','Overview')]]});
+const TABY=()=>({holic:[['tydny',L('Moje týdny','My weeks')],['prani',L('Přání','Wishes')],['volne',L('Volné směny','Free shifts')],['najemh',L('Nájem','Rent')]],
+  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')],['prehled',L('Přehled','Overview')]]});
 
 const jeHolicTab=k=>TABY().holic.some(x=>x[0]===k);
 const navTaby=()=>{const T=TABY();if(UKAZKA)return T[role];if(JA.stav!=='ok'||!JA.role)return [];
@@ -561,7 +561,7 @@ function vykresli(){
   if(!UKAZKA&&!sprava()&&role!=='holic'){role='holic';tab='tydny'}
   try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&(pohledHK==='kresla'||kartaJ)?'/'+encodeURIComponent(hkSuf()):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
-  const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem,prehled:vPrehled}[tab];
+  const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem,prehled:vPrehled}[tab];
   $('#obsah').innerHTML=(UKAZKA||role==='majitel'?ukazka():'')+f();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
@@ -594,7 +594,7 @@ function vMojeTydny(){
   M.tydny.forEach(t=>{const hs=t.smeny.filter(s=>!s.fix).reduce((a,s)=>a+s.b-s.a,0),hf=t.smeny.filter(s=>s.fix).reduce((a,s)=>a+s.b-s.a,0);
     o+=`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)} <span class="mala">(${parText(t.od)})</span></h2>`;
     if(!t.smeny.length)o+=`<p>${L('Tenhle týden nemáš žádnou směnu.','You have no shifts this week.')}</p>`;
-    else{o+=`<p class="mala">${L('Směny','Shifts')}: <b>${hs} h</b>${hf?' · '+L('fixní bloky','fixed blocks')+': <b>'+hf+' h</b>':''}</p>`;
+    else{o+=`<p class="mala">${L('Směny','Shifts')}: <b>${hs} h</b>${hs?' (≈ '+(hs*cenaSmeny()).toLocaleString('cs-CZ')+' Kč)':''}${hf?' · '+L('fixní bloky','fixed blocks')+': <b>'+hf+' h</b>':''}</p>`;
       t.smeny.forEach(s=>{o+=`<div class="smena"><div><b>${DNY_C()[s.d]} ${datum(pridejDny(t.od,s.d))} · ${s.a}–${s.b}</b> <span class="mala">(${s.b-s.a} h)</span>${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}
         <div class="mala">${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''} · ${PROV[s.prov]||esc(s.prov)}</div></div></div>`})}
     o+='</div>'});
@@ -603,6 +603,7 @@ function vMojeTydny(){
 /* --- Holič: Moje týdny (klouzavý plán) – ukázka bez přihlášení --- */
 function vTydny(){
   if(mojePrihl()&&MOJE.stav!=='bez'&&MOJE.stav!=='chyba'){if(MOJE.stav==='')setTimeout(mojeNacti,0);return MOJE.stav==='ok'?vMojeTydny():`<div class="karta"><p class="mala">${L('Načítám tvoje směny…','Loading your shifts…')}</p></div>`}
+  if(mojePrihl())return `<div class="karta"><p class="chyba">${L('Nepovedlo se načíst tvoje směny','Your shifts could not be loaded')}${MOJE.chyba?': '+esc(MOJE.chyba):''}</p><button type="button" class="tl" data-akce="mojeZnovu">${L('Zkusit znovu','Try again')}</button></div>`;   // přihlášený nikdy nevidí ukázková data
   const h=D.holici[ja],t=TYD(),g=dalsiGen();
   let o=`<div class="karta"><h2>${L('Ahoj','Hi')} ${esc(h.jmeno)}</h2>${h.stridani&&t?`<p class="mala">${L(`Týden ${tydenText(t)} je ${PAR()[parita(t.od)]} – rozpis podle tvých přání pro ${PAR()[parita(t.od)]} týden.`,`Week ${tydenText(t)} is ${PAR()[parita(t.od)]} – planned by your ${PAR()[parita(t.od)]}-week wishes.`)}</p>`:''}
   <p class="mala">${L(`Rozpis máš na ${D.tydny.length} týdnů dopředu. ${velke(genText())} (${datum(g.kdy)}) přibude týden ${tydenText(g)} podle tvých aktuálních <a href="#" data-tab="prani">přání</a>. Už rozepsané týdny se tím nemění.`,
@@ -757,6 +758,90 @@ function vsDialogUvolnit(ti,sid){
     <p><b>${L('Komu ji nabízíš','Who can take it')}</b> <button type="button" class="tl mal" data-akce="vsVsichni">${L('všem','everyone')}</button> <button type="button" class="tl mal" data-akce="vsNikdo">${L('nikomu','no one')}</button></p>
     <div class="vs-k">${(M.kolegove||[]).map(k=>`<label><input type="checkbox" class="vsUk" value="${k.id}" checked> ${esc(k.jmeno)}</label>`).join('')}</div>
     <div class="radek"><button type="button" class="tl hl" data-akce="vsNabidni" data-sid="${s.id}" data-a="${s.a}" data-b="${s.b}">${L('Nabídnout','Offer')}</button>${tlZavrit()}</div>`);
+}
+/* --- K9 (Keksa 5. 12. 2026): nájem holiče s QR platbou (public.app_muj_najem) a předpisy a platby pro správu (public.app_predpisy) --- */
+const NH={stav:'',data:null,hid:null,chyba:''},PP={stav:'',data:null,chyba:'',mesic:null,zprava:''};
+const pKc=n=>Math.round(+n||0).toLocaleString('cs-CZ')+' Kč',mesT=m=>{const d=new Date(m+'T12:00:00');return d.toLocaleDateString(jazyk==='en'?'en-GB':'cs-CZ',{month:'long',year:'numeric'})};
+const ibanT=i=>String(i||'').replace(/(.{4})/g,'$1 ').trim();
+function nactiQr(){return new Promise((ok,ch)=>{if(window.qrcode)return ok();const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';e.onload=ok;e.onerror=ch;document.head.appendChild(e)})}
+function kresliQr(){const e=$('#nhQr');if(!e||!e.dataset.spd)return;nactiQr().then(()=>{const q=qrcode(0,'M');q.addData(e.dataset.spd);q.make();e.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}).catch(()=>{e.textContent=L('QR kód se nepovedlo vykreslit.','The QR code could not be drawn.')})}
+async function nhNacti(){
+  if(NH.stav==='nacitam')return;NH.stav='nacitam';
+  try{const {data,error}=await SB.rpc('app_muj_najem',{p_holic_id:NH.hid||null});
+    if(error){NH.stav='chyba';NH.chyba=error.message}else{NH.data=data;NH.stav='ok'}
+  }catch(e){NH.stav='chyba';NH.chyba=String(e.message||e)}
+  if(tab==='najemh')vykresli();
+}
+function vNajemH(){
+  if(!mojePrihl())return `<div class="karta"><p>${L('Nájem je vidět jen po přihlášení.','Rent is shown after login only.')}</p></div>`;
+  if(NH.stav==='')setTimeout(nhNacti,0);
+  if(NH.stav==='chyba')return `<div class="karta"><p class="chyba">${L('Nepovedlo se načíst','Loading failed')}: ${esc(NH.chyba)}</p><button type="button" class="tl" data-akce="nhZnovu">${L('Zkusit znovu','Try again')}</button></div>`;
+  if(!NH.data)return `<div class="karta"><p class="mala">${L('Načítám…','Loading…')}</p></div>`;
+  const M=NH.data,U=M.udaje||{},zb=(+M.predepsano||0)-(+M.zaplaceno||0);
+  let o=`<div class="karta"><h2>${L('Nájem','Rent')}${M.jmeno?' · '+esc(M.jmeno):''}</h2>`;
+  if(M.holici)o+=`<p><label>${L('Náhled za holiče','Preview for')}: <select id="nhHid"><option value="">— ${L('já','me')} —</option>${M.holici.map(h=>`<option value="${h.id}"${M.nahled&&h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>`;
+  if(!M.holic_id)return o+`<p>${L('Nejsi vedený jako holič – vyber nahoře, za koho se chceš podívat.','You’re not listed as a barber – choose above whose view to see.')}</p></div>`;
+  o+=`<p>${L('Předepsáno','Billed')}: <b>${pKc(M.predepsano)}</b> · ${L('zaplaceno','paid')}: <b>${pKc(M.zaplaceno)}</b> · ${zb>0?`<b class="warn">${L('zbývá zaplatit','to pay')} ${pKc(zb)}</b>`:zb<0?`<b class="ok">${L('přeplatek','overpaid')} ${pKc(-zb)}</b>`:`<b class="ok">${L('vše zaplaceno','all paid')}</b>`}
+    <button type="button" class="tl mal" data-akce="nhZnovu">${L('Načíst znovu','Reload')}</button></p>`;
+  if(zb>0){
+    if(U.iban){const spd=`SPD*1.0*ACC:${U.iban}*AM:${zb.toFixed(2)}*CC:CZK*X-VS:${M.vs}*MSG:NAJEM KABINET`;
+      o+=`<div class="radek" style="align-items:flex-start"><div id="nhQr" data-spd="${esc(spd)}" style="width:190px;max-width:60vw;background:#fff;padding:4px;border-radius:6px"></div>
+      <div><p style="margin-top:0"><b>${L('QR platba','QR payment')}</b><br><span class="mala">${L('Načti kód v bankovní aplikaci, nebo zadej ručně:','Scan the code in your banking app, or enter manually:')}</span></p>
+      <p>${L('Účet','Account')}: <b>${esc(ibanT(U.iban))}</b>${U.prijemce?'<br>'+esc(U.prijemce):''}<br>${L('Variabilní symbol','Variable symbol')}: <b>${esc(M.vs)}</b><br>${L('Částka','Amount')}: <b>${pKc(zb)}</b></p></div></div>`;
+      setTimeout(kresliQr,0)}
+    else o+=`<p class="mala">${L('Číslo účtu pro platbu sem doplní majitel. Tvůj variabilní symbol:','The owner will add the account number here. Your variable symbol:')} <b>${esc(M.vs)}</b></p>`}
+  o+=`</div><div class="karta"><h2>${L('Předpisy','Bills')}</h2>`;
+  if(!M.predpisy.length)o+=`<p class="mala">${L('Zatím tu žádný předpis není. Objeví se, až ho majitel vystaví.','No bill yet. It appears once the owner issues it.')}</p>`;
+  M.predpisy.forEach(q=>{o+=`<div class="smena"><div><b>${velke(mesT(q.mesic))}</b><div class="mala">${L('nájem','rent')} ${pKc(q.najem)}${+q.navic?` · ${L('hodiny navíc','extra hours')} ${+q.hodin_navic} h = ${pKc(q.navic)}`:''}${+q.sleva?` · ${L('převzaté po tobě','taken over from you')} ${+q.hodin_prevzatych} h = −${pKc(q.sleva)}`:''} · ${L('splatnost','due')} ${datum(q.splatnost)}</div></div><b>${pKc(q.celkem)}</b></div>`});
+  o+=`</div><div class="karta"><h2>${L('Platby','Payments')}</h2>`;
+  if(!M.platby.length)o+=`<p class="mala">${L('Zatím žádná platba.','No payment yet.')}</p>`;
+  M.platby.forEach(b=>{o+=`<div class="smena"><span>${datum(b.datum)}</span><b>${pKc(b.castka)}</b></div>`});
+  return o+'</div>';
+}
+async function ppNacti(){
+  if(PP.stav==='nacitam')return;PP.stav='nacitam';
+  if(!PP.mesic){const d=new Date();PP.mesic=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'}
+  try{const {data,error}=await SB.rpc('app_predpisy',{p_mesic:PP.mesic});
+    if(error){PP.stav='chyba';PP.chyba=error.message}else{PP.data=data;PP.stav='ok'}
+  }catch(e){PP.stav='chyba';PP.chyba=String(e.message||e)}
+  if(tab==='predpisy')vykresli();
+}
+async function ppAkce(f,arg,hlaska){PP.zprava='';const sc=window.scrollY;
+  try{const {error}=await SB.rpc(f,arg);if(error)alert(error.message);else PP.zprava=hlaska}catch(e){alert(String(e.message||e))}
+  NH.stav='';await ppNacti();window.scrollTo(0,sc)}
+const ppPosun=k=>{const d=new Date(PP.mesic+'T12:00:00');d.setMonth(d.getMonth()+k);PP.mesic=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';PP.stav='';PP.zprava=''};
+function vPredpisy(){
+  if(!mojePrihl())return `<div class="karta"><p>${L('Předpisy jsou vidět jen po přihlášení.','Billing is shown after login only.')}</p></div>`;
+  if(PP.stav==='')setTimeout(ppNacti,0);
+  if(PP.stav==='chyba')return `<div class="karta"><p class="chyba">${L('Nepovedlo se načíst','Loading failed')}: ${esc(PP.chyba)}</p><button type="button" class="tl" data-akce="ppZnovu">${L('Zkusit znovu','Try again')}</button></div>`;
+  if(!PP.data)return `<div class="karta"><p class="mala">${L('Načítám…','Loading…')}</p></div>`;
+  const P=PP.data,U=P.udaje||{},sum=P.radky.reduce((a,r)=>a+(+r.celkem||0),0),dnes=new Date().toISOString().slice(0,10);
+  let o=`<div class="karta"><h2>${L('Předpis nájmu','Rent bills')} · ${velke(mesT(P.mesic))}</h2>
+    <p class="radek"><button type="button" class="tl mal" data-akce="ppPred">◀ ${L('dřív','earlier')}</button><button type="button" class="tl mal" data-akce="ppDal">${L('později','later')} ▶</button>
+    <span class="stitek${P.vystaveno?' pev':''}">${P.vystaveno?L('vystaveno','issued'):L('návrh – živý výpočet','draft – live calculation')}</span> <span class="mala">${L('splatnost','due')} ${datum(P.splatnost)}</span></p>
+    <p class="mala">${L('Nájem = dohodnutá částka z rozhodnutí platného k 1. dni měsíce. Navíc = převzaté a vzaté volné hodiny × cena hodiny. Sleva = hodiny směn, které po holiči někdo převzal (fixní blok bez slevy). Celkem nahoru na desetikoruny.',
+      'Rent = agreed amount from the decision valid on the 1st of the month. Extra = taken-over and free hours × hourly price. Discount = shift hours someone took over (fixed block without discount). Total rounded up to tens.')}</p>
+    ${PP.zprava?`<p class="ok"><b>${esc(PP.zprava)}</b></p>`:''}`;
+  if(!P.radky.length)o+=`<p>${L('Pro tenhle měsíc není co předepsat (žádné rozhodnutí o nájmu ještě neplatí).','Nothing to bill for this month (no rent decision is in force yet).')}</p>`;
+  else{o+=`<div class="tab-obal" style="overflow-x:auto"><table><tr><th>${L('Holič','Barber')}</th><th>VS</th><th>${L('Nájem','Rent')}</th><th>${L('Navíc','Extra')}</th><th>${L('Sleva','Discount')}</th><th>${L('Celkem','Total')}</th><th>${L('Dluh celkem','Balance due')}</th></tr>`;
+    P.radky.forEach(r=>{const dl=(+r.predepsano||0)-(+r.zaplaceno||0);o+=`<tr><td>${esc(r.jmeno)}</td><td>${esc(r.vs||'')}</td><td>${pKc(r.najem)}</td><td>${+r.navic?pKc(r.navic)+` <span class="mala">(${+r.hodin_navic} h)</span>`:'–'}</td><td>${+r.sleva?'−'+pKc(r.sleva):'–'}</td><td><b>${pKc(r.celkem)}</b></td><td class="${dl>0?'warn':'ok'}">${pKc(dl)}</td></tr>`});
+    o+=`<tr><th colspan="5">${L('Celkem za měsíc','Month total')}</th><th>${pKc(sum)}</th><th></th></tr></table></div>`}
+  o+=`<p class="radek"><button type="button" class="tl hl" data-akce="ppVystav">${P.vystaveno?L('Přepočítat a vystavit znovu','Recalculate and reissue'):L('Vystavit předpisy','Issue bills')}</button>${P.vystaveno?`<button type="button" class="tl" data-akce="ppZrus">${L('Zrušit vystavení','Cancel issue')}</button>`:''}</p>
+    <p class="mala">${L('Holič vidí předpis až po vystavení, v záložce Nájem i s QR platbou.','A barber sees the bill only after it is issued, in the Rent tab with a QR payment.')}</p></div>
+  <div class="karta"><h2>${L('Účet pro platby','Payment account')}</h2>
+    <p class="radek"><label>IBAN <input id="ppIban" value="${esc(ibanT(U.iban))}" placeholder="CZ.. .... .... .... .... ...." style="width:270px;max-width:100%;font:inherit;padding:5px"></label>
+    <label>${L('Příjemce','Payee')} <input id="ppPrij" value="${esc(U.prijemce||'')}" style="width:180px;font:inherit;padding:5px"></label>
+    <label>${L('Den splatnosti','Due day')} <input id="ppSpl" type="number" min="1" max="28" value="${U.splat_den||15}" style="width:60px;font:inherit;padding:5px"></label>
+    <button type="button" class="tl" data-akce="ppUdaje">${L('Uložit','Save')}</button></p>
+    ${U.iban?'':`<p class="warn">${L('Bez čísla účtu holič neuvidí QR platbu.','Without an account number the barber won’t see the QR payment.')}</p>`}</div>
+  <div class="karta"><h2>${L('Platby','Payments')}</h2>
+    <p class="radek"><select id="ppHol"><option value="">— ${L('holič','barber')} —</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select>
+    <input id="ppDat" type="date" value="${dnes}" style="font:inherit;padding:4px"><input id="ppCas" type="number" placeholder="${L('částka Kč','amount CZK')}" style="width:110px;font:inherit;padding:5px">
+    <input id="ppPoz" placeholder="${L('poznámka','note')}" style="width:140px;font:inherit;padding:5px"><button type="button" class="tl" data-akce="ppPlatba">${L('Zapsat platbu','Add payment')}</button></p>`;
+  if(!P.platby.length)o+=`<p class="mala">${L('V okolí tohoto měsíce není žádná platba.','No payments around this month.')}</p>`;
+  P.platby.forEach(b=>{o+=`<div class="smena"><div><b>${datum(b.datum)} · ${pKc(b.castka)}</b> · ${b.jmeno?esc(b.jmeno):`<span class="warn">${L('nespárováno','unmatched')}</span>`}<div class="mala">VS ${esc(b.vs||'–')}${b.zprava?' · '+esc(b.zprava):''} · ${b.zdroj==='vypis'?L('z výpisu','from statement'):L('ručně','manual')}</div></div>
+    <div class="vs-v">${b.holic_id?'':`<select id="ppPr-${b.id}"><option value="">—</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select><button type="button" class="tl mal" data-pppr="${b.id}">${L('Přiřadit','Assign')}</button>`}<button type="button" class="tl mal" data-ppsmaz="${b.id}">${L('Smazat','Delete')}</button></div></div>`});
+  return o+'</div>';
 }
 /* --- Správa: uvolněné a převzaté směny (public.app_pohyby_smen) --- */
 async function phNacti(){
@@ -1465,6 +1550,8 @@ document.addEventListener('click',e=>{
     if(confirm(L(`Vzít si ${velke(DNY_C()[x.d])} ${datum(pridejDny(t.od,x.d))} ${a}–${b} na křesle ${x.kod}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take ${velke(DNY_C()[x.d])} ${datum(pridejDny(t.od,x.d))} ${a}–${b} on chair ${x.kod}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
       vsAkce('app_vezmi_volnou',{p_tyden:t.od,p_kreslo_id:x.kreslo_id,p_den:x.d,p_od:a,p_do:b},L('Čas na křesle je tvůj. Zapiš si ho do Reservanta.','The chair time is yours. Enter it in Reservanto.'));return}
   if(ds.vsuvolnit){const [ti,sid]=ds.vsuvolnit.split('|').map(Number);return vsDialogUvolnit(ti,sid)}
+  if(ds.pppr){const v=+($('#ppPr-'+ds.pppr)||{}).value;if(!v)return alert(L('Vyber holiče.','Choose a barber.'));ppAkce('app_prirad_platbu',{p_id:+ds.pppr,p_holic_id:v},L('Platba je přiřazená.','Payment assigned.'));return}
+  if(ds.ppsmaz){if(confirm(L('Smazat tuhle platbu?','Delete this payment?')))ppAkce('app_smaz_platbu',{p_id:+ds.ppsmaz},L('Platba je smazaná.','Payment deleted.'));return}
   if(ds.vszpet){vsAkce('app_zrus_uvolneni',{p_id:+ds.vszpet},L('Nabídka je pryč, směna zůstává tobě.','The offer is gone, the shift stays yours.'));return}
   if(ds.tyden!=null){clearTimeout(casUloz);if(DB&&REAL)ulozDb();vyberTyden(+ds.tyden);upravyTydne();return vykresli()}
   if(ds.zapsano){D.holici[ja].zapsano[ds.zapsano]=t.checked;return uloz()}
@@ -1535,6 +1622,14 @@ document.addEventListener('click',e=>{
   const a=ds.akce;
   if(a==='zavri')return zavri();
   if(a==='mojeZnovu'){MOJE.stav='';return vykresli()}
+  if(a==='nhZnovu'){NH.stav='';NH.data=null;return vykresli()}
+  if(a==='ppZnovu'){PP.stav='';PP.data=null;return vykresli()}
+  if(a==='ppPred'||a==='ppDal'){ppPosun(a==='ppDal'?1:-1);PP.data=null;return vykresli()}
+  if(a==='ppVystav'){if(confirm(L(`Vystavit předpisy za ${mesT(PP.mesic)}? Holiči je pak uvidí.`,`Issue bills for ${mesT(PP.mesic)}? Barbers will see them.`)))ppAkce('app_vystav_predpisy',{p_mesic:PP.mesic},L('Předpisy jsou vystavené.','Bills issued.'));return}
+  if(a==='ppZrus'){if(confirm(L('Zrušit vystavení? Holiči předpis přestanou vidět.','Cancel the issue? Barbers will no longer see the bill.')))ppAkce('app_zrus_predpisy',{p_mesic:PP.mesic},L('Vystavení je zrušené.','Issue cancelled.'));return}
+  if(a==='ppUdaje'){ppAkce('app_uloz_platebni_udaje',{p_iban:$('#ppIban').value,p_prijemce:$('#ppPrij').value,p_splat_den:+$('#ppSpl').value},L('Účet je uložený.','Account saved.'));return}
+  if(a==='ppPlatba'){const h=+$('#ppHol').value,c=+$('#ppCas').value;if(!h||!c||!$('#ppDat').value)return alert(L('Vyber holiče, datum a částku.','Choose a barber, date and amount.'));
+    ppAkce('app_uloz_platbu',{p_holic_id:h,p_datum:$('#ppDat').value,p_castka:c,p_zprava:$('#ppPoz').value||null},L('Platba je zapsaná.','Payment added.'));return}
   if(a==='vsZnovu'){VS.stav='';VS.data=null;VS.zprava='';return vykresli()}
   if(a==='phZnovu'){PH.stav='';PH.data=null;return vykresli()}
   if(a==='vsVsichni'||a==='vsNikdo'){document.querySelectorAll('.vsUk').forEach(c=>c.checked=a==='vsVsichni');return}
@@ -1581,6 +1676,7 @@ document.addEventListener('change',e=>{
 
   if(t.id==='kdo'){ja=+t.value;return vykresli()}
   if(t.id==='mojeHid'){MOJE.hid=+t.value||null;MOJE.stav='';return vykresli()}
+  if(t.id==='nhHid'){NH.hid=+t.value||null;NH.stav='';NH.data=null;return vykresli()}
   if(t.id==='vsHid'){VS.hid=+t.value||null;VS.stav='';VS.data=null;VS.zprava='';return vykresli()}
   if(t.id==='kartaJ'){kartaJ=t.value;return vykresli()}
   if(t.id==='kartaK'){kartaK=t.value;return vykresli()}

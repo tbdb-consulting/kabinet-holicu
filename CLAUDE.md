@@ -46,7 +46,7 @@ atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – posl
 | K6 | směna jako řádek tabulky, Moje týdny | nasazeno, `7e807bb` |
 | K7 | obrazovka Přání = dotazník po hodinách v rámu | nasazeno, `882df18` |
 | K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | nasazeno, `45054f2` |
-| K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka nájmu u týdne | čeká |
+| K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka u týdne | databáze nasazena, web čeká na commit a push; import výpisu ve webu chybí (neznáme banku) |
 | K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3` | čeká |
 
 K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web na živé adrese jako admin (12 záložek, náhled
@@ -116,6 +116,19 @@ její část (`app_prevezmi` – řádek směny se rozdělí, zbytek zůstává 
 Holič nesmí mít dvě směny ve stejnou dobu. Každý pohyb se zapisuje do `aplikace.smena_pohyb` (podklad pro předpis v K9).
 Přehled pro holiče `app_volne_smeny(p_holic_id)`, pro správu `app_pohyby_smen()` (záložka Uvolněné směny). Víkend a okrajové
 časy se v K8 nenabízejí (zvolil Claude, Keksa má potvrdit).
+
+**Nájem a platby (K9, migrace `20261205130000_k9_predpis_a_platby_najmu.sql`).** Holič má stálý variabilní symbol
+`analytika.holic.vs` (27 + trojmístné číslo). Předpis měsíce (`aplikace.predpis_vypocet`) = dohodnutá částka z rozhodnutí
+platného k 1. dni měsíce + převzaté a vzaté volné hodiny × cena hodiny − hodiny směn, které po holiči někdo převzal
+(fix bez slevy), nahoru na desetikoruny; počítají se jen pohyby ve zveřejněných týdnech podle data směny. Správa vidí živý
+výpočet a vystavuje ho (`app_predpisy`, `app_vystav_predpisy`, `app_zrus_predpisy`, tabulka `aplikace.predpis`); holič
+vidí jen vystavené (`app_muj_najem`, záložka Nájem s QR platbou ve formátu SPD na částku, která zbývá zaplatit). Platby
+(`aplikace.platba`) se zapisují ručně (`app_uloz_platbu`) nebo importem (`app_import_plateb`, párování podle VS, ochrana
+proti dvojímu importu; čtení souboru z banky ve webu zatím není). Účet, příjemce a den splatnosti: `aplikace.platebni_udaje`
+(`app_uloz_platebni_udaje`, kontrola českého IBAN). Vrácení týdne do návrhu maže jeho pohyby (trigger `tyden_navrh_pohyby`,
+záloha v `aplikace.zmena`). Sousední kousky směny téhož holiče se po převzetí a vrácení spojují (`aplikace.smena_spoj`).
+Rozhodnutí platí od 1. 1. 2027, takže první předpis je za leden 2027. Otevřené otázky ke K5–K9:
+`Otázky±205_k8_k9_rozhodnuti_pripominky.html` (složka zakázky na Disku).
 
 **Přihlášení a role v aplikaci (K8).** Aplikace je jen po přihlášení e-mailem (odkaz, `start()` v `index.html`);
 `public.app_ja()` vrátí roli, číslo holiče, jméno a jazyk. Holič vidí jen Moje týdny, Přání a Volné směny; správa vidí
