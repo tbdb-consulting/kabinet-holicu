@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Kabinet holičů – kdy chceš stříhat (ukázka)</title>
+<title>Kabinet holičů – kdy chceš stříhat</title>
 <style>
 :root{--b:#1F4E78;--li:#d5dfe8;--se:#5a6b7a;--chci:#2e7d32;--ne:#90a4ae;--fix:#1F4E78;--chyba:#c62828}
 *{box-sizing:border-box}
@@ -72,29 +72,74 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4f7fa
 </style>
 </head>
 <body>
-<header><div><span class="cas">vygenerováno 5. 12. 2026 00:45</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
+<header><div><span class="cas">vygenerováno 5. 12. 2026 00:59</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
 <main id="m"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// Druhá verze dotazníku pro holiče – po hodinách (Keksa 5. 12. 2026). KLIKACÍ UKÁZKA: nic se neukládá, data jsou vymyšlená.
+// Druhá verze dotazníku pro holiče – po hodinách (Keksa 5. 12. 2026).
+// Ostrá verze: přihlášení e-mailem, předvyplnění a uložení přes funkce hodiny_* (migrace 20261205010000_dotaznik_hodiny.sql).
+// Zkušební ukázka: adresa s ?test – nic se neukládá, data jsou vymyšlená.
 // Směny 3, 4 a 5 hodin skládá až plánování; holič říká jen kdy chce, kdy může a kdy nemůže.
 const DNY=[['Po','Po','Mon'],['Ut','Út','Tue'],['St','St','Wed'],['Ct','Čt','Thu'],['Pa','Pá','Fri']],H0=8,H1=20;
-const KRESLA=[['Old Place',[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']]],['Zverimex',[['Z1','Banána'],['Z2','Josef'],['Z3','Halis (Ondra)'],['Z4','Klára']]]];
+let KRESLA=[['Old Place',[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']]],['Zverimex',[['Z1','Banána'],['Z2','Josef'],['Z3','Halis (Ondra)'],['Z4','Klára']]]];
 // sudý a lichý týden se počítá souvisle od pondělí 5. 1. 2026 – stejně jako v aplikaci (PAR_OD)
 const PAR_OD=Date.UTC(2026,0,5),TYD=6048e5;
 function tydny(){const d=new Date(),po=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-((d.getDay()+6)%7)*864e5,o=[];
   for(let i=0;i<7;i++){const a=new Date(po+i*TYD),b=new Date(po+i*TYD+6*864e5),x=new Date(a);x.setUTCDate(x.getUTCDate()+3);
     const c=Math.ceil(((x-Date.UTC(x.getUTCFullYear(),0,1))/864e5+1)/7);
     o.push({kod:'T'+String(c).padStart(2,'0'),od:a.getUTCDate()+'. '+(a.getUTCMonth()+1)+'.',do:b.getUTCDate()+'. '+(b.getUTCMonth()+1)+'.',par:Math.round((po+i*TYD-PAR_OD)/TYD)%2?'L':'S'})}return o}
-const FIX=[[0,15,20],[1,15,20]];   // ukázkové fixní bloky (Po a Út 15–20)
-let EN=null;const L=(c,e)=>EN?e:c;
+let FIX=[[0,15,20],[1,15,20]];   // fixní bloky [den 0–4, od, do]; v ukázce Po a Út 15–20, v ostré verzi z rozhodnutí o nájmu
+const TEST=new URLSearchParams(location.search).has('test');
+// Projekt Supabase kabinet-holicu (veřejný publishable klíč smí být ve stránce).
+const sb=TEST?null:supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
+const A={stav:'nacitam',zprava:'',ok:'',email:'',d:null,posilam:false};let NAHLED=null;
+let EN=null;if(!TEST){EN=false;try{EN=localStorage.getItem('kh_hodiny_jazyk')==='en'}catch(e){}}const L=(c,e)=>EN?e:c;
 const prazdna=()=>DNY.map(()=>Array(H1-H0).fill(0));
 // stav hodiny: 0 = nevyplněno (můžu, když bude potřeba) · 1 = určitě chci · 2 = spíše chci · 3 = nemůžu
 function ukazkova(){const g=prazdna();for(let d=0;d<5;d++)for(let h=H0;h<H1;h++){if(h<9||h>=18)g[d][h-H0]=3;else if(d!==2&&h>=9&&h<13)g[d][h-H0]=1;else if(d!==2&&h<15)g[d][h-H0]=2}g[2].fill(3);return g}
-const fixVychozi=()=>DNY.map((_,d)=>Array.from({length:H1-H0},(_,i)=>FIX.some(([dd,a,b])=>dd===d&&a<=i+H0&&i+H0<b)));
+const zeSeznamu=bl=>DNY.map((_,d)=>Array.from({length:H1-H0},(_,i)=>bl.some(([dd,a,b])=>dd===d&&a<=i+H0&&i+H0<b)));
+const fixVychozi=()=>zeSeznamu(FIX);
 const S={fixy:fixVychozi(),upravFix:false,fix:false,hodin:15,stridani:false,tyden:'S',mriz:{S:ukazkova(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{}};
 const jeFix=(d,h)=>S.fix&&S.fixy[d][h-H0];
 // fixní bloky jako text: „Po 15–20, Út 15–20“
 function fixText(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;h++){const f=h<H1&&S.fixy[d][h-H0];if(f&&a===null)a=h;if(!f&&a!==null){o.push(L(x[1],x[2])+' '+a+'–'+h);a=null}}});return o.join(', ')||L('žádný','none')}
+function fixSeznam(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;h++){const f=h<H1&&S.fixy[d][h-H0];if(f&&a===null)a=h;if(!f&&a!==null){o.push([d,a,h]);a=null}}});return o}
+// předvyplnění přihlášenému holiči: poslední odeslaná odpověď, jinak rozhodnutí o nájmu, 1. dotazník a Reservanto
+function predvypln(d){
+  const kr=d.kresla||[];KRESLA=[['Old Place',kr.filter(k=>k[2]==='OP')],['Zverimex',kr.filter(k=>k[2]==='ZV')]].filter(x=>x[1].length);
+  const r=d.rozhodnuti;FIX=[];
+  if(r)(r.kresla||[]).forEach(k=>(k.okno||[]).forEach(([dd,a,b])=>{if(dd>=0&&dd<5&&Math.max(a,H0)<Math.min(b,H1))FIX.push([dd,Math.max(a,H0),Math.min(b,H1)])}));
+  Object.assign(S,{fix:FIX.length>0,fixy:fixVychozi(),upravFix:false,stridani:false,tyden:'S',mriz:{S:prazdna(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{},
+    hodin:r?Math.round(+(r.zpusob==='smeny'?r.hodin_tyden:r.hodin_smeny_tyden)||0):Math.round(+d.hodin_dotaznik||0)});
+  const p=d.posledni&&d.posledni.data,vm=h=>h>=H0&&h<H1;
+  if(p){
+    const zm=o=>{const g=prazdna();DNY.forEach((x,dd)=>{const q=(o||{})[x[0]]||{};[['urcite',1],['spise',2],['nemuzu',3]].forEach(([k,v])=>(q[k]||[]).forEach(h=>{if(vm(h))g[dd][h-H0]=v}))});return g};
+    S.hodin=Math.round(+p.hodin_tyden||0);
+    if(p.hodiny&&p.hodiny.sudy){S.stridani=true;S.mriz={S:zm(p.hodiny.sudy),L:zm(p.hodiny.lichy)}}else S.mriz.S=zm(p.hodiny&&p.hodiny.kazdy);
+    DNY.forEach((x,dd)=>{const q=(p.delka||{})[x[0]];if(q&&q.min>=3&&q.max>=q.min)S.delka[dd]=[q.min,q.max]});
+    S.dny=p.dny||null;if(p.kresla==='jedno')S.jedno=true;else S.kresla=(Array.isArray(p.kresla)?p.kresla:[]).filter(k=>kr.some(z=>z[0]===k));
+    S.pozn=p.poznamka||'';
+    if(p.fix&&Array.isArray(p.fix.seznam)){S.fix=true;S.fixy=zeSeznamu(p.fix.seznam)}
+  }else{
+    const g=S.mriz.S;
+    (d.reservanto||[]).forEach(([dd,h,x])=>{if(dd>=0&&dd<5&&vm(h))g[dd][h-H0]=x>=.5?1:x>=.25?2:0});    // rezervace aspoň v polovině týdnů = určitě, ve čtvrtině = spíše
+    DNY.forEach((x,dd)=>((d.nemuzu||{})[x[0]]||[]).forEach(h=>{if(vm(h))g[dd][h-H0]=3}));
+    DNY.forEach((x,dd)=>{const q=(d.delka||{})[x[0]];if(q&&q.max>=3)S.delka[dd]=[Math.min(12,Math.max(3,q.min||3)),Math.min(12,q.max)]});
+  }
+}
+async function nacti(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){A.stav='prihlaseni';return kresli()}
+  A.stav='nacitam';kresli();
+  const {data,error}=await sb.rpc('hodiny_nacist',{p_jmeno:NAHLED});
+  if(error){A.stav='chyba';A.zprava=error.message;return kresli()}
+  A.d=data;A.stav=data.stav;A.zprava='';
+  if(data.stav==='ok'){let v=null;try{v=localStorage.getItem('kh_hodiny_jazyk')}catch(e){}if(!v&&!data.nahled)EN=data.jazyk==='en';predvypln(data)}
+  kresli();window.scrollTo(0,0);
+}
+// správa (admin, majitel): náhled stránky za kteréhokoli holiče
+const nahledHtml=()=>A.d&&A.d.jmena?`<p style="margin:8px 0 0"><label class="mala">${L('Náhled za holiče (jen správa, odeslat nejde)','Preview as a barber (admins only, cannot send)')}: <select id="nahled"><option value="">${L('– já –','– me –')}</option>${A.d.jmena.map(j=>`<option${j===NAHLED?' selected':''}>${esc(j)}</option>`).join('')}</select></label></p>`:'';
+const patickaHtml=()=>`<div class="radek"><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button><button class="tl" data-akce="odhlasit">${L('Odhlásit','Log out')}</button></div>`;
 const fixZmenen=()=>JSON.stringify(S.fixy)!==JSON.stringify(fixVychozi());
 const kc=h=>(Math.ceil(h*4.33*60/10)*10).toLocaleString(EN?'en':'cs');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -107,10 +152,30 @@ function kresli(){
   document.getElementById('pod').textContent=L('Kabinet holičů · druhé kolo, zabere to asi 5 minut','Kabinet holičů · second round, takes about 5 minutes');
   const m=document.getElementById('m');
   if(EN===null){m.innerHTML=`<div class="karta"><p>Would you like to continue in Czech or English?</p><div class="radek"><button class="tl" data-jaz="cs">Česky</button><button class="tl" data-jaz="en">English</button></div></div>`;return}
+  if(!TEST&&A.stav!=='ok'){
+    const z=(A.zprava?`<p class="chyba">${esc(A.zprava)}</p>`:'')+(A.ok?`<p class="pozor" style="background:#e3f2e4;border-color:var(--chci);color:#1b3d0a">${esc(A.ok)}</p>`:'');
+    m.innerHTML=A.stav==='nacitam'?`<div class="karta"><p class="mala">${L('Načítám…','Loading…')}</p></div>`
+     :A.stav==='prihlaseni'?`<div class="karta"><h2>${L('Ahoj! Nejdřív se přihlas e-mailem.','Hi! First log in with your e-mail.')}</h2>
+        <p>${L('Napiš e-mail, který jsi dal(a) v prvním dotazníku. Přijde ti odkaz – klikni na něj a jsi tu (bez hesla). Dotazník bude předvyplněný tím, co o tobě víme.','Enter the e-mail you gave in the first questionnaire. You’ll get a link – click it and you’re in (no password). The form will be pre-filled with what we know about you.')}</p>
+        <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" value="${esc(A.email)}" style="width:100%;font:15px Verdana,sans-serif;padding:10px;border:1px solid var(--li);border-radius:6px;margin:0 0 10px">
+        <button class="hl" data-akce="poslat"${A.posilam?' disabled':''}>${L('Poslat odkaz','Send the link')}</button>${z}
+        <div class="radek" style="margin-top:12px"><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`
+     :A.stav==='neznamy'?`<div class="karta"><h2>${L('Tenhle e-mail u nás nemáme','We don’t have this e-mail')}</h2>
+        <p>${L(`Jsi přihlášený(á) jako <b>${esc(A.d.email||'')}</b>, ale k téhle adrese nemáme žádného holiče. Zkus e-mail z prvního dotazníku, nebo napiš Tomovi, ať ti ho doplní.`,`You are logged in as <b>${esc(A.d.email||'')}</b>, but we have no barber with this address. Try the e-mail from the first questionnaire, or ask Tom to add it.`)}</p>${nahledHtml()}${patickaHtml()}</div>`
+     :A.stav==='neaktivni'?`<div class="karta"><h2>${L('Tenhle dotazník pro tebe teď není','This questionnaire isn’t for you right now')}</h2>
+        <p>${L('Kdyby to byla chyba, napiš Tomovi.','If that’s a mistake, let Tom know.')}</p>${nahledHtml()}${patickaHtml()}</div>`
+     :`<div class="karta"><h2>${L('Něco se nepovedlo','Something went wrong')}</h2>${z}<div class="radek"><button class="tl" data-akce="znovu">${L('Zkusit znovu','Try again')}</button></div></div>`;
+    return}
+  if(S.hotovo&&!TEST){m.innerHTML=`<div class="karta"><h2>${L('Díky, máme to!','Thanks, got it!')}</h2><p>${L('Kdyby se ti něco změnilo, klidně to uprav a pošli znovu – platí poslední odeslání.','If anything changes, just edit it and send again – the latest one counts.')}</p>
+    <div class="radek"><button class="tl" data-akce="zpet">${L('Zpět do dotazníku','Back to the form')}</button><button class="tl" data-akce="odhlasit">${L('Odhlásit','Log out')}</button></div></div>`;return}
   if(S.hotovo){m.innerHTML=`<div class="karta"><h2>${L('Díky!','Thanks!')}</h2><p>${L('Máme to. Kdyby se ti něco změnilo, vyplň to klidně znovu.','Got it. If anything changes, just fill it in again.')}</p></div>
     <div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA – uložilo by se:','TEST DEMO – this would be saved:')}</b><pre>${esc(JSON.stringify(vystup(),null,1))}</pre><button class="tl" data-akce="zpet">${L('Zpět do dotazníku','Back to the form')}</button></div>`;return}
   const g=G(),so=soucty(g),e=S.chyby,ch=k=>e[k]?`<p class="chyba">${e[k]}</p>`:'';
-  let o=`<div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA:','TEST DEMO:')}</b> ${L('nic se neukládá, údaje jsou vymyšlené. Ostrá verze bude po přihlášení e-mailem a předvyplní se tím, co o tobě víme.','nothing is saved, the data is made up. The real one opens after e-mail sign-in, pre-filled with what we know.')}
+  let o=!TEST?`<div class="karta"><h2>${L(`Ahoj, ${esc(A.d.jmeno)}!`,`Hi, ${esc(A.d.jmeno)}!`)}</h2>
+    <p>${A.d.posledni?L(`Tohle jsi nám poslal(a) ${new Date(A.d.posledni.odeslano).toLocaleDateString('cs')}. Můžeš to upravit a poslat znovu.`,`This is what you sent us on ${new Date(A.d.posledni.odeslano).toLocaleDateString('en-GB')}. You can edit it and send it again.`)
+      :L('Předvyplnili jsme, co o tobě víme: hodiny týdně a fix podle domluvy, „nemůžu“ z prvního dotazníku a „chci“ podle tvých rezervací za poslední tři měsíce. Projdi to a uprav, co nesedí.','We pre-filled what we know: weekly hours and your fix as agreed, “can’t” from the first questionnaire and “want” from your bookings in the last three months. Check it and change whatever is off.')}</p>
+    ${A.d.nahled?`<p class="pozor">${L('Náhled za holiče – odeslat nejde.','Preview as a barber – cannot be sent.')}</p>`:''}${nahledHtml()}${patickaHtml()}</div>`
+   :`<div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA:','TEST DEMO:')}</b> ${L('nic se neukládá, údaje jsou vymyšlené. Ostrá verze je na téhle adrese bez „?test“.','nothing is saved, the data is made up. The real one is at this address without “?test”.')}
     <div class="radek"><button class="tl${S.fix?' on':''}" data-akce="fix">${L('ukázka: holič s fixem','demo: barber with a fix')}</button><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`;
   // 1. hodiny týdně
   o+=`<div class="karta"><h2>1. ${L('Kolik hodin týdně chceš křeslo','How many chair hours a week do you want')}</h2>
@@ -151,11 +216,11 @@ function kresli(){
   o+=`<div class="karta"><h2>6. ${L('Ještě něco?','Anything else?')} <span class="mala">(${L('nepovinné','optional')})</span></h2>
     <textarea id="pozn" placeholder="${L('Cokoli, co bychom měli vědět','Anything we should know')}">${esc(S.pozn)}</textarea><br><button class="mic" data-akce="mic" title="${L('Diktovat','Dictate')}">🎤</button></div>
     ${Object.keys(e).length?`<p class="chyba">${L('Ještě něco chybí – mrkni nahoru na červené řádky.','Something is still missing – check the red lines above.')}</p>`:''}
-    <button class="hl" data-akce="odeslat">${L('Odeslat','Send')}</button>`;
+    ${ch('odeslani')}<button class="hl" data-akce="odeslat"${!TEST&&(A.posilam||A.d.nahled)?' disabled style="opacity:.5"':''}>${A.posilam?L('Odesílám…','Sending…'):L('Odeslat','Send')}</button>`;
   m.innerHTML=o;
 }
 function vystup(){const mr=g=>Object.fromEntries(DNY.map((x,d)=>[x[0],{urcite:g[d].map((v,i)=>v===1&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),spise:g[d].map((v,i)=>v===2&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),nemuzu:g[d].map((v,i)=>v===3&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null)}]));
-  return {fix:S.fix?{bloky:fixText(),zmenen:fixZmenen()}:null,hodin_tyden:S.hodin,hodiny:S.stridani?{sudy:mr(S.mriz.S),lichy:mr(S.mriz.L)}:{kazdy:mr(S.mriz.S)},
+  return {verze:2,fix:S.fix?{bloky:fixText(),seznam:fixSeznam(),zmenen:fixZmenen()}:null,hodin_tyden:S.hodin,hodiny:S.stridani?{sudy:mr(S.mriz.S),lichy:mr(S.mriz.L)}:{kazdy:mr(S.mriz.S)},
     delka:Object.fromEntries(Object.entries(S.delka).filter(([,r])=>r&&r[1]!=null).map(([d,r])=>[DNY[d][0],{min:r[0],max:r[1]}])),dny:S.dny,kresla:S.jedno?'jedno':S.kresla.slice(),poznamka:S.pozn||null,jazyk:EN?'en':'cs'}}
 function over(){const e={},so=soucty(S.mriz.S),dl=Object.values(S.delka).filter(r=>r&&r[1]!=null);
   if(S.hodin>0){
@@ -169,11 +234,11 @@ function over(){const e={},so=soucty(S.mriz.S),dl=Object.values(S.delka).filter(
     if(!S.jedno&&!S.kresla.length)e.kresla=L('Klikni aspoň na jedno křeslo, nebo na „Je mi to jedno“.','Click at least one chair, or “I don’t mind”.')}
   S.chyby=e;return !Object.keys(e).length}
 let rec=null;
-document.addEventListener('input',e=>{if(e.target.id==='pozn')S.pozn=e.target.value});
-document.addEventListener('change',e=>{if(e.target.dataset.akce==='stridani'){S.stridani=e.target.checked;if(S.stridani&&!S.mriz.L)S.mriz.L=S.mriz.S.map(r=>r.slice());S.tyden='S';prekresli()}});
+document.addEventListener('input',e=>{if(e.target.id==='email')A.email=e.target.value;if(e.target.id==='pozn')S.pozn=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='nahled'){NAHLED=e.target.value||null;nacti();return}if(e.target.dataset.akce==='stridani'){S.stridani=e.target.checked;if(S.stridani&&!S.mriz.L)S.mriz.L=S.mriz.S.map(r=>r.slice());S.tyden='S';prekresli()}});
 function prekresli(){const y=window.scrollY;kresli();window.scrollTo(0,y)}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.jaz){EN=d.jaz==='en';if(Object.keys(S.chyby).length)over();return prekresli()}
+  if(d.jaz){EN=d.jaz==='en';if(!TEST)try{localStorage.setItem('kh_hodiny_jazyk',EN?'en':'cs')}catch(e){}if(Object.keys(S.chyby).length)over();return prekresli()}
   if(d.hod){S.hodin=Math.max(0,Math.min(60,S.hodin+ +d.hod));return prekresli()}
   if(d.tyden){S.tyden=d.tyden;return prekresli()}
   if(d.b){const [dd,h]=d.b.split('-').map(Number),g=G();if(S.upravFix){S.fixy[dd][h-H0]=!S.fixy[dd][h-H0];return prekresli()}g[dd][h-H0]=(g[dd][h-H0]+1)%4;return prekresli()}
@@ -191,6 +256,18 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(a==='jedno'){S.jedno=!S.jedno;if(S.jedno)S.kresla=[];return prekresli()}
   if(a==='pondeli'){const r=S.delka[0];if(r&&r[1]!=null)for(let i=1;i<5;i++)S.delka[i]=r.slice();return prekresli()}
   if(a==='zpet'){S.hotovo=false;kresli();return}
+  if(a==='poslat'){const em=A.email.trim();A.ok='';
+    if(!/^\S+@\S+\.\S+$/.test(em)){A.zprava=L('Napiš e-mail.','Enter your e-mail.');return kresli()}
+    A.posilam=true;A.zprava='';kresli();
+    sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}).then(({error})=>{A.posilam=false;
+      if(error)A.zprava=error.message;else A.ok=L('Hotovo – v e-mailu máš odkaz pro přihlášení. Klikni na něj (podívej se i do spamu).','Done – check your e-mail for the login link (look in spam too).');kresli()});return}
+  if(a==='odhlasit'){sb.auth.signOut().then(()=>location.reload());return}
+  if(a==='znovu'){nacti();return}
+  if(a==='odeslat'&&!TEST){if(A.d.nahled||A.posilam)return;
+    if(!over()){prekresli();const c=document.querySelector('.chyba');if(c)c.scrollIntoView({block:'center'});return}
+    A.posilam=true;prekresli();
+    sb.rpc('hodiny_odeslat',{p_data:vystup()}).then(({error})=>{A.posilam=false;
+      if(error){S.chyby.odeslani=L('Nepodařilo se odeslat: ','Could not send: ')+error.message;prekresli()}else{S.hotovo=true;kresli();window.scrollTo(0,0)}});return}
   if(a==='odeslat'){if(over()){S.hotovo=true;kresli();window.scrollTo(0,0)}else{prekresli();const c=document.querySelector('.chyba');if(c)c.scrollIntoView({block:'center'})}return}
   if(a==='mic'){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=document.getElementById('pozn');
     if(!SR){ta.focus();alert(L('Diktování tenhle prohlížeč neumí. Použij mikrofon na klávesnici.','This browser can’t dictate. Use the microphone on your keyboard.'));return}
@@ -198,7 +275,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
     r.onresult=x=>{for(let i=x.resultIndex;i<x.results.length;i++)if(x.results[i].isFinal){ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+x.results[i][0].transcript.trim();S.pozn=ta.value}};
     r.onend=r.onerror=()=>{rec=null;const b=document.querySelector('.mic');if(b)b.classList.remove('on')};r.start()}
 });
-kresli();
+if(TEST)kresli();else{kresli();sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&A.stav!=='ok')nacti()});nacti()}
 </script>
 </body>
 </html>

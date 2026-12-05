@@ -32,7 +32,15 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   (5) pořadí křesel klikáním z obou provozoven, u názvu vždy kód (OP1 Velký, Z1), nebo „je mi to jedno“; (6) poznámka. Okrajové časy a víkend se neptáme (není tam problém s kapacitou, volné
   pro kohokoli). Holič s fixem vyplní jen hodiny mimo fix, a jen když má nebo chce směny navíc. Ostrá verze: nová stránka po přihlášení
   e-mailem, česky a anglicky, předvyplněná („nemůžu“ z 1. verze, „chci“ podle Reservanta), odpovědi se uloží jako přání holiče
-  a stejnou mřížku dostane obrazovka Přání. Databáze a rozeslání zatím nejsou.
+  a stejnou mřížku dostane obrazovka Přání.
+  **Ostrá verze (5. 12. 2026, migrace `20261205010000_dotaznik_hodiny.sql`):** stejná adresa bez parametru = ostrá, s `?test` = ukázka.
+  Přihlášení odkazem do e-mailu; jméno se najde podle e-mailu (potvrzený účet `holic_ucet`, `holic_kontakt`, e-mail z 1. dotazníku –
+  `public.hodiny_jmeno()`), neznámý e-mail se dovnitř nedostane. `public.hodiny_nacist()` vrátí předvyplnění: hodiny a fixní bloky
+  z posledního rozhodnutí o nájmu, „nemůžu“ a délky z 1. dotazníku, „chci“ z Reservanta za posledních 13 týdnů dat (rezervace aspoň
+  v polovině týdnů = určitě, ve čtvrtině = spíše), křesla z `analytika.kreslo`; kdo už odeslal, vidí svou poslední odpověď.
+  `public.hodiny_odeslat()` ukládá do `public.dotaznik_hodiny` (každé odeslání nový řádek, platí poslední; změna fixu je jen návrh).
+  Admin a majitel mají náhled za kteréhokoli holiče (odeslat za něj nejde) a `public.prehled_dotaznik_hodiny()`. Neaktivní holič
+  (`analytika.holic.aktivni = false`) dotazník nedostane. Zbývá: zobrazení odpovědí v Přehledech, napojení na plánování a obrazovku Přání, rozeslání.
 - **Co se při plánování nevejde (Keksa 4. 12. 2026):** plánovač dostane konkrétní položky, které se nevešly, a u každé navržená řešení
   – i taková, která poruší pravidlo o mezeře na křesle kratší než 3 h (s popisem, co přesně poruší). Řešení se vybírá kliknutím z možností.
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma
