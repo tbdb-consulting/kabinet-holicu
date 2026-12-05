@@ -544,8 +544,41 @@ function vykresli(){
 }
 const stitekBloku=b=>`<span class="stitek${BL[b].t===3?' t3':''}">${BL[b].t} h</span>`;
 
-/* --- Holič: Moje týdny (klouzavý plán) --- */
+/* --- Holič: Moje týdny ze skutečných směn (K6, Keksa 5. 12. 2026) ---
+   Přihlášený holič vidí své směny a fixní bloky ve zveřejněných týdnech (public.app_moje_tydny čte aplikace.smena).
+   Admin a majitel si vyberou holiče a vidí totéž, co uvidí on. Bez přihlášení zůstává ukázka s vymyšlenými daty. */
+const MOJE={stav:'',data:null,hid:null,chyba:''};
+const mojePrihl=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
+async function mojeNacti(){
+  if(MOJE.stav==='nacitam')return;MOJE.stav='nacitam';
+  try{await nactiSkript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+    const sb=SB||(SB=supabase.createClient(SB_URL,SB_KEY)),{data:{session}}=await sb.auth.getSession();
+    if(!session)MOJE.stav='bez';
+    else{const {data,error}=await sb.rpc('app_moje_tydny',{p_holic_id:MOJE.hid||null});
+      if(error){MOJE.stav='chyba';MOJE.chyba=error.message}else{MOJE.data=data;MOJE.stav='ok'}}
+  }catch(e){MOJE.stav='chyba';MOJE.chyba=String(e.message||e)}
+  if(role==='holic'&&tab==='tydny')vykresli();
+}
+function vMojeTydny(){
+  const M=MOJE.data,PROV={OP:'Old Place',ZV:'Zverimex'};
+  let o=`<div class="karta"><h2>${M.jmeno?L('Ahoj','Hi')+' '+esc(M.jmeno):L('Moje týdny','My weeks')}</h2>`;
+  if(M.holici)o+=`<p><label>${L('Zobrazit směny holiče','Show shifts of')}: <select id="mojeHid"><option value="">— ${L('vyber','choose')} —</option>${M.holici.map(h=>`<option value="${h.id}"${h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>
+    <p class="mala">${L('Náhled pro majitele a admina: přesně to, co holič uvidí po přihlášení. Holič vidí jen zveřejněné týdny a jen své směny.','Preview for the owner and admin: exactly what the barber sees after login – published weeks and own shifts only.')}</p>`;
+  o+=`<p class="mala">${L('Tady jsou tvoje směny v týdnech, které majitel zveřejnil. Každou směnu si zapiš do Reservanta jako dosud.','Your shifts in the weeks the owner has published. Enter each shift in Reservanto as usual.')} <button type="button" class="tl mal" data-akce="mojeZnovu">${L('Načíst znovu','Reload')}</button></p></div>`;
+  if(!M.holic_id)return o;
+  if(!M.tydny.length)return o+`<div class="karta"><p>${L('Zatím není zveřejněný žádný týden. Jakmile ho majitel zveřejní, uvidíš tu své směny.','No week has been published yet. Your shifts appear here once the owner publishes one.')}</p></div>`;
+  M.tydny.forEach(t=>{const hs=t.smeny.filter(s=>!s.fix).reduce((a,s)=>a+s.b-s.a,0),hf=t.smeny.filter(s=>s.fix).reduce((a,s)=>a+s.b-s.a,0);
+    o+=`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)} <span class="mala">(${parText(t.od)})</span></h2>`;
+    if(!t.smeny.length)o+=`<p>${L('Tenhle týden nemáš žádnou směnu.','You have no shifts this week.')}</p>`;
+    else{o+=`<p class="mala">${L('Směny','Shifts')}: <b>${hs} h</b>${hf?' · '+L('fixní bloky','fixed blocks')+': <b>'+hf+' h</b>':''}</p>`;
+      t.smeny.forEach(s=>{o+=`<div class="smena"><div><b>${DNY_C()[s.d]} ${datum(pridejDny(t.od,s.d))} · ${s.a}–${s.b}</b> <span class="mala">(${s.b-s.a} h)</span>${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}
+        <div class="mala">${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''} · ${PROV[s.prov]||esc(s.prov)}</div></div></div>`})}
+    o+='</div>'});
+  return o;
+}
+/* --- Holič: Moje týdny (klouzavý plán) – ukázka bez přihlášení --- */
 function vTydny(){
+  if(mojePrihl()&&MOJE.stav!=='bez'&&MOJE.stav!=='chyba'){if(MOJE.stav==='')setTimeout(mojeNacti,0);return MOJE.stav==='ok'?vMojeTydny():`<div class="karta"><p class="mala">${L('Načítám tvoje směny…','Loading your shifts…')}</p></div>`}
   const h=D.holici[ja],t=TYD(),g=dalsiGen();
   let o=`<div class="karta"><h2>${L('Ahoj','Hi')} ${esc(h.jmeno)}</h2>${h.stridani&&t?`<p class="mala">${L(`Týden ${tydenText(t)} je ${PAR()[parita(t.od)]} – rozpis podle tvých přání pro ${PAR()[parita(t.od)]} týden.`,`Week ${tydenText(t)} is ${PAR()[parita(t.od)]} – planned by your ${PAR()[parita(t.od)]}-week wishes.`)}</p>`:''}
   <p class="mala">${L(`Rozpis máš na ${D.tydny.length} týdnů dopředu. ${velke(genText())} (${datum(g.kdy)}) přibude týden ${tydenText(g)} podle tvých aktuálních <a href="#" data-tab="prani">přání</a>. Už rozepsané týdny se tím nemění.`,
@@ -1365,6 +1398,7 @@ document.addEventListener('click',e=>{
   if(ds.vyhrdel){if(confirm(L('Odebrat výhradní křeslo?','Remove the exclusive chair?'))){D.vyhradni.splice(+ds.vyhrdel,1);uloz()}return vykresli()}
   const a=ds.akce;
   if(a==='zavri')return zavri();
+  if(a==='mojeZnovu'){MOJE.stav='';return vykresli()}
   if(a==='nactiDb'){nactiZDatabaze();return}
   if(a==='zmeny'){(async()=>{const {data,error}=await SB.rpc('app_zmeny',{p_limit:40});const e=$('#zmenyTab');if(!e)return;
     if(error){e.textContent=error.message;return}
@@ -1373,7 +1407,7 @@ document.addEventListener('click',e=>{
   if(a==='schvalit'||a==='zverejnit2'||a==='vratit'){const X=sTydnem(TYD()&&TYD().od,spoctiDopad),tw=tydenDb(),st={schvalit:'schvaleno',zverejnit2:'zverejneno',vratit:'navrh'}[a];if(!tw)return;
     const otazka={schvalit:L(`Schválit týden ${tydenText(tw)}? Rozpis se uloží a dál se nepřepočítává; ruční úpravy půjdou až po vrácení do úprav.`,'Approve the week? It is saved and no longer recalculated.'),zverejnit2:L(`Zveřejnit týden ${tydenText(tw)} holičům? Každý uvidí své směny.`,'Publish the week to barbers? Each will see their shifts.'),vratit:L(`Vrátit týden ${tydenText(tw)} do úprav?`,'Return the week to editing?')}[a];
     if(!confirm(otazka))return;
-    (async()=>{clearTimeout(casUloz);await ulozDb();const sm=st==='schvaleno'?X.RZ.seg.map(s=>Object.assign({prov:s.prov,kod:s.kod,d:s.d,a:s.a,b:s.b,j:s.j},s.pevny?{pevny:true}:{},s.vyhr?{vyhr:true}:{})):null;
+    (async()=>{clearTimeout(casUloz);await ulozDb();const sm=st==='schvaleno'?X.RZ.seg.map(s=>{const hid=(simO(s.j)||{}).holic_id;return Object.assign({prov:s.prov,kod:s.kod,d:s.d,a:s.a,b:s.b,j:s.j},hid?{hid}:{},s.vyhr?{vyhr:true}:{},s.rucne?{rucne:true}:{})}):null;
       const {error}=await SB.rpc('app_stav_tydne',{p_od:tw.od,p_stav:st,p_smeny:sm});
       if(error){alert(error.message);return}tw.stav=st;if(sm)tw.smeny=sm;TYD().stav=st;vykresli()})();return}
   // zafixovat ceník (Keksa 2. 12. 2026): současná pásma = výchozí bod pro další čtvrtletní přepočet (posun nejvýš o 1 pásmo)
@@ -1396,6 +1430,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.fprov!==undefined){FPROV=t.value;vykresli();return}
 
   if(t.id==='kdo'){ja=+t.value;return vykresli()}
+  if(t.id==='mojeHid'){MOJE.hid=+t.value||null;MOJE.stav='';return vykresli()}
   if(t.id==='kartaJ'){kartaJ=t.value;return vykresli()}
   if(t.id==='kartaK'){kartaK=t.value;return vykresli()}
   if(t.dataset.stridani){const h=D.holici[ja];h.stridani=t.checked;if(t.checked&&!h.lichy)h.lichy=kopieSady(h);sadaP=null;uloz();const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}

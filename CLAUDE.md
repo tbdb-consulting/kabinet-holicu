@@ -82,7 +82,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   daty v paměti (Nastavení, Nájem a ceník, Holiči a křesla, Přednost, Rozpis; bez chyb, mobilní šířka v pořádku) – ne s přihlášením.
   **K1–K3 nasazeno 5. 12. (commit `13afd3f`):** po pushi smazán klíč `kresla` i mrtvá pole z obou verzí `aplikace.nastaveni.data`,
   původní obsah je v `aplikace.zmena` (oblast `nastaveni`). Prosincová verze nemá `blokPevna` → zobrazuje výchozích 60 Kč.
-  **K4 (5. 12., migrace `20261205090000_k4_rozhodnuti_a_fixni_blok.sql`, v DB nasazeno; stránka Kontrola fixu čeká na commit a push):**
+  **K4 (5. 12., migrace `20261205090000_k4_rozhodnuti_a_fixni_blok.sql`, nasazeno 5. 12., commit `3cea800`):**
   `analytika.najem_rozhodnuti` ukládá jen dohodnuté: holič, rozhodnuto, platí od, `hodin_smen_tyden` (jen směny mimo fix, vždy vyplněné),
   `smeny` (složení), `castka_mesic`, `dnes_mesic`, přání (`prani_hodin_tyden`, `prani_text`, `prani_vyjit`), stav, poznámka, zdroj.
   Sloupce `zpusob`, `hodin_tyden`, `cena_hodiny`, `pausal` a tabulka `najem_rozhodnuti_kreslo` jsou zrušené (obsah v `aplikace.zmena`,
@@ -94,7 +94,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   Nové rozhodnutí se zapisuje: řádek do `najem_rozhodnuti` + řádky do `fixni_blok` (způsob ani paušál se nezadávají).
   Přehledy → Kontrola fixu nově hlásí, když dohodnutá částka nesedí s výpočtem nebo složení směn s hodinami, a má tabulku
   „Dohodnutá částka a výpočet“ (teď 0 rozdílů u všech 22 rozhodnutí). Stránku nešlo vyzkoušet s přihlášením.
-  **K5 (5. 12., migrace `20261205100000_k5_jeden_planovac_osobni_prednost.sql`, v DB nasazeno; web čeká na commit a push):**
+  **K5 (5. 12., migrace `20261205100000_k5_jeden_planovac_osobni_prednost.sql`, v DB i na webu nasazeno 5. 12., commit `3cea800`; zrušená pole z `aplikace.nastaveni.data` smazána, záloha v `aplikace.zmena`):**
   jediný plánovač směn je `smSpocti` v `web/js/simulace.js`. Rozpis ze skutečných dat ho volá přes `simTydne()` / `rozpisReal()`
   v `index.html`: vstupy `REAL.simV` = `app_simulace_vstupy()` (načtou se při „Načíst data z dotazníku“), pro zobrazený týden se
   u holiče přepíše způsob, hodiny a fixní bloky rozhodnutím platným v pondělí týdne (`rozhAkt()`, párování `rozhodnutí.jmeno` =
@@ -108,7 +108,18 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   a `app_uloz_osobu` v K10); v ukázce zůstává přednost u osoby jen v prohlížeči. „Proč ne 100 %“ v Rozpisu = důvody a poznámky
   z plánovače, návrhy řešení jsou v Simulaci směn. Holič bez rozhodnutí o nájmu se neplánuje (teď mají rozhodnutí všichni).
   Schválené týdny se nepřepočítávají; týden v návrhu se po nasazení přepočítá novým plánovačem. Ověřeno v náhledu se zkušebními
-  daty v paměti (všechny záložky majitele i holiče, mobilní šířka, bez chyb) a obě funkce v DB testem; ne s přihlášením.
+  daty v paměti (všechny záložky majitele i holiče, mobilní šířka, bez chyb) a obě funkce v DB testem; 5. 12. odpoledne ověřeno i s přihlášením (admin) na živém webu: Rozpis shodný se Simulací směn, ruční úprava, uložení přednosti, Nájem, Kontrola fixu – bez chyb.
+  **K6 (5. 12., migrace `20261205110000_k6_smena_jako_tabulka.sql`, v DB nasazeno; web čeká na commit a push):** směna je řádek
+  v `aplikace.smena` (týden, křeslo, holič číslem, den 0–6, `hod_od`, `hod_do`, `druh` smena/fix, `rucne`); pravidlo databáze
+  `smena_bez_prekryvu` nedovolí dvě směny na jednom křesle ve stejnou dobu. Rozhodnuto (Claude, Keksa má potvrdit): plán se
+  neukládá po hodinách – převzetí části směny v K8 = rozdělení řádku. Sloupec `aplikace.tyden.smeny` je zrušen (obsah
+  v `aplikace.zmena`, oblast `tyden_smeny`). Schválení týdne (`app_stav_tydne`) zapíše řádky (holič podle `hid`, jinak podle
+  zobrazeného jména; neznámé křeslo, holič nebo překryv = chyba a nic se neuloží), vrácení do úprav je smaže a uloží do
+  `aplikace.zmena` (oblast `smeny`). `app_tydny` a Kontrola fixu skládají `smeny` z tabulky ve stejném tvaru jako dřív (navíc `hid`).
+  `app_moje_tydny(p_holic_id)`: holič dostane jen své směny ve zveřejněných týdnech; admin a majitel si holiče vyberou.
+  Obrazovka Moje týdny (`vMojeTydny` v `index.html`) se po přihlášení bere z této funkce, bez přihlášení zůstává ukázka.
+  Zbývá na K8: přepínač „Zobrazit jako“ a výběr ukázkového holiče v hlavičce, částka nájmu u týdne (K9). Ověřeno testem v DB
+  (zápis, překryv, neznámý holič, zveřejnění, pohled holiče, vrácení) a v náhledu se zkušebními daty; ne s přihlášením.
   Zbývá mimo K1 (vyřeší K8): aplikace pořád vede osoby podle jména
   (`app_nacti`, `app_uloz_osobu`), `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na jméno v `holic_kontakt` – proto
   `holic_kontakt` zatím nejde zrušit. `analytika.holic_provozovna` (historie s platností) dál čte `v_rezervace` – nerušit bez
