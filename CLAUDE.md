@@ -47,7 +47,7 @@ atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – posl
 | K7 | obrazovka Přání = dotazník po hodinách v rámu | nasazeno, `882df18` |
 | K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | nasazeno, `45054f2` |
 | K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka u týdne | nasazeno, `0875671`; pohled holiče ověřen naživo (Testovací holič), Předpisy pro správu na živém webu ještě ne. **K9b** (5. 12., nasazeno): volný čas křesla i víkend a okrajové časy, sleva i u fixu, zpráva v QR platbě, import výpisu Air Bank (CSV) |
-| K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3`, `maxDen` | databáze nasazena (migrace `20261205150000_k10_…`), web nasazen 5. 12.; ověřeno jen v náhledu s podvrženými daty, ne s přihlášením správy |
+| K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3`, `maxDen` | databáze nasazena (migrace `20261205150000_k10_…`), web nasazen 5. 12. (`6d8443d`); ověřeno na živém webu jako správa se skutečnými daty (Testovací holič měl na zkoušku dočasně roli admin, vráceno): všech 13 záložek, karty holičů a křesel, přepnutí týdne, nahrání výpisu, přiřazení platby, vystavení a zrušení předpisů za leden 2027 |
 
 K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web na živé adrese jako admin (12 záložek, náhled
 za holiče, pohled nepřihlášeného, přihlášení odkazem z e-mailu na adrese aplikace – 5. 12. Keksa).
