@@ -41,6 +41,12 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   `public.hodiny_odeslat()` ukládá do `public.dotaznik_hodiny` (každé odeslání nový řádek, platí poslední; změna fixu je jen návrh).
   Admin a majitel mají náhled za kteréhokoli holiče (odeslat za něj nejde) a `public.prehled_dotaznik_hodiny()`. Neaktivní holič
   (`analytika.holic.aktivni = false`) dotazník nedostane. Zbývá: zobrazení odpovědí v Přehledech, napojení na plánování a obrazovku Přání, rozeslání.
+- **Simulace směn v aplikaci (Keksa 5. 12. 2026):** Majitel → Simulace směn (`web/js/simulace.js`, jen admin a majitel). Při každém otevření
+  načte živě `public.app_simulace_vstupy()` (migrace `20261205020000_simulace_vstupy.sql`): rozhodnutí o nájmu, poslední odpověď z dotazníku
+  po hodinách, jinak 1. dotazník a Reservanto za poslední 3 kalendářní měsíce dat; u každého holiče je vidět, podle čeho se počítá.
+  Výpočet `smSpocti()` je stejný jako v `Data\Generatory\smeny_z_hodin.js` (ověřeno na stejných datech 5. 12.), navíc „určitě/spíše chci“,
+  pořadí křesel a sudý/lichý týden z nového dotazníku. Nic neukládá; výběr řešení nevešlých položek se jen kopíruje. Lokální generátor
+  a podklad v Přehledech jsou tím nahrazené (opis ze 4. 12.).
 - **Co se při plánování nevejde (Keksa 4. 12. 2026):** plánovač dostane konkrétní položky, které se nevešly, a u každé navržená řešení
   – i taková, která poruší pravidlo o mezeře na křesle kratší než 3 h (s popisem, co přesně poruší). Řešení se vybírá kliknutím z možností.
 - **Atraktivita hodin se neeviduje (Keksa 4. 12. 2026):** při pevné ceně hodiny je zbytečná. Mapy atraktivity a cen, pásma
