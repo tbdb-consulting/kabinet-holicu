@@ -153,8 +153,8 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261205a"></script>
-<script src="js/najem.js?v=20261205a"></script>
+<script src="js/vypocet.js?v=20261205b"></script>
+<script src="js/najem.js?v=20261205b"></script>
 <script src="js/simulace.js?v=20261205a"></script>
 <script>
 'use strict';
@@ -226,7 +226,7 @@ function vychoziData(){
   holici[4].prani=[[1,3,0, 0,2,1,0],[3,1,0, 0,0,1,2],[0,0,2, 3,1,0,0],[1,0,3, 0,0,2,3],[0,2,1, 2,0,0,1]];
   const osoby={Adam:{pevne:[[3,16,20]]},Bára:{deti:true},Gábi:{deti:true},Jana:{tom:3}};   // Adam: pevný čtvrtek 16–20
 
-  return {kresel:6,kresel3:2,sazba:null,tydnu:7,genDen:4,genCas:'15:00',maxDen:1,...JSON.parse(JSON.stringify(CENA_VYCH)),osoby,
+  return {kresel:6,kresel3:2,tydnu:7,genDen:4,genCas:'15:00',maxDen:1,...JSON.parse(JSON.stringify(CENA_VYCH)),osoby,
     zv:{strop:60},vyhradni:[{h:10,pasma:[0,1],od:'2027-01-01',do:'',pozn:'křeslo u okna'}],
     holici,rozpis:null,volneZadosti:[],uvolneno:[],extra:[
       {id:'x1',cs:'Sobota 9–13',en:'Saturday 9–13',vol:2},{id:'x2',cs:'Sobota 13–17',en:'Saturday 13–17',vol:3},
@@ -243,7 +243,11 @@ const NAZ_KR=Object.fromEntries(KRESLA_VYCH.map(k=>[k.kod,k.nazev]));
 // kód křesla i s názvem z nákresu, např. „OP2 Tomovo“
 const krJm=kod=>{const k=(D&&D.kresla||[]).find(x=>x.kod===kod),n=(k&&k.nazev)||NAZ_KR[kod]||'';return kod+(n?' '+n:'')};
 const KRIT_PORADI=['deti','hodiny','vernost','omezeni','sazba','novacek','tom','minule'];
-const CENA_VYCH={cena:'blok',cMin:30,cMax:70,r1:1.25,r2:1.05,r3:0.85,r4:0.55,nacil:1,prijem:15,vyhrCena:12200,vyhrPevna:1,vyhrDen:10,atrVaha:66,trzbaH:500,beta:0.5,pPodil:null,gama:1,zakZ:'obsazenost',zakSpol:1,zakHlad:1,pasmaCen:1,vikend:'blok',sazbaVO:null,blokPodil:60,blokPevna:60,poledne:1,pasmaPosun:1,pasmaPred:null,pasmaPredKdy:null,strop:0,stropMes:3,upravy:[],
+// K3 (Keksa 5. 12. 2026): z nastavení zůstala jen živá pole – cena hodiny směny, paušál plného fixu a jeho hodiny denně, cíl příjmu (jen kontrola);
+// k tomu tydnu, genDen, genCas, maxDen. Varianty ceníku A–F, pásma, atraktivita, víkendová sazba a přechodný strop jsou smazané.
+const MRTVA_POLE=['cena','cMin','cMax','r1','r2','r3','r4','nacil','vyhrPevna','atrVaha','trzbaH','beta','pPodil','gama','zakZ','zakSpol','zakHlad','pasmaCen','vikend','sazbaVO','blokPodil','poledne','pasmaPosun','pasmaPred','pasmaPredKdy','strop','stropMes','sazba','uzaverka','starsi','cenaVer','cenyVer','atrVer','podil'];
+const BLOK_PODIL=60;   // kontrola cíle příjmu: počítá se s tím, že se zarezervuje 60 % sdílené kapacity
+const CENA_VYCH={prijem:15,vyhrCena:12200,vyhrDen:10,blokPevna:60,upravy:[],
   kresla:KRESLA_VYCH,kritPoradi:KRIT_PORADI,kritZap:{deti:1,hodiny:1},sila:1,osoby:{}};
 const KRIT=()=>({
   deti:[L('Holič s dětmi','Barber with children'),L('zaškrtneš u holiče','tick per barber')],
@@ -254,19 +258,8 @@ const KRIT=()=>({
   novacek:[L('Nováček v zácviku','Trainee'),L('zaškrtneš u holiče','tick per barber')],
   tom:[L('Ruční přednost','Manual priority'),L('úroveň 0–3 u holiče','level 0–3 per barber')],
   minule:[L('Minule dostal méně','Got less last time'),L('až z prvního rozpisu','from the first schedule on')]});
-function popularita(d,b){return D.holici.filter(h=>h.prani[d][b]>=2&&!h.nemuzu[d][b]).length/Math.max(1,kreselTyp(BL[b].t))}
-function pasmoBloku(d,b){const v=[];for(let x=0;x<5;x++)for(let y=0;y<BL.length;y++)v.push(popularita(x,y));v.sort((a,c)=>a-c);
-  const p=popularita(d,b),i=v.indexOf(p)/v.length,j=(v.lastIndexOf(p)+1)/v.length,st=(i+j)/2;return st>=3/4?1:st>=1/2?2:st>=1/4?3:4}
-const zakladDemo=()=>+D.sazba>0?+D.sazba:(+D.cMin+ +D.cMax)/2;   // ukázka bez skutečných dat: prázdná sazba = střed rozmezí
-function cenaHod(d,b){
-  if(D.cena==='blok')return +D.blokPevna>0?+D.blokPevna:60;   // pevná cena hodiny ve směně (Keksa 4. 12. 2026), i v pohledu holiče
-  const mn=+D.cMin,mx=Math.max(+D.cMin,+D.cMax);
-  if(D.cena==='pasma')return zakladDemo()*({1:+D.r1,2:+D.r2,3:+D.r3,4:+D.r4})[pasmoBloku(d,b)];
-  if(D.cena==='pasmamm'){const y=Math.min(mx,Math.max(mn,zakladDemo()));return ({1:mx,2:y,3:(y+mn)/2,4:mn})[pasmoBloku(d,b)]}
-  if(D.cena==='pomer'){const v=[];for(let x=0;x<5;x++)for(let y=0;y<BL.length;y++)v.push(popularita(x,y));
-    const a=Math.min(...v),c=Math.max(...v);return Math.round(mn+(mx-mn)*(c>a?(popularita(d,b)-a)/(c-a):.5))}
-  return zakladDemo();
-}
+const cenaSmeny=()=>+D.blokPevna>0?+D.blokPevna:60;   // pevná cena hodiny ve směně (Keksa 4. 12. 2026), stejná v každém čase a v obou provozovnách
+function cenaHod(){return cenaSmeny()}
 // nájem a hodiny za jeden týden plánu (svátky se nepočítají)
 function najem(id,t){t=t||TYD();if(!t||!t.rozpis)return 0;let s=0;for(let d=0;d<5;d++)if(!svatek(t,d))for(let b=0;b<BL.length;b++)if(t.rozpis.obs[d][b].includes(id))s+=delka(b)*cenaHod(d,b);return Math.round(s)}
 function hodinyTyden(id,t){t=t||TYD();if(!t||!t.rozpis)return 0;let s=0;for(let d=0;d<5;d++)if(!svatek(t,d))for(let b=0;b<BL.length;b++)if(t.rozpis.obs[d][b].includes(id))s+=delka(b);return s}
@@ -283,7 +276,7 @@ let REAL=null;   // skutečná data pro panel Dopad – jen v paměti této str�
 let SB=null,DB=null;   // DB = {role, mesic, verze, platiOd, kdo, kdy, stav, ulozeno} – co je v databázi (krok 6, Keksa 1. 12. 2026)
 // den, podle kterého se bere verze nastavení = pondělí posledního (nejvzdálenějšího) týdne klouzavého plánu; verze platí od pondělí týdne (Keksa 4. 12. 2026)
 const PLAN=()=>D.tydny&&D.tydny.length?D.tydny[D.tydny.length-1].od:pridejDny(PLAN_ZAC,7*((D.tydnu||7)-1));
-const NAST_KLICE=()=>Object.keys(CENA_VYCH).filter(k=>!['osoby','upravy'].includes(k)).concat(['sazba','zv','tydnu','genDen','genCas','maxDen']);
+const NAST_KLICE=()=>Object.keys(CENA_VYCH).filter(k=>!['osoby','upravy','kresla'].includes(k)).concat(['zv','tydnu','genDen','genCas','maxDen']);
 const vyber=(o,kl)=>{const r={};kl.forEach(k=>{if(o[k]!==undefined)r[k]=JSON.parse(JSON.stringify(o[k]))});return r};
 async function nactiZDatabaze(ticho){
   const st=m=>{const e=$('#dbStav');if(e)e.textContent=m};
@@ -302,10 +295,8 @@ async function nactiZDatabaze(ticho){
     if(mDot.length){const a=mDot[0].split('-'),b=mDot[mDot.length-1].split('-');od=new Date(+a[0],+a[1]-1,1);doo=new Date(+b[0],+b[1],0)}
     const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const rpc=async(f,a)=>{const r=await sb.rpc(f,a);if(r.error)throw r.error;return r.data||[]};
-    const [hm,obs,doh,hh]=await Promise.all([rpc('prehled_holici_mesic',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_obsazenost',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_dohody').catch(()=>[]),
+    const [hm,doh,hh]=await Promise.all([rpc('prehled_holici_mesic',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_dohody').catch(()=>[]),
       rpc('prehled_holic_hodiny',{p_od:iso(od),p_do:iso(doo)}).catch(()=>[])]);
-    // plnění nabídky po dnech a hodinách (Keksa 2. 12. 2026) – podíl hodin v práci, které se obsadily
-    const pln=await rpc('prehled_plneni',{p_od:iso(od),p_do:iso(doo)}).catch(()=>[]);
     // rozhodnutí o nájmu (schůzka s Tomem 4. 12. 2026) = zdroj hodin a způsobu nájmu holiče; dotazník jen když rozhodnutí chybí (Keksa 4. 12. 2026)
     const rozhV=await rpc('app_najem_rozhodnuti').catch(e=>{console.warn('app_najem_rozhodnuti',e);return []}),rozhVse=Array.isArray(rozhV)?rozhV:[],rozhL=rozhVse.filter(r=>r.posledni!==false),rozh={};rozhL.forEach(r=>rozh[normJ(r.jmeno)]=r);   // rozhVse = i starší rozhodnutí (platnost po týdnech)
     // realita po dnech a hodinách: % dní, kdy měl holič v té hodině rezervaci (Po–Ne × 7–21)
@@ -322,7 +313,6 @@ async function nactiZDatabaze(ticho){
     const hod={},pas={},provH={};hm.forEach(x=>{const k=normJ(x.holic),pr=PROV_N[x.provozovna];hod[k]=(hod[k]||0)+(+x.hodin||0);
       pas[k]=(pas[k]||0)+((+x.najem_min||0)+(+(x.najem_max??x.najem_min)||0))/2;if(pr){provH[k]=provH[k]||{};provH[k][pr]=(provH[k][pr]||0)+(+x.hodin||0)}});
     const dohoda={};doh.forEach(d=>{if((!d.plati_do||d.plati_do>=iso(od))&&d.plati_od<=iso(doo))dohoda[normJ(d.holic)]=+d.castka});
-    const KRESEL={OP:6,ZV:4},pop={};obs.forEach(x=>{const pr=PROV_N[x.provozovna];if(pr&&x.den<=5)pop[pr+'-'+(x.den-1)+'-'+x.hodina]=(+x.prumer||0)/KRESEL[pr]});
     const nM=Math.max(1,(doo.getFullYear()-od.getFullYear())*12+doo.getMonth()-od.getMonth()+1);   // počet měsíců období (Halis zadal nájem za 9–11, ostatní 8–10)
     const mesicu=m=>m?(dnes.getFullYear()-+m.slice(0,4))*12+dnes.getMonth()-(+m.slice(5,7)-1):0;
     const holiciR=(odp||[]).filter(o=>o.bloky&&['OP','ZV','OBE'].includes(o.provozovna)).map(o=>{const k=kR(o.jmeno);
@@ -338,10 +328,9 @@ async function nactiZDatabaze(ticho){
       return {j:o.jmeno,prov,obe:o.provozovna==='OBE',jenPrumer:mv.length>0&&pr0>0&&mv.every(v=>!+v),u,rozh:rz,realita:realita[k]||null,slot:slot[k]||{},mes:mesH[k]||{},najMes:o.najem?.mesice||{},vyhrDot:o.najem?.vyhradni||null,dnesDot,dnesPas:dohoda[k]!=null?dohoda[k]:(pas[k]!=null?pas[k]/nM:null),dohoda:dohoda[k]!=null,hod:h3,
         vyhrAno:o.najem?.vyhradni==='ano'||(o.najem?.vyhradni==='castecne'&&!KV.ucastnik(o,prov).cil),
         krit:{hodiny:h3,vernost:mesicu(prvni[k]),omezeni:nem,sazba:dnesDot!=null&&h3?dnesDot/h3:0}}});
-    const plneni={},plnN={};pln.forEach(x=>{const pr=PROV_N[x.provozovna];if(pr&&x.den<=5){const k=pr+'-'+(x.den-1)+'-'+x.hodina;plneni[k]=+x.plneni||0;plnN[k]=+x.nabidka||0}});
     (Array.isArray(rozhL)?rozhL:[]).forEach(r=>{const hh=holiciR.find(x=>x.rozh===r);r.j=hh?hh.j:String(r.jmeno||'').charAt(0)+String(r.jmeno||'').slice(1).toLowerCase()});
     rozhVse.forEach(r=>{if(!r.j){const q=rozhL.find(x=>x.jmeno===r.jmeno);r.j=q?q.j:String(r.jmeno||'')}});
-    REAL={nM,holici:holiciR,rozhL,rozhVse,pop,plneni:Object.keys(plneni).length?plneni:null,plnN,pasmo:KV.pasma(pop),obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
+    REAL={nM,holici:holiciR,rozhL,rozhVse,obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
     // výhradní křesla bez holiče předvyplnit holiči, kteří v dotazníku chtějí křeslo pro sebe (jen v tomto prohlížeči)
     const volni=holiciR.filter(h=>h.vyhrAno&&!D.kresla.some(k=>k.holic===h.j));
     D.kresla.filter(k=>k.rezim==='vyhradni'&&!k.holic).forEach(k=>{const i=volni.findIndex(h=>h.prov===k.prov);if(i>=0){k.holic=volni[i].j;volni.splice(i,1)}});
@@ -354,13 +343,13 @@ async function nactiZDatabaze(ticho){
       const rs=(rozh[kR(o.jmeno)]||{}).smeny;   // směny z rozhodnutí mají přednost před dotazníkem
       return {id:i,jmeno:o.jmeno,smen4:rs?(+rs[4]||0):pref===4?n:0,smen3:rs?(+rs[3]||0):pref===3?n:0,prani,nemuzu,poznamka:String(o.poznamka||'').slice(0,300),
         hod3:Math.round(hod[kR(o.jmeno)]||0),pevne:[],minule:0,zapsano:{}}});
-    const nast={};Object.keys(CENA_VYCH).concat(['sazba','zv']).forEach(k=>nast[k]=D[k]);
+    const nast={};Object.keys(CENA_VYCH).concat(['zv']).forEach(k=>nast[k]=D[k]);
     if(holici.length){const z=vychoziData();D=Object.assign(z,nast,{holici,vyhradni:[],rozpis:null,tydny:null,kresel3:4,maxDen:2,
       zdroj:L('databáze','database')+', '+holiciR.length+' '+L('holičů','barbers')+', Reservanto '+REAL.obdobi});ja=0}
     // uložené nastavení, údaje u holičů a rozpis měsíce z databáze (přepíše hodnoty v prohlížeči)
     try{const a=await rpc('app_nacti',{p_mesic:PLAN()});
       if(a.nastaveni)Object.assign(D,JSON.parse(JSON.stringify(a.nastaveni.data)));
-      if(a.nastaveni&&a.nastaveni.data.r4===undefined)['r1','r2','r3','r4'].forEach(k=>D[k]=CENA_VYCH[k]);   // verze uložená se 3 pásmy
+      MRTVA_POLE.forEach(k=>delete D[k]);
       D.osoby=Object.assign({},a.osoby||{});D.upravy=a.rozpis?.upravy||[];
       DB={role:a.role,verze:a.verze||[],platiOd:a.nastaveni?.plati_od||null,kdo:a.nastaveni?.kdo,kdy:a.nastaveni?.kdy,stav:a.rozpis?.stav||null,rozpis:a.rozpis,
         ulozeno:{nast:JSON.stringify(vyber(D,NAST_KLICE())),osoby:JSON.parse(JSON.stringify(D.osoby)),upravy:JSON.stringify(D.upravy)}};
@@ -369,7 +358,8 @@ async function nactiZDatabaze(ticho){
       try{const t=await rpc('app_tydny');DB.tydny=t.tydny||[];D.tydnu=t.tydnu;D.genDen=t.genDen;D.genCas=t.genCas}catch(e){DB.tydny=null;console.warn('app_tydny',e)}
     }catch(e){DB=null;console.warn('app_nacti',e)}
     // názvy křesel z tabulky analytika.kreslo (schémata provozoven, Keksa 2. 12. 2026) – jen kde je název prázdný
-    try{const kr=await rpc('prehled_kresla');kr.forEach(r=>{const k=D.kresla.find(x=>x.kod===r.kod);if(k&&!String(k.nazev||'').trim()&&r.nazev)k.nazev=String(r.nazev).slice(0,40)})}catch(e){console.warn('prehled_kresla',e)}
+    // K2 (Keksa 5. 12. 2026): křesla (kód, provozovna, název, režim směn) jen z databáze – analytika.kreslo a kreslo_rezim, v nastavení už nejsou
+    try{const kr=await rpc('app_kresla',{p_den:PLAN()});if(Array.isArray(kr)&&kr.length){D.kresla=kr.map(k=>({kod:k.kod,prov:k.prov,nazev:k.nazev||'',rezim:k.rezim,holic:''}));if(DB)DB.ulozeno.kresla=JSON.stringify(D.kresla)}}catch(e){console.warn('app_kresla',e)}
     if(!Array.isArray(D.tydny)||!D.tydny.length)inicTydny();
     if(DB&&DB.tydny)tydnyZDb();else vyberTyden(D.tyden||0);
     st('');vykresli();
@@ -378,12 +368,7 @@ async function nactiZDatabaze(ticho){
 
 let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
 if(!D||!D.holici)D=vychoziData();
-if(D.cenaVer!==2){if(D.cena==='jednotna')D.cena='trzba';D.cenaVer=2}   // výchozí režim ceny: podíl z očekávané tržby (Keksa 1. 12. 2026)
-if(D.cenaVer!==3){if(D.cena==='trzba')D.cena='blok';D.cenaVer=3}   // výchozí: jednotná cena hodiny v bloku (Keksa 4. 12. 2026)
-if(D.cenyVer!==5){if([10000,11500].includes(+D.vyhrCena))D.vyhrCena=12200;if(!(+D.blokPevna>0))D.blokPevna=60;if(+D.strop===20)D.strop=0;D.cenyVer=5}   // 60 Kč pevně, výhradní křeslo 12 200 Kč, přechodný strop zrušen (Keksa 4. 12. 2026)
-if(D.atrVer!==2){if(D.atrVaha===50)D.atrVaha=66;D.atrVer=2}   // výchozí 66 % vytíženost / 34 % oblíbenost (Keksa 1. 12. 2026)
-if(D.r4===undefined)['r1','r2','r3','r4'].forEach(k=>D[k]=CENA_VYCH[k]);
-if(D.podil!==undefined){delete D.podil;if(D.sazba===50)D.sazba=null;if(D.uzaverka===15)D.uzaverka=null}   // parametry ze vstupního mailu (Keksa 1. 12. 2026: zapomenout)   // přechod ze 3 na 4 pásma (Keksa 1. 12. 2026)
+MRTVA_POLE.forEach(k=>delete D[k]);
 for(const [k,v] of Object.entries(CENA_VYCH))if(D[k]===undefined)D[k]=JSON.parse(JSON.stringify(v));
 // fixní bloky po hodinách (Keksa 3. 12. 2026): u osoby [den, od, do]; starší ukázka měla u holiče [den, index bloku]
 D.holici.forEach(h=>{if(Array.isArray(h.pevne)&&h.pevne.length){const o=D.osoby[h.jmeno]||(D.osoby[h.jmeno]={});
@@ -397,9 +382,10 @@ async function ulozDb(){
   const call=async(f,a)=>{const x=await SB.rpc(f,a);if(x.error)throw x.error};
   try{
     const n=JSON.stringify(vyber(D,NAST_KLICE()));
+    const kj=JSON.stringify(D.kresla);
+    if(u.kresla!=null&&kj!==u.kresla){await call('app_uloz_kresla',{p_od:od,p_kresla:D.kresla.map(k=>({kod:k.kod,nazev:k.nazev,rezim:k.rezim}))});u.kresla=kj}
     if(n!==u.nast){
       if(r==='admin'||r==='majitel')await call('app_uloz_nastaveni',{p_od:od,p_data:JSON.parse(n)});
-      else if(r==='odpovedny')await call('app_uloz_kresla',{p_od:od,p_kresla:D.kresla});
       u.nast=n;if(!DB.verze.some(v=>v.plati_od===od))DB.verze.unshift({plati_od:od,kdo:'ty',kdy:new Date().toISOString()});
     }
     if(r==='admin'||r==='majitel'){
@@ -613,7 +599,7 @@ function vTydny(){
   o+=`<div class="dlazdice">
    <div><b>${p.d4} + ${p.d3}</b><span>${L('směn: 4h + 3h','shifts: 4h + 3h')}</span></div>
    <div><b>${hod} h</b><span>${L('týden','week')} ${datum(t.od)}</span></div>
-   <div><b>${kc(nj)}</b><span>${L('nájem za týden','rent for the week')} (${hod?Math.round(nj/hod):'–'} ${L('Kč/h','CZK/h')}${D.cena==='jednotna'?'':L(' v průměru',' on average')})</span></div>
+   <div><b>${kc(nj)}</b><span>${L('nájem za týden','rent for the week')} (${hod?Math.round(nj/hod):'–'} ${L('Kč/h','CZK/h')})</span></div>
 </div>
    <div class="karta"><h2>${L('Moje směny','My shifts')} ${tydenText(t)}</h2>
    <p class="mala">${L('Každou směnu si zapiš do Reservanta jako dosud a zaškrtni, že je zapsaná.','Enter each shift in Reservanto as usual and tick it off once it’s there.')}</p>`;
@@ -888,7 +874,6 @@ const vyhrDny=k=>[...new Set(vyhrCas(k).map(p=>p[0]))];
 const vyhrHod=k=>vyhrCas(k).reduce((s,[,a,b])=>s+Math.max(0,Math.min(b,20)-Math.max(a,8)),0);
 // přepínač Nastavení → Výhradní křeslo s pevnou cenou (Keksa 3. 12. 2026): ne = pevná cena do výpočtu nevstupuje,
 // holič platí fixní hodiny podle ceníku jako ostatní a jeho dnešní nájem se počítá do cíle příjmu
-const vyhrPevna=()=>D.vyhrPevna==null||+D.vyhrPevna===1;
 // pevná cena platí za výhradní křeslo v pásmu vyhrDen (výchozí 10) po sobě jdoucích hodin denně Po–Pá (Keksa 3. 12. 2026);
 // jiný rozsah se přepočte poměrně: cena × fixní hodiny týdně ÷ (5 × vyhrDen)
 const vyhrZaklad=()=>5*(+D.vyhrDen>0?+D.vyhrDen:10);
@@ -925,93 +910,55 @@ function spoctiDopad(){
   const RZ=rozpisReal(sk,vyhr);
   REAL.holici.filter(h=>maSmeny(h,vyhr)).forEach(h=>{const sg=RZ.seg.filter(s=>s.j===h.j&&!s.vyhr).sort((a,b)=>a.d-b.d||a.a-b.a),r={h:0,cil:h.u.cil,smeny:sg.map(s=>[s.d,s.a,s.b]),hod:[]};
     sg.forEach(s=>{r.h+=s.b-s.a;for(let x=s.a;x<s.b;x++)r.hod.push(s.prov+'-'+s.d+'-'+x)});R[h.j]=r});
-  // atraktivita hodin: vytíženost z Reservanta + poptávka z přání holičů (bez výhradních křesel), váha z Nastavení
-  const kresel={OP:0,ZV:0};D.kresla.forEach(k=>{if(kresel[k.prov]!=null)kresel[k.prov]+=1-vyhrHod(k)/60});
-  const popt=KV.poptavka(REAL.holici.filter(h=>!vyhr[h.j]).map(h=>h.u),kresel);
-  // režim trzba: pořadí a pásma podle hodnoty hodiny Z × P^β (normovaná 0–1), jinak podle atraktivity
-  let A=KV.atraktivita(REAL.pop,popt,(+D.atrVaha||0)/100),ZP=null;
-  // Z ve Variantě A: obsazenost křesel, nebo plnění nabídky (Keksa 2. 12. 2026) – stejná sada hodin jako obsazenost
-  // + volitelně jedna hodnota za obě provozovny (váha: plnění = hodiny v práci, obsazenost = počet křesel) a vyhlazení sousedních hodin (Keksa 2. 12. 2026)
-  const Z0=zakPlneni()?Object.fromEntries(Object.keys(REAL.pop).map(k=>[k,REAL.plneni[k]??REAL.pop[k]])):REAL.pop;
-  const wt=Object.fromEntries(Object.keys(Z0).map(k=>[k,zakPlneni()?(REAL.plnN?.[k]||0):({OP:6,ZV:4})[k.split('-')[0]]]));
-  const Zv=KV.upravZ(Z0,{spol:!!+D.zakSpol,hlad:!!+D.zakHlad,wt});
-  if(D.cena==='trzba'||D.cena==='zajem'){const V=D.cena==='trzba'?KV.hodnotaTrzby(D,Zv,popt):KV.hodnotaZajmu(D,popt),mv=Math.max(...Object.values(V),1e-9);ZP={V};A={};Object.keys(REAL.pop).concat(Object.keys(V)).forEach(k=>A[k]=(V[k]||0)/mv)}
-  const pasmo=KV.pasma(A);let drzeno=0;
-  // stabilita (Keksa 2. 12. 2026): proti zafixovanému ceníku se hodina při přepočtu posune nejvýš o 1 pásmo
-  if(+D.pasmaPosun&&D.pasmaPred)Object.keys(pasmo).forEach(k=>{const p=D.pasmaPred[k];if(p==null)return;const n=Math.min(p+1,Math.max(p-1,pasmo[k]));if(n!==pasmo[k])drzeno++;pasmo[k]=n});
-  // poledne 12–14 nejníž 3. pásmo – nižší plnění může být oběd holiče, ne menší zájem (Keksa 2. 12. 2026)
-  if(+D.poledne)Object.keys(pasmo).forEach(k=>{const h=+k.split('-')[2];if(h>=12&&h<14&&pasmo[k]>3)pasmo[k]=3});
-  // Dopad (Keksa 1. 12. 2026): holiči odstříhají stejné hodiny jako historicky (Reservanto, po dnech a hodinách) – nový nájem = tyto hodiny × nové ceny.
-  // Ve všední den cena hodiny, holiči Zverimexu po 20 h za cenu Old Place. Víkend (Keksa 2. 12. 2026) za průměrnou sazbu všedních hodin
-  // a započítá se do cíle příjmu +15 % (volba Víkend v Nastavení, jinak nejnižší sazba). Položky [klíč, hodin týdně].
+  // K3 (Keksa 5. 12. 2026): jedna pevná cena hodiny směny; atraktivita, pásma, varianty ceníku, víkendová sazba a přechodný strop jsou smazané
+  // Dopad (Keksa 1. 12. 2026): holiči odstříhají stejné hodiny jako historicky (Reservanto, po dnech a hodinách) – nový nájem = tyto hodiny × cena hodiny směny,
+  // včetně víkendu a okrajových časů. Položky [klíč, hodin týdně].
   const NM=REAL.nM||3,hist=h=>Object.entries(h.slot||{}).map(([dh,hod])=>{const [den,x]=dh.split('-').map(Number),pr=h.prov==='ZV'&&x>=20?'OP':h.prov;
     return [den<=5?pr+'-'+(den-1)+'-'+x:'vikend',hod/NM/KV.TYD_MES]});
-  const pevnaV=vyhrPevna(),histV=h=>VU.filter(k=>k.holic===h.j).flatMap(k=>k.cas.flatMap(([d,a,b])=>Array.from({length:b-a},(_,i)=>[(k.prov==='ZV'&&a+i>=20?'OP':k.prov)+'-'+d+'-'+(a+i),1]))),
-    histN=h=>vyhr[h.j]?histV(h):hist(h);
-  const plat=REAL.holici.filter(h=>(!vyhr[h.j]||!pevnaV)&&h.dnesDot!=null);
+  const plat=REAL.holici.filter(h=>!vyhr[h.j]&&h.dnesDot!=null);
   const dnesDot=plat.reduce((s,h)=>s+h.dnesDot,0),cil=dnesDot*(1+(+D.prijem||0)/100);
-  // cena hodiny v bloku (Keksa 4. 12. 2026): (dnešní nájem všech + cíl %) − paušály výhradních křesel, děleno zarezervovaným podílem sdílené kapacity
-  // (12 h × 5 dní na křeslo, bez fixních hodin), nahoru na celé Kč; víkend a okrajové časy za tuto cenu, nebo za sazbu z Nastavení
-  const kapS=(D.kresla.reduce((s,k)=>s+60-vyhrHod(k),0)-vyhrBez().reduce((s,r)=>s+(+r.hodin_tyden||0),0))*KV.TYD_MES,pausal=pevnaV?Object.values(vyhrN).reduce((a,b)=>a+b,0):0,
-    cilB=REAL.holici.reduce((s,h)=>s+(h.dnesDot||0),0)*(1+(+D.prijem||0)/100)-pausal,blokH=kapS*(+D.blokPodil>0?+D.blokPodil:60)/100,
-    cenaBlokuVyp=blokH>0?Math.ceil(cilB/blokH):null,cenaBloku=+D.blokPevna>0?+D.blokPevna:cenaBlokuVyp,sazbaVO=+D.sazbaVO>0?+D.sazbaVO:cenaBloku;
-  const C=KV.cenik({...D,_vo:sazbaVO,_blok:cenaBloku},A,pasmo,plat.flatMap(histN),cil,ZP),cenaH=k=>C.fn(k);
+  // kontrolní dopočet ceny hodiny (Keksa 4. 12. 2026): (dnešní nájem všech + cíl %) − paušály výhradních křesel, děleno zarezervovaným podílem sdílené kapacity
+  // (12 h × 5 dní na křeslo, bez fixních hodin), nahoru na celé Kč; platí ale pevná cena z Nastavení
+  const kapS=(D.kresla.reduce((s,k)=>s+60-vyhrHod(k),0)-vyhrBez().reduce((s,r)=>s+(+r.hodin_tyden||0),0))*KV.TYD_MES,pausal=Object.values(vyhrN).reduce((a,b)=>a+b,0),
+    cilB=REAL.holici.reduce((s,h)=>s+(h.dnesDot||0),0)*(1+(+D.prijem||0)/100)-pausal,blokH=kapS*BLOK_PODIL/100,
+    cenaBlokuVyp=blokH>0?Math.ceil(cilB/blokH):null,cenaBloku=cenaSmeny();
+  const C={fn:()=>cenaBloku,pozn:'',param:cenaBloku,ceny:null,vikend:cenaBloku},cenaH=()=>cenaBloku;
   const radky=REAL.holici.map(h=>{const r=R[h.j],v=vyhr[h.j];
     const novH=h.hod,mimo=v&&h.rozh&&+h.rozh.hodin_smeny_tyden>0?Math.ceil(Math.round(+h.rozh.hodin_smeny_tyden*KV.TYD_MES*cenaBloku*100)/1000)*10:0,   // povinné směny mimo fixní blok
-      novN=v&&pevnaV?vyhrN[h.j]+mimo:histN(h).reduce((s,[k,w])=>s+cenaH(k)*w,0)*KV.TYD_MES;
+      novN=v?vyhrN[h.j]+mimo:hist(h).reduce((s,[k,w])=>s+cenaH(k)*w,0)*KV.TYD_MES;
     // rozpad pro nápovědu: každá hodina z Reservanta (den, hodina) → hodin měsíčně × cena (Keksa 1. 12. 2026)
     const pol=v?null:Object.entries(h.slot||{}).map(([dh,hod])=>{const [den,x]=dh.split('-').map(Number),zv20=h.prov==='ZV'&&x>=20,k=den<=5?(zv20?'OP':h.prov)+'-'+(den-1)+'-'+x:'vikend';
       return {den,x,zv20,cena:cenaH(k),h:hod/NM}});
-    // přechodný strop (Keksa 2. 12. 2026): první měsíce se nájem proti dnešku změní nejvýš o ±strop %; výhradní a holiči bez dnešního nájmu bez stropu
-    const s=Math.max(0,+D.strop||0)/100,dn=h.dnesDot,prech=v||!s||!(dn>0)?novN:Math.min(dn*(1+s),Math.max(dn*(1-s),novN));
-    return {h,r,v,vText:v?(VU.filter(z=>z.holic===h.j).map(z=>z.kod+': '+casText(z.cas)+' ('+z.hod+' h)').join('; ')||v)+(mimo?L(' + směny mimo fixní bloky ',' + shifts ')+mimo+' Kč':''):'',pol,sk:v?null:sk[h.j],novH,novN,prech,novS:novH?novN/novH:null,dnesS:h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null}});
+    return {h,r,v,vText:v?(VU.filter(z=>z.holic===h.j).map(z=>z.kod+': '+casText(z.cas)+' ('+z.hod+' h)').join('; ')||v)+(mimo?L(' + směny mimo fixní bloky ',' + shifts ')+mimo+' Kč':''):'',pol,sk:v?null:sk[h.j],novH,novN,novS:novH?novN/novH:null,dnesS:h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null}});
   radky.sort((a,b)=>(!!b.v-!!a.v)||((b.sk??0)-(a.sk??0)));
-  const vse=Object.keys(pasmo).filter(k=>+k.split('-')[2]>=8&&+k.split('-')[2]<20).map(C.fn);
-  return {RZ,sk,A,popt,pasmo,drzeno,radky,C,cil,dnesDot,kapS,cilB,blokH,cenaBloku,cenaBlokuVyp,sazbaVO,pausal,dnesPas:REAL.holici.reduce((s,h)=>s+(h.dnesPas||0),0),prijem:radky.reduce((s,x)=>s+(x.v||x.h.dnesDot!=null?x.novN:0),0),prijemPrech:radky.reduce((s,x)=>s+(x.v||x.h.dnesDot!=null?x.prech:0),0),
-    vse:radky.reduce((s,x)=>s+x.novN,0),min:Math.min(...vse),max:Math.max(...vse)};
-}
-function mapyCen(X){
-  const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
-  const mapa=pr=>{let q=`<div><div class="mala"><b>${L('Cena Kč/h','Price CZK/h')}</b></div><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
-    KV.HODINY.forEach(hd=>{if(pr==='ZV'&&hd>=20){q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(()=>`<td class="c" style="background:var(--s0);opacity:.5" title="${L('Zverimex má zavřeno','Zverimex is closed')}">–</td>`).join('')}</tr>`;return}q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const k=pr+'-'+d+'-'+hd,cc=X.C.fn(k),a=(cc-X.min)/((X.max-X.min)||1);
-      return `<td title="${L('atraktivita','attractiveness')} ${Math.round(100*(X.A[k]||0))} % (${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} %) · ${L('pásmo','band')} ${X.pasmo[k]}" class="c st${4-X.pasmo[k]}">${c(cc)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
-  const amax=Math.max(...Object.values(X.A),.01),PT={1:L('nejoblíbenější','most popular'),2:L('oblíbené','popular'),3:L('méně oblíbené','less popular'),4:L('neoblíbené','unpopular')};
-  const mapaA=pr=>{let q=`<div><div class="mala"><b>${D.cena==='trzba'?L('Hodnota hodiny %','Hour value %'):D.cena==='zajem'?L('Zájem holičů %','Barber demand %'):L('Atraktivita %','Attractiveness %')}</b></div><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
-    KV.HODINY.forEach(hd=>{if(pr==='ZV'&&hd>=20){q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(()=>`<td class="c" style="background:var(--s0);opacity:.5" title="${L('Zverimex má zavřeno','Zverimex is closed')}">–</td>`).join('')}</tr>`;return}q+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const k=pr+'-'+d+'-'+hd,v=X.A[k]||0,a=v/amax;
-      return `<td title="${L('vytíženost','occupancy')} ${Math.round(100*(REAL.pop[k]||0))} %${REAL.plneni&&REAL.plneni[k]!=null?`, ${L('plnění','fill rate')} ${Math.round(100*REAL.plneni[k])} %`:''}, ${L('přání','wishes')} ${Math.round(100*(X.popt[k]||0))} % · ${X.pasmo[k]}. ${L('pásmo','band')} – ${PT[X.pasmo[k]]}" class="c st${4-X.pasmo[k]}">${Math.round(100*v)}</td>`}).join('')}</tr>`});return q+'</table></div>'};
-  let o=`<h3 id="atraktivita">${L('Atraktivita a cena hodin','Hour attractiveness and price')}</h3><p class="mala">${D.cena==='zajem'?L(`Varianta B: v mapě je <b>zájem holičů</b> o hodinu (na sdílené křeslo, umocněný na γ = ${D.gama}) v % nejvyššího; podle něj se určují pásma i cena.`,`Variant B: the map shows barbers’ demand for the hour (per shared chair, to the power γ), in % of the highest.`):D.cena==='trzba'?L(`Režim podíl z očekávané tržby: místo atraktivity je v mapě <b>hodnota hodiny</b> = ${zakPlneni()?'plnění nabídky':'vytíženost zákazníky'} (Reservanto) × převis holičů^${D.beta} (poptávka z přání na sdílené křeslo), v % nejvyšší hodnoty. Cena = podíl p × ${D.trzbaH} Kč × vytíženost × převis^${D.beta}, oříznutá na nejnižší a nejvyšší sazbu; podle hodnoty se určují i pásma.`,
-  `Revenue-share mode: the map shows the hour value = customer occupancy × barber excess^${D.beta}, in % of the highest. Price = share p × ${D.trzbaH} CZK × occupancy × excess^${D.beta}, clipped to the rates.`):L(`Atraktivita = ${D.atrVaha} % vytíženost křesel z Reservanta + ${100-D.atrVaha} % poptávka z přání holičů (kolik křesel by v tu hodinu obsadila přání, hodiny týdně rozložené do časů „určitě“ a „spíše chci“). Po najetí myší obě složky a pásmo. Podle atraktivity se určují pásma i cena hodiny.`,
-    `Attractiveness = ${D.atrVaha} % chair occupancy from Reservanto + ${100-D.atrVaha} % demand from barbers’ wishes. Hover for both parts and the band. Bands and hour prices follow attractiveness.`)}</p>
-  <p class="mala">${L('Barva = pásmo:','Colour = band:')} ${[1,2,3,4].map(b=>`<span class="stitek st${4-b}">${b}</span> ${PT[b]}`).join(' &nbsp; ')}</p>
-  ${['OP','ZV'].map(pr=>`<h3 style="margin:10px 0 4px">${pr==='OP'?'Old Place':'Zverimex'}</h3><div class="radek" style="gap:14px;flex-wrap:wrap;align-items:flex-start">${mapaA(pr)}${mapa(pr)}</div>`).join('')}`;
-  return o;
+  return {RZ,sk,radky,C,cil,dnesDot,kapS,cilB,blokH,cenaBloku,cenaBlokuVyp,pausal,dnesPas:REAL.holici.reduce((s,h)=>s+(h.dnesPas||0),0),prijem:radky.reduce((s,x)=>s+(x.v||x.h.dnesDot!=null?x.novN:0),0),
+    vse:radky.reduce((s,x)=>s+x.novN,0),min:cenaBloku,max:cenaBloku};
 }
 function vDopad(){
   if(!REAL)return `<div class="karta"><h2>${L('Dopad změny','Impact of the change')}</h2><p class="mala">${L('Panel vidí jen Tom a admin: po kliknutí na „Načíst data z dotazníku“ (nahoře, s přihlášením) tu bude kolik majitel vybere a co zaplatí každý holič dnes a nově podle tohoto nastavení.',
     'Only Tom and the admin see this: after “Load questionnaire data” (top, with login) you’ll see what the owner collects and what each barber pays today and with these settings.')}</p></div>`;
-  const X=spoctiDopad(),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),ps=+D.strop>0;
+  const X=spoctiDopad(),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   const roz=(a,b)=>a==null||b==null?'':Math.abs(a-b)<1?'<span class="mala">±0</span>':`<span class="${a>b?'warn':'ok'}">${a>b?'+':'−'}${c(Math.abs(a-b))}</span>`;
   const vic=X.radky.filter(x=>!x.v&&x.h.dnesDot!=null&&x.novN>x.h.dnesDot+50).length,min=X.radky.filter(x=>!x.v&&x.h.dnesDot!=null&&x.novN<x.h.dnesDot-50).length;
   let o=`<div class="karta" style="overflow-x:auto"><h2>${L('Dopad změny','Impact of the change')} <span class="mala">(${L('jen Tom a admin','Tom and admin only')} · Reservanto ${REAL.obdobi})</span></h2>
-  <div class="dlazdice"><div><b>${c(X.prijem)} ${L('Kč','CZK')}</b><span>${L('majitel vybere měsíčně nově','owner collects monthly, new')} (${L('cíl','target')} ${c(X.cil)} + ${L('výhradní','exclusive')})${ps?` · ${L(`v přechodu (${D.stropMes} měs.)`,'during transition')} ${c(X.prijemPrech)}`:''}</span></div>
+  <div class="dlazdice"><div><b>${c(X.prijem)} ${L('Kč','CZK')}</b><span>${L('majitel vybere měsíčně nově','owner collects monthly, new')} (${L('cíl','target')} ${c(X.cil)} + ${L('výhradní','exclusive')})</span></div>
   <div><b>${c(X.dnesDot)} / ${c(X.dnesPas)}</b><span>${L('dnes: podle dotazníku / podle pásem a dohod','today: per questionnaire / per bands and agreements')}</span></div>
-  <div><b>${c(X.min)}–${c(X.max)} ${L('Kč/h','CZK/h')}</b><span>${L('nejnižší a nejvyšší sazba (Po–Pá 8–20)','lowest and highest rate (Mon–Fri 8–20)')}</span></div>
+  <div><b>${c(X.cenaBloku)} ${L('Kč/h','CZK/h')}</b><span>${L('cena hodiny směny','shift hour price')}</span></div>
   <div><b>${vic} / ${min}</b><span>${L('holičů zaplatí víc / méně než dnes','barbers pay more / less than today')}</span></div></div>
-  ${X.C.pozn?`<p class="warn">${X.C.pozn}</p>`:''}
   <table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}<br>${selProv()}</th><th class="r">${L('Body','Points')}</th><th class="r">${L('Dnes (dotazník)','Today (questionn.)')}</th><th class="r">${L('Dnes (pásma)','Today (bands)')}</th>
-  <th class="r">${L('Odstříháno h/měs','Hours cut/mo')}</th><th class="r">${L('Dnes Kč/h','Today CZK/h')}</th><th class="r">${L('Nově Kč','New CZK')}</th>${ps?`<th class="r">${L(`Přechod Kč<br><span class="mala">±${D.strop} %, ${D.stropMes} měs.</span>`,'Transition CZK')}</th>`:''}<th class="r">${L('Nově Kč/h','New CZK/h')}</th>
+  <th class="r">${L('Odstříháno h/měs','Hours cut/mo')}</th><th class="r">${L('Dnes Kč/h','Today CZK/h')}</th><th class="r">${L('Nově Kč','New CZK')}</th><th class="r">${L('Nově Kč/h','New CZK/h')}</th>
   <th class="r">${L('Rozdíl','Diff.')}</th><th class="r">${L('Splněno','Granted')}</th></tr>`;
   X.radky.filter(fp).forEach((x,i)=>{o+=`<tr><td class="r mala">${i+1}</td><td>${jmenoTip(x)}${x.v?` <span class="stitek pev">${x.v}</span>`:''}</td><td>${x.h.prov}</td><td class="r">${x.sk==null?'–':Math.round(100*x.sk)}</td>
     <td class="r">${x.h.dnesDot==null?'[DOPLNIT]':c(x.h.dnesDot)}</td><td class="r">${c(x.h.dnesPas)}${x.h.dohoda?'*':''}</td><td class="r">${c(x.h.hod)}</td><td class="r">${c(x.dnesS)}</td>
-    <td class="r">${tipKc(x,L('Nově','New'),`<b>${c(x.novN)}</b>`)}</td>${ps?`<td class="r"${Math.abs(x.prech-x.novN)>=1?` title="${L('strop – plný nájem by byl','capped – full rent would be')} ${c(x.novN)} Kč"`:''}>${Math.abs(x.prech-x.novN)>=1?`<b>${c(x.prech)}</b>`:`<span class="mala">${c(x.prech)}</span>`}</td>`:''}<td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
+    <td class="r">${tipKc(x,L('Nově','New'),`<b>${c(x.novN)}</b>`)}</td><td class="r">${c(x.novS)}</td><td class="r">${roz(x.novN,x.h.dnesDot)}</td>
     <td class="r">${x.v?L('fix','fix'):x.r&&x.r.cil?Math.round(100*Math.min(1,x.r.h/x.r.cil))+' %':'–'}</td></tr>`});
   // součty (Keksa 1. 12. 2026: „pod částkami i součty“); Kč/h = vážený průměr, rozdíl jen u holičů s nájmem z dotazníku
   const R=X.radky.filter(fp),S=f=>R.reduce((s,x)=>s+(+f(x)||0),0),sD=S(x=>x.h.dnesDot),sP=S(x=>x.h.dnesPas),sH=S(x=>x.h.hod),sN=S(x=>x.novN),
     sND=S(x=>x.h.dnesDot==null?0:x.novN),sHN=S(x=>x.h.dnesDot==null||x.v?0:x.h.hod),sDN=S(x=>x.h.dnesDot==null||x.v?0:x.h.dnesDot),sNV=S(x=>x.v?0:x.novN),sHV=S(x=>x.v?0:x.h.hod);
   o+=`<tr class="soucet"><td colspan="4"><b>${L('Celkem','Total')}</b> <span class="mala">(${R.length}${FPROV?' · '+FPROV:''})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sP)}</b></td><td class="r"><b>${c(sH)}</b></td>
-    <td class="r">${sHN?c(sDN/sHN):'–'}</td><td class="r"><b>${c(sN)}</b></td>${ps?`<td class="r"><b>${c(S(x=>x.prech))}</b></td>`:''}<td class="r">${sHV?c(sNV/sHV):'–'}</td><td class="r">${roz(sND,sD)}</td><td></td></tr></table>`;
-  return o+`<p class="mala">${L(`Nově = <b>stejné hodiny jako historicky</b> (odstříhané hodiny z Reservanta za ${REAL.obdobi}, po dnech a hodinách) × nová cena té hodiny podle ceníku – aby srovnání nezkreslilo, že by holiči stříhali jinak. Víkendové hodiny ${D.vikend==='blok'?'a okrajové časy 7–8 a 20–22 za cenu hodiny v bloku':D.vikend==='min'?'za nejnižší sazbu':'za průměrnou sazbu (počítají se do cíle příjmu)'}, holiči Zverimexu po 20 h za ceny Old Place. Podíl / základ ceníku se dopočítá na cíl příjmu ze stejných hodin. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Sloupec Splněno je z rozpisu podle přání.`,
-  `New = <b>the same hours as historically</b> (hours cut per Reservanto, by day and hour) × the new price of that hour, so the comparison is not distorted by a different schedule. Weekend hours at the lowest rate. The share/base is solved to the income target on the same hours. Today (bands) = bands by hours cut, * = agreement. Granted column is from the wish-based schedule.`)}</p></div>`;
+    <td class="r">${sHN?c(sDN/sHN):'–'}</td><td class="r"><b>${c(sN)}</b></td><td class="r">${sHV?c(sNV/sHV):'–'}</td><td class="r">${roz(sND,sD)}</td><td></td></tr></table>`;
+  return o+`<p class="mala">${L(`Nově = <b>stejné hodiny jako historicky</b> (odstříhané hodiny z Reservanta za ${REAL.obdobi}) × cena hodiny směny ${c(X.cenaBloku)} Kč, včetně víkendu a okrajových časů; výhradní křeslo = paušál. Dnes (pásma) = pásma podle odstříhaných hodin, * = dohoda. Rozdíl proti dnešku podle dotazníku. Sloupec Splněno je z rozpisu podle přání.`,
+  `New = <b>the same hours as historically</b> (hours cut per Reservanto) × the shift hour price; exclusive chair = flat fee. Today (bands) = bands by hours cut, * = agreement. Granted column is from the wish-based schedule.`)}</p></div>`;
 }
 
 /* --- Majitel: Holiči – karta holiče (krok 3 sjednocení, Keksa 1. 12. 2026). Holič později uvidí jen svou kartu. --- */
@@ -1023,11 +970,11 @@ const prepHK=()=>`<div class="radek" style="gap:6px;margin-bottom:10px;flex-wrap
 function vKresla(H){
   const X=spoctiDopad(),T=t=>njT(t),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),n10=v=>Math.ceil(Math.round(v*100)/1000)*10,pct=v=>Math.round(100*v)+' %';
   const BAR=['#f6c4c4','#c9e4f6','#d4f0c4','#f6e2b3','#e3d0f5','#c4f0ea','#f5d0e6','#e6e6b8','#cfd8f7','#f7d6bf','#d0ecd9','#efc9c9'],jm=H.map(h=>h.j),bar=j=>BAR[Math.max(0,jm.indexOf(j))%BAR.length];
-  const seg=X.RZ.seg,cena=(s,x)=>X.C.fn((s.prov==='ZV'&&x>=20?'OP':s.prov)+'-'+s.d+'-'+x),pev=vyhrPevna();
+  const seg=X.RZ.seg,cena=(s,x)=>X.C.fn((s.prov==='ZV'&&x>=20?'OP':s.prov)+'-'+s.d+'-'+x);
   const prani=(j,d,x)=>{const h=H.find(y=>y.j===j);return h?h.u.L[d][x-7]:null},rez=k=>vyhrZ(k).length?L('fix','fix')+' '+vyhrZ(k).map(z=>z.holic).join(' + ')+', '+L('jinak','otherwise')+' '+rezT(rezK(k)):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim);
   const info=k=>{const sg=seg.filter(s=>s.kod===k.kod).sort((a,b)=>a.d-b.d||a.a-b.a);let jadro=0,okr=0,tyd=0,vyh=0;const hol={};
-    sg.forEach(s=>{for(let x=s.a;x<s.b;x++){if(x>=8&&x<20)jadro++;else okr++;if(s.vyhr)vyh++;if(!s.vyhr||!pev)tyd+=cena(s,x);hol[s.j]=(hol[s.j]||0)+1}});
-    const vN=pev&&vyh?vyhrNajem(k):0;return {sg,jadro,okr,vyh,hol,tyd,naj:n10(tyd*KV.TYD_MES+vN),vN}};
+    sg.forEach(s=>{for(let x=s.a;x<s.b;x++){if(x>=8&&x<20)jadro++;else okr++;if(s.vyhr)vyh++;if(!s.vyhr)tyd+=cena(s,x);hol[s.j]=(hol[s.j]||0)+1}});
+    const vN=vyh?vyhrNajem(k):0;return {sg,jadro,okr,vyh,hol,tyd,naj:n10(tyd*KV.TYD_MES+vN),vN}};
   const I=Object.fromEntries(D.kresla.map(k=>[k.kod,info(k)]));
   const sel=`<select id="kartaK" style="font-size:15px"><option value="*"${kartaK==='*'?' selected':''}>— ${L('všechna křesla','all chairs')} —</option>${D.kresla.map(k=>`<option value="${esc(k.kod)}"${k.kod===kartaK?' selected':''}>${esc(krJm(k.kod))}</option>`).join('')}</select>`;
   let o=`<div class="karta">${prepHK()}<div class="radek" style="align-items:center">${sel}<span class="mala">${L('Jeden typický týden Po–Pá podle aktuálních přání, křesel a přednosti. Obsazenost = přidělené hodiny 8–20 ÷ 60 h týdně (12 h × 5 dní).','One typical week. Occupancy = granted hours 8–20 ÷ 60 h a week.')}</span></div></div>`;
@@ -1099,7 +1046,7 @@ function rozvrhHolice(h,X){
   const tydK=cH.reduce((a,q)=>a+q[1],0),rx=X.radky&&X.radky.find(r=>r.h.j===J),najS=n10(tydK*KV.TYD_MES),najV=vy&&rx?n10(rx.novN):0,naj=vy?najV:najS;
   const tN=vy?L(`Výhradní křeslo: nájem podle Nastavení (pevná cena za fixní hodiny), ${c(najV)} Kč měsíčně.`,'Exclusive chair rent.')
     :L(`Nájem za přidělené směny = součet cen všech přidělených hodin podle ceníku v Nastavení (${c(tydK)} Kč týdně) × 4,33 týdne, nahoru na desetikoruny.\n`+cH.map(q=>q[0]+': '+c(q[1])+' Kč').join('\n'),'Rent for granted shifts: sum of hour prices × 4.33.');
-  const nT=`${L('Nájem za přidělené směny','Rent for granted shifts')}: <b>${c(naj)} ${L('Kč měsíčně','CZK a month')}</b>`+(!vy&&hD?` (${c(hD*KV.TYD_MES)} h ${L('měsíčně','a month')}, ${D.cena==='blok'?L('cena hodiny v bloku','block hour price')+' '+c(X.cenaBloku)+' '+L('Kč','CZK')+(cH.some(q=>q[1]!==X.cenaBloku)?', '+L('v průměru','on average')+' '+c(tydK/hD)+' '+L('Kč za hodinu','CZK/h'):''):L('v průměru','on average')+' '+c(tydK/hD)+' '+L('Kč za hodinu','CZK/h')})`:'')+(h.dnesDot!=null?` · ${L('dnes','today')} ${c(h.dnesDot)} ${L('Kč','CZK')}${h.dnesDot?` (${naj>=h.dnesDot?'+':'−'}${Math.abs(Math.round((naj/h.dnesDot-1)*100))} %)`:''}`:'');
+  const nT=`${L('Nájem za přidělené směny','Rent for granted shifts')}: <b>${c(naj)} ${L('Kč měsíčně','CZK a month')}</b>`+(!vy&&hD?` (${c(hD*KV.TYD_MES)} h ${L('měsíčně','a month')}, ${L('cena hodiny směny','shift hour price')} ${c(X.cenaBloku)} ${L('Kč','CZK')})`:'')+(h.dnesDot!=null?` · ${L('dnes','today')} ${c(h.dnesDot)} ${L('Kč','CZK')}${h.dnesDot?` (${naj>=h.dnesDot?'+':'−'}${Math.abs(Math.round((naj/h.dnesDot-1)*100))} %)`:''}`:'');
   const roz=`<ul class="mala" style="margin:6px 0 0;padding-left:18px">
    <li${T(L(`Přání = počet směn × délka směny z dotazníku (${J}). Dostal = součet hodin přidělených směn v jednom typickém týdnu.`,'Wished vs granted hours a week.'))}>${vy?L('Výhradní křeslo','Exclusive chair')+': <b>'+c(hD)+' h</b> '+L('týdně','a week'):L('Přál si','Wished')+' <b>'+c(cil)+' h</b> '+L('týdně, dostal','a week, got')+' <b>'+c(hD)+' h</b>'+(cil?` (${Math.round(100*hD/cil)} %)`:'')}</li>
    <li${T(L('Kolik přidělených hodin padlo do kterého stupně přání.','Granted hours by wish level.'))}>${L('Přidělené hodiny podle přání','Granted hours by wish')}: 3 → <b>${dost[3]} h</b>, 2 → <b>${dost[2]} h</b>, 1 → ${dost[1]} h, 0 → ${dost[0]} h${dost.x?`, ${L('nemůže','can’t')} → <b style="color:var(--sx)">${dost.x} h</b>`:''}${proti&&!vy?` · <span style="color:var(--sx)">${L('proti přání','against wish')} ${proti} h</span>`:''}</li>
@@ -1132,9 +1079,8 @@ function vHolici(){
   const tRozh=rzK?L(`Rozhodnutí ${datR}: ${rzK.zpusob==='vyhradni'?`výhradní křeslo ${c(+rzK.hodin_tyden)} h týdně, paušál ${c(+rzK.pausal)} Kč`+(+rzK.hodin_smeny_tyden>0?` + povinné směny mimo fixní bloky ${String(rzK.hodin_smeny_tyden).replace('.',',')} h týdně × ${c(+rzK.cena_hodiny)} Kč`:''):`povinné směny ${c(+rzK.hodin_tyden)} h týdně × 4,33 × ${c(+rzK.cena_hodiny)} Kč, nahoru na desetikoruny`}.\nPlatí od ${String(rzK.plati_od||'').split('-').reverse().map(Number).join('. ')}.${rzK.poznamka?'\n'+rzK.poznamka:''}`,'Agreed rent.'):'';
   const tCil=(rzK?L(`Hodiny ve sdílených směnách podle rozhodnutí ${datR} (v dotazníku ${c(h.u.cilDot)} h).\n`,''):'')+L(`Kolik hodin týdně chce ${J} podle dotazníku stříhat do budoucna (počet směn × délka směny).\nRealita = hodiny z Reservanta za měsíc ÷ 4,33 týdne = ${c(h.hod)} ÷ 4,33 = ${c(tydR)} h týdně.`,
     `Hours a week ${J} wants in future (questionnaire). Actual = monthly hours ÷ 4.33.`);
-  const tNov=x.v?L(vyhrPevna()?`${J} má výhradní křeslo ${x.vText}.\nNájem = pevná cena z Nastavení (${c(+D.vyhrCena)} Kč za ${vyhrZaklad()/5} hodin v kuse denně Po–Pá = ${vyhrZaklad()} h týdně) × fixní hodiny ÷ ${vyhrZaklad()} = ${c(x.novN)} Kč měsíčně.`:`${J} má výhradní křeslo ${x.vText}.\nPevná cena výhradního křesla je v Nastavení vypnutá: fixní hodiny platí podle ceníku jako ostatní, ${c(x.novN)} Kč měsíčně.`,`Exclusive chair ${x.vText}: chair price × fixed hours ÷ 60.`)
-    :L(`Nájem (${J}) podle ceníku za stejné hodiny jako dosud (${c(x.novH)} h měsíčně) podle ceníku, který je teď v Nastavení.\nKaždá jeho hodina se ocení cenou svého dne a času, pak se sečte.\nKč/h = ${c(x.novN)} ÷ ${c(x.novH)} = ${c(x.novS)} Kč za hodinu.`
-      +(Math.abs(x.prech-x.novN)>=1?`\nPrvních ${D.stropMes} měsíců se nájem proti dnešku změní nejvýš o ±${D.strop} %, proto ${c(x.prech)} Kč.`:''),
+  const tNov=x.v?L(`${J} má výhradní křeslo ${x.vText}.\nNájem = pevná cena z Nastavení (${c(+D.vyhrCena)} Kč za ${vyhrZaklad()/5} hodin v kuse denně Po–Pá = ${vyhrZaklad()} h týdně) × fixní hodiny ÷ ${vyhrZaklad()} = ${c(x.novN)} Kč měsíčně.`,`Exclusive chair ${x.vText}: chair price × fixed hours ÷ 60.`)
+    :L(`Nájem (${J}) za stejné hodiny jako dosud (${c(x.novH)} h měsíčně) × cena hodiny směny z Nastavení.\nKč/h = ${c(x.novN)} ÷ ${c(x.novH)} = ${c(x.novS)} Kč za hodinu.`,
       `What ${J} would pay for the same hours with the current price list.`);
   let o=`<div class="karta">${prepHK()}<div class="radek" style="align-items:center">${vyb(h.j)}
     <span class="mala">${h.prov==='OP'?'Old Place':'Zverimex'} · Reservanto ${REAL.obdobi}${x.v?' · '+L('výhradní křeslo','exclusive chair')+' '+x.v:''}</span></div>
@@ -1142,7 +1088,7 @@ function vHolici(){
    <div${T(tHod)}><b>${c(h.hod)} h</b><span>${L('odstříháno měsíčně','hours cut monthly')} · ${c(h.dnesDot!=null&&h.hod?h.dnesDot/h.hod:null)} ${L('Kč/h','CZK/h')}</span></div>
    <div${T(tCil)}><b>${c(h.u.cil)} h/${L('týd','wk')}</b><span>${rzK?L('směny podle rozhodnutí '+datR,'shifts as agreed'):L('přání do budoucna','wished for the future')} (${L('realita','actual')} ${c(tydR)} h)</span></div>
    ${rzK?`<div${T(tRozh)}><b>${c(+rzK.castka_mesic)} ${L('Kč','CZK')}</b><span>${L('dohodnuto měsíčně','agreed monthly')} (${datR})</span></div>`:''}
-   <div${T(tNov)}><b>${c(x.novN)} ${L('Kč','CZK')}</b><span>${L('podle nastavení','with current settings')} · ${c(x.novH)} h · ${c(x.novS)} ${L('Kč/h','CZK/h')}${Math.abs(x.prech-x.novN)>=1?` · ${L(`prvních ${D.stropMes} měs. ${c(x.prech)} Kč (strop ±${D.strop} %)`,`first months ${c(x.prech)} CZK (cap)`)}`:''}</span></div></div></div>`;
+   <div${T(tNov)}><b>${c(x.novN)} ${L('Kč','CZK')}</b><span>${L('podle nastavení','with current settings')} · ${c(x.novH)} h · ${c(x.novS)} ${L('Kč/h','CZK/h')}</span></div></div></div>`;
   {const r=rozvrhHolice(h,X);o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Rozvrh – přání a přidělené směny','Schedule – wishes and granted shifts')}</h2><p class="mala">${L('Jeden typický týden Po–Pá podle aktuálních přání z dotazníku, křesel a přednosti (záložka Rozpis).','One typical week by current wishes, chairs and priority.')}</p>${r.t}${r.leg}${r.roz}</div>`}
   // matice: realita (Po–Ne) a přání (Po–Pá)
   const bR=p=>!p?'background:var(--s0)':`background:rgba(31,78,120,${(0.2+0.8*Math.min(1,p/100)).toFixed(2)});color:${p>45?'#fff':'inherit'}`;
@@ -1177,7 +1123,7 @@ function vHolici(){
   o+=`<div class="karta"><h2>${L('Podle současného nastavení','With the current settings')}</h2>${x.v?`<p${T(tNov)}>${L('Výhradní křeslo','Exclusive chair')} ${esc(x.vText)}: ${c(x.novN)} ${L('Kč měsíčně','CZK a month')}.</p>`:
    `<p><span${T(L(`Směny v ukázkovém rozpisu (${J}) podle přání, přednosti a křesel v Nastavení (jeden týden).`,'Shifts in the sample schedule.'))}>${L('Směny týdně','Shifts a week')}: ${x.r&&x.r.smeny.length?x.r.smeny.map(([d,a,b])=>DNY()[d]+' '+a+'–'+b).join(', '):'–'}</span> · `
    +`<span${T(spl==null?L('Bez přání do budoucna nejde spočítat.','No wish.'):L(`Přidělené hodiny ÷ hodiny, které chce = ${c(x.r.h)} ÷ ${c(x.r.cil)} h týdně = ${spl} %.`,'Granted ÷ wished hours.'))}>${L('splněno','granted')} ${spl==null?'–':spl+' %'}</span></p>
-   <p><span${T(tNov)}>${L('Nájem','Rent')} <b>${c(x.novN)} ${L('Kč','CZK')}</b> ${L('měsíčně','a month')} (${L('dnes','today')} ${c(h.dnesDot)}${Math.abs(x.prech-x.novN)>=1?`, ${L(`prvních ${D.stropMes} měs.`,'first months')} ${c(x.prech)}`:''})</span>, `
+   <p><span${T(tNov)}>${L('Nájem','Rent')} <b>${c(x.novN)} ${L('Kč','CZK')}</b> ${L('měsíčně','a month')} (${L('dnes','today')} ${c(h.dnesDot)})</span>, `
    +`<span${T(x.sk==null?L('Skóre přednosti se nepočítá.','No score.'):L(`Skóre přednosti 0–100 ze záložky Přednost: kritéria (děti, počet hodin…) v nastaveném pořadí, každé normované na nejvyšší hodnotu mezi holiči. Čím vyšší, tím dřív ${J} v rozpisu přijde na řadu.`,'Priority score 0–100.'))}>${L('skóre přednosti','priority score')} ${x.sk==null?'–':Math.round(100*x.sk)}</span>.</p>`}
    <p class="mala">${L('Mění se podle Nastavení (křesla, ceník, cíl příjmu) a Přednosti. Po najetí myší nebo klepnutí na číslo se ukáže, co znamená.','Changes with Settings and Priority. Hover or tap a number for an explanation.')}</p></div><div id="njTip"></div>`;
   return o;
@@ -1216,24 +1162,10 @@ function vPrednost(){
 }
 
 /* --- Majitel: Pravidla --- */
-// hranice 4 pásem: rozpětí atraktivity, počet hodin Po–Pá 8–20 a cena v každém pásmu (Keksa 1. 12. 2026: „chybí hranice pásem“)
-function hranicePasem(X){
-  const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),N={1:L('nejoblíbenější','most popular'),2:L('oblíbené','popular'),3:L('méně oblíbené','less popular'),4:L('neoblíbené','unpopular')};
-  let o=`<h3 style="margin:12px 0 4px">${L('Hranice pásem','Band boundaries')}</h3><p class="mala">${L('Pásma jsou společná pro obě provozovny: hodiny Po–Pá 8–20 Old Place i Zverimexu v jednom pořadí podle atraktivity, rozdělené po čtvrtinách – stejně žádaná hodina stojí v obou stejně. Okrajové časy 7–8 a 20–22 jsou vždy ve 4. pásmu (nejsou v počtu hodin).',
-    'Bands are shared by both shops: Mon–Fri 8–20 hours of both in one order by attractiveness, split into quarters. Edge hours are always band 4.')}</p>
-  <table><tr><th>${L('Pásmo','Band')}</th>${['OP+ZV','OP','ZV'].map(pr=>`<th class="r">${pr==='OP+ZV'?L('Společně','Together'):pr==='OP'?'Old Place':'Zverimex'}<div class="mala">${L('atraktivita','attractiveness')}<br>${L('hodin · cena','hours · price')}</div></th>`).join('')}</tr>`;
-  [1,2,3,4].forEach(b=>{o+=`<tr><td><span class="stitek st${4-b}">${b}</span> ${N[b]}</td>`+['OP+ZV','OP','ZV'].map(pr=>{
-    const k=Object.keys(X.pasmo).filter(k=>(pr==='OP+ZV'||k.startsWith(pr+'-'))&&X.pasmo[k]===b&&+k.split('-')[2]>=8&&+k.split('-')[2]<20);
-    if(!k.length)return '<td class="r">–</td>';
-    const a=k.map(x=>100*(X.A[x]||0)),ce=k.map(x=>X.C.fn(x)),amin=Math.min(...a),amax=Math.max(...a),cmin=Math.min(...ce),cmax=Math.max(...ce);
-    return `<td class="r" style="white-space:nowrap"><b>${c(amin)}–${c(amax)} %</b><div class="mala">${k.length} h · ${c(cmin)===c(cmax)?c(cmin):c(cmin)+'–'+c(cmax)} ${L('Kč/h','CZK/h')}</div></td>`}).join('')+'</tr>'});
-  return o+'</table>';
-}
 function rozvrhKresel(X){
   const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),H7=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
-  let o=`<h3 id="rozvrh-kresel">${L('Rozvrh křesel 7–22','Chair timetable 7–22')}</h3><p class="mala">${L(`Sloupce = křesla, řádky = hodiny. Každý blok ukazuje čas a ${X?'průměrnou cenu Kč/h Po–Pá (barva = pásmo 1–4 jako v tabulce hranic); po najetí myší cena po dnech':'čas (ceny po načtení dat)'}. Okrajové časy 7–8 a 20–22 se evidují, do kapacity se nepočítají (přidělí se jen tomu, kdo je chce). Zverimex má do 20.`,
-    `Columns = chairs, rows = hours. Each block shows time and ${X?'average CZK/h Mon–Fri (colour = band 1–4); hover for per-day prices':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
-  const amax=X?Math.max(...Object.values(X.A),.01):1;
+  let o=`<h3 id="rozvrh-kresel">${L('Rozvrh křesel 7–22','Chair timetable 7–22')}</h3><p class="mala">${L(`Sloupce = křesla, řádky = hodiny. Každý blok ukazuje čas a ${X?'cenu Kč/h':'čas (ceny po načtení dat)'}. Okrajové časy 7–8 a 20–22 se evidují, do kapacity se nepočítají (přidělí se jen tomu, kdo je chce). Zverimex má do 20.`,
+    `Columns = chairs, rows = hours. Each block shows time and ${X?'CZK/h':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
   ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr);
     const bloky=K.map(k=>{const Hr=vyhrHod(k)>=60?[7,8,20,...(pr==='OP'?[22]:[])]:flexK(k)?[...new Set([7,8,20,...(pr==='OP'?[22]:[]),...vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>8&&h<20)])].sort((a,b)=>a-b):hranK(k,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
     o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${pr==='OP'?'Old Place':'Zverimex'}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vyhrZ(k).length?L('fix','fix')+' – '+esc(vyhrZ(k).map(z=>z.holic).join(' + '))+(vyhrHod(k)<60?' ('+vyhrText(k)+')':''):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim)}</div></th>`).join('')}</tr>`;
@@ -1242,97 +1174,23 @@ function rozvrhKresel(X){
         const b=bloky[ki].find(([a,z])=>a===hd);if(!b){if(!bloky[ki].some(([a,z])=>a<hd&&hd<z))o+='<td class="rk"></td>';return}
         const [a,z]=b,okr=a<8||a>=20,vc=vyhrCas(k),vD=[0,1,2,3,4].filter(d=>vc.some(p=>p[0]===d&&p[1]<=a&&z<=p[2])),vyhr=vD.length>0&&!okr;
         let cena='',bg='',trida='',tip=`${krJm(k.kod)} · ${a}–${z} (${z-a} h)${okr?' · '+L('okrajový čas','edge hours'):''}`;
-        if(X&&!vyhr){const den=[0,1,2,3,4].map(d=>{let s=0,at=0;for(let x=a;x<z;x++){s+=X.C.fn(pr+'-'+d+'-'+x);at+=X.A[pr+'-'+d+'-'+x]||0}return [s/(z-a),at/(z-a)]});
-          const pr_=den.reduce((s,v)=>s+v[0],0)/5,at=den.reduce((s,v)=>s+v[1],0)/5;cena=`<b>${c(pr_)}</b> ${L('Kč/h','CZK/h')}`;
-          let sb=0,nb=0;for(let d=0;d<5;d++)for(let x=a;x<z;x++){sb+=X.pasmo[pr+'-'+d+'-'+x]||4;nb++}const pb=Math.round(sb/nb);if(starsi()){trida=' st'+(4-pb);tip+=` · ${L('pásmo','band')} ${pb}`}
-          tip+='\n'+DNY().map((dn,d)=>`${dn}: ${c(den[d][0])} ${L('Kč/h','CZK/h')}${starsi()?`, ${L('atraktivita','attractiveness')} ${Math.round(100*den[d][1])} %`:''}`).join('\n')+`\n${L('Blok týdně (Po–Pá)','Block weekly (Mon–Fri)')}: ${c(pr_*(z-a)*5)} ${L('Kč','CZK')}`}
-        if(vyhr){bg='background:#1F4E78;color:#fff';cena=vD.length<5?vD.map(d=>DNY()[d]).join(', '):L('fix','fix');tip+='\n'+L(`Fixní blok (${vD.map(d=>DNY()[d]).join(', ')}) – ${vyhrPevna()?'nájem jako poměrná část ceny celého křesla podle hodin':'nájem podle ceníku za tyto hodiny'}.`,'Fixed block – rent as a share of the full-chair price.')}
+        if(X&&!vyhr){const pr_=X.cenaBloku;cena=`<b>${c(pr_)}</b> ${L('Kč/h','CZK/h')}`;
+          tip+=`\n${L('Blok týdně (Po–Pá)','Block weekly (Mon–Fri)')}: ${c(pr_*(z-a)*5)} ${L('Kč','CZK')}`}
+        if(vyhr){bg='background:#1F4E78;color:#fff';cena=vD.length<5?vD.map(d=>DNY()[d]).join(', '):L('fix','fix');tip+='\n'+L(`Fixní blok (${vD.map(d=>DNY()[d]).join(', ')}) – nájem jako poměrná část ceny celého křesla podle hodin.`,'Fixed block – rent as a share of the full-chair price.')}
         o+=`<td class="rk blk${okr?' okr':''}${trida}" rowspan="${z-a}" style="${bg}" title="${esc(tip)}"><div>${a}–${z}</div>${cena?`<div class="mala" style="color:inherit">${cena}</div>`:''}</td>`});
       o+='</tr>'});
     o+='</table></div>'});
   return o;
 }
-// laické vysvětlení vzorce p × T × Z × P^β s příkladem (Keksa 1. 12. 2026)
-// Varianta A – Podíl z výdělku (Keksa 1. 12. 2026: výchozí způsob ocenění hodiny)
-// Způsoby ocenění hodiny – každá možnost je varianta s krátkou nápovědou, jak funguje (Keksa 2. 12. 2026)
-const CENA_VAR=[
- ['trzba','A','Podíl z výdělku','Share of earnings','Cena hodiny = stejné procento z toho, co si v ní holič průměrně vydělá (zájem zákazníků z Reservanta × tržba za hodinu). Kde o hodinu stojí víc holičů, než je křesel, mírně zdraží. Vždy mezi nejnižší a nejvyšší sazbou.','Hour price = the same percentage of what a barber earns in it on average (customer demand × revenue per hour); slightly higher where more barbers want it than there are chairs. Always between the lowest and highest rate.'],
- ['zajem','B','Podle zájmu o křeslo','By demand for the chair','Cenu určuje jen zájem holičů z přání: kde se o křeslo přetahují, je hodina dražší, kde zůstává volné, levnější. Zákazníci z Reservanta cenu přímo neovlivní.','Only barbers’ demand from their wishes sets the price: contested hours cost more, free ones less. Customers do not affect it directly.'],
- ['jednotna','C','Stejná cena za každou hodinu','Same price for every hour','Každá hodina stojí stejně – ráno, v poledne i večer, v obou provozovnách. Cena se dopočítá tak, aby majitel vybral cíl příjmu.','Every hour costs the same, in both shops; the price is solved to reach the income target.'],
- ['pasma','D','4 pásma, poměr cen','4 bands, price ratio','Hodiny se podle atraktivity rozdělí do 4 pásem. Ceny pásem jsou pevný násobek základní sazby (např. 1,25 / 1,05 / 0,85 / 0,55), základ se může dopočítat na cíl příjmu.','Hours are split into 4 bands by attractiveness; band prices are fixed multiples of a base rate, the base can be solved to the income target.'],
- ['pasmamm','E','4 pásma, nejnižší a nejvyšší sazba','4 bands, lowest and highest rate','4 pásma podle atraktivity. Zadáte nejvyšší (1. pásmo) a nejnižší sazbu (4. pásmo), 2. pásmo se dopočítá na cíl příjmu a 3. leží mezi 2. a nejnižší.','4 bands by attractiveness: you set the highest (band 1) and lowest (band 4) rate, band 2 is solved to the income target, band 3 lies between.'],
- ['pomer','F','Poměrně podle atraktivity','Proportional to attractiveness','Bez pásem: nejatraktivnější hodina má nejvyšší sazbu, nejméně atraktivní nejnižší, ostatní hodiny plynule mezi nimi podle své atraktivity.','No bands: the most attractive hour gets the highest rate, the least attractive the lowest, the rest in proportion.']];
-CENA_VAR.unshift(['blok','G','Jednotná cena hodiny v bloku','One block hour price','Každá přidělená hodina stojí stejně: cena hodiny v bloku = (dnešní nájem všech + cíl %) − paušály výhradních křesel, děleno zarezervovaným podílem sdílené kapacity, nahoru na celé Kč. Nájem = přidělené hodiny × tato cena.','Every granted hour costs the same block hour price (today’s rent of all + target % − exclusive flat fees, divided by the booked share of shared capacity). Rent = granted hours × this price.']);
-const cenaVar=k=>CENA_VAR.find(x=>x[0]===k)||CENA_VAR[0];
-// Které pole Nastavení se týká které varianty (Keksa 2. 12. 2026): štítek s písmeny; pole, které zvolená varianta nepoužívá, se zamkne
-const POLE_VAR={atrVaha:'DEF',vikend:'ABCDEFG',sazbaVO:'ABCDEFG',blokPodil:'ABCDEFG',blokPevna:'G',zakZ:'A',zakSpol:'A',zakHlad:'A',pasmaCen:'A',poledne:'ADE',pasmaPosun:'ADE',trzbaH:'A',beta:'A',pPodil:'A',
-  gama:'B',sazba:'CDE',cMin:'ABEF',cMax:'ABEF',r1:'D',nacil:'ACDEF',prijem:'ABCDEFG',strop:'ABCDEFG',stropMes:'ABCDEFG'};
-function oznacVar(h){
-  const akt=cenaVar(D.cena)[1];
-  return h.split('<div class="par">').map((b,i)=>{if(!i)return b;const m=b.match(/data-parc?="([a-zA-Z0-9]+)"/),pis=m&&POLE_VAR[m[1]];
-    if(!pis)return '<div class="par">'+b;const ok=pis.includes(akt),
-      st=`<span class="var-st" title="${esc(pis.length===7?L('Týká se všech variant','Applies to all variants'):L('Týká se variant ','Applies to variants ')+[...pis].join(', '))}">${pis.length===7?L('A–G','A–G'):[...pis].map(l=>`<b${l===akt?' class="on"':''}>${l}</b>`).join('')}</span>`;
-    let x=b.replace(/^<div>/,'<div>'+st);
-    if(!ok){const e=x.lastIndexOf('</div>');x=x.slice(0,e).replace(/<(input|select)\b/g,'<$1 disabled title="'+esc(L('Varianta '+akt+' toto pole nepoužívá','Variant '+akt+' does not use this field'))+'"')+x.slice(e)}
-    return `<div class="par${ok?'':' nepl'}">`+x}).join('');
-}
-const cenaVarNazev=k=>{const v=cenaVar(k);return L('Varianta ','Variant ')+v[1]+' – '+L(v[2],v[3])+(k==='blok'?L(' (výchozí)',' (default)'):'')};
-const VARIANTA_A_TEXT='Každá hodina v týdnu má cenu podle toho, kolik si v ní holič průměrně vydělá: z Reservanta víme, jak často je v tu hodinu a den u křesla zákazník, a vynásobíme to průměrnou tržbou za hodinu. Z tohoto očekávaného výdělku platí každý holič stejné procento, které aplikace nastaví tak, aby majitel vybral plánovaný příjem. Když o hodinu stojí víc holičů, než je křesel, cena se mírně zvedne, když ji nechce nikdo, mírně klesne. Cena přitom nikdy neklesne pod nejnižší ani nevystoupí nad nejvyšší sazbu.';
-const VARIANTA_C_TEXT='Každá hodina stojí stejně – ráno, v poledne i večer, v obou provozovnách. Holič platí jen za počet hodin, které na křesle má. Cenu jedné hodiny aplikace nastaví tak, aby majitel vybral plánovaný příjem. Je to nejjednodušší a nejlépe se vysvětluje; neodměňuje ale holiče, kteří berou méně žádané časy, a nezdražuje časy, o které je největší zájem.';
 function vysvetleniG(X){
   const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
-  // platný stav od 1. 1. 2027 (Keksa 4. 12. 2026): pevná cena hodiny + paušál výhradního křesla; dopočet na cíl jen jako kontrola
-  if(+D.blokPevna>0){const hv=(+D.vyhrDen||10)*5;return `<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Cena hodiny a výhradní křeslo','Hour price and exclusive chair')}</h3>
-  <p>${L(`Hodina ve sdílené směně stojí pevně <b>${c(+D.blokPevna)} Kč</b>, v obou provozovnách a v každém čase. Výhradní křeslo stojí <b>${c(+D.vyhrCena)} Kč měsíčně</b> za ${hv} hodin týdně (${+D.vyhrDen||10} h denně Po–Pá), menší fixní blok poměrně. Víkend a okrajové časy podle volby níže.`,`A shared-shift hour costs a fixed <b>${c(+D.blokPevna)} CZK</b> in both shops at any time. An exclusive chair costs <b>${c(+D.vyhrCena)} CZK a month</b> for ${hv} hours a week, smaller windows pro rata.`)}</p>
-  <p class="vzorec">${L('nájem za směny','rent for shifts')} = <b>${L('hodin týdně','hours a week')}</b> × 4,33 × <b>${c(+D.blokPevna)} Kč</b>, ${L('nahoru na desetikoruny','rounded up to tens')}</p>
-  <p style="font-size:12.5px">${X?L(`Kontrola proti cíli +${D.prijem} %: aby majitel vybral ${c(X.cilB+X.pausal)} Kč, musela by hodina stát (${c(X.cilB+X.pausal)} − paušály ${c(X.pausal)}) Kč ÷ (${c(X.kapS)} h × ${+D.blokPodil||60} %) = <b>${c(X.cenaBlokuVyp)} Kč</b>. Rozdíl proti cíli je v Nájem a ceník → Jak vznikl ceník.`,`Check against the +${D.prijem} % target: the hour would have to cost <b>${c(X.cenaBlokuVyp)} CZK</b>.`):''}</p></div>`}
-  return `<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Varianta G – Jednotná cena hodiny v bloku','Variant G – One block hour price')}</h3><p>${L('Každá přidělená hodina stojí stejně, v obou provozovnách. Holič platí za hodiny, které mu rozpis přidělí. Víkend a okrajové časy podle volby níže (výchozí stejně).','Every granted hour costs the same in both shops; the barber pays for the hours the schedule grants. Weekend and edge hours per the setting below.')}</p>
-  <p class="vzorec">${L('cena hodiny','hour price')} = (<b>${L('dnešní nájem všech','today’s rent of all')}</b> × (1 + ${L('cíl','target')} %) − <b>${L('paušály výhradních křesel','exclusive flat fees')}</b>) ÷ (<b>${L('sdílená kapacita','shared capacity')}</b> × <b>${L('zarezervovaný podíl','booked share')}</b>)</p>
-  <p style="font-size:12.5px">${X?L((+D.blokPevna>0?`Teď <b>pevně ${c(X.cenaBloku)} Kč/h</b> (Nastavení → Pevná cena hodiny v bloku). Dopočtem na cíl by vyšlo: `:'Teď: ')+`(${c(X.cilB+X.pausal)} − ${c(X.pausal)}) Kč ÷ (${c(X.kapS)} h × ${+D.blokPodil||60} %) = <b>${c(X.cenaBlokuVyp)} Kč/h</b>. Nájem = přidělené hodiny měsíčně × ${c(X.cenaBloku)} Kč, nahoru na desetikoruny.`,`Now ${c(X.cenaBloku)} CZK/h.`):''}</p></div>`;
+  // pevná cena hodiny směny + paušál výhradního křesla; dopočet na cíl jen jako kontrola (Keksa 4. a 5. 12. 2026)
+  const hv=(+D.vyhrDen||10)*5,cs=cenaSmeny();
+  return `<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Cena hodiny a výhradní křeslo','Hour price and exclusive chair')}</h3>
+  <p>${L(`Hodina ve sdílené směně stojí pevně <b>${c(cs)} Kč</b>, v obou provozovnách a v každém čase, včetně víkendu a okrajových časů. Výhradní křeslo stojí <b>${c(+D.vyhrCena)} Kč měsíčně</b> za ${hv} hodin týdně (${+D.vyhrDen||10} h denně Po–Pá), menší fixní blok poměrně.`,`A shared-shift hour costs a fixed <b>${c(cs)} CZK</b> in both shops at any time. An exclusive chair costs <b>${c(+D.vyhrCena)} CZK a month</b> for ${hv} hours a week, smaller windows pro rata.`)}</p>
+  <p class="vzorec">${L('nájem za směny','rent for shifts')} = <b>${L('hodin týdně','hours a week')}</b> × 4,33 × <b>${c(cs)} Kč</b>, ${L('nahoru na desetikoruny','rounded up to tens')}</p>
+  <p style="font-size:12.5px">${X?L(`Kontrola proti cíli +${D.prijem} %: aby majitel vybral ${c(X.cilB+X.pausal)} Kč, musela by hodina stát (${c(X.cilB+X.pausal)} − paušály ${c(X.pausal)}) Kč ÷ (${c(X.kapS)} h × ${BLOK_PODIL} %) = <b>${c(X.cenaBlokuVyp)} Kč</b>. Rozdíl proti cíli je v Nájem a ceník → Jak vznikl ceník.`,`Check against the +${D.prijem} % target: the hour would have to cost <b>${c(X.cenaBlokuVyp)} CZK</b>.`):''}</p></div>`;
 }
-function vysvetleniC(X){
-  const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
-  return `<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Varianta C – Stejná cena za každou hodinu','Variant C – Same price for every hour')}</h3><p>${L(VARIANTA_C_TEXT,'Every hour costs the same – morning, noon or evening, in both shops. A barber pays only for the number of chair hours. The price is set so the owner collects the planned income. Simplest to explain, but it does not reward taking less wanted times nor charge more for the most wanted ones.')}</p>
-  <p class="vzorec">${L('nájem','rent')} = <b>${L('počet hodin','hours')}</b> × <b>${L('cena hodiny','hour price')}</b></p>
-  <p style="font-size:12.5px"><b>${L('Příklad','Example')}</b>: ${L(`holič má 30 hodin týdně (asi 130 měsíčně), cena hodiny ${X&&X.C.param>0?c(X.C.param):50} Kč → ${X&&X.C.param>0?c(130*X.C.param):'6 500'} Kč měsíčně, ať stříhá kdykoli.`,`a barber with 30 h a week (~130 a month) at ${X&&X.C.param>0?c(X.C.param):50} CZK/h → ${X&&X.C.param>0?c(130*X.C.param):'6 500'} CZK a month, whenever they cut.`)}${X&&X.C.param>0?` ${L('Teď vychází','Now it is')} <b>${c(X.C.param)} Kč/h</b>.`:''}</p></div>`;
-}
-const VARIANTA_B_TEXT='Cenu hodiny určuje jen to, jak moc o ni stojí holiči. Z přání víme, kolik holičů chce danou hodinu na jedno volné křeslo: kde se o křeslo přetahují, je hodina dražší, kde zůstává volné, je levnější – podobně jako letenky. Zákazníci z Reservanta cenu přímo neovlivňují. Základní cenu aplikace nastaví tak, aby majitel vybral plánovaný příjem, a cena se drží mezi nejnižší a nejvyšší sazbou.';
-function vysvetleniZajmu(X){
-  const c=(n,d=0)=>n==null||isNaN(n)?'–':(+n).toLocaleString(L('cs','en'),{maximumFractionDigits:d}),g=+D.gama||0;
-  let o=`<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Varianta B – Podle zájmu o křeslo','Variant B – By demand for the chair')}</h3><p>${L(VARIANTA_B_TEXT,'The hour price depends only on how much barbers want it: per free chair, from their wishes. Contested hours cost more, free ones less – like flight tickets. Customers do not affect it directly. The base is set so the owner collects the planned income, kept between the lowest and highest rate.')}</p>
-  <p class="vzorec">${L('cena hodiny','hour price')} = <b>${L('základ','base')}</b> × <b>P</b><sup>γ</sup></p>
-  <ul class="mala" style="font-size:12.5px"><li><b>P – ${L('zájem holičů','barbers’ interest')}</b>: ${L('kolik holičů chce tu hodinu na jedno volné křeslo (1 = přesně tolik, kolik je křesel).','how many barbers want the hour per free chair (1 = as many as chairs).')}</li>
-   <li><b>γ – ${L('citlivost','sensitivity')}</b>: ${L(`teď ${c(g,1)}; 1 = dvojnásobný zájem = dvojnásobná cena.`,`now ${c(g,1)}; 1 = double demand = double price.`)}</li>
-   <li><b>${L('základ','base')}</b>: ${L('cena hodiny při zájmu přesně 1; dopočítá se na cíl příjmu.','price at demand exactly 1; solved to the income target.')}${X&&X.C.param!=null?` ${L('Teď','Now')} <b>${c(X.C.param)} Kč</b>.`:''}</li>
-   <li>${L(`Výsledek mezi <b>${c(D.cMin)}</b> a <b>${c(D.cMax)} Kč</b>.`,`Result between <b>${c(D.cMin)}</b> and <b>${c(D.cMax)} CZK</b>.`)}</li></ul>
-  <p style="font-size:12.5px"><b>${L('Příklad','Example')}</b> (${L('vymyšlená čísla','made-up numbers')}, ${L('základ','base')} 50 Kč, γ = 1): ${L('pondělí ve 12 h chce 1,5 holiče na křeslo → 50 × 1,5 = <b>75 Kč</b>; pátek v 17 h jen 0,4 → 50 × 0,4 = 20 Kč → zvedne se na nejnižší sazbu. Na rozdíl od varianty A nezáleží na tom, kolik zákazníků v tu dobu chodí.',
-    'Monday noon: 1.5 barbers per chair → 50 × 1.5 = <b>75 CZK</b>; Friday 5 pm only 0.4 → 20 CZK → raised to the lowest rate. Unlike variant A, customers do not matter.')}</p></div>`;
-  return o;
-}
-function vysvetleniTrzby(X){
-  const c=(n,d=0)=>n==null||isNaN(n)?'–':(+n).toLocaleString(L('cs','en'),{maximumFractionDigits:d}),T=+D.trzbaH||0,b=+D.beta||0;
-  let o=`<div class="vysvetli"><h3 style="margin:0 0 6px">${L('Varianta A – Podíl z výdělku','Variant A – Share of earnings')}</h3>
-  <p>${L(VARIANTA_A_TEXT,'Every hour of the week is priced by what a barber typically earns in it: Reservanto tells how often a customer sits in the chair at that hour, multiplied by the average revenue per hour. Every barber pays the same percentage of this expected earning, set by the app so the owner collects the planned income. If more barbers want an hour than there are chairs, the price goes up a little; if nobody wants it, it goes down a little. The price never drops below the lowest or rises above the highest rate.')}</p>
-  <p class="mala" style="margin-top:6px"><b>${L('Podrobně','In detail')}</b></p>
-  <p class="vzorec">${L('cena hodiny','hour price')} = <b>p</b> × <b>T</b> × <b>Z</b> × <b>P</b><sup>β</sup></p>
-  <ul class="mala" style="font-size:12.5px">
-   <li><b>Z – ${zakPlneni()?L('plnění nabídky','fill rate'):L('obsazenost zákazníky','customer occupancy')}</b>: ${zakPlneni()?L('jaký podíl hodin, kdy byl holič v tu hodinu a den v práci, se podle Reservanta obsadil zákazníkem (0,8 = 8 z 10 nabídnutých hodin). Neovlivní ho, kolik holičů zrovna pracuje.','share of working hours at that hour and day that got booked (0.8 = 8 of 10). Not affected by how many barbers work.'):L('jak často je v tu hodinu a den podle Reservanta u křesla zákazník (0,8 = v 8 z 10 případů). Pozor: ukazuje i to, kolik holičů pracuje – lepší je plnění nabídky.','how often a customer is in the chair at that hour and day per Reservanto (0.8 = 8 times out of 10).')}</li>
-   <li><b>T – ${L('tržba za hodinu','revenue per hour')}</b>: ${L(`kolik holič průměrně vybere za hodinu se zákazníkem – teď ${c(T)} Kč.`,`what a barber takes on average per hour with a customer – now ${c(T)} CZK.`)} ${L('Z × T je tedy, kolik si v té hodině průměrně vydělá.','So Z × T is what they typically earn in that hour.')}</li>
-   <li><b>P – ${L('zájem holičů','barbers’ interest')}</b>: ${L('kolik holičů tu hodinu chce (podle přání) na jedno volné křeslo. 1 = přesně tolik, kolik je křesel; 1,5 = o polovinu víc; 0,5 = o polovinu méně.','how many barbers want the hour (from wishes) per free chair. 1 = as many as chairs; 1.5 = half more; 0.5 = half fewer.')}</li>
-   <li><b>β – ${L('síla zájmu','strength of interest')}</b>: ${L(`jak moc zájem holičů cenu ovlivní – teď ${c(b,2)} (0 = vůbec, 0,5 = mírně, 1 = hodně).`,`how much the barbers’ interest affects the price – now ${c(b,2)} (0 = not at all, 0.5 = mildly, 1 = a lot).`)}</li>
-   <li><b>p – ${L('podíl','share')}</b>: ${L('stejné procento pro všechny hodiny i holiče. Aplikace ho nastaví sama tak, aby Tom vybral cíl příjmu.','the same percentage for all hours and barbers. The app sets it so that Tom collects the income target.')}${X&&X.C.param!=null?` ${L('Teď vychází','Now it is')} <b>${c(100*X.C.param,1)} %</b>.`:''}</li>
-   <li>${L(`Výsledek se nakonec udrží mezi <b>nejnižší (${c(D.cMin)} Kč)</b> a <b>nejvyšší sazbou (${c(D.cMax)} Kč)</b>.`,`Finally the result is kept between the <b>lowest (${c(D.cMin)} CZK)</b> and <b>highest rate (${c(D.cMax)} CZK)</b>.`)}</li></ul>
-  <p style="font-size:12.5px"><b>${L('Příklad','Example')}</b> (${L('vymyšlená čísla pro názornost','made-up numbers for illustration')}, T = 500 Kč, β = 0,5, p = 12 %):<br>
-   ${L('Úterý ve 14 h je zákazník u křesla v 8 z 10 případů (Z = 0,8), takže holič průměrně vydělá 0,8 × 500 = <b>400 Kč</b>. O tu hodinu stojí o 44 % víc holičů, než je křesel (P = 1,44), se sílou 0,5 to dělá × 1,2. Cena = 400 × 1,2 × 12 % = <b>58 Kč za hodinu</b>.',
-     'Tuesday 2 pm: a customer is there 8 times out of 10 (Z = 0.8), so the barber earns 0.8 × 500 = <b>400 CZK</b> on average. 44 % more barbers want it than there are chairs (P = 1.44), with strength 0.5 that is × 1.2. Price = 400 × 1.2 × 12 % = <b>58 CZK per hour</b>.')}<br>
-   ${L(`Pondělí v 8 h je zákazník jen ve 2 z 10 případů (Z = 0,2) → průměrně 100 Kč. Holiči ji chtějí méně, než je křesel (P = 0,64 → × 0,8). Cena = 100 × 0,8 × 12 % = 10 Kč → zvedne se na nejnižší sazbu.`,
-     'Monday 8 am: a customer only 2 times out of 10 (Z = 0.2) → 100 CZK on average. Fewer barbers want it than chairs (P = 0.64 → × 0.8). Price = 100 × 0.8 × 12 % = 10 CZK → raised to the lowest rate.')}</p>`;
-  if(X&&X.C.param!=null&&REAL){const K=Object.keys(X.pasmo).filter(k=>+k.split('-')[2]>=8&&+k.split('-')[2]<20),hi=K.reduce((a,k)=>X.C.fn(k)>X.C.fn(a)?k:a,K[0]);
-    const [pr,d,h]=hi.split('-'),Z=REAL.pop[hi]||0,P=X.popt[hi]||0;
-    o+=`<p style="font-size:12.5px"><b>${L('Ze skutečných dat','From real data')}</b>: ${pr==='OP'?'Old Place':'Zverimex'}, ${DNY_C()[+d]} ${h} h – Z = ${c(Z,2)}, P = ${c(P,2)}: ${c(+D.trzbaH*Z)} Kč × ${c(Math.pow(Math.max(0,P),b),2)} × ${c(100*X.C.param,1)} % = <b>${c(X.C.fn(hi))} Kč/h</b> (${L('nejdražší hodina','the most expensive hour')}).</p>`}
-  return o+'</div>';
-}
-// porovnání variant A a B na stejných datech (Keksa 1. 12. 2026: „variantu B pro porovnání“)
 // filtr provozovny v tabulkách holičů (Keksa 1. 12. 2026: „pořadová čísla a filtr nad provozovnou“)
 let FPROV='';
 const selProv=()=>`<select data-fprov="1" title="${L('Filtr provozovny','Shop filter')}" style="font-size:12px;padding:1px"><option value=""${FPROV?'':' selected'}>${L('vše','all')}</option>${['OP','ZV'].map(p=>`<option${FPROV===p?' selected':''}>${p}</option>`).join('')}</select>`;
@@ -1343,7 +1201,7 @@ function procCisla(x){
   if(h.dnesDot==null)r.push(L('Nájem v dotazníku neuvedl – srovnání s dneškem chybí.','No rent in the questionnaire – no comparison with today.'));
   else if(h.dnesDot===0)r.push(L('V dotazníku uvedl nájem 0 Kč – dnes neplatí, rozdíl proti dnešku je proto celý nový nájem.','Questionnaire rent 0 CZK.'));
   if(h.jenPrumer)r.push(L(`V dotazníku měsíce 0 Kč, ale uvedl průměr ${c(h.dnesDot)} Kč – počítá se s průměrem.`,'Months 0 but an average given – the average is used.'));
-  if(x.v)r.push(L(vyhrPevna()?`Výhradní křeslo ${x.vText} – ${c(x.novN)} Kč (poměrná část ceny celého křesla ${c(+D.vyhrCena)} Kč podle fixních hodin), nezávisí na odstříhaných hodinách.`:`Výhradní křeslo ${x.vText} – ${c(x.novN)} Kč podle ceníku za fixní hodiny (pevná cena je vypnutá), nezávisí na odstříhaných hodinách.`,'Exclusive chair – share of the full-chair price by fixed hours.'));
+  if(x.v)r.push(L(`Výhradní křeslo ${x.vText} – ${c(x.novN)} Kč (poměrná část ceny celého křesla ${c(+D.vyhrCena)} Kč podle fixních hodin), nezávisí na odstříhaných hodinách.`,'Exclusive chair – share of the full-chair price by fixed hours.'));
   else if(!h.hod)r.push(L(`V Reservantu za ${REAL.obdobi} nemá žádné odstříhané hodiny přiřazené k provozovně → nový nájem 0 Kč (nepoužívá Reservanto, jen začíná, nebo mu v databázi chybí provozovna).`,'No hours in Reservanto for the period → new rent 0.'));
   else if(h.hod<20)r.push(L(`V Reservantu jen ${c(h.hod)} h měsíčně – proto nízký nový nájem.`,`Only ${c(h.hod)} h a month in Reservanto.`));
   if(!x.v&&h.hod&&h.dnesDot>0&&x.novN!=null&&Math.abs(x.novN-h.dnesDot)>h.dnesDot/2)
@@ -1355,7 +1213,7 @@ function procCisla(x){
 // nápověda k částce: kolik hodin v které sazbě a v které dny
 function rozpadTip(x,nazev){
   const c=n=>Math.round(n).toLocaleString(L('cs','en')),d1=n=>(Math.round(n*10)/10).toLocaleString(L('cs','en'));
-  if(x.v)return `${nazev}: ${L('výhradní křeslo','exclusive chair')} ${x.vText} – ${c(x.novN)} ${vyhrPevna()?L(`Kč měsíčně (pevná cena × fixní hodiny ÷ ${vyhrZaklad()}).`,`CZK a month (fixed price × fixed hours ÷ ${vyhrZaklad()}).`):L('Kč měsíčně podle ceníku za fixní hodiny.','CZK a month by the price list for the fixed hours.')}`;
+  if(x.v)return `${nazev}: ${L('výhradní křeslo','exclusive chair')} ${x.vText} – ${c(x.novN)} ${L(`Kč měsíčně (pevná cena × fixní hodiny ÷ ${vyhrZaklad()}).`,`CZK a month (fixed price × fixed hours ÷ ${vyhrZaklad()}).`)}`;
   const P=x.pol||[];if(!P.length)return `${nazev}: 0 ${L('Kč – v Reservantu za','CZK – no hours in Reservanto for')} ${REAL.obdobi} ${L('žádné hodiny.','.')}`;
   const sH=P.reduce((s,p)=>s+p.h,0),sK=P.reduce((s,p)=>s+p.h*p.cena,0);
   // podle sazby: přesné ceny, při víc než 10 různých po 5 Kč
@@ -1364,7 +1222,7 @@ function rozpadTip(x,nazev){
   const sazby=Object.keys(G).map(Number).sort((a,b)=>b-a).map(b=>`  ${krok>1?b+'–'+(b+krok-1):b} ${L('Kč/h','CZK/h')} × ${d1(G[b].h)} h = ${c(G[b].k)} ${L('Kč','CZK')}`);
   const DN=L(['Po','Út','St','Čt','Pá','So','Ne'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']),DG={};
   P.forEach(p=>{const g=DG[p.den]||(DG[p.den]={h:0,k:0,od:24,do:0});g.h+=p.h;g.k+=p.h*p.cena;g.od=Math.min(g.od,p.x);g.do=Math.max(g.do,p.x+1)});
-  const dny=Object.keys(DG).map(Number).sort((a,b)=>a-b).map(d=>`  ${DN[d-1]} ${DG[d].od}–${DG[d].do} h: ${d1(DG[d].h)} h = ${c(DG[d].k)} ${L('Kč','CZK')}${d>5?' ('+(D.vikend==='blok'?L('víkend – cena hodiny v bloku','weekend – block hour price'):D.vikend==='min'?L('víkend – nejnižší sazba','weekend – lowest rate'):L('víkend – průměrná sazba','weekend – average rate'))+')':''}`);
+  const dny=Object.keys(DG).map(Number).sort((a,b)=>a-b).map(d=>`  ${DN[d-1]} ${DG[d].od}–${DG[d].do} h: ${d1(DG[d].h)} h = ${c(DG[d].k)} ${L('Kč','CZK')}${d>5?' ('+L('víkend','weekend')+')':''}`);
   const zv=P.filter(p=>p.zv20).reduce((s,p)=>s+p.h,0);
   return `${nazev} ${c(sK)} ${L('Kč měsíčně','CZK a month')} = ${L('odstříhané hodiny z Reservanta','hours cut per Reservanto')} (${REAL.obdobi}, ${L('průměr na měsíc','monthly average')}) × ${L('cena té hodiny','price of that hour')}
 ${L('Celkem','Total')} ${d1(sH)} h, ${L('průměr','average')} ${c(sK/sH)} ${L('Kč/h','CZK/h')}
@@ -1377,78 +1235,15 @@ ${dny.join('\n')}${zv?'\n\n'+L(`Zverimex po 20 h (${d1(zv)} h) za ceny Old Place
 }
 const tipKc=(x,nazev,obsah)=>`<span title="${esc(rozpadTip(x,nazev))}" style="cursor:help">${obsah}</span>`;
 const jmenoTip=x=>{const r=procCisla(x);return r.length?`<span title="${esc(r.join('\n'))}" style="cursor:help;border-bottom:1px dotted">${esc(x.h.j)}</span> <span class="mala" title="${esc(r.join('\n'))}" style="cursor:help">ⓘ</span>`:esc(x.h.j)};
-const zakPlneni=()=>D.zakZ==='plneni'&&!!(REAL&&REAL.plneni);
-// řádek Nastavení s výběrem (hodnota se ukládá jako text, ano/ne jako '1'/'0')
-// starší varianty ceníku A–F a přechodný strop: skryté, dokud je v Nastavení nezapneš (Keksa 4. 12. 2026); smazat po prezentaci holičům
-const starsi=()=>!!+D.starsi||D.cena!=='blok';
-const selPar=(k,nazev,pozn,opt)=>`<div class="par"><div>${nazev}<div class="mala">${pozn}</div></div><select data-parc="${k}">${opt.map(([v,t])=>`<option value="${v}"${String(D[k])===v?' selected':''}>${t}</option>`).join('')}</select></div>`;
-function porovnaniAB(){
-  if(!REAL)return '';
-  const cur=D.cena,cs=D.sazba;D.cena='trzba';const XA=spoctiDopad();D.cena='zajem';const XB=spoctiDopad();D.cena='jednotna';D.sazba=null;const XC=spoctiDopad();D.cena=cur;D.sazba=cs;
-  const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
-  const roz=(a,b)=>a==null||b==null?'':Math.abs(a-b)<1?'<span class="mala">±0</span>':`<span class="${a>b?'warn':'ok'}">${a>b?'+':'−'}${c(Math.abs(a-b))}</span>`;
-  let o=`<div class="karta" style="overflow-x:auto"><h2>${L('Porovnání variant A, B a C','Comparison of variants A, B and C')}</h2>
-  <p class="mala">${L('Stejná data, křesla, přednost a cíl příjmu – liší se jen způsob ocenění hodiny. A = Podíl z výdělku (zákazníci × zájem holičů), B = Podle zájmu o křeslo (jen zájem holičů), C = Stejná cena za každou hodinu (dopočtená na cíl příjmu).','Same data, chairs, priority and income target – only the hour pricing differs.')}</p>
-  <div class="dlazdice"><div><b>${c(XA.min)}–${c(XA.max)} ${L('Kč/h','CZK/h')}</b><span>A – ${L('nejnižší a nejvyšší sazba','lowest and highest rate')}</span></div>
-   <div><b>${c(XB.min)}–${c(XB.max)} ${L('Kč/h','CZK/h')}</b><span>B – ${L('nejnižší a nejvyšší sazba','lowest and highest rate')}</span></div>
-   <div><b>${c(XC.C.param)} ${L('Kč/h','CZK/h')}</b><span>C – ${L('jedna cena za hodinu','one hour price')}</span></div>
-   <div><b>${c(XA.prijem)} / ${c(XB.prijem)} / ${c(XC.prijem)}</b><span>${L('majitel měsíčně A / B / C','owner monthly A / B / C')} (${L('cíl','target')} ${c(XA.cil)})</span></div></div>
-  <table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Prov.','Shop')}<br>${selProv()}</th><th class="r">${L('Dnes','Today')}</th><th class="r">A</th><th class="r">B</th><th class="r">C</th><th class="r">A ${L('proti dnešku','vs today')}</th><th class="r">B ${L('proti dnešku','vs today')}</th><th class="r">C ${L('proti dnešku','vs today')}</th></tr>`;
-  XA.radky.filter(fp).forEach((a,i)=>{const b=XB.radky.find(x=>x.h.j===a.h.j),cc=XC.radky.find(x=>x.h.j===a.h.j);
-    o+=`<tr><td class="r mala">${i+1}</td><td>${jmenoTip(a)}${a.v?` <span class="stitek pev">${a.v}</span>`:''}</td><td>${a.h.prov}</td><td class="r">${a.h.dnesDot==null?'[DOPLNIT]':c(a.h.dnesDot)}</td><td class="r">${tipKc(a,'A',`<b>${c(a.novN)}</b>`)}</td><td class="r">${tipKc(b,'B',`<b>${c(b.novN)}</b>`)}</td><td class="r">${tipKc(cc,'C',`<b>${c(cc.novN)}</b>`)}</td>
-      <td class="r">${roz(a.novN,a.h.dnesDot)}</td><td class="r">${roz(b.novN,a.h.dnesDot)}</td><td class="r">${roz(cc.novN,a.h.dnesDot)}</td></tr>`});
-  // součty; rozdíl proti dnešku jen za holiče, kteří nájem v dotazníku uvedli
-  const S=(Y,f)=>Y.radky.filter(fp).reduce((s,x)=>s+(+f(x)||0),0),sD=S(XA,x=>x.h.dnesDot),sum=Y=>S(Y,x=>x.novN),sumD=Y=>S(Y,x=>x.h.dnesDot==null?0:x.novN);
-  o+=`<tr class="soucet"><td colspan="3"><b>${L('Celkem','Total')}</b> <span class="mala">(${XA.radky.filter(fp).length}${FPROV?' · '+FPROV:''})</span></td><td class="r"><b>${c(sD)}</b></td><td class="r"><b>${c(sum(XA))}</b></td><td class="r"><b>${c(sum(XB))}</b></td><td class="r"><b>${c(sum(XC))}</b></td>
-    <td class="r">${roz(sumD(XA),sD)}</td><td class="r">${roz(sumD(XB),sD)}</td><td class="r">${roz(sumD(XC),sD)}</td></tr>`;
-  return o+`</table><p class="mala">${L('Kč měsíčně podle rozpisu z přání (jeden typický týden × 4,33). Výhradní křeslo má v obou variantách stejnou pevnou částku.','CZK monthly by the wish-based schedule. The exclusive chair has the same fixed amount in both.')}</p></div>`;
-}
 function vPravidla(){
   const p=(k,t,pod,min,max,st)=>`<div class="par"><div>${t}<div class="mala">${pod}</div></div><input type="number" data-par="${k}" value="${D[k]??''}" min="${min}" max="${max}"${st?` step="${st}"`:''}></div>`;
   const X=REAL?spoctiDopad():null,c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
-  // 1. krok procesu: atraktivita a cena hodinových bloků (Keksa 1. 12. 2026)
-  const S=starsi(),ovl=`${!S?'':p('atrVaha',L('Atraktivita hodiny: vytíženost (%)','Hour attractiveness: occupancy (%)'),L(`pro každou hodinu v každém dni: ${D.atrVaha} % vytíženost křesel z Reservanta + <b>${100-D.atrVaha} % oblíbenost u holičů</b> (přání z dotazníku); výchozí 66 / 34`,`for every hour of every day: ${D.atrVaha} % occupancy + ${100-D.atrVaha} % popularity with barbers; default 66 / 34`),0,100,1)}
-  ${!S?'':`<div class="par"><div>${L('Cena hodiny křesla','Price of a chair hour')}<div class="mala">${L(cenaVar(D.cena)[4],cenaVar(D.cena)[5])}</div></div>
-   <select data-parc="cena">${CENA_VAR.map(v=>`<option value="${v[0]}"${D.cena===v[0]?' selected':''} title="${esc(L(v[4],v[5]))}">${cenaVarNazev(v[0])}</option>`).join('')}</select></div>
-  <details class="mala" style="margin:-2px 0 8px"><summary style="cursor:pointer">${L('Jak fungují jednotlivé varianty','How the variants work')}</summary><ul style="margin:4px 0 0;padding-left:18px">${CENA_VAR.map(v=>`<li${D.cena===v[0]?' style="font-weight:bold"':''}><b>${L('Varianta','Variant')} ${v[1]} – ${L(v[2],v[3])}:</b> <span style="font-weight:normal">${L(v[4],v[5])}</span></li>`).join('')}</ul></details>`}
-  ${selPar('vikend',L('Víkend a okrajové časy','Weekend and edge hours'),L(`So–Ne a Po–Pá 7–8 a 20–22 (Reservanto ${REAL?REAL.obdobi:'poslední 3 měsíce'}). Cena hodiny v bloku = stejná sazba jako hodina ve 3h a 4h bloku; průměrná sazba = průměr cen všedních hodin vážený odstříhanými hodinami (jen víkend, okrajové časy podle pásma); nejnižší = nejnižší sazba (jen víkend)`+(X&&X.C.vikend!=null?` · <b>${c(X.C.vikend)} Kč/h</b>`:''),`Sat–Sun and weekday 7–8 and 20–22. Block price = same rate as an hour in a 3h/4h block; average = weekday prices weighted by hours cut (weekend only)`),[['blok',L('cena hodiny v bloku','block hour price')],['prumer',L('průměrná sazba','average rate')],['min',L('nejnižší sazba','lowest rate')]])}
-  ${D.vikend==='blok'?p('sazbaVO',L('Sazba víkend a okrajové časy (Kč/h)','Weekend and edge rate (CZK/h)'),L(`prázdné = vypočtená cena hodiny v bloku`+(X&&X.cenaBloku!=null?` <b>${c(X.cenaBloku)} Kč</b>: (dnešní nájem všech ${c(X.cilB+X.pausal)} Kč s cílem +${D.prijem} % − paušály výhradních křesel ${c(X.pausal)} Kč) ÷ ${c(X.blokH)} h (${+D.blokPodil||60} % sdílené kapacity ${c(X.kapS)} h měsíčně), nahoru na celé koruny`:'')+`; vlastní číslo cenu přepíše`,'empty = calculated block hour price; your own number overrides it'),0,500,1)
-   +p('blokPodil',L('Zarezervuje se (% sdílené kapacity)','Reserved (% of shared capacity)'),L('pro výpočet ceny hodiny v bloku: kapacita = 12 h × 5 dní na křeslo bez fixních hodin; výchozí 60 %','for the block hour price; default 60 %'),1,100,1):''}
-  ${D.cena==='blok'?p('blokPevna',L('Pevná cena hodiny v bloku (Kč/h)','Fixed block hour price (CZK/h)'),L(`cena rezervované hodiny mimo fixní bloky; prázdné = dopočítat na cíl příjmu`+(X&&X.cenaBlokuVyp!=null?` (teď by vyšlo <b>${c(X.cenaBlokuVyp)} Kč</b>)`:''),'empty = calculated to meet the target'),0,500,1):''}
-  ${!S?'':`<div class="par"><div>${L('Zájem zákazníků (Z) podle','Customer demand (Z) from')}<div class="mala">${L('obsazenost = kolik křesel bylo obsazeno (ukazuje spíš, kolik holičů pracovalo); plnění = jaký podíl hodin, kdy byl holič v práci, se obsadil (rozbor 2. 12. 2026)','occupancy = chairs taken (mostly reflects how many barbers worked); fill rate = share of working hours that got booked')}${REAL&&!REAL.plneni?' · '+L('plnění zatím není k dispozici','fill rate not available yet'):''}</div></div>
-   <select data-parc="zakZ"><option value="obsazenost"${D.zakZ!=='plneni'?' selected':''}>${L('obsazenost křesel','chair occupancy')}</option><option value="plneni"${D.zakZ==='plneni'?' selected':''}>${L('plnění nabídky','fill rate')}</option></select></div>`
-    +selPar('zakSpol',L('Z za obě provozovny','Z for both shops'),L('ano = jedna hodnota pro danou hodinu v Old Place i Zverimexu (stabilnější, společné ceny); rozdíl pak dělá jen převis holičů','yes = one value per hour for both shops; shops then differ only by barber demand'),[['1',L('společně','combined')],['0',L('zvlášť','separately')]])
-    +selPar('zakHlad',L('Vyhladit sousední hodiny','Smooth neighbouring hours'),L('ano = Z hodiny je 25 % předchozí + 50 % daná + 25 % následující (8–20 h), aby ceny neskákaly náhodou','yes = 25 % previous + 50 % this + 25 % next hour (8–20)'),[['1',L('ano','yes')],['0',L('ne','no')]])
-    +selPar('pasmaCen',L('Zveřejnit jako ceník','Publish as price list'),L('4 pásma = každé pásmo jedna cena (vážený průměr cen jeho hodin, po 5 Kč), podíl se dorovná na cíl příjmu; přesně = vlastní cena každé hodiny','4 bands = one price per band (weighted average, rounded to 5 CZK); exact = own price per hour'),[['1',L('4 pásma','4 bands')],['0',L('přesná cena hodiny','exact hour price')]])
-    +selPar('poledne',L('Poledne 12–14 nejníž 3. pásmo','Midday 12–14 at least band 3'),L('nižší plnění v poledne může být oběd holiče, ne menší zájem zákazníků – polední hodiny proto nespadnou do nejlevnějšího pásma','lower midday fill may be the barber’s lunch, so midday never drops to the cheapest band'),[['1',L('ano','yes')],['0',L('ne','no')]])
-    +selPar('pasmaPosun',L('Přepočet nejvýš o 1 pásmo','Recalculation by at most 1 band'),L('ceník se přepočítává 1× za čtvrtletí; proti zafixovanému ceníku se hodina posune nejvýš o 1 pásmo, aby holič nedostal skok v nájmu','recalculated quarterly; vs. the fixed price list an hour moves by at most 1 band'),[['1',L('ano','yes')],['0',L('ne','no')]])
-    +('ADE'.includes(cenaVar(D.cena)[1])?`<p class="mala" style="margin:2px 0 8px">${D.pasmaPred?L(`Zafixovaný ceník: <b>${D.pasmaPredKdy?D.pasmaPredKdy.split('-').reverse().join('. '):'?'}</b>, další přepočet od <b>${(()=>{const d=new Date(D.pasmaPredKdy||Date.now());d.setMonth(d.getMonth()+3);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()})()}</b>`+(X&&+D.pasmaPosun?` · ${L('omezením drženo','held back by the limit')}: <b>${X.drzeno}</b> ${L('hodin','hours')}`:''),'Fixed price list: '+(D.pasmaPredKdy||'?')):L('Ceník zatím není zafixovaný – omezení posunu začne platit po zafixování.','Price list not fixed yet – the limit applies once it is fixed.')}
-     ${X?`<button type="button" class="tl mal" data-akce="fixCenik">${D.pasmaPred?L('Zafixovat nový ceník','Fix new price list'):L('Zafixovat tento ceník','Fix this price list')}</button>`:''}</p>`:'')
-    +(X&&X.C.ceny?`<p class="mala" style="margin:2px 0 8px">${L('Ceník','Price list')}: ${[1,2,3,4].filter(n=>X.C.ceny[n]!=null).map(n=>`${n}. ${L('pásmo','band')} <b>${c(X.C.ceny[n])} ${L('Kč/h','CZK/h')}</b>`).join(' · ')} · ${L('víkend','weekend')} <b>${c(X.C.vikend)} ${L('Kč/h','CZK/h')}</b></p>`:'')
-    +p('trzbaH',L('Tržba za hodinu se zákazníkem (Kč)','Revenue per hour with a customer (CZK)'),L('T – průměrná cena střihu, dříve domluveno 500 Kč (pánský)','T – average haircut price, agreed earlier 500 CZK (men’s)'),0,5000,10)
-    +p('beta',L('Síla převisu β','Strength of excess β'),L('0 = cena jen podle zákazníků; 0,5 = tlumeně; 1 = plně podle poměru zájemců ke křeslům','0 = customers only; 0.5 = damped; 1 = fully by barbers per chair'),0,2,0.1)
-    +(+D.nacil?'':p('pPodil',L('Podíl z očekávané tržby (%)','Share of expected revenue (%)'),L('stejný pro všechny hodiny a holiče','same for all hours and barbers'),0,100,0.5))}
-  ${!S?'':p('gama',L('Citlivost na zájem γ','Sensitivity to demand γ'),L('1 = cena roste stejně jako zájem; 0,5 = mírněji; 2 = prudce','1 = price grows like demand; 0.5 = milder; 2 = steep'),0,3,0.1)}
-  ${!S?'':p('sazba',D.cena==='jednotna'?L('Sazba za hodinu křesla (Kč)','Chair rate per hour (CZK)'):(D.cena==='pasmamm'?L('Sazba 2. pásma – oblíbené (Kč/h)','Rate of band 2 – popular (CZK/h)'):L('Základní sazba (Kč/h)','Base rate (CZK/h)')),+D.nacil&&REAL?L('dopočítá se na cíl příjmu','solved to the income target'):L('prázdné = dopočítá se na cíl příjmu','empty = solved to the income target'),0,500)}
-  ${!S?'':p('cMin',L('Nejnižší sazba (Kč/h)','Lowest rate (CZK/h)'),D.cena==='pomer'?L('nejméně atraktivní hodina','least attractive hour'):L('4. pásmo – neoblíbené hodiny a okrajové časy','band 4 – unpopular and edge hours'),0,500)
-    +p('cMax',L('Nejvyšší sazba (Kč/h)','Highest rate (CZK/h)'),D.cena==='pomer'?L('nejatraktivnější hodina','most attractive hour'):L('1. pásmo – nejoblíbenější hodiny','band 1 – most popular hours'),0,500)}
-  ${!S?'':`<div class="par"><div>${L('Poměr ceny 4 pásem','Price ratio of 4 bands')}<div class="mala">${L('nejoblíbenější / oblíbené / méně oblíbené / neoblíbené – násobek základní sazby','most popular / popular / less popular / unpopular – multiple of the base rate')}</div></div>
-    <span>${['r1','r2','r3','r4'].map(k=>`<input type="number" step="0.05" min="0" data-par="${k}" value="${D[k]}" style="width:62px">`).join(' ')}</span></div>`}
-  ${!S?'':`<div class="par"><div>${L('Dopočítat ceny na cíl příjmu','Solve prices to the income target')}<div class="mala">${L('volná sazba se dopočítá tak, aby majitel vybral cíl','the free rate is solved so the owner collects the target')}</div></div>
-   <select data-parc="nacil"><option value="1"${+D.nacil?' selected':''}>${L('ano','yes')}</option><option value="0"${+D.nacil?'':' selected'}>${L('ne – přesně podle nastavení','no – exactly as set')}</option></select></div>`}
-  ${p('prijem',L('Příjem majitele proti dnešku (%)','Owner’s income vs today (%)'),L('Keksa 1. 12. 2026: +15 %','Keksa 1 Dec 2026: +15 %'),-50,200)}
-  ${!S?'':p('strop',L('Přechodný strop změny nájmu (± %)','Transition cap on rent change (± %)'),L('první měsíce po zavedení se nájem holiče proti dnešku nezvýší ani nesníží o víc; 0 = bez stropu','in the first months a barber’s rent changes by at most this vs today; 0 = no cap')+(X&&+D.strop>0?` · ${L('v přechodu majitel vybere','during transition owner collects')} <b>${c(X.prijemPrech)} Kč</b> (${X.dnesDot?(X.prijemPrech>=X.dnesDot?'+':'−')+Math.abs(Math.round(100*(X.prijemPrech/X.dnesDot-1)))+' %':''} ${L('proti dnešku','vs today')})`:''),0,100)}
-  ${S&&+D.strop>0?p('stropMes',L('Přechod trvá (měsíců)','Transition lasts (months)'),L('pak platí plný ceník','then the full price list applies'),1,12):''}
-  ${X?`<div class="dlazdice" style="margin-top:10px"><div><b>${c(X.min)}–${c(X.max)} ${L('Kč/h','CZK/h')}</b><span>${L('nejnižší a nejvyšší sazba','lowest and highest rate')}</span></div>
-   <div><b>${c(X.prijem)} ${L('Kč','CZK')}</b><span>${L('majitel měsíčně','owner monthly')} (${L('cíl','target')} ${c(X.cil)})</span></div>
-   ${D.cena==='trzba'&&X.C.param!=null?`<div><b>${(100*X.C.param).toLocaleString(L('cs','en'),{maximumFractionDigits:1})} %</b><span>${L('podíl z očekávané tržby (p)','share of expected revenue (p)')}</span></div>`:''}</div>${X.C.pozn?`<p class="warn">${X.C.pozn}</p>`:''}`:''}
-  ${X&&S?hranicePasem(X):''}
-  ${D.cena==='blok'?selPar('starsi',L('Starší varianty ceníku (A–F) a přechodný strop','Older price variants (A–F) and transition cap'),L('od 1. 1. 2027 platí pevná cena hodiny a paušál výhradního křesla; starší způsoby výpočtu jsou schované jen pro porovnání','from 1 Jan 2027 the fixed hour price applies; older methods are hidden, for comparison only'),[['0',L('skrýt','hide')],['1',L('zobrazit','show')]]):''}
-  <p class="mala">${L('Změnu potvrď Enterem nebo kliknutím vedle – mapy vpravo se hned přepočítají.','Confirm a change with Enter or by clicking elsewhere – the maps on the right recalculate at once.')}</p>`;
-  const mapy=X?mapyCen(X):`<p class="mala">${L('Mapy atraktivity a cen ze skutečných dat (Reservanto + přání z dotazníku) se ukážou po kliknutí na „Načíst data z dotazníku“ nahoře (Tom a admin). Do té doby ukázka po blocích z vymyšlených dat:',
-    'Attractiveness and price maps from real data show after “Load questionnaire data” at the top (Tom and admin). Until then a demo by blocks:')}</p>
-    <div style="overflow-x:auto"><table class="mriz-k"><tr><th></th>${BL.map((B,b)=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>${DNY().map((dn,d)=>`<tr><td>${dn}</td>${BL.map((B,b)=>{const pb=pasmoBloku(d,b);
-    return `<td class="c st${4-pb}" title="${L('zájem','demand')} ${popularita(d,b).toFixed(1)} ${L('na křeslo','per chair')}">${Math.round(cenaHod(d,b))}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+  // K3 (Keksa 5. 12. 2026): jedna pevná cena hodiny směny, bez variant ceníku, atraktivity a přechodného stropu
+  const ovl=`${p('blokPevna',L('Cena hodiny směny (Kč/h)','Shift hour price (CZK/h)'),L(`každá hodina ve sdílené směně, v obou provozovnách, včetně víkendu a okrajových časů`+(X&&X.cenaBlokuVyp!=null?` · kontrola: na cíl příjmu by vyšlo <b>${c(X.cenaBlokuVyp)} Kč</b>`:''),'every shared-shift hour in both shops, weekends and edge hours included'),1,500,1)}
+  ${p('prijem',L('Příjem majitele proti dnešku (%)','Owner’s income vs today (%)'),L('jen pro kontrolu ceny hodiny, cenu nemění; Keksa 1. 12. 2026: +15 %','check only, does not change the price; Keksa 1 Dec 2026: +15 %'),-50,200)}
+  ${X?`<div class="dlazdice" style="margin-top:10px"><div><b>${c(X.cenaBloku)} ${L('Kč/h','CZK/h')}</b><span>${L('cena hodiny směny','shift hour price')}</span></div>
+   <div><b>${c(X.prijem)} ${L('Kč','CZK')}</b><span>${L('majitel měsíčně','owner monthly')} (${L('cíl','target')} ${c(X.cil)})</span></div></div>`:''}
+  <p class="mala">${L('Změnu potvrď Enterem nebo kliknutím vedle.','Confirm a change with Enter or by clicking elsewhere.')}</p>`;
   // verze nastavení platí od pondělí týdne; starší verze mají datum 1. dne měsíce
   const verT=d=>{const [y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).getDay()===1?tydenText({od:d}):datum(d,1)};
   const mes=[...new Set([...(D.tydny||[]).map(t=>t.od),...[1,2,3,4,5,6].map(i=>pridejDny(PLAN(),7*i)),...(DB?DB.verze.map(v=>v.plati_od):[]),D.platiOd||PLAN()])].sort();
@@ -1456,10 +1251,9 @@ function vPravidla(){
     <select data-parc="platiOd">${mes.map(m=>`<option value="${m}"${(D.platiOd||PLAN())===m?' selected':''}>${verT(m)}</option>`).join('')}</select></div>
     <table><tr><th>${L('Platí od','Valid from')}</th><th>${L('Uložil','Saved by')}</th><th>${L('Kdy','When')}</th></tr>${(DB.verze.length?DB.verze:[]).map(v=>`<tr><td>${verT(v.plati_od)}${v.plati_od===DB.platiOd?' ✓':''}</td><td>${esc(v.kdo)}</td><td>${new Date(v.kdy).toLocaleString(L('cs','en'))}</td></tr>`).join('')||`<tr><td colspan="3" class="mala">${L('Zatím žádná uložená verze – první změna ji založí.','No saved version yet – the first change creates one.')}</td></tr>`}</table>
     <p class="mala">${L(`Tady se upravuje verze platná v posledním týdnu plánu, ${tydenText({od:PLAN()})} (označená ✓).`,`This edits the version valid in the last plan week (marked ✓).`)} ${(DB.role==='admin'||DB.role==='majitel')?`<button type="button" class="tl mal" data-akce="zmeny">${L('Historie změn','Change history')}</button>`:''}</p><div id="zmenyTab"></div></div>`:'';
-  return verze+`<div class="karta"><h2>${S?L('1. Atraktivita a cena hodinových bloků','1. Attractiveness and price of hour blocks'):L('1. Cena hodiny a výhradního křesla','1. Hour price and exclusive chair')}</h2>
-  <p class="mala">${S?L('První krok procesu: nastav, jak se určuje atraktivita hodin a z ní cena – vpravo hned vidíš výsledek.','First step of the process: set how hour attractiveness and the price are determined – the result shows on the right.'):L('Hodina ve sdílené směně má pevnou cenu, výhradní křeslo paušál. Atraktivita hodin se už neeviduje.','A shared-shift hour has a fixed price, an exclusive chair a flat fee. Hour attractiveness is no longer tracked.')}</p>
-  <div class="vedle"${S?'':' style="grid-template-columns:1fr"'}><div>${D.cena==='trzba'?vysvetleniTrzby(X):D.cena==='zajem'?vysvetleniZajmu(X):D.cena==='jednotna'?vysvetleniC(X):D.cena==='blok'?vysvetleniG(X):''}${oznacVar(ovl)}</div>${S?`<div class="vedle-mapy">${mapy}</div>`:''}</div></div>
-  ${S?porovnaniAB():''}
+  return verze+`<div class="karta"><h2>${L('1. Cena hodiny a výhradního křesla','1. Hour price and exclusive chair')}</h2>
+  <p class="mala">${L('Hodina ve sdílené směně má pevnou cenu, výhradní křeslo paušál.','A shared-shift hour has a fixed price, an exclusive chair a flat fee.')}</p>
+  <div class="vedle" style="grid-template-columns:1fr"><div>${vysvetleniG(X)}${ovl}</div></div></div>
   <div class="karta"><h2>${L('2. Rozdělování bloků','2. Allocation of blocks')}</h2><p class="mala">${L('Platí od zvoleného měsíce, staré měsíce zůstanou spočítané podle starých pravidel.','Valid from the chosen month; past months stay calculated by the old rules.')}</p>
   ${p('tydnu',L('Kolik týdnů dopředu se plánuje','How many weeks ahead are planned'),L('klouzavý plán, výchozí 7; změna se projeví při dalším generování','rolling plan, default 7; takes effect at the next generation'),1,12)}
   <div class="par"><div>${L('Kdy se přidá další týden','When the next week is added')}<div class="mala">${L('každý týden v tento den a čas podle aktuálního nastavení a přání holičů; už vygenerované týdny se nemění','every week on this day and time from current settings and wishes; weeks already generated don’t change')}</div></div>
@@ -1469,9 +1263,8 @@ function vPravidla(){
   ${p('kresel3',L('Z toho křesel pro 3h bloky (ukázka)','Of these, 3h chairs (demo)'),L('ostatní křesla mají 4h bloky','other chairs have 4h blocks'),0,12)}</div>
   <div class="karta" id="kresla" style="overflow-x:auto"><h2>${L('3. Křesla a výhradní křeslo','3. Chairs and exclusive chair')}</h2><p class="mala">${L('Každé křeslo jede celý týden v jednom režimu. Výhradní křeslo dostane jeho holič jako první, ostatním se nenabízí. Název je volitelný (např. „u okna“).',
    'Each chair runs one mode all week. An exclusive chair goes to its barber first and isn’t offered to others. The name is optional (e.g. “by the window”).')}</p>
-  ${selPar('vyhrPevna',L('Výhradní křeslo s pevnou cenou','Exclusive chair at a fixed price'),L('ano = holič s fixem platí pevnou cenu za pásmo hodin v kuse (jiný rozsah poměrně); ne = pevná cena do výpočtu nevstupuje, fixní hodiny platí podle ceníku jako ostatní a jeho dnešní nájem se počítá do cíle příjmu','yes = share of the fixed full-chair price; no = the fixed price is ignored, fixed hours are paid by the price list'),[['1',L('ano','yes')],['0',L('ne','no')]])}
-  ${vyhrPevna()?p('vyhrCena',L('Pevná cena výhradního křesla (Kč/měs)','Fixed exclusive chair price (CZK/mo)'),L('za pásmo hodin v kuse níže, každý všední den','for the block of consecutive hours below, every weekday'),0,50000)+p('vyhrDen',L('Hodin v kuse denně, za které platí pevná cena','Consecutive hours a day covered by the fixed price'),L('výchozí 10 h (např. 9–19) Po–Pá; jiný rozsah se přepočte poměrně podle hodin','default 10 h Mon–Fri; other ranges pro rata'),1,14):''}
-  <p class="mala">${L('Výhradní křeslo může platit jen na období od–do a v každý den jen v čase od–do – každý den jinak a klidně ve víc úsecích (např. Po 9–13 a 15–19, Út 8–20). Mimo fixní bloky se křeslo rozděluje jako sdílené v režimu „jinak“. Nájem = pevná cena za pásmo hodin v kuse (výchozí 10 h denně Po–Pá) přepočtená poměrně podle fixních hodin, nebo podle ceníku, když je pevná cena vypnutá. Prázdné období od/do = bez omezení; porovnává se s plánovaným měsícem.',
+  ${p('vyhrCena',L('Pevná cena výhradního křesla (Kč/měs)','Fixed exclusive chair price (CZK/mo)'),L('za pásmo hodin v kuse níže, každý všední den','for the block of consecutive hours below, every weekday'),0,50000)+p('vyhrDen',L('Hodin v kuse denně, za které platí pevná cena','Consecutive hours a day covered by the fixed price'),L('výchozí 10 h (např. 9–19) Po–Pá; jiný rozsah se přepočte poměrně podle hodin','default 10 h Mon–Fri; other ranges pro rata'),1,14)}
+  <p class="mala">${L('Výhradní křeslo může platit jen na období od–do a v každý den jen v čase od–do – každý den jinak a klidně ve víc úsecích (např. Po 9–13 a 15–19, Út 8–20). Mimo fixní bloky se křeslo rozděluje jako sdílené v režimu „jinak“. Nájem = pevná cena za pásmo hodin v kuse (výchozí 10 h denně Po–Pá) přepočtená poměrně podle fixních hodin. Prázdné období od/do = bez omezení; porovnává se s plánovaným měsícem.',
    'An exclusive chair can apply for a from–to period and on each day only from–to – different every day and in several slots. Outside the fixed block the chair is shared in the “otherwise” mode. Rent = full-chair price × fixed hours a week ÷ 60. Empty period = no limit.')}</p>
   <div style="overflow-x:auto"><table><tr><th>${L('Křeslo','Chair')}</th><th>${L('Název','Name')}</th><th>${L('Režim','Mode')}</th><th>${REAL?L('Fix má','Fixed block for'):L('Výhradně pro','Exclusive for')}</th><th>${REAL?L('Fixní bloky (z rozhodnutí o nájmu, tady se nemění)','Fixed blocks (from rent decisions, read-only here)'):L('Období a dny výhradní rezervace','Period and days of the exclusive booking')}</th></tr>
   ${D.kresla.map((k,i)=>{const RZ=[[REZ_FLEX,rezT(REZ_FLEX)],['4h','4h'],['3h','3h'],['8–15 + 15–20','8–15 + 15–20'],['9–15 + 15–20','9–15 + 15–20'],['8–13 + 13–20','8–13 + 13–20']],dny=String(k.dny??'01234'),vd=vyhrDny(k);
@@ -1483,7 +1276,7 @@ function vPravidla(){
        return DNY().map((dn,d)=>`<div class="vyhr-obd vyhr-den"><b style="display:inline-block;width:24px">${dn}</b> ${c.map((p,q)=>p[0]!==d?'':`<span style="white-space:nowrap;margin-right:6px"><select data-krc="${i}|${q}|1" aria-label="${dn} ${L('od','from')}">${hod(7,21,p[1])}</select>–<select data-krc="${i}|${q}|2" aria-label="${dn} ${L('do','to')}">${hod(8,22,p[2])}</select> <a href="#" data-krcdel="${i}|${q}" title="${L('Odebrat úsek','Remove slot')}">×</a></span>`).join('')}${c.some(p=>p[0]===d)?'':`<span class="mala">${L('sdílené','shared')}</span> `}<button type="button" class="tl plus mal" data-krcadd="${i}|${d}" title="${L('Přidat fixní blok v tento den','Add an fixed block on this day')}">+</button></div>`).join('')})()}
      <div class="vyhr-obd">${L('jinak','otherwise')} <select data-krj="${i}">${RZ.map(([v,x])=>`<option value="${v}"${(k.jinak||'4h')===v?' selected':''}>${x}</option>`).join('')}</select></div>
      ${rozhOkna()?`<div class="mala warn">${L('Fixní bloky se teď berou z rozhodnutí o nájmu v databázi. Holič a časy zadané tady platí, jen když rozhodnutí chybí.','Fixed blocks now come from the rent decisions in the database.')}</div>`:''}
-     <div class="mala">${!k.holic?L('Vyber holiče.','Choose a barber.'):vd.length?L(`V zobrazeném týdnu výhradně ${vyhrHod(k)} h týdně, nájem ${vyhrPevna()?Math.round(vyhrNajem(k)).toLocaleString('cs')+' Kč měsíčně':'podle ceníku (viz Dopad)'}.`,`Exclusive ${vyhrHod(k)} h a week in the planned month, rent ${Math.round(vyhrNajem(k))} CZK a month.`):L('V zobrazeném týdnu neplatí – křeslo je sdílené.','Not valid in the planned month – the chair is shared.')}</div>`:''}</td></tr>`}).join('')}</table></div>
+     <div class="mala">${!k.holic?L('Vyber holiče.','Choose a barber.'):vd.length?L(`V zobrazeném týdnu výhradně ${vyhrHod(k)} h týdně, nájem ${Math.round(vyhrNajem(k)).toLocaleString('cs')} Kč měsíčně.`,`Exclusive ${vyhrHod(k)} h a week in the planned month, rent ${Math.round(vyhrNajem(k))} CZK a month.`):L('V zobrazeném týdnu neplatí – křeslo je sdílené.','Not valid in the planned month – the chair is shared.')}</div>`:''}</td></tr>`}).join('')}</table></div>
   ${rozvrhKresel(X)}</div>`+vDopad();
 }
 
@@ -1662,8 +1455,6 @@ document.addEventListener('click',e=>{
       const {error}=await SB.rpc('app_stav_tydne',{p_od:tw.od,p_stav:st,p_smeny:sm});
       if(error){alert(error.message);return}tw.stav=st;if(sm)tw.smeny=sm;TYD().stav=st;vykresli()})();return}
   // zafixovat ceník (Keksa 2. 12. 2026): současná pásma = výchozí bod pro další čtvrtletní přepočet (posun nejvýš o 1 pásmo)
-  if(a==='fixCenik'){const X=REAL?spoctiDopad():null;if(X&&confirm(L('Zafixovat současná pásma jako ceník? Při dalším přepočtu se hodina posune nejvýš o 1 pásmo. Pak Nastavení ulož.','Fix the current bands as the price list? Then save Settings.'))){
-    D.pasmaPred={...X.pasmo};const t=new Date();D.pasmaPredKdy=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');uloz()}return vykresli()}
   if(a==='upravyZrus'){if(confirm(L('Zrušit všechny ruční úpravy rozpisu?','Discard all manual schedule changes?'))){D.upravy=[];uloz()}return vykresli()}
   if(a==='reset'){if(confirm(L('Smazat změny v ukázce a začít znovu?','Discard your changes in the demo and start again?'))){D=vychoziData();inicTydny();role='holic';tab='tydny';ja=4}return vykresli()}
   if(a==='ulozPrani'){D.holici[ja].poznamka=$('#pozn').value;uloz();$('#ulozeno').textContent=L('Uloženo','Saved');return}
@@ -1701,8 +1492,8 @@ document.addEventListener('change',e=>{
   if(t.dataset.krc!=null){const [i,q,f]=t.dataset.krc.split('|').map(Number),k=D.kresla[i],c=casK(k);if(!c[q])return;c[q][f]=+t.value;
     if(c[q][2]<=c[q][1])c[q][f===1?2:1]=f===1?Math.min(22,c[q][1]+1):Math.max(7,c[q][2]-1);k.cas=normCas(c);uloz();return vykresli()}
   if(t.dataset.zv){const v=+t.value;if(!isNaN(v)){D.zv[t.dataset.zv]=v;uloz();return vykresli()}}
-  if(t.dataset.parc){D[t.dataset.parc]=t.dataset.parc==='nacil'?+t.value:t.value;if(t.dataset.parc==='platiOd'&&DB)DB.ulozeno.nast='';uloz();return vykresli()}
-  if(t.dataset.par){const v=t.value===''&&['sazba','pPodil','sazbaVO','blokPevna'].includes(t.dataset.par)?null:+t.value;if(v===null||!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz();if(['sazba','cMin','cMax','r1','r2','r3','r4','prijem','vyhrCena','vyhrDen','atrVaha','trzbaH','beta','pPodil','gama','strop','stropMes','sazbaVO','blokPodil','blokPevna'].includes(t.dataset.par))vykresli()}}
+  if(t.dataset.parc){D[t.dataset.parc]=t.value;if(t.dataset.parc==='platiOd'&&DB)DB.ulozeno.nast='';uloz();return vykresli()}
+  if(t.dataset.par){const v=t.value===''&&t.dataset.par==='blokPevna'?null:+t.value;if(v===null||!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz();if(['prijem','vyhrCena','vyhrDen','blokPevna'].includes(t.dataset.par))vykresli()}}
 });
 let tahK=null;
 document.addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('li[data-krit]');if(li){tahK=li;li.classList.add('tah');e.dataTransfer.effectAllowed='move'}});

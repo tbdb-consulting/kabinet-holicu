@@ -22,7 +22,69 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   (`aplikace.osoba.pevne`, Přednost → Fixní bloky) se nemají používat a žádné tam nejsou (Edita má od 5. 12. fix v rozhodnutí na OP4, Aňa zůstala na směnách). V rozpisu mají fixní směny značku „(fix)“ a při schválení týdne se ukládají s příznakem `vyhr`. Rozdíly hlídá
   Přehledy → Kontrola fixu (`web/prehledy/kontrola-fixu/`, `public.prehled_kontrola_fixu()`). Původní hodnoty před sjednocením jsou
   v `aplikace.zmena` (kdo „Claude (sjednocení fixních bloků 5. 12. 2026)“).
-- **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
+- **Revize aplikace a cílový model entit (Keksa 5. 12. 2026, `Otázky\261205_revize_aplikace_entity_pripominky.html`, návrh modelu
+  `Otázky\261205_cilovy_model_entit_pripominky.html` – čeká na odsouhlasení, do té doby se nic z toho neprovádí):** rozhodnuto
+  (1) holič všude číslem, ne jménem; kontakt, jazyk a provozovna v entitě Holič; (2) křeslo jen v `analytika.kreslo` včetně režimu,
+  z Nastavení pryč; (3) rozhodnutí o nájmu ukládá jen hodiny směn, složení směn a dohodnutou částku, ostatní se počítá a hlídá
+  v Kontrole fixu; hodiny týdně platí z rozhodnutí, přání z dotazníku se jen porovnává; (4) mrtvá pole Nastavení smazat hned
+  (ruší dřívější „až po prezentaci holičům“); (5) jeden plánovač = výpočet ze Simulace směn, starý smazat; (6) obrazovky holiče
+  na skutečná data, ukázkový model smazat; Moje týdny napojit na zveřejněné směny před prvním zveřejněním; (7) přání holiče
+  = tvar 2. dotazníku, obrazovka Přání tatáž mřížka, 1. dotazník jen archiv a předvyplnění; (8) evidovat i skutečné platby nájmu;
+  (9) volné směny, žádosti a uvolnění patří do 1. fáze; (10) jen dva pojmy: fixní blok a směna (ne „blok“); (11) kód a doby
+  provozovny do databáze, tabulku kapacit zrušit; (12) platnost všude jen „platí od“, platí poslední záznam; (13) z Přednosti
+  zůstane jen osobní přednost od Toma; (14) nepoužívané tabulky a funkce smazat po uložení obsahu. Postup po krocích K1–K10,
+  každý ověřený a vratný.
+  **Model odsouhlasen 5. 12. 2026 s poznámkami:** Holič má e-mail a telefon jako samostatná pole a primární + sekundární
+  provozovnu. Platby nájmu: import z výpisu účtu, vyúčtování měsíčně, směny navíc 60 Kč za převzatou hodinu zvlášť v předpisu;
+  bude se generovat QR platba nájmu – variabilní symbol navržen jako stálé pole Holiče (doladit v K9). Volná směna: kdo dřív
+  klikne, ten ji má; holič při uvolnění vybírá, komu ji nabízí (výchozí všem, může někoho odebrat); uvolněnou směnu platí dál,
+  dokud ji někdo nepřevezme; převzít jde i jedna hodina ze směny – zvážit plán uložený po hodinách (křeslo, den, hodina, holič),
+  ze kterého se směny skládají (rozhodnout v K6). Ukázka bez přihlášení se ruší, přepínač pevné ceny fixu se ruší.
+  **Stav kroků:** K1a hotovo 5. 12. (migrace `20261205050000_k1a_holic_cislo_a_pole.sql`, jen přidává): `analytika.holic` má
+  `zobrazene`, `cele_jmeno`, `email`, `telefon`, `jazyk`, `provozovna_id` (primární), `provozovna2_id` (sekundární), `prednost`;
+  tabulky se jménem textem mají `holic_id` (1. a 2. dotazník, kontakty, účty, doplňující otázky, údaje u osoby, oprávnění);
+  `analytika.holic_podle_jmena()` páruje jméno, zobrazované jméno i přezdívku. K1b hotovo 5. 12. (migrace `20261205060000_k1b_funkce_na_cislo_holice.sql`): funkce dotazníku po hodinách, doplňujících otázek,
+  Simulace a Přehledů hledají holiče podle čísla a kontakt, jazyk a provozovnu čtou z `analytika.holic`; výstupy se nezměnily
+  (28 výstupů porovnáno před a po), web beze změny. Nové řádky dostávají `holic_id` samy (trigger `holic_id_dopln`), uložení
+  údajů u osoby propisuje `tom` do `holic.prednost` (trigger `osoba_do_holice`). `analytika.muj_holic()` = číslo přihlášeného holiče.
+  **Kontakt a jazyk holiče se od teď mění v `analytika.holic`, ne v `holic_kontakt`.** V `analytika.holic` je 45 řádků, aktivních 21
+  (současní holiči); ostatní jsou jména z historie, 5. 12. označená jako neaktivní.
+  Jazyk mají vyplněný všichni aktivní (doplnil Keksa 5. 12.). **Požadavek Keksy 5. 12.: jazyk si má
+  umět přepnout i sám holič na svém profilu** – uloží se do `analytika.holic.jazyk`; udělat s obrazovkami holiče na skutečných datech (K8).
+  **Priorita údajů (Keksa 5. 12.):** konkrétní údaje o jednotlivých holičích teď nedoplňovat a neptat se na ně; potřeba je hlavně
+  e-mail pro přihlášení (mají ho všichni aktivní). Pro plánování jsou důležití holiči s primární provozovnou Old Place (14)
+  a Zverimex (6); Kabinet Naproti (1) se neplánuje. Zobrazovaná jména: první písmeno velké, ostatní malá (sjednoceno 5. 12.).
+  K1c hotovo 5. 12. (migrace `20261205070000_k1c_uzivatel.sql`): **Uživatel = `analytika.opravneni`** (e-mail, role, `holic_id`, firma)
+  jen pro správu; holič řádek nemá – přihlásí se e-mailem z `analytika.holic` a `analytika.moje_role()` mu dá roli `holic`
+  (jen aktivní). `analytika.muj_holic()` bere nejdřív `opravneni.holic_id` (Tom, Jakub), pak e-mail Holiče. `prehled_role()` roli
+  `holic` nevrací, takže Přehledy holiči ukážou „bez přístupu“. `app_moje_tydny()` jde přes číslo holiče. Ověřeno v SQL pro 19 holičů,
+  majitele, odpovědného, adminy a neznámý e-mail; skutečné přihlášení odkazem z e-mailu ověřeno není. `holic_ucet` (prázdná) zůstává
+  jen kvůli archivním doplňujícím otázkám.
+  **K2 (5. 12., migrace `20261205080000_k2_kresla_z_databaze.sql`, v DB nasazeno; úprava `web/index.html` čeká na commit a push):**
+  křesla jsou jen v databázi – `analytika.kreslo` (kód, provozovna, název, pořadí, aktivní) a `analytika.kreslo_rezim` (režim směn
+  s „platí od“; prosinec 2026 má původní režimy, od 1. 1. 2027 všech 10 křesel `3h+4h+5h`). Aplikace čte `app_kresla(p_den)` a název
+  i režim ukládá přes `app_uloz_kresla` (admin, majitel, odpovědný) – do nastavení se křesla už neukládají (`NAST_KLICE` bez `kresla`).
+  Počet křesel provozovny = počet aktivních křesel (`analytika.kresel()`); tabulka `analytika.kapacita` je zrušená, obsah je
+  v `aplikace.zmena` (oblast `kapacita`). Přehledy vracejí stejná čísla jako před změnou (porovnáno). **Po pushi zbývá:** smazat klíč
+  `kresla` z `aplikace.nastaveni.data` (dřív ne – živý web ho do pushe čte). Výchozí seznam `KRESLA_VYCH` v kódu slouží už jen
+  ukázce bez přihlášení a zmizí s ní (K8). Přihlášenou aplikaci s křesly z databáze nešlo vyzkoušet bez skutečného přihlášení.
+  **K3 (5. 12., jen kód – `web/index.html`, `web/js/najem.js`, `web/js/vypocet.js`; čeká na commit a push, databáze beze změny):**
+  z kódu jsou smazané varianty ceníku A–F, atraktivita hodin, pásma, mapy cen, víkendová sazba, zafixovaný ceník a přechodný strop
+  (i sloupce „se stropem“ v Nájmu a ceníku). Platí jedna cena hodiny směny `blokPevna` (funkce `cenaSmeny()`, výchozí 60 Kč) – stejná
+  v obou provozovnách, o víkendu i v okrajových časech; fix má vždy paušál (přepínač `vyhrPevna` zrušen); podíl zarezervované kapacity
+  pro kontrolní dopočet je pevně `BLOK_PODIL` = 60 %. Živá pole nastavení: `blokPevna`, `vyhrCena`, `vyhrDen`, `prijem` (jen kontrola),
+  `tydnu`, `genDen`, `genCas`, `maxDen`; dočasně `zv`, `kritPoradi`, `kritZap`, `sila` (odejdou v K5) a `kresel`, `kresel3` (ukázka, K10).
+  Zrušená pole jsou v seznamu `MRTVA_POLE` – po načtení se z `D` mažou, takže se při dalším uložení nastavení do nové verze nedostanou.
+  Aplikace už nenačítá `prehled_obsazenost` ani `prehled_plneni` (sloužily jen atraktivitě; Přehledy je používají dál).
+  `vypocet.js` má jen `kryti, dlazba, DK, HODINY, TYD_MES, hranice, ucastnik, rozdel, skore`. **Pozor:** prosincová verze nastavení
+  měla ceník „pomer“ – po nasazení se i prosincové týdny zobrazí s pevnou cenou hodiny z té verze (`blokPevna`, jinak 60 Kč).
+  **Po pushi zbývá:** smazat mrtvá pole z `aplikace.nastaveni.data` (zálohu do `aplikace.zmena`). Ověřeno jen v náhledu se zkušebními
+  daty v paměti (Nastavení, Nájem a ceník, Holiči a křesla, Přednost, Rozpis; bez chyb, mobilní šířka v pořádku) – ne s přihlášením.
+  Zbývá mimo K1 (vyřeší K8): aplikace pořád vede osoby podle jména
+  (`app_nacti`, `app_uloz_osobu`), `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na jméno v `holic_kontakt` – proto
+  `holic_kontakt` zatím nejde zrušit. `analytika.holic_provozovna` (historie s platností) dál čte `v_rezervace` – nerušit bez
+  rozhodnutí. Zkušební „Zkouška“ nemá číslo holiče, funkce pro ni drží náhradní hledání podle jména.
+- **Skryto, smazat až po prezentaci holičům (změněno 5. 12. 2026 – smazat hned, viz bod výše):** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
   V Nastavení přepínač „Starší varianty ceníku“.
 - **Režim křesla „3h, 4h nebo 5h směna“ (Keksa 4. 12. 2026, 5h směna přidána týž den):** volný čas křesla mimo fixní bloky (Po–Pá 8–20)
   se skládá ze 3h, 4h a 5h směn bez pevné mřížky (`'3h+4h+5h'`; 5h úsek = jedna 5h směna, delší úseky se dělí na 4h a 3h; `KV.kryti`, `KV.dlazba`, kontrola v `KV.rozdel`); směna nesmí ve volném úseku nechat nepoužitelnou
@@ -42,7 +104,7 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   e-mailem, česky a anglicky, předvyplněná („nemůžu“ z 1. verze, „chci“ podle Reservanta), odpovědi se uloží jako přání holiče
   a stejnou mřížku dostane obrazovka Přání.
   **Ostrá verze (5. 12. 2026, migrace `20261205010000_dotaznik_hodiny.sql`):** stejná adresa bez parametru = ostrá, s `?test` = ukázka.
-  Přihlášení odkazem do e-mailu; jméno se najde podle e-mailu (potvrzený účet `holic_ucet`, `holic_kontakt`, e-mail z 1. dotazníku –
+  Přihlášení odkazem do e-mailu; jméno se najde podle e-mailu (od K1b: potvrzený účet `holic_ucet`, e-mail v `analytika.holic`, e-mail z 1. dotazníku –
   `public.hodiny_jmeno()`), neznámý e-mail se dovnitř nedostane. `public.hodiny_nacist()` vrátí předvyplnění: hodiny a fixní bloky
   z posledního rozhodnutí o nájmu, „nemůžu“ a délky z 1. dotazníku, „chci“ z Reservanta za posledních 13 týdnů dat (rezervace aspoň
   v polovině týdnů = určitě, ve čtvrtině = spíše), křesla z `analytika.kreslo`; kdo už odeslal, vidí svou poslední odpověď.
