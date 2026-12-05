@@ -45,12 +45,13 @@ atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – posl
 | K5 | jeden plánovač, osobní přednost 0–3 | nasazeno, `3cea800` |
 | K6 | směna jako řádek tabulky, Moje týdny | nasazeno, `7e807bb` |
 | K7 | obrazovka Přání = dotazník po hodinách v rámu | nasazeno, `882df18` |
-| K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | databáze nasazena, web čeká na commit a push |
+| K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | nasazeno, `45054f2` |
 | K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka nájmu u týdne | čeká |
 | K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3` | čeká |
 
-K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web v náhledu s podvrženými daty
-(i mobilní šířka); **neověřeno:** přihlášení odkazem z e-mailu na adrese aplikace (povolená adresa přesměrování v Supabase). **Neověřeno:** skutečné přihlášení holiče (Moje týdny, uložení přání),
+K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web na živé adrese jako admin (12 záložek, náhled
+za holiče, pohled nepřihlášeného, přihlášení odkazem z e-mailu na adrese aplikace – 5. 12. Keksa).
+**Neověřeno:** skutečné přihlášení holiče (Moje týdny, uložení přání, braní a uvolnění směny),
 zveřejnění týdne, obnova ze záloh v `aplikace.zmena`. Všech 7 týdnů je ve stavu návrh; týden 7.–13. 12. čeká na schválení
 a zveřejnění (Tom nebo Keksa). Dotazník po hodinách zatím nikdo nevyplnil.
 
@@ -121,6 +122,10 @@ Přehled pro holiče `app_volne_smeny(p_holic_id)`, pro správu `app_pohyby_smen
 všechny záložky (holičské s příponou „(holič)“ a s náhledem za vybraného holiče – jednat za něj nejde). Jazyk se přepíná
 tlačítkem v hlavičce a holiči se ukládá do `analytika.holic.jazyk` (`app_uloz_jazyk`). Stará ukázka s vymyšlenými daty
 běží jen na adrese s `?ukazka` (zmizí v K10).
+
+**Testovací holič** (holič č. 47, Old Place, od 5. 12. 2026) je zkušební účet Keksy pro pohled holiče, ne skutečný holič:
+nemá rozhodnutí o nájmu, takže se neplánuje, ale je vidět ve výběrech a mezi kolegy (22 aktivních místo 21). Jeho e-mail
+dřív měl roli admin; původní řádek oprávnění je v `aplikace.zmena` (oblast `opravneni`). Po zkouškách smazat nebo vypnout.
 
 **Zbytky starého modelu** (do K10): správa vidí do načtení dat v záložkách majitele zkušební data v paměti; `app_nacti` a `app_uloz_osobu`
 vedou osoby jménem; `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (proto ji nejde zrušit);
