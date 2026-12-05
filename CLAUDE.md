@@ -29,7 +29,7 @@ atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – posl
 - **Tón dotazníků a aplikace:** přátelsky, tykat, krátce, bez technického vyjadřování a bez vysvětlování, proč se ptáme;
   pravidla podávat jako domluvu. Psát „klikni“ (ne „ťukni“, „klepni“), anglicky „click“ (ne „tap“).
 - **Pojmy:** jen **fixní blok** (čas pevně daný holiči na křesle; v rozpisu „(fix)“, holič „s fixem“) a **směna**.
-  Slovo „blok“ pro směnu se nepoužívá (zbytky v textech odstraní K10). „Výhradní křeslo“ zůstává jako název ceny; názvy
+  Slovo „blok“ pro směnu se nepoužívá (v textech aplikace odstraněno v K10; „fixní blok“ zůstává). „Výhradní křeslo“ zůstává jako název ceny; názvy
   v kódu a databázi (`vyhradni`, `okno`, `pevne`, `vyhr`) se nemění.
 - **Individuální přání holiče → parametr pro všechny**, ne výjimka pro jednoho.
 - **Parametry ze vstupního mailu neplatí:** 50 Kč/h, uzávěrka 15., pravidlo 25 % před a po 14:00, zveřejnění kolem 20.
@@ -47,7 +47,7 @@ atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – posl
 | K7 | obrazovka Přání = dotazník po hodinách v rámu | nasazeno, `882df18` |
 | K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | nasazeno, `45054f2` |
 | K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka u týdne | nasazeno, `0875671`; pohled holiče ověřen naživo (Testovací holič), Předpisy pro správu na živém webu ještě ne. **K9b** (5. 12., nasazeno): volný čas křesla i víkend a okrajové časy, sleva i u fixu, zpráva v QR platbě, import výpisu Air Bank (CSV) |
-| K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3` | čeká |
+| K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3`, `maxDen` | databáze nasazena (migrace `20261205150000_k10_…`), web nasazen 5. 12.; ověřeno jen v náhledu s podvrženými daty, ne s přihlášením správy |
 
 K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web na živé adrese jako admin (12 záložek, náhled
 za holiče, pohled nepřihlášeného, přihlášení odkazem z e-mailu na adrese aplikace – 5. 12. Keksa).
@@ -93,7 +93,7 @@ Platí poslední záznam podle „platí od“; rozpis týdne bere rozhodnutí p
 plánuje se podle nejbližšího budoucího (`rozhAkt`). Rozdíly hlídá Přehledy → Kontrola fixu (`prehled_kontrola_fixu()`).
 
 **Nastavení** (`aplikace.nastaveni.data`, verze s platností od pondělí týdne) drží jen ceny a parametry: `blokPevna`,
-`vyhrCena`, `vyhrDen`, `prijem`, `tydnu`, `genDen`, `genCas`, `maxDen`; `kresel` a `kresel3` jen pro ukázku (K10).
+`vyhrCena`, `vyhrDen`, `prijem`, `tydnu`, `genDen`, `genCas`. `kresel`, `kresel3` a `maxDen` patřily ukázkovému rozpisu a v K10 zmizely (v `MRTVA_POLE`, z uložených verzí smazány se zálohou v `aplikace.zmena`).
 Zrušená pole jsou v `MRTVA_POLE` a po načtení se mažou.
 
 **Plánovač.** Jediný: `smSpocti(V, par)` ve `web/js/simulace.js`. Vstupy `public.app_simulace_vstupy()` (rozhodnutí, poslední
@@ -142,15 +142,17 @@ Rozhodnutí platí od 1. 1. 2027, takže první předpis je za leden 2027.
 **Přihlášení a role v aplikaci (K8).** Aplikace je jen po přihlášení e-mailem (odkaz, `start()` v `index.html`);
 `public.app_ja()` vrátí roli, číslo holiče, jméno a jazyk. Holič vidí jen Moje týdny, Přání a Volné směny; správa vidí
 všechny záložky (holičské s příponou „(holič)“ a s náhledem za vybraného holiče – jednat za něj nejde). Jazyk se přepíná
-tlačítkem v hlavičce a holiči se ukládá do `analytika.holic.jazyk` (`app_uloz_jazyk`). Stará ukázka s vymyšlenými daty
-běží jen na adrese s `?ukazka` (zmizí v K10).
+tlačítkem v hlavičce a holiči se ukládá do `analytika.holic.jazyk` (`app_uloz_jazyk`). Ukázka s vymyšlenými daty (`?ukazka`, přepínač „Zobrazit jako“,
+vymyšlení holiči, rozdělení `rozdel()`, ukládání do `localStorage`) je od K10 zrušená. Objekt `D` ve webu drží jen nastavení,
+křesla a seznam týdnů z databáze; správa do načtení dat vidí „Načítám data z databáze…“ (`stavDat`, `nacitamData`,
+`POTREBUJE_DATA`). Záložka Přehled (počítala jen z ukázkového rozpisu) je zrušená – skutečné přehledy jsou v Přehledech.
 
 **Testovací holič** (holič č. 47, Old Place, od 5. 12. 2026) je zkušební účet Keksy pro pohled holiče, ne skutečný holič:
 nemá rozhodnutí o nájmu, takže se neplánuje, ale je vidět ve výběrech a mezi kolegy (22 aktivních místo 21). Jeho e-mail
 dřív měl roli admin; původní řádek oprávnění je v `aplikace.zmena` (oblast `opravneni`). Keksa 5. 12.: nechat do konce zkoušek, pak smazat nebo vypnout.
 
-**Zbytky starého modelu** (do K10): správa vidí do načtení dat v záložkách majitele zkušební data v paměti; `app_nacti` a `app_uloz_osobu`
-vedou osoby jménem; `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (proto ji nejde zrušit);
+**Zbytky starého modelu** (po K10): `aplikace.osoba`, `app_uloz_osobu` a `analytika.osoba_do_holice` jsou zrušené (obsah v `aplikace.zmena`,
+oblast `osoba-zruseno`); `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (proto ji nejde zrušit);
 `analytika.holic_provozovna` čte `v_rezervace` – nerušit bez rozhodnutí; `holic_ucet` je prázdná; zkušební „Zkouška“ nemá číslo
 holiče.
 

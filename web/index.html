@@ -21,10 +21,6 @@ header{background:#1F4E78;color:#fff;padding:12px 16px 0}
 header h1{margin:0;font-size:18px}
 #jazyk{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
 .hlp{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:13px}#kdoJsem button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}.vs-v{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.vs-v select{font:inherit;padding:3px 4px}details.vs-d{border-top:1px solid var(--li);padding:6px 0}details.vs-d summary{cursor:pointer;font-weight:bold;padding:4px 0}.vs-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin:8px 0}.vs-k label{display:flex;gap:6px;align-items:center}
-.role{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0;font-size:13px}
-.role button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:4px 12px;font:inherit;cursor:pointer}
-.role button.on{background:#fff;color:#1F4E78;font-weight:bold}
-.role select{font:inherit;padding:3px 6px;border-radius:6px;border:0}
 nav{display:flex;gap:2px;overflow-x:auto;margin-top:10px}
 nav button{background:none;border:0;color:#fff;opacity:.8;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
 nav button.on{opacity:1;border-bottom-color:#fff;font-weight:bold}
@@ -142,12 +138,6 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 <body>
 <header><div class="hl">
 <div class="hlr"><h1 id="nadpis">Kabinet holičů – křesla</h1><span class="hlp"><span id="kdoJsem"></span><button type="button" id="jazyk">EN</button></span></div>
-<div class="role skryt" id="roleBlok">
-  <span id="zobrazit">Zobrazit jako:</span>
-  <button type="button" data-role="holic">Holič</button>
-  <button type="button" data-role="majitel">Majitel</button>
-  <select id="kdo" aria-label="Holič"></select>
-</div>
 <nav id="nav"></nav>
 </div></header>
 <main id="obsah"></main>
@@ -166,9 +156,6 @@ const DNY=()=>L(['Po','Út','St','Čt','Pá'],['Mon','Tue','Wed','Thu','Fri']);
 const DNY_C=()=>L(['pondělí','úterý','středa','čtvrtek','pátek','sobota','neděle'],['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']);
 const DNY_KAZDE=()=>L(['každé pondělí','každé úterý','každou středu','každý čtvrtek','každý pátek'],['every Monday','every Tuesday','every Wednesday','every Thursday','every Friday']);
 const velke=s=>s[0].toUpperCase()+s.slice(1);
-// bloky 0–2 jsou 4hodinové, 3–6 tříhodinové
-const BL=[{od:8,do:12,t:4},{od:12,do:16,t:4},{od:16,do:20,t:4},{od:8,do:11,t:3},{od:11,do:14,t:3},{od:14,do:17,t:3},{od:17,do:20,t:3}];
-const B4=[0,1,2], B3=[3,4,5,6], HOD=[8,9,10,11,12,13,14,15,16,17,18,19];
 const STUPNE=()=>[{t:L('určitě nechci','definitely not'),c:'st0'},{t:L('spíše nechci','rather not'),c:'st1'},
   {t:L('spíše chci','rather want'),c:'st2'},{t:L('určitě chci','definitely want'),c:'st3'}];
 const NEMUZU=()=>L('nemůžu','can’t');
@@ -176,7 +163,7 @@ const NEMUZU=()=>L('nemůžu','can’t');
 /* ===== Klouzavý plán (Keksa 3. 12. 2026) =====
    Rozpis se generuje na D.tydnu týdnů dopředu (výchozí 7). Každý týden v D.genDen v D.genCas (pátek 15:00) dokončený týden odpadne
    a dogeneruje se další, nejvzdálenější týden podle aktuálního nastavení a aktuálních přání holičů – jako návrh, který Tom zkontroluje
-   a schválí. Už vygenerované týdny se automaticky nepřepočítávají (mění se jen ručně, uvolněním nebo převzetím bloku). */
+   a schválí. Už vygenerované týdny se automaticky nepřepočítávají (mění se jen ručně, uvolněním nebo převzetím směny). */
 
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 // začátek plánu bez databáze = pondělí aktuálního týdne (po přihlášení se týdny berou z databáze)
@@ -195,65 +182,17 @@ const tydenText=t=>{const a=t.od.split('-').map(Number),b=pridejDny(t.od,6).spli
 const planText=()=>D.tydny&&D.tydny.length?tKod(D.tydny[0])+'+'+D.tydny.length:'';
 const GEN_DNY=()=>L(['pondělí','úterý','středa','čtvrtek','pátek','sobota','neděle'],['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']);
 const genText=()=>L(`${GEN_DNY()[D.genDen??4]} v ${D.genCas||'15:00'}`,`${GEN_DNY()[D.genDen??4]} at ${D.genCas||'15:00'}`);
-const JMENA=['Adam','Bára','Cyril','Dan','Ema','Filip','Gábi','Hugo','Ivo','Jana','Karel','Lukáš','Marek'];
 const KLIC='kh_proto6';
-const blokText=b=>BL[b].od+'–'+BL[b].do;
-const delka=b=>BL[b].do-BL[b].od;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kc=n=>n.toLocaleString(L('cs','en'))+L(' Kč',' CZK');
-const smenSlovo=n=>L(n===1?'směna':n>=2&&n<=4?'směny':'směn',n===1?'shift':'shifts');
-
-function rng(seed){return()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}}
-
-// [4h směn, 3h směn] týdně – většina holičů kombinuje několik 4h i několik 3h směn
-const SMENY=[[2,2],[3,1],[0,4],[2,2],[2,2],[3,0],[2,1],[2,0],[3,2],[0,3],[3,1],[2,2],[2,1]];
-
-function vychoziData(){
-  const r=rng(7);
-  const holici=JMENA.map((j,i)=>{
-    const prani=[0,1,2,3,4].map(d=>BL.map(B=>{
-      let p=r();
-      if(d>=3&&B.od>=16)p+=.45;          // čt a pá odpoledne žádané
-      if(d>=3&&B.od===14)p+=.25;
-      if(d===0&&B.od===8)p-=.3;          // pondělí ráno neoblíbené
-      return p>.8?3:p>.55?2:p>.3?1:0;
-    }));
-    const nemuzu=[0,1,2,3,4].map(()=>BL.map(()=>false));
-    if(r()<.4){nemuzu[Math.floor(r()*5)].fill(true)}
-    return {id:i,jmeno:j,smen4:SMENY[i][0],smen3:SMENY[i][1],prani,nemuzu,poznamka:'',hod3:Math.round(40+r()*360),minule:Math.round(r()*6),zapsano:{}};
-  });
-  // Ema (výchozí holič ukázky): 2× 4h a 2× 3h, přání tak, aby šly splnit obě délky i pravidlo ráno/odpoledne
-  holici[4].nemuzu=[0,1,2,3,4].map(()=>BL.map(()=>false));
-  holici[4].prani=[[1,3,0, 0,2,1,0],[3,1,0, 0,0,1,2],[0,0,2, 3,1,0,0],[1,0,3, 0,0,2,3],[0,2,1, 2,0,0,1]];
-  const osoby={Jana:{tom:3},Bára:{tom:1}};   // osobní přednost 0–3 (K5)
-
-  return {kresel:6,kresel3:2,tydnu:7,genDen:4,genCas:'15:00',maxDen:1,...JSON.parse(JSON.stringify(CENA_VYCH)),osoby,
-    vyhradni:[{h:10,pasma:[0,1],od:'2027-01-01',do:'',pozn:'křeslo u okna'}],
-    holici,rozpis:null,volneZadosti:[],uvolneno:[],extra:[
-      {id:'x1',cs:'Sobota 9–13',en:'Saturday 9–13',vol:2},{id:'x2',cs:'Sobota 13–17',en:'Saturday 13–17',vol:3},
-      {id:'x3',cs:'Út a čt 20–22',en:'Tue and Thu 20–22',vol:1},{id:'x4',cs:'St 7–8',en:'Wed 7–8',vol:2}]};
-}
-const extraText=x=>L(x.cs,x.en);
-/* ===== Cena hodiny křesla (Keksa 1. 12. 2026) =====
-   jednotná sazba / 4 pásma podle zájmu (poměr cen, nebo nejnižší a nejvyšší sazba) / poměrově podle popularity bloku do rozmezí.
-   Popularita bloku = kolik holičů ho chce („určitě“ nebo „spíše“) na jedno křeslo daného typu. */
-// názvy podle nákresu křesel (Kabinet Old Place / Zverimex schéma)
-const KRESLA_VYCH=[['OP1','OP','4h','Velký'],['OP2','OP','4h','Tomovo'],['OP3','OP','3h','U dveří'],['OP4','OP','3h','U okna'],['OP5','OP','8–15 + 15–20','Prostřední'],['OP6','OP','9–15 + 15–20','U hajzlu'],
-  ['Z1','ZV','vyhradni','Banána'],['Z2','ZV','vyhradni','Josef'],['Z3','ZV','3h','Halis (Ondra)'],['Z4','ZV','8–15 + 15–20','Klára']].map(([kod,prov,rezim,nazev])=>({kod,prov,rezim,nazev,holic:''}));
-const NAZ_KR=Object.fromEntries(KRESLA_VYCH.map(k=>[k.kod,k.nazev]));
 // kód křesla i s názvem z nákresu, např. „OP2 Tomovo“
-const krJm=kod=>{const k=(D&&D.kresla||[]).find(x=>x.kod===kod),n=(k&&k.nazev)||NAZ_KR[kod]||'';return kod+(n?' '+n:'')};
+const krJm=kod=>{const k=(D&&D.kresla||[]).find(x=>x.kod===kod),n=(k&&k.nazev)||'';return kod+(n?' '+n:'')};
 // K3 (Keksa 5. 12. 2026): z nastavení zůstala jen živá pole – cena hodiny směny, paušál plného fixu a jeho hodiny denně, cíl příjmu (jen kontrola);
-// k tomu tydnu, genDen, genCas, maxDen. Varianty ceníku A–F, pásma, atraktivita, víkendová sazba a přechodný strop jsou smazané.
-const MRTVA_POLE=['cena','cMin','cMax','r1','r2','r3','r4','nacil','vyhrPevna','atrVaha','trzbaH','beta','pPodil','gama','zakZ','zakSpol','zakHlad','pasmaCen','vikend','sazbaVO','blokPodil','poledne','pasmaPosun','pasmaPred','pasmaPredKdy','strop','stropMes','sazba','uzaverka','starsi','cenaVer','cenyVer','atrVer','podil','kritPoradi','kritZap','sila','zv'];
+// k tomu tydnu, genDen, genCas. Varianty ceníku A–F, pásma, atraktivita, víkendová sazba a přechodný strop jsou smazané.
+const MRTVA_POLE=['cena','cMin','cMax','r1','r2','r3','r4','nacil','vyhrPevna','atrVaha','trzbaH','beta','pPodil','gama','zakZ','zakSpol','zakHlad','pasmaCen','vikend','sazbaVO','blokPodil','poledne','pasmaPosun','pasmaPred','pasmaPredKdy','strop','stropMes','sazba','uzaverka','starsi','cenaVer','cenyVer','atrVer','podil','kritPoradi','kritZap','sila','zv','kresel','kresel3','maxDen','osoby'];   // K10: pole ukázkového rozpisu
 const BLOK_PODIL=60;   // kontrola cíle příjmu: počítá se s tím, že se zarezervuje 60 % sdílené kapacity
-const CENA_VYCH={prijem:15,vyhrCena:12200,vyhrDen:10,blokPevna:60,upravy:[],
-  kresla:KRESLA_VYCH,osoby:{}};
+const CENA_VYCH={prijem:15,vyhrCena:12200,vyhrDen:10,blokPevna:60,upravy:[],kresla:[]};
 const cenaSmeny=()=>+D.blokPevna>0?+D.blokPevna:60;   // pevná cena hodiny ve směně (Keksa 4. 12. 2026), stejná v každém čase a v obou provozovnách
-function cenaHod(){return cenaSmeny()}
-// nájem a hodiny za jeden týden plánu (svátky se nepočítají)
-function najem(id,t){t=t||TYD();if(!t||!t.rozpis)return 0;let s=0;for(let d=0;d<5;d++)if(!svatek(t,d))for(let b=0;b<BL.length;b++)if(t.rozpis.obs[d][b].includes(id))s+=delka(b)*cenaHod(d,b);return Math.round(s)}
-function hodinyTyden(id,t){t=t||TYD();if(!t||!t.rozpis)return 0;let s=0;for(let d=0;d<5;d++)if(!svatek(t,d))for(let b=0;b<BL.length;b++)if(t.rozpis.obs[d][b].includes(id))s+=delka(b);return s}
 
 /* ===== Načtení skutečných dat z databáze (Keksa 1. 12. 2026) =====
    Odpovědi z dotazníku (prehled_dotaznik, jen admin) a hodiny z Reservanta za poslední 3 celé měsíce (prehled_holici_mesic).
@@ -267,7 +206,7 @@ let REAL=null;   // skutečná data pro panel Dopad – jen v paměti této str�
 let SB=null,DB=null;   // DB = {role, mesic, verze, platiOd, kdo, kdy, stav, ulozeno} – co je v databázi (krok 6, Keksa 1. 12. 2026)
 // den, podle kterého se bere verze nastavení = pondělí posledního (nejvzdálenějšího) týdne klouzavého plánu; verze platí od pondělí týdne (Keksa 4. 12. 2026)
 const PLAN=()=>D.tydny&&D.tydny.length?D.tydny[D.tydny.length-1].od:pridejDny(PLAN_ZAC,7*((D.tydnu||7)-1));
-const NAST_KLICE=()=>Object.keys(CENA_VYCH).filter(k=>!['osoby','upravy','kresla'].includes(k)).concat(['tydnu','genDen','genCas','maxDen']);
+const NAST_KLICE=()=>Object.keys(CENA_VYCH).filter(k=>!['osoby','upravy','kresla'].includes(k)).concat(['tydnu','genDen','genCas']);
 const vyber=(o,kl)=>{const r={};kl.forEach(k=>{if(o[k]!==undefined)r[k]=JSON.parse(JSON.stringify(o[k]))});return r};
 async function nactiZDatabaze(ticho){
   const st=m=>{const e=$('#dbStav');if(e)e.textContent=m};
@@ -320,21 +259,6 @@ async function nactiZDatabaze(ticho){
     (Array.isArray(rozhL)?rozhL:[]).forEach(r=>{const hh=holiciR.find(x=>x.rozh===r);r.j=hh?hh.j:String(r.jmeno||'').charAt(0)+String(r.jmeno||'').slice(1).toLowerCase()});
     rozhVse.forEach(r=>{if(!r.j){const q=rozhL.find(x=>x.jmeno===r.jmeno);r.j=q?q.j:String(r.jmeno||'')}});
     REAL={nM,holici:holiciR,rozhL,rozhVse,simV:simV&&Array.isArray(simV.holici)?simV:null,obdobi:iso(od).slice(0,7)+' – '+iso(doo).slice(0,7)};
-    // výhradní křesla bez holiče předvyplnit holiči, kteří v dotazníku chtějí křeslo pro sebe (jen v tomto prohlížeči)
-    const volni=holiciR.filter(h=>h.vyhrAno&&!D.kresla.some(k=>k.holic===h.j));
-    D.kresla.filter(k=>k.rezim==='vyhradni'&&!k.holic).forEach(k=>{const i=volni.findIndex(h=>h.prov===k.prov);if(i>=0){k.holic=volni[i].j;volni.splice(i,1)}});
-    // ukázka rozpisu (Old Place) ze stejných dat; nastavení (ceník, křesla, přednost, osoby) zůstává
-    const BLK={4:[8,12,16],3:[8,11,14,17]},DK=['Po','Ut','St','Ct','Pa'];
-    const holici=(odp||[]).filter(o=>o.bloky&&(o.provozovna==='OP'||o.provozovna==='OBE')).map((o,i)=>{
-      const s=o.bloky.smeny_tyden||{},pref=(o.bloky.poradi||[]).find(x=>x===3||x===4)||4,n=+s[pref]||0;
-      const prani=DK.map(d=>[...BLK[4].map(z=>+(o.bloky.prani?.[4]?.[d]?.[z]??0)),...BLK[3].map(z=>+(o.bloky.prani?.[3]?.[d]?.[z]??0))]);
-      const nemuzu=DK.map(d=>BL.map(B=>(o.nemuzu?.[d]||[]).some(h=>B.od<=+h&&+h<B.do)));
-      const rs=(rozh[kR(o.jmeno)]||{}).smeny;   // směny z rozhodnutí mají přednost před dotazníkem
-      return {id:i,jmeno:o.jmeno,smen4:rs?(+rs[4]||0):pref===4?n:0,smen3:rs?(+rs[3]||0):pref===3?n:0,prani,nemuzu,poznamka:String(o.poznamka||'').slice(0,300),
-        hod3:Math.round(hod[kR(o.jmeno)]||0),minule:0,zapsano:{}}});
-    const nast={};Object.keys(CENA_VYCH).forEach(k=>nast[k]=D[k]);
-    if(holici.length){const z=vychoziData();D=Object.assign(z,nast,{holici,vyhradni:[],rozpis:null,tydny:null,kresel3:4,maxDen:2,
-      zdroj:L('databáze','database')+', '+holiciR.length+' '+L('holičů','barbers')+', Reservanto '+REAL.obdobi});ja=0}
     // uložené nastavení, údaje u holičů a rozpis měsíce z databáze (přepíše hodnoty v prohlížeči)
     try{const a=await rpc('app_nacti',{p_mesic:PLAN()});
       if(a.nastaveni)Object.assign(D,JSON.parse(JSON.stringify(a.nastaveni.data)));
@@ -349,21 +273,16 @@ async function nactiZDatabaze(ticho){
     // názvy křesel z tabulky analytika.kreslo (schémata provozoven, Keksa 2. 12. 2026) – jen kde je název prázdný
     // K2 (Keksa 5. 12. 2026): křesla (kód, provozovna, název, režim směn) jen z databáze – analytika.kreslo a kreslo_rezim, v nastavení už nejsou
     try{const kr=await rpc('app_kresla',{p_den:PLAN()});if(Array.isArray(kr)&&kr.length){D.kresla=kr.map(k=>({kod:k.kod,prov:k.prov,nazev:k.nazev||'',rezim:k.rezim,holic:''}));if(DB)DB.ulozeno.kresla=JSON.stringify(D.kresla)}}catch(e){console.warn('app_kresla',e)}
-    if(!Array.isArray(D.tydny)||!D.tydny.length)inicTydny();
     if(DB&&DB.tydny)tydnyZDb();else vyberTyden(D.tyden||0);
     st('');vykresli();
   }catch(e){st('');if(!ticho)alert(L('Načtení se nepovedlo: ','Loading failed: ')+(e.message||e))}
 }
 
-let D; try{D=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
-if(!D||!D.holici)D=vychoziData();
-MRTVA_POLE.forEach(k=>delete D[k]);
-for(const [k,v] of Object.entries(CENA_VYCH))if(D[k]===undefined)D[k]=JSON.parse(JSON.stringify(v));
-// K5 (Keksa 5. 12. 2026): u osoby zůstává jen osobní přednost (tom); děti, nováček, ruční úroveň a fixní bloky u osoby jsou smazané
-Object.values(D.osoby||{}).forEach(o=>{delete o.pevne;delete o.deti;delete o.rucne;delete o.novacek});D.holici.forEach(h=>{delete h.pevne;delete h.deti;delete h.rucne});
-(D.kresla||[]).forEach(k=>{if(!k.nazev&&NAZ_KR[k.kod])k.nazev=NAZ_KR[k.kod]});
+// K10: D drží jen nastavení, křesla a seznam týdnů z databáze; ukázková data v prohlížeči (localStorage) jsou zrušená
+let D=Object.assign({tydnu:7,genDen:4,genCas:'15:00'},JSON.parse(JSON.stringify(CENA_VYCH)));
+try{localStorage.removeItem(KLIC)}catch(e){}
 let casUloz=null,stavUloz='';
-const uloz=()=>{try{localStorage.setItem(KLIC,JSON.stringify(D))}catch(e){}if(DB&&REAL){clearTimeout(casUloz);casUloz=setTimeout(ulozDb,900)}};
+const uloz=()=>{if(DB&&REAL){clearTimeout(casUloz);casUloz=setTimeout(ulozDb,900)}};
 async function ulozDb(){
   if(!DB||!SB)return;const r=DB.role,u=DB.ulozeno,od=D.platiOd||PLAN(),tw=tydenDb(),up=JSON.stringify(D.upravy||[]);   // týden a úpravy zachytit hned (přepnutí týdne během ukládání)
   const call=async(f,a)=>{const x=await SB.rpc(f,a);if(x.error)throw x.error};
@@ -383,19 +302,11 @@ async function ulozDb(){
   }catch(e){stavUloz=L('Neuloženo: ','Not saved: ')+(e.message||e)}
   const s=$('#dbUlozeno');if(s)s.textContent=stavUloz;
 }
-/* ===== Přednost (K5, Keksa 5. 12. 2026): jen osobní přednost 0–3 od Toma; v ukázce u osoby (tom), ve skutečných datech u holiče v databázi ===== */
-const planOd=()=>D.tydny&&D.tydny.length?D.tydny[0].od:PLAN_ZAC, planDo=()=>pridejDny(D.tydny&&D.tydny.length?D.tydny[D.tydny.length-1].od:PLAN_ZAC,6);
-const plati=x=>!!x&&(!x.od||x.od<=planDo())&&(!x.do||x.do>=planOd());
-const vyhrH=id=>D.vyhradni.find(v=>v.h===id&&plati(v));
-const os=j=>D.osoby[j]||(D.osoby[j]={});
-const ef=h=>+os(h.jmeno).tom||0;
 
-let role='holic', ja=4, tab='tydny';
+let role='holic', tab='tydny';
 /* K8 (Keksa 5. 12. 2026): aplikace je jen po přihlášení e-mailem. Role a číslo holiče dává public.app_ja();
-   holič vidí jen své záložky, správa (admin, majitel, odpovědný) všechny. Stará ukázka s vymyšlenými daty
-   zůstává do úklidu (K10) jen na adrese s parametrem ?ukazka. */
-const UKAZKA=new URLSearchParams(location.search).has('ukazka');
-const JA={stav:UKAZKA?'ukazka':'nacitam',role:null,holic_id:null,jmeno:'',jazyk:null,chyba:'',zprava:'',ok:'',posilam:false};
+   holič vidí jen své záložky, správa (admin, majitel, odpovědný) všechny. Ukázka s vymyšlenými daty je od K10 zrušená. */
+const JA={stav:'nacitam',role:null,holic_id:null,jmeno:'',jazyk:null,chyba:'',zprava:'',ok:'',posilam:false};
 const sprava=()=>['admin','majitel','odpovedny'].includes(JA.role);
 
 /* ===== Sudý a lichý týden (Keksa 3. 12. 2026) =====
@@ -407,107 +318,17 @@ const parita=od=>((Math.round((Date.parse(od+'T12:00:00Z')-Date.parse(PAR_OD+'T1
 const parT=()=>TYD()?parita(TYD().od):'S';
 const PAR=()=>({S:L('sudý','even'),L:L('lichý','odd')});
 const parText=od=>L(`${PAR()[parita(od)]} týden`,`${PAR()[parita(od)]} week`);
-const kopieSady=h=>({prani:h.prani.map(r=>r.slice()),nemuzu:h.nemuzu.map(r=>r.slice())});
-const sada=(h,p)=>p==='L'&&h.stridani&&h.lichy?h.lichy:h;
-let sadaP=null;   // kterou sadu holič právě upravuje (null = podle týdne, který přibude příště)
-
-
-/* ===== Obsazenost ===== */
-const kryje=(b,h)=>BL[b].od<=h&&h<BL[b].do;
-const prekryv=(a,b)=>BL[a].od<BL[b].do&&BL[b].od<BL[a].do;
-function obsHod(obs,d,h){let n=0;BL.forEach((_,b)=>{if(kryje(b,h))n+=obs[d][b].length});return n}
-const kreselTyp=t=>t===3?D.kresel3:D.kresel-D.kresel3;   // každé křeslo má buď 4h, nebo 3h bloky
-function volnoBlok(obs,d,b){return kreselTyp(BL[b].t)-obs[d][b].length}
-function blokyDne(obs,d,id){return BL.map((_,b)=>b).filter(b=>obs[d][b].includes(id))}
-
-/* ===== Rozdělení ===== */
-function rozdel(par){
-  par=par||parT();
-  const obs=[0,1,2,3,4].map(()=>BL.map(()=>[])), duvod={};
-  // holič se střídáním: v lichém týdnu jeho přání a „nemůžu“ pro lichý týden
-  const H=D.holici.map(h=>{const s=sada(h,par);return s===h?h:Object.assign({},h,{prani:s.prani,nemuzu:s.nemuzu})}), d4=H.map(()=>0), d3=H.map(()=>0);
-  const muze=(h,d,b)=>{const moje=blokyDne(obs,d,h.id);
-    return !h.nemuzu[d][b]&&volnoBlok(obs,d,b)>0&&moje.length<D.maxDen&&!moje.some(x=>prekryv(x,b))};
-  const pridel=(h,d,b,dv)=>{obs[d][b].push(h.id);(BL[b].t===4?d4:d3)[h.id]++;duvod[h.id+'-'+d+'-'+b]=dv};
-  // 0. výhradní křeslo – úplně první, nesoutěží se (Tom přidělí ručně)
-  H.forEach(h=>{const v=vyhrH(h.id);if(v)[0,1,2,3,4].forEach(d=>v.pasma.forEach(b=>{if(volnoBlok(obs,d,b)>0){obs[d][b].push(h.id);duvod[h.id+'-'+d+'-'+b]={k:'vyhradni'}}}))});
-  const efK=ef;   // osobní přednost 0–3
-  const chce=h=>h.smen4+h.smen3, ma=h=>d4[h.id]+d3[h.id];
-  // 2. kola podle přání
-  for(let kolo=1;kolo<=12;kolo++){
-    let nekdo=false;
-    const poradi=H.filter(h=>!vyhrH(h.id)&&(d4[h.id]<h.smen4||d3[h.id]<h.smen3)).sort((a,b)=>
-      efK(b)-efK(a) || ma(a)/chce(a)-ma(b)/chce(b) || b.minule-a.minule || a.jmeno.localeCompare(b.jmeno,'cs'));
-    for(const h of poradi){
-      let pred=0, po=0;
-      obs.forEach(dd=>dd.forEach((l,b)=>{if(l.includes(h.id)){const B=BL[b];pred+=Math.max(0,Math.min(14,B.do)-B.od);po+=Math.max(0,B.do-Math.max(14,B.od))}}));
-      const cel=h.smen4*4+h.smen3*3, chybiRano=false, chybiOdp=false, posledni=ma(h)>=chce(h)-2;
-      let nej=null;
-      for(let d=0;d<5;d++)for(let b=0;b<BL.length;b++){
-        const B=BL[b];
-        if(B.t===4&&d4[h.id]>=h.smen4)continue;
-        if(B.t===3&&d3[h.id]>=h.smen3)continue;
-        if(h.prani[d][b]<2||!muze(h,d,b))continue;
-        const zajem=H.filter(x=>x.prani[d][b]>=2).length, volno=volnoBlok(obs,d,b);
-        // pravidlo ráno/odpoledne: blok, který chybějící stranu doplní, má přednost i před vyšším stupněm přání
-        const sk=h.prani[d][b]*100+volno*3-zajem+(posledni&&((chybiRano&&B.od<14)||(chybiOdp&&B.do>14))?150:0);
-        if(!nej||sk>nej.sk)nej={d,b,sk};
-      }
-      if(nej){pridel(h,nej.d,nej.b,{k:'prani',s:h.prani[nej.d][nej.b],kolo,u:efK(h)});nekdo=true}
-    }
-    if(!nekdo)break;
-  }
-  D.rozpis={obs,duvod,par};
-}
-function duvodText(dv){
-  if(!dv)return '';
-  if(dv.k==='pevny')return L('fixní blok','fixed block')+(dv.a!=null?' '+dv.a+'–'+dv.b:'');
-  if(dv.k==='vyhradni')return L('výhradní křeslo','exclusive chair');
-  if(dv.k==='rucne')return L('ruční úprava','manual change');
-  if(dv.k==='volne')return L('volná kapacita','free capacity');
-  return STUPNE()[dv.s].t+L(', kolo ',', round ')+dv.kolo+(dv.u?L(', přednost ',', priority ')+dv.u:'');
-}
-
-function smenyHolice(id){
-  const v=[]; if(!D.rozpis)return v;
-  for(let d=0;d<5;d++)for(let b=0;b<BL.length;b++)if(D.rozpis.obs[d][b].includes(id))v.push([d,b]);
-  return v;
-}
-function podilRano(id){
-  let pred=0,po=0; smenyHolice(id).forEach(([d,b])=>{const B=BL[b];pred+=Math.max(0,Math.min(14,B.do)-B.od);po+=Math.max(0,B.do-Math.max(14,B.od))});
-  const c=pred+po; return c?{pred:Math.round(pred/c*100),po:Math.round(po/c*100)}:{pred:0,po:0};
-}
-function porusuje(id){
-  const s=smenyHolice(id), h=sada(D.holici[id],parT()), v=[];
-  s.forEach(([d,b])=>{if(h.nemuzu[d][b])v.push(DNY()[d]+' '+blokText(b)+L(' nemůže',' can’t'))});
-  return v;
-}
-function plneni(id){
-  const h=D.holici[id], s=smenyHolice(id);
-  if(vyhrH(id))return {vyhr:true,dostal:s.length,chtel:s.length,d4:s.filter(([,b])=>BL[b].t===4).length,d3:s.filter(([,b])=>BL[b].t===3).length,podle:s.length};
-  return {dostal:s.length,chtel:h.smen4+h.smen3,d4:s.filter(([,b])=>BL[b].t===4).length,d3:s.filter(([,b])=>BL[b].t===3).length,
-    podle:s.filter(([d,b])=>sada(h,parT()).prani[d][b]>=2).length};
-}
 
 /* ===== Klouzavý plán – týdny ===== */
 const TYD=()=>D.tydny&&D.tydny[D.tyden]||null;
-function vyberTyden(i){D.tyden=Math.max(0,Math.min(D.tydny.length-1,i||0));D.rozpis=D.tydny[D.tyden]?D.tydny[D.tyden].rozpis:null}
-function novyTyden(od,stav){rozdel(parita(od));return {od,stav,rozpis:D.rozpis}}   // podle aktuálních přání a nastavení
-function inicTydny(){const n=Math.max(1,D.tydnu||7);D.tydny=[];
-  for(let i=0;i<n;i++)D.tydny.push(novyTyden(pridejDny(PLAN_ZAC,7*i),i<n-1?'zverejneno':'navrh'));   // poslední týden přibyl minulý pátek – čeká na schválení
-  D.hotove=[];D.volneZadosti=[];D.uvolneno=[];vyberTyden(0)}
+function vyberTyden(i){D.tyden=Math.max(0,Math.min(D.tydny.length-1,i||0))}
+function inicTydny(){const n=Math.max(1,D.tydnu||7);D.tydny=[];for(let i=0;i<n;i++)D.tydny.push({od:pridejDny(PLAN_ZAC,7*i),stav:'navrh'});vyberTyden(0)}   // jen než přijdou týdny z databáze
 const dalsiGen=()=>{const p=D.tydny[D.tydny.length-1];return {kdy:pridejDny(D.tydny[0].od,D.genDen??4),od:p?pridejDny(p.od,7):PLAN_ZAC}};
-// pátek 15:00: dokončený týden odpadne, přidá se další (nejvzdálenější) jako návrh; už vygenerované týdny se nemění
-function simulujPatek(){const h=D.tydny.shift();if(h){D.hotove=(D.hotove||[]).concat(h.od);D.volneZadosti=D.volneZadosti.filter(z=>z.w!==h.od);D.uvolneno=D.uvolneno.filter(u=>u.w!==h.od)}
-  let od=h?pridejDny(h.od,7):PLAN_ZAC;if(D.tydny.length)od=pridejDny(D.tydny[D.tydny.length-1].od,7);
-  do{D.tydny.push(novyTyden(od,'navrh'));od=pridejDny(od,7)}while(D.tydny.length<Math.max(1,D.tydnu||7));
-  vyberTyden(D.tydny.length-1)}
-if(D.tydnu==null){D.tydnu=7;D.genDen=4;D.genCas='15:00'}
-if(!Array.isArray(D.tydny)||!D.tydny.length)inicTydny();else vyberTyden(D.tyden);
-// týdny z databáze: pořadí, stav a ruční úpravy podle aplikace.tyden; ukázkový rozpis holičů zůstává v prohlížeči
+inicTydny();
+// týdny z databáze: pořadí, stav a ruční úpravy podle aplikace.tyden
 const tydenDb=()=>DB&&DB.tydny&&TYD()?DB.tydny.find(x=>x.od===TYD().od)||null:null;
 function tydnyZDb(){const st={};D.tydny.forEach(t=>st[t.od]=t);
-  D.tydny=DB.tydny.map(x=>{const t=st[x.od]||novyTyden(x.od,'navrh');t.stav=x.stav;return t});
+  D.tydny=DB.tydny.map(x=>{const t=st[x.od]||{od:x.od,stav:'navrh'};t.stav=x.stav;return t});
   const i=D.tydny.findIndex(t=>t.od===(TYD()||{}).od);vyberTyden(i>=0?i:0);upravyTydne()}
 function upravyTydne(){const tw=tydenDb();if(!tw)return;D.upravy=JSON.parse(JSON.stringify(tw.upravy||[]));if(DB.ulozeno)DB.ulozeno.upravy=JSON.stringify(D.upravy)}
 const STAV_T=()=>({navrh:L('ke schválení','to approve'),schvaleno:L('schváleno','approved'),zverejneno:L('zveřejněno','published'),vyuctovano:L('vyúčtováno','billed')});
@@ -516,34 +337,25 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
 const TABY=()=>({holic:[['tydny',L('Moje týdny','My weeks')],['prani',L('Přání','Wishes')],['volne',L('Volné směny','Free shifts')],['najemh',L('Nájem','Rent')]],
-  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')],['prehled',L('Přehled','Overview')]]});
+  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')]]});
 
 const jeHolicTab=k=>TABY().holic.some(x=>x[0]===k);
-const navTaby=()=>{const T=TABY();if(UKAZKA)return T[role];if(JA.stav!=='ok'||!JA.role)return [];
+const navTaby=()=>{const T=TABY();if(JA.stav!=='ok'||!JA.role)return [];
   return sprava()?T.majitel.concat(T.holic.map(([k,t])=>[k,t+' ('+L('holič','barber')+')'])):T.holic};
 function hlavicka(){
   document.documentElement.lang=jazyk;
   document.title=L('Kabinet holičů – křesla','Kabinet holičů – chairs');
   $('#nadpis').textContent=document.title;
   $('#jazyk').textContent=L('EN','CZ');$('#jazyk').title=L('Switch to English','Přepnout do češtiny');
-  $('#zobrazit').textContent=L('Zobrazit jako:','View as:');
-  $('[data-role="holic"]').textContent=L('Holič','Barber');$('[data-role="majitel"]').textContent=L('Majitel','Owner');
-  document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('on',b.dataset.role===role));
-  $('#roleBlok').classList.toggle('skryt',!UKAZKA);
   $('#kdoJsem').innerHTML=JA.stav==='ok'?`${esc(JA.jmeno||({admin:'admin',majitel:L('majitel','owner'),odpovedny:L('provozní','manager')})[JA.role]||'')}<button type="button" data-akce="jaOdhlasit">${L('Odhlásit','Log out')}</button>`:'';
-  const s=$('#kdo'); s.classList.toggle('skryt',role!=='holic');
-  s.innerHTML=D.holici.map(h=>`<option value="${h.id}"${h.id===ja?' selected':''}>${esc(h.jmeno)}</option>`).join('');
   $('#nav').innerHTML=navTaby().map(([k,t])=>{
-    let n=''; if(k==='zadosti'&&UKAZKA){const c=D.volneZadosti.filter(z=>!z.vyrizeno).length; if(c)n=' ('+c+')'}
-    return `<button type="button" data-tab="${k}" class="${k===tab?'on':''}">${t}${n}</button>`}).join('');
+    return `<button type="button" data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`}).join('');
 }
-const ukazka=()=>`<div class="ukazka"><b>${D.zdroj?L('Data z dotazníku','Questionnaire data')+' ('+esc(D.zdroj)+').':L('Ukázka s vymyšlenými holiči a daty.','Demo with made-up barbers and data.')}</b>
- ${DB?L(`Změny se samy ukládají do databáze (role ${DB.role}).`,`Changes save to the database automatically (role ${DB.role}).`)+` <b id="dbUlozeno" class="mala">${esc(stavUloz)}</b>`:
-  L('Nic se neukládá do databáze, jen v tomto prohlížeči. Po přihlášení (Tom, admin) se ukládá do databáze. Nahoře přepínáte, jestli se díváte jako holič, nebo jako majitel.',
-     'Nothing is saved to a database, only in this browser. After login (Tom, admin) it saves to the database. At the top you switch between the barber’s and the owner’s view.')}
- <button type="button" class="tl mal" data-akce="reset">${L('Začít ukázku znovu','Restart demo')}</button>
- ${DB&&DB.tydny?'':`<button type="button" class="tl mal" data-akce="patek" title="${L('Dokončený týden odpadne a přidá se další podle aktuálních přání','The finished week drops off and the next one is added from current wishes')}">${L('Simulovat','Simulate')} ${genText()}</button>`}
- <button type="button" class="tl mal" data-akce="nactiDb">${L('Načíst data z dotazníku','Load questionnaire data')}</button> <span id="dbStav" class="mala"></span></div>`;
+// stavový pruh správy: co je načteno z databáze a kdy se naposledy uložilo (K10: ukázková data s vymyšlenými holiči zrušena)
+const POTREBUJE_DATA=['rozpis','prednost','nastaveni','holici','zajem'];
+const stavDat=()=>`<div class="ukazka">${DB?L(`Změny se samy ukládají do databáze (role ${DB.role}).`,`Changes save to the database automatically (role ${DB.role}).`)+` <b id="dbUlozeno" class="mala">${esc(stavUloz)}</b>`:REAL?L('Nastavení se z databáze nepodařilo načíst – změny se neukládají.','Settings could not be loaded – changes are not saved.'):L('Načítám data z databáze…','Loading data from the database…')}
+ <button type="button" class="tl mal" data-akce="nactiDb">${L('Načíst data znovu','Reload data')}</button> <span id="dbStav" class="mala"></span></div>`;
+const nacitamData=()=>`<div class="karta"><p class="mala">${L('Načítám data z databáze… Kdyby se dlouho nic nedělo, klikni nahoře na „Načíst data znovu“.','Loading data from the database… If nothing happens for a while, click “Reload data” above.')}</p></div>`;
 
 function vVstup(){
   if(JA.stav==='nacitam')return `<div class="karta"><p class="mala">${L('Načítám…','Loading…')}</p></div>`;
@@ -557,16 +369,15 @@ function vVstup(){
 }
 function vykresli(){
   hlavicka();
-  if(!UKAZKA&&(JA.stav!=='ok'||!JA.role)){$('#obsah').innerHTML=vVstup();return}
-  if(!UKAZKA&&!sprava()&&role!=='holic'){role='holic';tab='tydny'}
+  if(JA.stav!=='ok'||!JA.role){$('#obsah').innerHTML=vVstup();return}
+  if(!sprava()&&role!=='holic'){role='holic';tab='tydny'}
   try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&(pohledHK==='kresla'||kartaJ)?'/'+encodeURIComponent(hkSuf()):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
-  const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem,prehled:vPrehled}[tab];
-  $('#obsah').innerHTML=(UKAZKA||role==='majitel'?ukazka():'')+f();
+  const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  $('#obsah').innerHTML=(role==='majitel'?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
 }
-const stitekBloku=b=>`<span class="stitek${BL[b].t===3?' t3':''}">${BL[b].t} h</span>`;
 
 /* --- Holič: Moje týdny ze skutečných směn (K6, Keksa 5. 12. 2026) ---
    Přihlášený holič vidí své směny a fixní bloky ve zveřejněných týdnech (public.app_moje_tydny čte aplikace.smena).
@@ -600,57 +411,10 @@ function vMojeTydny(){
     o+='</div>'});
   return o;
 }
-/* --- Holič: Moje týdny (klouzavý plán) – ukázka bez přihlášení --- */
+/* --- Holič: Moje týdny (klouzavý plán) --- */
 function vTydny(){
-  if(mojePrihl()&&MOJE.stav!=='bez'&&MOJE.stav!=='chyba'){if(MOJE.stav==='')setTimeout(mojeNacti,0);return MOJE.stav==='ok'?vMojeTydny():`<div class="karta"><p class="mala">${L('Načítám tvoje směny…','Loading your shifts…')}</p></div>`}
-  if(mojePrihl())return `<div class="karta"><p class="chyba">${L('Nepovedlo se načíst tvoje směny','Your shifts could not be loaded')}${MOJE.chyba?': '+esc(MOJE.chyba):''}</p><button type="button" class="tl" data-akce="mojeZnovu">${L('Zkusit znovu','Try again')}</button></div>`;   // přihlášený nikdy nevidí ukázková data
-  const h=D.holici[ja],t=TYD(),g=dalsiGen();
-  let o=`<div class="karta"><h2>${L('Ahoj','Hi')} ${esc(h.jmeno)}</h2>${h.stridani&&t?`<p class="mala">${L(`Týden ${tydenText(t)} je ${PAR()[parita(t.od)]} – rozpis podle tvých přání pro ${PAR()[parita(t.od)]} týden.`,`Week ${tydenText(t)} is ${PAR()[parita(t.od)]} – planned by your ${PAR()[parita(t.od)]}-week wishes.`)}</p>`:''}
-  <p class="mala">${L(`Rozpis máš na ${D.tydny.length} týdnů dopředu. ${velke(genText())} (${datum(g.kdy)}) přibude týden ${tydenText(g)} podle tvých aktuálních <a href="#" data-tab="prani">přání</a>. Už rozepsané týdny se tím nemění.`,
-    `Your schedule covers ${D.tydny.length} weeks ahead. On ${genText()} (${datum(g.kdy)}) the week ${tydenText(g)} is added from your current <a href="#" data-tab="prani">wishes</a>. Weeks already planned don’t change.`)}</p>${pasTydnu()}</div>`;
-  if(!t)return o;
-  if(t.stav==='navrh')return o+`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)}</h2><p>${L('Tenhle týden je nový. Uvidíš ho, jakmile bude potvrzen.',
-    'This week is new. You’ll see it once it’s confirmed.')}</p></div>`+souhrnTydnu(h);
-  const s=smenyHolice(ja), hod=hodinyTyden(ja), nj=najem(ja), p=plneni(ja);
-  o+=`<div class="dlazdice">
-   <div><b>${p.d4} + ${p.d3}</b><span>${L('směn: 4h + 3h','shifts: 4h + 3h')}</span></div>
-   <div><b>${hod} h</b><span>${L('týden','week')} ${datum(t.od)}</span></div>
-   <div><b>${kc(nj)}</b><span>${L('nájem za týden','rent for the week')} (${hod?Math.round(nj/hod):'–'} ${L('Kč/h','CZK/h')})</span></div>
-</div>
-   <div class="karta"><h2>${L('Moje směny','My shifts')} ${tydenText(t)}</h2>
-   <p class="mala">${L('Každou směnu si zapiš do Reservanta jako dosud a zaškrtni, že je zapsaná.','Enter each shift in Reservanto as usual and tick it off once it’s there.')}</p>`;
-  if(!s.length)o+=`<p>${L('Tenhle týden nemáš žádnou směnu.','You have no shifts this week.')}</p>`;
-  s.forEach(([d,b])=>{
-    const k=t.od+'-'+d+'-'+b, dv=D.rozpis.duvod[ja+'-'+d+'-'+b]||{}, sv=svatek(t,d);
-    const st=dv.k==='pevny'?`<span class="stitek pev">${L('fixní blok','fixed block')}</span>`:dv.k==='rucne'?`<span class="stitek ruc">${L('upravil Tom','changed by Tom')}</span>`
-      :dv.k==='volne'?`<span class="stitek dok">${L('navíc','extra')}</span>`:'';
-    o+=`<div class="smena"><div><b>${velke(DNY_C()[d])} ${datum(denData(t,d))} ${blokText(b)}</b>${stitekBloku(b)}${st}<div class="mala">${sv?L('svátek – zavřeno, neplatí se','public holiday – closed, no rent'):delka(b)+' h'}</div></div>
-     ${sv?'':`<label><input type="checkbox" data-zapsano="${k}"${h.zapsano[k]?' checked':''}> ${L('v Reservantu','in Reservanto')}</label>`}</div>`;
-  });
-  const chybi=p.chtel-p.dostal;
-  o+=`</div><div class="karta"><h2>${L('Přání se splnilo','How your wishes worked out')}</h2><p>${L('4h bloky','4h blocks')}: ${p.d4} ${L('z','of')} ${h.smen4}, ${L('3h bloky','3h blocks')}: ${p.d3} ${L('z','of')} ${h.smen3}.
-  ${L(`${p.podle} z ${p.dostal} směn je podle tvého přání „určitě“ nebo „spíše chci“.`,`${p.podle} of ${p.dostal} shifts match a “definitely” or “rather want” wish.`)}
-  ${chybi>0?L(`Chybí ${chybi} ${smenSlovo(chybi)} – mrkni do <a href="#" data-tab="volne">volných křesel</a>.`,`${chybi} ${smenSlovo(chybi)} missing – check the <a href="#" data-tab="volne">free chairs</a>.`):''}</p></div>`;
-  return o+souhrnTydnu(h);
-}
-// všechny týdny plánu: hodiny a nájem po týdnech
-function souhrnTydnu(h){let sh=0,sn=0;
-  const r=D.tydny.map((t,i)=>{if(t.stav==='navrh')return `<tr><td>${tydenText(t)}</td><td colspan="2" class="mala">${L('Bude potvrzeno','To be confirmed')}</td></tr>`;
-    const x=hodinyTyden(h.id,t),n=najem(h.id,t);sh+=x;sn+=n;
-    return `<tr${i===D.tyden?' style="font-weight:bold"':''}><td><a href="#" data-tyden="${i}">${tydenText(t)}</a>${[0,1,2,3,4].some(d=>svatek(t,d))?` <span class="mala">(${L('svátek','holiday')})</span>`:''}</td><td class="r">${x} h</td><td class="r">${kc(n)}</td></tr>`}).join('');
-  return `<div class="karta" style="overflow-x:auto"><h2>${L('Všechny týdny','All weeks')}</h2><table><tr><th>${L('Týden','Week')}</th><th class="r">${L('Hodin','Hours')}</th><th class="r">${L('Nájem','Rent')}</th></tr>${r}
-   <tr><td><b>${L('Celkem zveřejněné týdny','Total published weeks')}</b></td><td class="r"><b>${sh} h</b></td><td class="r"><b>${kc(sn)}</b></td></tr></table></div>`}
-
-/* --- Holič: Přání --- */
-function mrizka(h,bloky,zam){
-  const S=STUPNE();
-  let o=`<table class="mriz"><tr><th></th>${bloky.map(b=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>`;
-  DNY().forEach((dn,d)=>{
-    o+=`<tr><td><b>${dn}</b></td>${bloky.map(b=>{
-      const x=h.nemuzu[d][b], v=h.prani[d][b];
-      return `<td><button type="button" data-p="${d}-${b}" class="${x?'stx':S[v].c}"${zam?' disabled':''}>${x?NEMUZU():S[v].t}</button></td>`}).join('')}</tr>`;
-  });
-  return o+'</table>';
+  if(MOJE.stav!=='bez'&&MOJE.stav!=='chyba'){if(MOJE.stav==='')setTimeout(mojeNacti,0);return MOJE.stav==='ok'?vMojeTydny():`<div class="karta"><p class="mala">${L('Načítám tvoje směny…','Loading your shifts…')}</p></div>`}
+  return `<div class="karta"><p class="chyba">${L('Nepovedlo se načíst tvoje směny','Your shifts could not be loaded')}${MOJE.chyba?': '+esc(MOJE.chyba):''}</p><button type="button" class="tl" data-akce="mojeZnovu">${L('Zkusit znovu','Try again')}</button></div>`;
 }
 /* --- Holič: Přání po hodinách (K7, Keksa 5. 12. 2026) ---
    Po přihlášení je obrazovka Přání tatáž mřížka jako 2. dotazník (dotaznik-pro-holice-hodiny/?vlozeno): předvyplní poslední uložená přání,
@@ -662,38 +426,7 @@ function vPraniReal(){
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const f=document.getElementById('praniRam');if(!f)return;
   if(e.data.khVyska)f.style.height=Math.max(300,+e.data.khVyska||0)+'px';if(e.data.khNahoru)f.scrollIntoView({block:'start'})});
-function vPrani(){
-  if(mojePrihl())return vPraniReal();
-  const hz=D.holici[ja], zam=false, g=dalsiGen(), pg=parita(g.od), ps=hz.stridani?(sadaP||pg):'S', h=Object.assign({},hz,sada(hz,ps));
-  const chtene=t=>{let r=0,o=0;h.prani.forEach((dd,d)=>dd.forEach((v,b)=>{if(BL[b].t===t&&v>=2&&!h.nemuzu[d][b]){if(BL[b].od<14)r++;if(BL[b].do>14)o++}}));return {r,o}};
-  const krok=(k,t,n)=>`<div class="krok"><span class="co">${t}</span><button type="button" class="tl" data-smen="${k}:-1"${zam?' disabled':''}>−</button><b>${n}</b>
-    <button type="button" class="tl" data-smen="${k}:1"${zam?' disabled':''}>+</button></div>`;
-  const hT=h.smen4*4+h.smen3*3, n=h.smen4+h.smen3;
-  let o=`<div class="karta"><h2>${L('Moje přání','My wishes')}</h2>
-  <p class="mala">${L(`Přání platí pro týden, který přibude ${genText()} (${datum(g.kdy)}): ${tydenText(g)}. Pak každý další pátek znovu, dokud je nezměníš. Už rozepsané týdny se nemění – v nich si můžeš blok uvolnit nebo vzít volný.`,
-    `Your wishes apply to the week added on ${genText()} (${datum(g.kdy)}): ${tydenText(g)}. Then again every following week until you change them. Weeks already planned don’t change – there you can release a block or take a free one.`)}</p>
-  <p><b>${L('Kolik směn týdně chceš?','How many shifts a week do you want?')}</b></p>
-  ${krok('smen4',L('4hodinové bloky','4-hour blocks'),h.smen4)}${krok('smen3',L('3hodinové bloky','3-hour blocks'),h.smen3)}
-  <p class="mala">${L(`Celkem ${n} ${smenSlovo(n)} = ${hT} h týdně, asi ${Math.round(hT*4.3)} h měsíčně.`,`In total ${n} ${smenSlovo(n)} = ${hT} h a week, about ${Math.round(hT*4.3)} h a month.`)}
-  ${n>D.maxDen*5?`<span class="warn">${L(`Víc než ${D.maxDen*5} směn týdně se nevejde (nejvýš ${D.maxDen} denně).`,`More than ${D.maxDen*5} shifts a week won’t fit (max ${D.maxDen} a day).`)}</span>`:''}</p>
-  <p><label><input type="checkbox" data-stridani="1"${hz.stridani?' checked':''}${zam?' disabled':''}> <b>${L('Mám jiný rozvrh v sudém a lichém týdnu','My schedule differs in even and odd weeks')}</b></label>
-  <span class="mala">${L(`(např. střídavá péče). Týden ${tydenText(g)}, který přibude příště, je ${PAR()[pg]}. Sudé a liché týdny se pravidelně střídají i přes Nový rok.`,`(e.g. shared custody). The week ${tydenText(g)} added next is ${PAR()[pg]}. Even and odd weeks alternate regularly, also over New Year.`)}</span></p>
-  ${hz.stridani?`<div class="radek">${['S','L'].map(p=>`<button type="button" class="tl${p===ps?' hl-tl':''}" data-sadap="${p}">${p==='S'?L('Sudý týden','Even week'):L('Lichý týden','Odd week')}</button>`).join(' ')}</div>
-  <p class="mala">${L(`Teď upravuješ přání pro <b>${PAR()[ps]}</b> týden. Počet směn je pro oba týdny stejný.`,`You are editing wishes for the <b>${PAR()[ps]}</b> week. The number of shifts is the same for both.`)}</p>`:''}</div>`;
-  const leg=`<div class="leg">${STUPNE().slice().reverse().map(s=>`<span class="${s.c}">${s.t}</span>`).join('')}<span class="stx">${NEMUZU()}</span></div>`;
-  [[4,B4,h.smen4],[3,B3,h.smen3]].forEach(([t,bl,k])=>{
-    o+=`<div class="karta"><h2>${L(`Které ${t}hodinové bloky chceš?`,`Which ${t}-hour blocks do you want?`)}</h2>
-    <p class="mala">${L('Klikni na políčko, mění se dokola. Poslední stav „nemůžu“ znamená, že v ten čas určitě nemůžeš.',
-      'Click a box, it cycles through the options. The last one, “can’t”, means you definitely can’t at that time.')}
-    ${k?'':`<b>${L(`Teď chceš 0 ${t}hodinových směn`,`You want 0 ${t}-hour shifts right now`)}</b>${L(', takže se tahle mřížka při rozdělování nepoužije.',', so this grid won’t be used for the allocation.')}`}</p>${mrizka(h,bl,zam)}${leg}</div>`;
-  });
-  const a=chtene(4),b=chtene(3), r=(h.smen4?a.r:0)+(h.smen3?b.r:0), od=(h.smen4?a.o:0)+(h.smen3?b.o:0);
-  o+=`<div class="karta"><h2>${L('Poznámka','Note')}</h2><textarea id="pozn" rows="3" placeholder="${L('Cokoli pro Toma','Anything for Tom')}"${zam?' disabled':''}>${esc(h.poznamka)}</textarea>
-  <p class="mala">${L('V aplikaci bude i diktování, pořadí délek bloků, hodiny „kdy nemůžu“ a nejkratší a nejdelší rezervace jako v dotazníku.',
-    'The app will also have dictation, block length order, “can’t” hours and the shortest and longest booking, like the questionnaire.')}</p>
-  ${zam?'':`<button type="button" class="tl hl-tl" data-akce="ulozPrani">${L('Uložit přání','Save wishes')}</button> <span id="ulozeno" class="ok"></span>`}</div>`;
-  return o;
-}
+function vPrani(){return vPraniReal()}
 
 /* --- Holič: Volné směny ze skutečných dat (K8, Keksa 5. 12. 2026) ---
    public.app_volne_smeny: moje směny (dají se nabídnout kolegům), nabídky kolegů a volný čas křesel ve zveřejněných týdnech.
@@ -896,31 +629,7 @@ function vPohybyReal(){
   P.pohyby.forEach(x=>{o+=`<div class="smena"><div>${(CO[x.druh]||(()=>esc(x.druh)))(x)}<div class="mala">${kdy(x)}${x.fix?' · '+L('fixní blok','fixed block'):''}</div></div><span class="mala">${cas(x.kdy)}</span></div>`});
   return o+'</div>';
 }
-/* --- Holič: Volná křesla – ukázka (?ukazka) --- */
-function volnaMista(){const v=[];if(!D.rozpis)return v;
-  for(let d=0;d<5;d++)for(let b=0;b<BL.length;b++){const n=volnoBlok(D.rozpis.obs,d,b);if(n>0)v.push({d,b,n})}return v}
-function vVolne(){
-  if(mojePrihl())return vVolneReal();
-  const t=TYD();
-  if(!t||t.stav==='navrh')return `<div class="karta"><h2>${L('Volná křesla','Free chairs')}</h2>${pasTydnu()}<p>${L(`Volná křesla v týdnu ${t?tydenText(t):''} uvidíš, až ho Tom schválí.`,`You’ll see free chairs in the week ${t?tydenText(t):''} once Tom approves it.`)}</p></div>`;
-  const moje=smenyHolice(ja), cek=`<span class="mala">${L('čeká na Toma','waiting for Tom')}</span>`;
-  let o=`<div class="karta"><h2>${L('Volné bloky','Free blocks')} ${tydenText(t)}</h2>${pasTydnu()}<p class="mala">${L('Napiš si o blok, Tom žádost schválí. Kde a kdy to půjde, záleží na dni a hodinách.','Ask for a block and Tom approves it. Where and when it works depends on the day and hours.')}</p>`;
-  const vm=volnaMista().filter(v=>!moje.some(([d,b])=>d===v.d&&prekryv(b,v.b)));
-  if(!vm.length)o+=`<p>${L('Teď není nic volné.','Nothing is free right now.')}</p>`;
-  DNY_C().forEach((dn,d)=>{const den=vm.filter(v=>v.d===d);if(!den.length||svatek(t,d))return;
-    o+=`<h3>${velke(dn)} ${datum(denData(t,d))}</h3>`;
-    den.forEach(v=>{const z=D.volneZadosti.find(x=>x.h===ja&&x.w===t.od&&x.d===v.d&&x.b===v.b&&!x.vyrizeno);
-      o+=`<div class="smena"><div><b>${blokText(v.b)}</b> ${stitekBloku(v.b)} <span class="mala">${L('volná křesla','free chairs')}: ${v.n}</span></div>
-      ${z?cek:`<button type="button" class="tl mal" data-chci="${v.d}-${v.b}">${L('Chci','I want it')}</button>`}</div>`})});
-  o+=`</div><div class="karta"><h2>${L('Navíc mimo rozpis','Extra, outside the schedule')}</h2><p class="mala">${L('Víkendy a okrajové časy se domlouvají zvlášť.','Weekends and early or late hours are arranged separately.')}</p>`;
-  D.extra.forEach(x=>{const z=D.volneZadosti.find(y=>y.h===ja&&y.x===x.id&&!y.vyrizeno);
-    o+=`<div class="smena"><div><b>${extraText(x)}</b><div class="mala">${L('volná křesla','free chairs')}: ${x.vol}</div></div>${z?cek:`<button type="button" class="tl mal" data-chcix="${x.id}">${L('Chci','I want it')}</button>`}</div>`});
-  o+=`</div><div class="karta"><h2>${L('Nemůžu využít svůj blok','I can’t use my block')}</h2><p class="mala">${L('Uvolněný blok se ukáže ostatním jako volný. Kdo ho pak platí, ještě domlouváme.','A released block shows up as free for others. Who pays for it then is still being agreed.')}</p>`;
-  moje.filter(([d])=>!svatek(t,d)).forEach(([d,b])=>{o+=`<div class="smena"><b>${velke(DNY_C()[d])} ${datum(denData(t,d))} ${blokText(b)}</b><button type="button" class="tl mal" data-uvolnit="${d}-${b}">${L('Uvolnit','Release')}</button></div>`});
-  D.uvolneno.filter(u=>u.h===ja&&u.w===t.od).forEach(u=>{o+=`<div class="smena"><b>${velke(DNY_C()[u.d])} ${datum(denData(t,u.d))} ${blokText(u.b)}</b><span class="mala">${L('uvolněno','released')}</span></div>`});
-  if(!moje.length&&!D.uvolneno.some(u=>u.h===ja&&u.w===t.od))o+=`<p>${L('Nemáš žádný blok.','You have no blocks.')}</p>`;
-  return o+'</div>';
-}
+function vVolne(){return vVolneReal()}
 
 /* --- Majitel: Rozpis --- */
 function vRozpisReal(){return sTydnem(TYD()&&TYD().od,vRozpisReal0)}
@@ -987,61 +696,9 @@ function vRozpisReal0(){
      <td class="mala">${x.r?x.r.smeny.map(([d,a,b])=>DNY()[d]+' '+a+'–'+b).join(', '):''}</td><td class="mala">${x.v?'':proc(x.h)}</td></tr>`)).join('')+'</table></div>';
   return o+vDopad();
 }
-function vRozpis(){
-  if(REAL)return vRozpisReal();
-  const k4=D.kresel-D.kresel3, k3=D.kresel3;
-  const t=TYD(), g=dalsiGen();
-  const strid=D.holici.filter(h=>h.stridani).map(h=>esc(h.jmeno));
-  let o=`<div class="karta"><h2>${L('Rozpis Old Place','Old Place schedule')} ${t?tydenText(t):''}${t?` <span class="mala">(${parText(t.od)})</span>`:''}</h2>${pasTydnu()}
-  ${t&&strid.length?`<p class="mala">${L(`Střídají sudý a lichý týden: ${strid.join(', ')} – tento týden podle přání pro <b>${PAR()[parita(t.od)]}</b> týden.`,`Alternate even/odd weeks: ${strid.join(', ')} – this week by their <b>${PAR()[parita(t.od)]}</b>-week wishes.`)}</p>`:''}
-  <p class="mala">${L(`Plán ${planText()} (${D.tydny.length} týdnů dopředu). ${velke(genText())} (${datum(g.kdy)}) dokončený týden odpadne a přidá se týden ${tydenText(g)} podle aktuálních přání a nastavení – jako návrh ke kontrole (čárkovaně). Už vygenerované týdny se nepřepočítávají, mění se jen ručně, uvolněním nebo převzetím bloku.`,
-    `Plan for ${D.tydny.length} weeks ahead. On ${genText()} (${datum(g.kdy)}) the finished week drops off and the week ${tydenText(g)} is added from current wishes and settings – as a draft to check (dashed). Weeks already generated are not recalculated; they change only manually, by releasing or taking a block.`)}
-  ${DB&&DB.tydny?'':`<button type="button" class="tl mal" data-akce="patek">${L('Simulovat','Simulate')} ${genText()}</button>`}</p>`;
-  if(!t||!D.rozpis)return o+'</div>';
-  const sv=[0,1,2,3,4].filter(d=>svatek(t,d));
-  if(sv.length)o+=`<p class="mala">${L('Svátek, zavřeno','Public holiday, closed')}: ${sv.map(d=>DNY_C()[d]+' '+datum(denData(t,d))).join(', ')}</p>`;
-  const zam=t.stav!=='navrh', obs=D.rozpis.obs;
-  const vad=D.holici.filter(h=>porusuje(h.id).length).length;
-  o+=zam?`<p class="ok">${L('Týden je zveřejněný. Holiči ho vidí v mobilu a zapisují si směny do Reservanta. Pro ruční změnu ho vrať do úprav.','The week is published. Barbers see it on their phones and enter their shifts in Reservanto. To change it manually, return it to editing.')}</p>`
-       :`<p>${L('Nový týden je vygenerovaný podle aktuálních přání. Zkontroluj ho: klikni na jméno a změň ho, nebo přidej holiče přes +. Pak ho schval.','The new week is generated from current wishes. Check it: click a name to change it, or add a barber with +. Then approve it.')} ${vad?`<span class="warn">${L(`Pravidla porušuje ${vad} ${vad===1?'holič':'holičů'} (oranžový rámeček).`,`${vad} ${vad===1?'barber breaks':'barbers break'} the rules (orange frame).`)}</span>`:`<span class="ok">${L('Všechna pravidla jsou splněná.','All rules are met.')}</span>`}</p>`;
-  o+=`<p class="mala">${L(`${k4} křesla pro 4h bloky, ${k3} pro 3h bloky (kurzívou). Pruh u každého dne: obsazená křesla v každé hodině 8–20 (z ${D.kresel}).`,
-    `${k4} chairs for 4h blocks, ${k3} for 3h blocks (in italics). Bar for each day: chairs taken in each hour 8–20 (of ${D.kresel}).`)}</p></div><div class="karta">`;
-  DNY_C().forEach((dn,d)=>{
-    if(svatek(t,d)){o+=`<div class="den"><b>${velke(dn)} ${datum(denData(t,d))}</b> <span class="mala">${L('svátek – zavřeno','public holiday – closed')}</span></div>`;return}
-    o+=`<div class="den"><b>${velke(dn)} ${datum(denData(t,d))}</b><div class="pas">${HOD.map(h=>{const n=obsHod(obs,d,h);
-      return `<span class="${n>=D.kresel?'pl':n>=D.kresel-1?'sk':''}" title="${h}:00 – ${n}/${D.kresel}">${n}</span>`}).join('')}</div>`;
-    BL.forEach((B,b)=>{const l=obs[d][b], vol=volnoBlok(obs,d,b);
-      if(!l.length&&(zam||vol<=0))return;
-      o+=`<div class="blr"><span class="cas${B.t===3?' t3':''}">${blokText(b)}</span><span>${l.map(id=>`<span class="jm${porusuje(id).length?' warn':''}${(D.rozpis.duvod[id+'-'+d+'-'+b]||{}).k==='pevny'?' pev':''}" data-jm="${id}-${d}-${b}" title="${esc(duvodText(D.rozpis.duvod[id+'-'+d+'-'+b]))}">${(D.rozpis.duvod[id+'-'+d+'-'+b]||{}).k==='pevny'?'📌 ':''}${esc(D.holici[id].jmeno)}</span>`).join('')}
-        ${!zam&&vol>0?`<button type="button" class="tl plus" data-pridat="${d}-${b}">+</button>`:''}</span></div>`});
-    o+='</div>';
-  });
-  o+='</div>';
-  const nespl=D.holici.filter(h=>{const p=plneni(h.id);return p.dostal<p.chtel});
-  if(nespl.length)o+=`<div class="karta"><h2>${L('Nevešlo se','Didn’t fit')}</h2>${nespl.map(h=>{const p=plneni(h.id);
-    return `<div class="smena"><span>${esc(h.jmeno)}</span><span class="mala">4h ${p.d4}/${h.smen4} · 3h ${p.d3}/${h.smen3}</span></div>`}).join('')}
-   <p class="mala">${L('Aplikace jim nabídne volné bloky, které nechtěli jako „chci“.','The app will offer them free blocks they didn’t mark as “want”.')}</p></div>`;
-  o+=`<div class="karta radek">${zam?`<button type="button" class="tl" data-akce="zpetKontrola">${L('Vrátit do úprav','Back to editing')}</button>`
-   :`<button type="button" class="tl hl-tl" data-akce="zverejnit">${L('Schválit a zveřejnit týden','Approve and publish the week')}</button>
-     <button type="button" class="tl" data-akce="rozdel">${L('Vygenerovat týden znovu podle aktuálních přání','Regenerate the week from current wishes')}</button>`}</div>`;
-  return o;
-}
+function vRozpis(){return vRozpisReal()}
 
-/* --- Majitel: Žádosti --- */
-function vZadosti(){
-  if(mojePrihl())return vPohybyReal();
-  const z=D.volneZadosti.filter(x=>!x.vyrizeno);
-  let o=`<div class="karta"><h2>${L('Žádosti o volná křesla','Requests for free chairs')}</h2>`;
-  if(!z.length)o+=`<p class="mala">${L('Žádná žádost nečeká. Vyzkoušejte: přepněte se na holiče, otevřete Volná křesla a klikněte Chci.','No requests waiting. Try it: switch to a barber, open Free chairs and click I want it.')}</p>`;
-  z.forEach(x=>{const h=D.holici[x.h], tw=D.tydny.find(q=>q.od===x.w), co=x.x?extraText(D.extra.find(e=>e.id===x.x)):DNY_C()[x.d]+' '+(tw?datum(denData(tw,x.d)):'')+' '+blokText(x.b), i=D.volneZadosti.indexOf(x);
-    const jde=x.x||(tw&&volnoBlok(tw.rozpis.obs,x.d,x.b)>0);
-    o+=`<div class="smena"><div><b>${esc(h.jmeno)}</b> ${L('chce','wants')} ${co}${jde?'':` <span class="warn">– ${L('už není volno','no longer free')}</span>`}</div><div class="radek">
-    <button type="button" class="tl mal" data-schv="${i}"${jde?'':' disabled'}>${L('Schválit','Approve')}</button>
-    <button type="button" class="tl mal" data-zam="${i}">${L('Zamítnout','Decline')}</button></div></div>`});
-  o+='</div>';
-  if(D.uvolneno.length)o+=`<div class="karta"><h2>${L('Uvolněné bloky','Released blocks')}</h2>${D.uvolneno.map(u=>`<div class="smena"><span>${esc(D.holici[u.h].jmeno)}</span><span>${DNY_C()[u.d]} ${u.w?datum(pridejDny(u.w,u.d)):''} ${blokText(u.b)}</span></div>`).join('')}</div>`;
-  return o;
-}
+function vZadosti(){return vPohybyReal()}
 
 /* --- Panel „Dopad změny“ (Keksa 1. 12. 2026): dnes (dotazník i pásma a dohody) → nově podle nastavení a přednosti --- */
 // rozpis: rozdělení podle přání a přednosti na sdílených křeslech, výhradní křesla celý den Po–Pá 8–20, pak ruční úpravy (D.upravy)
@@ -1201,7 +858,7 @@ function vKresla(H){
   if(kartaK!=='*'&&!I[kartaK])kartaK='*';
   if(kartaK==='*'){
     const th=(t,tt)=>`<th class="r"${T(tt)}>${t}</th>`;
-    let tb=`<table><tr><th${T(L('Kód a název křesla z Nastavení.','Chair code and name.'))}>${L('Křeslo','Chair')}</th><th${T(L('Režim křesla z Nastavení: délka bloků, nebo výhradní křeslo.','Chair mode.'))}>${L('Režim','Mode')}</th>`
+    let tb=`<table><tr><th${T(L('Kód a název křesla z Nastavení.','Chair code and name.'))}>${L('Křeslo','Chair')}</th><th${T(L('Režim křesla z Nastavení: délka směn, nebo výhradní křeslo.','Chair mode.'))}>${L('Režim','Mode')}</th>`
       +th(L('Obsazeno h týdně','Granted h/wk'),L('Přidělené hodiny 8–20 za týden.','Granted hours 8–20 a week.'))+th(L('Obsazenost','Occupancy'),L('Přidělené hodiny 8–20 ÷ 60 h týdně.','Granted ÷ 60 h.'))
       +th(L('Okrajové h','Edge h'),L('Přidělené hodiny 7–8 a 20–22 za týden.','Edge hours a week.'))+`<th${T(L('Kdo na křesle sedí a kolik hodin týdně.','Who sits there.'))}>${L('Holiči','Barbers')}</th>`
       +th(L('Nájem měsíčně','Rent a month'),L('Ceny přidělených hodin podle ceníku × 4,33 týdne (fixní hodiny = paušál), nahoru na desetikoruny.','Hour prices × 4.33.'))+`</tr>`;
@@ -1319,7 +976,7 @@ function vHolici(){
   let mp=`<table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`,S=STUPNE();
   KV.HODINY.forEach((hd,i)=>{mp+=`<tr><td class="mala">${hd}</td>${[0,1,2,3,4].map(d=>{const v=h.u.L[d][i],kdy=`${DNY()[d]} ${hd}–${hd+1}`;
     return v<0?`<td class="c" style="background:#9aa5b1;color:#fff"${T(L(`${kdy}: ${J} – v dotazníku: v tuto hodinu nemůžu.`,`${kdy}: can’t.`))}>×</td>`
-      :`<td class="c ${S[v]?.c||''}"${T(L(`${kdy}: stupeň ${v} = ${S[v]?.t||''}.\nHodnocení z dotazníku (${J}) pro blok, do kterého hodina patří (0 = určitě nechci … 3 = určitě chci).`+(hd<8||hd>=20?'\nOkrajový čas se počítá jako 1.':''),
+      :`<td class="c ${S[v]?.c||''}"${T(L(`${kdy}: stupeň ${v} = ${S[v]?.t||''}.\nHodnocení z dotazníku (${J}) pro směnu, do které hodina patří (0 = určitě nechci … 3 = určitě chci).`+(hd<8||hd>=20?'\nOkrajový čas se počítá jako 1.':''),
         `${kdy}: level ${v} = ${S[v]?.t||''}.`))}>${v}</td>`}).join('')}</tr>`});
   o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Rozvrh – realita a přání','Schedule – actual and wished')}</h2><div class="radek" style="align-items:flex-start;gap:18px;flex-wrap:wrap">
    <div><h3 style="margin:0 0 4px">${L('Realita z Reservanta','Actual from Reservanto')}</h3>${mr}</table><p class="mala">${L('% dní s rezervací v té hodině','% of days with a booking in that hour')}</p></div>
@@ -1353,29 +1010,25 @@ function vHolici(){
 const datumOd=s=>s?s.split('-').reverse().map(Number).join('. '):'';
 const odDo=x=>(x.od?L('od ','from ')+datumOd(x.od):'')+(x.do?' '+L('do ','to ')+datumOd(x.do):x.od?L(' dál',' on'):'');
 function vPrednost(){
-  const muze=!REAL||!!(DB&&(DB.role==='admin'||DB.role==='majitel'));
-  const radky=REAL?(REAL.simV?REAL.simV.holici.map(o=>{const r=(REAL.rozhL||[]).find(x=>x.jmeno===o.klic);return {j:(r&&r.j)||o.jmeno,id:o.holic_id,p:+o.prednost||0}}):[]):D.holici.map(h=>({j:h.jmeno,id:0,p:ef(h),h}));
+  const muze=!!(DB&&(DB.role==='admin'||DB.role==='majitel'));
+  const radky=REAL.simV?REAL.simV.holici.map(o=>{const r=(REAL.rozhL||[]).find(x=>x.jmeno===o.klic);return {j:(r&&r.j)||o.jmeno,id:o.holic_id,p:+o.prednost||0}}):[];
   radky.sort((a,b)=>a.j.localeCompare(b.j,'cs'));
-  let o=`<div class="karta"><h2>${L('Osobní přednost','Personal priority')}${REAL?' <span class="mala">('+L('skutečná data','real data')+')</span>':''}</h2><p class="mala">${L(`Vidí a mění jen majitel, holiči o ní nevědí. U holiče je číslo 0–3: při plánování směn jde v každém kole na řadu nejdřív holič s vyšší předností, mezi holiči se stejnou předností ten, kdo má splněno nejméně. 0 = bez přednosti.
-  Fixní bloky se sem nezadávají – jsou v rozhodnutí o nájmu a přidělují se vždy jako první. ${REAL?'Změna se hned uloží k holiči do databáze a zaznamená se (kdo, kdy).':'V ukázce se ukládá jen v tomto prohlížeči.'}`,
+  let o=`<div class="karta"><h2>${L('Osobní přednost','Personal priority')}</h2><p class="mala">${L(`Vidí a mění jen majitel, holiči o ní nevědí. U holiče je číslo 0–3: při plánování směn jde v každém kole na řadu nejdřív holič s vyšší předností, mezi holiči se stejnou předností ten, kdo má splněno nejméně. 0 = bez přednosti.
+  Fixní bloky se sem nezadávají – jsou v rozhodnutí o nájmu a přidělují se vždy jako první. Změna se hned uloží k holiči do databáze a zaznamená se (kdo, kdy).`,
   `Only the owner sees and changes this. Each barber has a number 0–3: in every planning round the barber with the higher priority goes first; among equals the one with the least granted. 0 = no priority. Fixed blocks are part of the rent decision and are always placed first.`)}</p>
-  ${REAL&&!REAL.simV?`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst. Zkus „Načíst data z dotazníku“ znovu.','Planner inputs could not be loaded.')}</p>`:''}
+  ${!REAL.simV?`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst. Zkus „Načíst data z dotazníku“ znovu.','Planner inputs could not be loaded.')}</p>`:''}
   <div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Osobní přednost (0–3)','Personal priority (0–3)')}</th></tr>`;
-  radky.forEach((x,ix)=>{o+=`<tr><td class="r mala">${ix+1}</td><td style="white-space:nowrap">${esc(x.j)}${x.h?` <button type="button" class="tl mal" data-pranikopie="${x.h.id}" title="${L('Přání holiče (kopie)','Barber’s wishes (copy)')}">🔍</button>`:''}</td>
+  radky.forEach((x,ix)=>{o+=`<tr><td class="r mala">${ix+1}</td><td style="white-space:nowrap">${esc(x.j)}</td>
     <td><input type="number" min="0" max="3" step="1" data-tom="${esc(x.j)}" data-hid="${x.id}" value="${x.p}" style="width:56px"${muze?'':' disabled'}></td></tr>`});
   o+='</table></div></div>';
-  if(!REAL){o+=`<div class="karta"><h2>${L('Výhradní křeslo v ukázce rozpisu','Exclusive chair in the schedule demo')}</h2>`;
-    D.vyhradni.forEach((x,i)=>{o+=`<div class="smena"><div><b>${esc(D.holici[x.h]?.jmeno||'?')}</b> · ${x.pasma.map(blokText).join(', ')}<div class="mala">${odDo(x)}${x.pozn?' · '+esc(x.pozn):''}</div></div>
-    <button type="button" class="tl mal" data-vyhrdel="${i}">${L('Odebrat','Remove')}</button></div>`});
-    o+=`<p><button type="button" class="tl plus mal" data-vyhrpridej="1">+ ${L('přidělit výhradní křeslo','assign an exclusive chair')}</button></p></div>`}
   return o+vDopad();
 }
 
 /* --- Majitel: Pravidla --- */
 function rozvrhKresel(X){
   const c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en')),H7=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
-  let o=`<h3 id="rozvrh-kresel">${L('Rozvrh křesel 7–22','Chair timetable 7–22')}</h3><p class="mala">${L(`Sloupce = křesla, řádky = hodiny. Každý blok ukazuje čas a ${X?'cenu Kč/h':'čas (ceny po načtení dat)'}. Okrajové časy 7–8 a 20–22 se evidují, do kapacity se nepočítají (přidělí se jen tomu, kdo je chce). Zverimex má do 20.`,
-    `Columns = chairs, rows = hours. Each block shows time and ${X?'CZK/h':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
+  let o=`<h3 id="rozvrh-kresel">${L('Rozvrh křesel 7–22','Chair timetable 7–22')}</h3><p class="mala">${L(`Sloupce = křesla, řádky = hodiny. Každý úsek ukazuje čas a ${X?'cenu Kč/h':'čas (ceny po načtení dat)'}. Okrajové časy 7–8 a 20–22 se evidují, do kapacity se nepočítají (přidělí se jen tomu, kdo je chce). Zverimex má do 20.`,
+    `Columns = chairs, rows = hours. Each slot shows time and ${X?'CZK/h':'time'}. Edge hours 7–8 and 20–22 are recorded but not counted in capacity. Zverimex closes at 20.`)}</p>`;
   ['OP','ZV'].forEach(pr=>{const K=D.kresla.filter(k=>k.prov===pr);
     const bloky=K.map(k=>{const Hr=vyhrHod(k)>=60?[7,8,20,...(pr==='OP'?[22]:[])]:flexK(k)?[...new Set([7,8,20,...(pr==='OP'?[22]:[]),...vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>8&&h<20)])].sort((a,b)=>a-b):hranK(k,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
     o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${pr==='OP'?'Old Place':'Zverimex'}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vyhrZ(k).length?L('fix','fix')+' – '+esc(vyhrZ(k).map(z=>z.holic).join(' + '))+(vyhrHod(k)<60?' ('+vyhrText(k)+')':''):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim)}</div></th>`).join('')}</tr>`;
@@ -1385,7 +1038,7 @@ function rozvrhKresel(X){
         const [a,z]=b,okr=a<8||a>=20,vc=vyhrCas(k),vD=[0,1,2,3,4].filter(d=>vc.some(p=>p[0]===d&&p[1]<=a&&z<=p[2])),vyhr=vD.length>0&&!okr;
         let cena='',bg='',trida='',tip=`${krJm(k.kod)} · ${a}–${z} (${z-a} h)${okr?' · '+L('okrajový čas','edge hours'):''}`;
         if(X&&!vyhr){const pr_=X.cenaBloku;cena=`<b>${c(pr_)}</b> ${L('Kč/h','CZK/h')}`;
-          tip+=`\n${L('Blok týdně (Po–Pá)','Block weekly (Mon–Fri)')}: ${c(pr_*(z-a)*5)} ${L('Kč','CZK')}`}
+          tip+=`\n${L('Směna týdně (Po–Pá)','Shift weekly (Mon–Fri)')}: ${c(pr_*(z-a)*5)} ${L('Kč','CZK')}`}
         if(vyhr){bg='background:#1F4E78;color:#fff';cena=vD.length<5?vD.map(d=>DNY()[d]).join(', '):L('fix','fix');tip+='\n'+L(`Fixní blok (${vD.map(d=>DNY()[d]).join(', ')}) – nájem jako poměrná část ceny celého křesla podle hodin.`,'Fixed block – rent as a share of the full-chair price.')}
         o+=`<td class="rk blk${okr?' okr':''}${trida}" rowspan="${z-a}" style="${bg}" title="${esc(tip)}"><div>${a}–${z}</div>${cena?`<div class="mala" style="color:inherit">${cena}</div>`:''}</td>`});
       o+='</tr>'});
@@ -1464,13 +1117,11 @@ function vPravidla(){
   return verze+`<div class="karta"><h2>${L('1. Cena hodiny a výhradního křesla','1. Hour price and exclusive chair')}</h2>
   <p class="mala">${L('Hodina ve sdílené směně má pevnou cenu, výhradní křeslo paušál.','A shared-shift hour has a fixed price, an exclusive chair a flat fee.')}</p>
   <div class="vedle" style="grid-template-columns:1fr"><div>${vysvetleniG(X)}${ovl}</div></div></div>
-  <div class="karta"><h2>${L('2. Rozdělování bloků','2. Allocation of blocks')}</h2><p class="mala">${L('Platí od zvoleného měsíce, staré měsíce zůstanou spočítané podle starých pravidel.','Valid from the chosen month; past months stay calculated by the old rules.')}</p>
+  <div class="karta"><h2>${L('2. Plánování týdnů','2. Week planning')}</h2><p class="mala">${L('Platí od zvoleného měsíce, staré měsíce zůstanou spočítané podle starých pravidel.','Valid from the chosen month; past months stay calculated by the old rules.')}</p>
   ${p('tydnu',L('Kolik týdnů dopředu se plánuje','How many weeks ahead are planned'),L('klouzavý plán, výchozí 7; změna se projeví při dalším generování','rolling plan, default 7; takes effect at the next generation'),1,12)}
   <div class="par"><div>${L('Kdy se přidá další týden','When the next week is added')}<div class="mala">${L('každý týden v tento den a čas podle aktuálního nastavení a přání holičů; už vygenerované týdny se nemění','every week on this day and time from current settings and wishes; weeks already generated don’t change')}</div></div>
    <span><select data-parg="genDen">${GEN_DNY().map((x,i)=>`<option value="${i}"${(D.genDen??4)===i?' selected':''}>${x}</option>`).join('')}</select> <input type="time" data-parc="genCas" value="${esc(D.genCas||'15:00')}"></span></div>
-  ${p('maxDen',L('Nejvýš bloků denně na holiče','Max blocks per barber a day'),L('bloky se nesmí překrývat (ukázka rozpisu)','blocks must not overlap (schedule demo)'),1,3)}
-  ${p('kresel',L('Křesel v ukázce rozpisu','Chairs in the schedule demo'),L('jen pro vymyšlená data; skutečná křesla níže','demo data only; real chairs below'),1,12)}
-  ${p('kresel3',L('Z toho křesel pro 3h bloky (ukázka)','Of these, 3h chairs (demo)'),L('ostatní křesla mají 4h bloky','other chairs have 4h blocks'),0,12)}</div>
+  </div>
   <div class="karta" id="kresla" style="overflow-x:auto"><h2>${L('3. Křesla a výhradní křeslo','3. Chairs and exclusive chair')}</h2><p class="mala">${L('Každé křeslo jede celý týden v jednom režimu. Výhradní křeslo dostane jeho holič jako první, ostatním se nenabízí. Název je volitelný (např. „u okna“).',
    'Each chair runs one mode all week. An exclusive chair goes to its barber first and isn’t offered to others. The name is optional (e.g. “by the window”).')}</p>
   ${p('vyhrCena',L('Pevná cena výhradního křesla (Kč/měs)','Fixed exclusive chair price (CZK/mo)'),L('za pásmo hodin v kuse níže, každý všední den','for the block of consecutive hours below, every weekday'),0,50000)+p('vyhrDen',L('Hodin v kuse denně, za které platí pevná cena','Consecutive hours a day covered by the fixed price'),L('výchozí 10 h (např. 9–19) Po–Pá; jiný rozsah se přepočte poměrně podle hodin','default 10 h Mon–Fri; other ranges pro rata'),1,14)}
@@ -1480,7 +1131,7 @@ function vPravidla(){
   ${D.kresla.map((k,i)=>{const RZ=[[REZ_FLEX,rezT(REZ_FLEX)],['4h','4h'],['3h','3h'],['8–15 + 15–20','8–15 + 15–20'],['9–15 + 15–20','9–15 + 15–20'],['8–13 + 13–20','8–13 + 13–20']],dny=String(k.dny??'01234'),vd=vyhrDny(k);
    return `<tr><td><b>${k.kod}</b></td><td><input type="text" data-krn="${i}" value="${esc(k.nazev)}" maxlength="40" style="width:110px"></td>
    <td><select data-krr="${i}">${(REAL&&k.rezim!=='vyhradni'?RZ:[...RZ,['vyhradni',L('výhradní','exclusive')]]).map(([v,x])=>`<option value="${v}"${k.rezim===v?' selected':''}>${x}</option>`).join('')}</select></td>
-   <td>${k.rezim==='vyhradni'?`<select data-krh="${i}"><option value="">–</option>${(REAL?REAL.holici.filter(h=>h.prov===k.prov).map(h=>h.j):D.holici.map(h=>h.jmeno)).map(j=>`<option${k.holic===j?' selected':''}>${esc(j)}</option>`).join('')}</select>`:REAL?[...new Set(vyhrZ(k).map(z=>esc(z.holic)))].join(', '):''}</td>
+   <td>${k.rezim==='vyhradni'?`<select data-krh="${i}"><option value="">–</option>${REAL.holici.filter(h=>h.prov===k.prov).map(h=>h.j).map(j=>`<option${k.holic===j?' selected':''}>${esc(j)}</option>`).join('')}</select>`:REAL?[...new Set(vyhrZ(k).map(z=>esc(z.holic)))].join(', '):''}</td>
    <td>${REAL&&k.rezim!=='vyhradni'?(vyhrZ(k).map(z=>`<div class="vyhr-obd"><b>${esc(z.holic)}</b>: ${casText(z.cas)}</div>`).join('')||`<span class="mala">${L('bez fixu','no fixed block')}</span>`):k.rezim==='vyhradni'?`<div class="vyhr-obd"><label>${L('od','from')} <input type="date" data-kro="${i}" value="${esc(k.od||'')}"></label> <label>${L('do','to')} <input type="date" data-krd="${i}" value="${esc(k.do||'')}"></label></div>
      ${(()=>{const c=casK(k),hod=(a,b,v)=>Array.from({length:b-a+1},(_,q)=>a+q).map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('');
        return DNY().map((dn,d)=>`<div class="vyhr-obd vyhr-den"><b style="display:inline-block;width:24px">${dn}</b> ${c.map((p,q)=>p[0]!==d?'':`<span style="white-space:nowrap;margin-right:6px"><select data-krc="${i}|${q}|1" aria-label="${dn} ${L('od','from')}">${hod(7,21,p[1])}</select>–<select data-krc="${i}|${q}|2" aria-label="${dn} ${L('do','to')}">${hod(8,22,p[2])}</select> <a href="#" data-krcdel="${i}|${q}" title="${L('Odebrat úsek','Remove slot')}">×</a></span>`).join('')}${c.some(p=>p[0]===d)?'':`<span class="mala">${L('sdílené','shared')}</span> `}<button type="button" class="tl plus mal" data-krcadd="${i}|${d}" title="${L('Přidat fixní blok v tento den','Add an fixed block on this day')}">+</button></div>`).join('')})()}
@@ -1490,13 +1141,7 @@ function vPravidla(){
   ${rozvrhKresel(X)}</div>`+vDopad();
 }
 
-/* --- Majitel: Přehled --- */
-function zajemTab(bloky){
-  return `<table><tr><th></th>${bloky.map(b=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>${DNY().map((dn,d)=>`<tr><td>${dn}</td>${bloky.map(b=>{
-    const z=D.holici.filter(h=>h.prani[d][b]>=2&&!h.nemuzu[d][b]&&(BL[b].t===4?h.smen4:h.smen3)>0).length;
-    const k=kreselTyp(BL[b].t);return `<td class="c ${z>k?'warn':''}"><b>${z}</b> / ${k}</td>`}).join('')}</tr>`).join('')}</table>`;
-}
-// Zájem o hodiny (Keksa 3. 12. 2026): v každém poli počet holičů – první číslo „určitě chci“, druhé „spíše chci“ (z dotazníku)
+/* --- Majitel: Zájem o hodiny --- */
 function vZajem(){
   if(!REAL)return `<div class="karta"><h2>${L('Zájem o hodiny','Demand by hour')}</h2><p class="mala">${L('Přání ze skutečných dat vidí jen Tom a admin – klikni nahoře na „Načíst data z dotazníku“ (s přihlášením).',
     'Real wishes are for Tom and the admin only – click “Load questionnaire data” at the top (with login).')}</p></div>`;
@@ -1530,33 +1175,10 @@ function vZajem(){
      `<b>Edge hours 7–8 and 20–22</b> (dashed): not in the questionnaire, so actual Reservanto data – first = regularly (at least ${OKR_PRAV} % of those days), second = sometimes.`)}</p></div><div id="njTip"></div>`;
   return o;
 }
-function vPrehled(){
-  const t=TYD();
-  if(!D.rozpis)return `<div class="karta"><h2>${L('Přehled','Overview')}</h2><p>${L('Přehled bude po rozdělení křesel.','The overview will be ready after the chairs are allocated.')}</p></div>`;
-  const obs=D.rozpis.obs; let obsH=0;[0,1,2,3,4].forEach(d=>HOD.forEach(h=>obsH+=Math.min(D.kresel,obsHod(obs,d,h))));
-  const cap=D.kresel*HOD.length*5, hod=D.holici.reduce((s,h)=>s+hodinyTyden(h.id),0);
-  const pl=D.holici.map(h=>plneni(h.id)), plB=pl.filter(p=>!p.vyhr), plS=Math.round(plB.reduce((s,p)=>s+(p.chtel?Math.min(p.dostal,p.chtel)/p.chtel:1),0)/Math.max(1,plB.length)*100);
-  const nPlan=D.tydny.filter(x=>x.stav!=='navrh').reduce((s,x)=>s+D.holici.reduce((a,h)=>a+najem(h.id,x),0),0);
-  let o=`<div class="karta"><h2>${L('Přehled','Overview')} ${tydenText(t)}</h2>${pasTydnu()}<p class="mala">${L(`Nájem za zveřejněné týdny plánu celkem: <b>${kc(nPlan)}</b>.`,`Rent for the published weeks of the plan in total: <b>${kc(nPlan)}</b>.`)}</p></div>
-  <div class="dlazdice"><div><b>${Math.round(obsH/cap*100)} %</b><span>${L('obsazenost křesel Po–Pá 8–20 (hodiny)','chair occupancy Mon–Fri 8–20 (hours)')}</span></div>
-  <div><b>${kc(D.holici.reduce((s,h)=>s+najem(h.id),0))}</b><span>${L('nájem za týden','rent for the week')} ${datum(t.od)}</span></div>
-  <div><b>${plS} %</b><span>${L('chtěných směn se splnilo','of wanted shifts granted')}</span></div><div><b>${cap-obsH} h</b><span>${L('volných hodin křesel týdně','free chair hours a week')}</span></div></div>
-  <div class="karta" style="overflow-x:auto"><h2>${L('Holiči','Barbers')}</h2><table><tr><th>${L('Holič','Barber')}</th><th class="r">4h</th><th class="r">3h</th><th class="r">${L('Hodin','Hours')}</th><th class="r">${L('Nájem','Rent')}</th><th>${L('Splněno','Granted')}</th></tr>`;
-  D.holici.forEach((h,i)=>{const p=pl[i],r=podilRano(h.id),pc=p.chtel?Math.round(Math.min(p.dostal,p.chtel)/p.chtel*100):100;
-    o+=`<tr><td>${esc(h.jmeno)}${vyhrH(h.id)?` <span class="stitek pev">${L('fix','fix')}</span>`:ef(h)>0?` <span class="stitek">p${ef(h)}</span>`:''}</td><td class="r">${p.vyhr?p.d4:p.d4+'/'+h.smen4}</td><td class="r">${p.vyhr?p.d3:p.d3+'/'+h.smen3}</td><td class="r">${hodinyTyden(h.id)}</td>
-    <td class="r">${najem(h.id).toLocaleString(L('cs','en'))}</td>
-    <td>${p.vyhr?`<span class="mala">${L('výhradní křeslo','exclusive chair')}</span>`:`<div class="bar" title="${pc} %"><i style="width:${pc}%"></i></div>`}</td></tr>`});
-  o+=`</table><p><button type="button" class="tl" data-akce="csv">${L('Stáhnout tabulku (CSV)','Download table (CSV)')}</button></p></div>
-  <div class="karta" style="overflow-x:auto"><h2>${L('Zájem o bloky','Demand for blocks')}</h2><p class="mala">${L('Kolik holičů chce blok („určitě“ nebo „spíše“) proti počtu křesel pro daný typ bloku. Oranžově bloky, o které je víc zájemců než křesel.',
-    'How many barbers want a block (“definitely” or “rather”) against the chairs for that block type. Orange: more interested barbers than chairs.')}</p>
-  <h3>${L('4hodinové','4-hour')}</h3>${zajemTab(B4)}<h3>${L('3hodinové','3-hour')}</h3>${zajemTab(B3)}</div>`;
-  return o;
-}
 
 /* ===== Dialog ===== */
 function dialog(html){$('#dlgObsah').innerHTML=html;$('#dlg').showModal()}
 function zavri(){$('#dlg').close();vykresli()}
-const praniText=(x,d,b)=>{x=sada(x,parT());return x.nemuzu[d][b]?L('nemůže','can’t'):STUPNE()[x.prani[d][b]].t};
 const tlZavrit=()=>`<button type="button" class="tl" data-akce="zavri">${L('Zavřít','Close')}</button>`;
 
 /* ===== Události ===== */
@@ -1569,8 +1191,7 @@ document.addEventListener('click',e=>{
   if(t.tagName==='A'){   // skutečný odkaz (adresa, bez akce aplikace) nechat projít – #role/záložka/kotva pak zpracuje hashchange
     const h=t.getAttribute('href')||'';if(h&&h!=='#'&&!Object.keys(ds).some(k=>!/tip$/.test(k)))return;
     e.preventDefault();}
-  if(ds.role){role=ds.role;tab=TABY()[role][0][0];return vykresli()}
-  if(ds.tab){tab=ds.tab;if(!UKAZKA)role=jeHolicTab(tab)?'holic':'majitel';return vykresli()}
+  if(ds.tab){tab=ds.tab;role=jeHolicTab(tab)?'holic':'majitel';return vykresli()}
   if(ds.vsberu){const [id,a0,b0,txt]=ds.vsberu.split('|'),[a,b]=vsRozsah('n'+id,+a0,+b0);if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
     if(confirm(L(`Vzít si směnu ${txt} ${a}–${b}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take the shift ${txt} ${a}–${b}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
       vsAkce('app_prevezmi',{p_uvolneni_id:+id,p_od:a,p_do:b},L('Směna je tvoje. Zapiš si ji do Reservanta.','The shift is yours. Enter it in Reservanto.'));return}
@@ -1583,49 +1204,6 @@ document.addEventListener('click',e=>{
   if(ds.ppsmaz){if(confirm(L('Smazat tuhle platbu?','Delete this payment?')))ppAkce('app_smaz_platbu',{p_id:+ds.ppsmaz},L('Platba je smazaná.','Payment deleted.'));return}
   if(ds.vszpet){vsAkce('app_zrus_uvolneni',{p_id:+ds.vszpet},L('Nabídka je pryč, směna zůstává tobě.','The offer is gone, the shift stays yours.'));return}
   if(ds.tyden!=null){clearTimeout(casUloz);if(DB&&REAL)ulozDb();vyberTyden(+ds.tyden);upravyTydne();return vykresli()}
-  if(ds.zapsano){D.holici[ja].zapsano[ds.zapsano]=t.checked;return uloz()}
-  if(ds.smen){const[k,z]=ds.smen.split(':'),h=D.holici[ja];h[k]=Math.max(0,Math.min(10,h[k]+ +z));const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
-  if(ds.sadap){sadaP=ds.sadap;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
-  if(ds.p){const[d,b]=ds.p.split('-').map(Number),hz=D.holici[ja],h=sada(hz,hz.stridani?(sadaP||parita(dalsiGen().od)):'S');
-    if(h.nemuzu[d][b]){h.nemuzu[d][b]=false;h.prani[d][b]=3}else if(h.prani[d][b]===0)h.nemuzu[d][b]=true;else h.prani[d][b]--;
-    const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
-  if(ds.chci){const[d,b]=ds.chci.split('-').map(Number);D.volneZadosti.push({h:ja,d,b,w:TYD().od});return vykresli()}
-  if(ds.chcix){D.volneZadosti.push({h:ja,x:ds.chcix});return vykresli()}
-  if(ds.uvolnit){const[d,b]=ds.uvolnit.split('-').map(Number);D.uvolneno.push({h:ja,d,b,w:TYD().od});
-    const l=D.rozpis.obs[d][b];l.splice(l.indexOf(ja),1);return vykresli()}
-  if(ds.schv!==undefined){const z=D.volneZadosti[+ds.schv];z.vyrizeno='ano';
-    if(z.x){D.extra.find(e=>e.id===z.x).vol--}else{const tw=D.tydny.find(q=>q.od===z.w);if(tw){tw.rozpis.obs[z.d][z.b].push(z.h);tw.rozpis.duvod[z.h+'-'+z.d+'-'+z.b]={k:'volne'}}}
-    return vykresli()}
-  if(ds.zam!==undefined){D.volneZadosti[+ds.zam].vyrizeno='ne';return vykresli()}
-  if(ds.jm){const[id,d,b]=ds.jm.split('-').map(Number),h=D.holici[id],v=porusuje(id);
-    const zam=TYD().stav!=='navrh';
-    dialog(`<h3 style="margin-top:0">${esc(h.jmeno)} · ${DNY_C()[d]} ${blokText(b)}</h3>
-    <p class="mala">${L('Proč','Why')}: ${esc(duvodText(D.rozpis.duvod[id+'-'+d+'-'+b]))} · ${L('přání','wish')}: ${praniText(h,d,b)}</p>
-    ${v.length?`<p class="warn">${v.map(esc).join('<br>')}</p>`:''}
-    ${zam?'':`<p><label>${L('Vyměnit za','Swap for')}: <select id="zamena"><option value="">–</option>${D.holici.filter(x=>!blokyDne(D.rozpis.obs,d,x.id).some(y=>prekryv(y,b))).map(x=>
-      `<option value="${x.id}">${esc(x.jmeno)} (${praniText(x,d,b)})</option>`).join('')}</select></label></p>`}
-    <div class="radek">${zam?'':`<button type="button" class="tl hl-tl" data-vymen="${id}-${d}-${b}">${L('Vyměnit','Swap')}</button><button type="button" class="tl" data-odeber="${id}-${d}-${b}">${L('Odebrat','Remove')}</button>`}
-    ${tlZavrit()}</div>`);return}
-  if(ds.vymen){const[id,d,b]=ds.vymen.split('-').map(Number),n=$('#zamena').value;if(n==='')return;
-    const l=D.rozpis.obs[d][b];l[l.indexOf(id)]=+n;D.rozpis.duvod[n+'-'+d+'-'+b]={k:'rucne'};return zavri()}
-  if(ds.odeber){const[id,d,b]=ds.odeber.split('-').map(Number),l=D.rozpis.obs[d][b];l.splice(l.indexOf(id),1);return zavri()}
-  if(ds.pridat){const[d,b]=ds.pridat.split('-').map(Number);
-    const kdo=D.holici.filter(x=>!blokyDne(D.rozpis.obs,d,x.id).some(y=>prekryv(y,b)));
-    dialog(`<h3 style="margin-top:0">${L('Přidat do','Add to')} ${DNY_C()[d]} ${blokText(b)}</h3>${kdo.length?`<select id="prid">${kdo.map(x=>{const p=plneni(x.id);
-      return `<option value="${x.id}">${esc(x.jmeno)} – ${praniText(x,d,b)}, ${L('má','has')} ${p.dostal}/${p.chtel}</option>`}).join('')}</select>`:`<p>${L('Všichni už v tu dobu mají směnu.','Everyone already has a shift at that time.')}</p>`}
-      <div class="radek" style="margin-top:10px">${kdo.length?`<button type="button" class="tl hl-tl" data-pridej="${d}-${b}">${L('Přidat','Add')}</button>`:''}${tlZavrit()}</div>`);return}
-  if(ds.pridej){const[d,b]=ds.pridej.split('-').map(Number),n=+$('#prid').value;D.rozpis.obs[d][b].push(n);D.rozpis.duvod[n+'-'+d+'-'+b]={k:'rucne'};return zavri()}
-  if(ds.pranikopie){const h=D.holici[+ds.pranikopie],S=STUPNE();
-    const mriz=bl=>`<table class="mriz-k"><tr><th></th>${bl.map(b=>`<th class="c">${blokText(b)}</th>`).join('')}</tr>${DNY().map((dn,d)=>`<tr><td>${dn}</td>${bl.map(b=>h.nemuzu[d][b]
-      ?`<td class="c" style="background:#9aa5b1;color:#fff">×</td>`:`<td class="c ${S[h.prani[d][b]].c}">${h.prani[d][b]}</td>`).join('')}</tr>`).join('')}</table>`;
-    dialog(`<h3 style="margin-top:0">${L('Přání','Wishes')} – ${esc(h.jmeno)}</h3>
-    <p class="mala">${L('Jen kopie pro majitele. Přání zadává a mění holič sám na své obrazovce Přání po přihlášení; tady se nedají upravit.','A read-only copy for the owner. The barber enters and changes wishes on their own Wishes screen after logging in; they can’t be edited here.')}</p>
-    <p><b>${L('Směn týdně','Shifts a week')}:</b> ${h.smen4}× 4h · ${h.smen3}× 3h</p>
-    ${h.smen4?`<h4 style="margin:8px 0 4px">${L('4hodinové bloky','4-hour blocks')}</h4>${mriz(B4)}`:''}
-    ${h.smen3?`<h4 style="margin:8px 0 4px">${L('3hodinové bloky','3-hour blocks')}</h4>${mriz(B3)}`:''}
-    <p class="mala">${S.map((s,i)=>`<span class="stitek ${s.c}">${i}</span> ${s.t}`).join(' &nbsp; ')} &nbsp; <span class="stitek" style="background:#9aa5b1;color:#fff">×</span> ${NEMUZU()}</p>
-    ${h.poznamka?`<p><b>${L('Poznámka','Note')}:</b> ${esc(h.poznamka)}</p>`:''}
-    <div class="radek">${tlZavrit()}</div>`);return}
   if(ds.seg!=null){const tw=tydenDb();if(tw&&tw.stav!=='navrh'){alert(L('Týden je schválený – pro úpravy ho nejdřív vrať do úprav.','The week is approved – return it to editing first.'));return}
     const [kod,d,a,b,j]=ds.seg.split('|'),k=D.kresla.find(x=>x.kod===kod),dd=+d,aa=+a,bb=+b;
     const kdo=REAL.holici.filter(h=>h.prov===k.prov),pr=h=>{let m=3;for(let x=aa;x<bb;x++)m=Math.min(m,h.u.L[dd][x-7]??-1);return m};
@@ -1639,15 +1217,6 @@ document.addEventListener('click',e=>{
   if(ds.krcadd){const [i,d]=ds.krcadd.split('|').map(Number),k=D.kresla[i],c=casK(k),z=c.filter(p=>p[0]===d),a=z.length?Math.max(...z.map(p=>p[2])):8;
     if(a>=21&&z.length)return;c.push(z.length?[d,a+1,Math.min(22,a+4)]:[d,8,20]);k.cas=normCas(c);uloz();return vykresli()}
   if(ds.krcdel){const [i,q]=ds.krcdel.split('|').map(Number),k=D.kresla[i],c=casK(k);c.splice(q,1);k.cas=c;uloz();return vykresli()}
-  if(ds.vyhrpridej){
-    dialog(`<h3 style="margin-top:0">${L('Výhradní křeslo','Exclusive chair')}</h3><select id="vH">${D.holici.filter(h=>!vyhrH(h.id)).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select>
-    <p>${B4.map(b=>`<label style="margin-right:10px"><input type="checkbox" class="vP" value="${b}" checked> ${blokText(b)}</label>`).join('')}</p>
-    <label>${L('Od','From')} <input type="date" id="vOd" value="${planOd()}"></label> <label>${L('Do','To')} <input type="date" id="vDo"></label>
-    <p><input type="text" id="vPoz" placeholder="${L('Poznámka, např. které křeslo','Note, e.g. which chair')}" style="width:100%"></p>
-    <div class="radek"><button type="button" class="tl hl-tl" data-vyhrok="1">${L('Přidělit','Assign')}</button>${tlZavrit()}</div>`);return}
-  if(ds.vyhrok){const p=[...document.querySelectorAll('.vP:checked')].map(x=>+x.value);if(!p.length)return;
-    D.vyhradni.push({h:+$('#vH').value,pasma:p,od:$('#vOd').value,do:$('#vDo').value,pozn:$('#vPoz').value});return zavri()}
-  if(ds.vyhrdel){if(confirm(L('Odebrat výhradní křeslo?','Remove the exclusive chair?'))){D.vyhradni.splice(+ds.vyhrdel,1);uloz()}return vykresli()}
   const a=ds.akce;
   if(a==='zavri')return zavri();
   if(a==='mojeZnovu'){MOJE.stav='';return vykresli()}
@@ -1686,37 +1255,23 @@ document.addEventListener('click',e=>{
       if(error){alert(error.message);return}tw.stav=st;if(sm)tw.smeny=sm;TYD().stav=st;vykresli()})();return}
   // zafixovat ceník (Keksa 2. 12. 2026): současná pásma = výchozí bod pro další čtvrtletní přepočet (posun nejvýš o 1 pásmo)
   if(a==='upravyZrus'){if(confirm(L('Zrušit všechny ruční úpravy rozpisu?','Discard all manual schedule changes?'))){D.upravy=[];uloz()}return vykresli()}
-  if(a==='reset'){if(confirm(L('Smazat změny v ukázce a začít znovu?','Discard your changes in the demo and start again?'))){D=vychoziData();inicTydny();role='holic';tab='tydny';ja=4}return vykresli()}
-  if(a==='ulozPrani'){D.holici[ja].poznamka=$('#pozn').value;uloz();$('#ulozeno').textContent=L('Uloženo','Saved');return}
-  if(a==='rozdel'){const t=TYD();if(!t||t.stav!=='navrh')return;rozdel(parita(t.od));t.rozpis=D.rozpis;D.volneZadosti=D.volneZadosti.filter(z=>z.w!==t.od);D.uvolneno=D.uvolneno.filter(u=>u.w!==t.od);return vykresli()}
-  if(a==='zverejnit'){TYD().stav='zverejneno';return vykresli()}
-  if(a==='zpetKontrola'){TYD().stav='navrh';return vykresli()}
-  if(a==='patek'){if(DB&&DB.tydny)return;simulujPatek();return vykresli()}
-  if(a==='csv'){
-    const r=[L(['Holič','4h bloků','4h chtěl','3h bloků','3h chtěl','Hodin','Nájem Kč'],
-               ['Barber','4h blocks','4h wanted','3h blocks','3h wanted','Hours','Rent CZK'])].concat(D.holici.map(h=>{const p=plneni(h.id),x=podilRano(h.id);
-      return [h.jmeno,p.d4,h.smen4,p.d3,h.smen3,hodinyTyden(h.id),najem(h.id)]}));
-    const u=URL.createObjectURL(new Blob(['﻿'+r.map(x=>x.join(';')).join('\n')],{type:'text/csv'}));
-    const l=document.createElement('a');l.href=u;l.download=L('najem_tyden_','rent_week_')+TYD().od+L('_ukazka.csv','_demo.csv');l.click();return}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.fprov!==undefined){FPROV=t.value;vykresli();return}
 
-  if(t.id==='kdo'){ja=+t.value;return vykresli()}
   if(t.id==='mojeHid'){MOJE.hid=+t.value||null;MOJE.stav='';return vykresli()}
   if(t.id==='ppCsv'){ppImport(t.files[0]);return}
   if(t.id==='nhHid'){NH.hid=+t.value||null;NH.stav='';NH.data=null;return vykresli()}
   if(t.id==='vsHid'){VS.hid=+t.value||null;VS.stav='';VS.data=null;VS.zprava='';return vykresli()}
   if(t.id==='kartaJ'){kartaJ=t.value;return vykresli()}
   if(t.id==='kartaK'){kartaK=t.value;return vykresli()}
-  if(t.dataset.stridani){const h=D.holici[ja];h.stridani=t.checked;if(t.checked&&!h.lichy)h.lichy=kopieSady(h);sadaP=null;uloz();const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
   if(t.dataset.tom){const v=Math.max(0,Math.min(3,Math.round(+t.value)||0)),id=+t.dataset.hid||0;
     // skutečná data: osobní přednost patří holiči v databázi (analytika.holic.prednost), ukládá se hned
     if(REAL){const o=id&&REAL.simV?REAL.simV.holici.find(x=>x.holic_id===id):null;if(!o||!SB)return vykresli();const st=o.prednost;if(v===(+st||0))return vykresli();
       o.prednost=v;SIM_KES={};if(typeof SM!=='undefined')SM.V=null;vykresli();
       SB.rpc('app_uloz_prednost',{p_holic_id:id,p_prednost:v}).then(({error})=>{if(error){o.prednost=st;SIM_KES={};alert(L('Přednost se neuložila: ','Priority was not saved: ')+error.message);vykresli()}});return}
-    os(t.dataset.tom).tom=v;uloz();return vykresli()}
+    return vykresli()}
   if(t.dataset.parg){D[t.dataset.parg]=+t.value;uloz();return vykresli()}
   if(t.dataset.krn!=null){D.kresla[+t.dataset.krn].nazev=t.value.slice(0,40);uloz();return}
   if(t.dataset.krr!=null){const k=D.kresla[+t.dataset.krr];k.rezim=t.value;if(t.value!=='vyhradni')k.holic='';uloz();return vykresli()}
@@ -1727,7 +1282,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.krc!=null){const [i,q,f]=t.dataset.krc.split('|').map(Number),k=D.kresla[i],c=casK(k);if(!c[q])return;c[q][f]=+t.value;
     if(c[q][2]<=c[q][1])c[q][f===1?2:1]=f===1?Math.min(22,c[q][1]+1):Math.max(7,c[q][2]-1);k.cas=normCas(c);uloz();return vykresli()}
   if(t.dataset.parc){D[t.dataset.parc]=t.value;if(t.dataset.parc==='platiOd'&&DB)DB.ulozeno.nast='';uloz();return vykresli()}
-  if(t.dataset.par){const v=t.value===''&&t.dataset.par==='blokPevna'?null:+t.value;if(v===null||!isNaN(v)){D[t.dataset.par]=v;if(D.kresel3>D.kresel)D.kresel3=D.kresel;uloz();if(['prijem','vyhrCena','vyhrDen','blokPevna'].includes(t.dataset.par))vykresli()}}
+  if(t.dataset.par){const v=t.value===''&&t.dataset.par==='blokPevna'?null:+t.value;if(v===null||!isNaN(v)){D[t.dataset.par]=v;uloz();if(['prijem','vyhrCena','vyhrDen','blokPevna'].includes(t.dataset.par))vykresli()}}
 });
 let Z_ADRESY=false;
 let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';
@@ -1743,7 +1298,6 @@ addEventListener('hashchange',()=>{const [r,tb,k]=decodeURIComponent(location.ha
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.vsden;if(k)VS.otevr[k]=e.target.open},true);
 // K8: nejdřív zjistit, kdo je přihlášený. Odkaz z e-mailu nese přihlášení v adrese za # – do té doby se adresa nepřepisuje.
 async function start(){
-  if(UKAZKA)return vykresli();
   vykresli();
   try{const chybaOdkazu=/error_description=([^&]+)/.exec(location.hash);
     await nactiSkript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
