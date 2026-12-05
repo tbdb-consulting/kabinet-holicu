@@ -11,9 +11,17 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = prototyp aplika
   Zaokrouhlení: platby nahoru na desetikoruny, cena hodiny nahoru na celé koruny. Cíl +15 % je jen kontrola, rozdíl se přijímá a ukazuje Tomovi.
 - **Zdroj pravdy o nájmu = rozhodnutí v databázi** (`analytika.najem_rozhodnuti`, křesla a fixní bloky v `analytika.najem_rozhodnuti_kreslo`,
   čtení `public.app_najem_rozhodnuti()`); Nastavení drží jen ceny a parametry. Počítá se z povinných rezervovaných směn (3h, 4h a 5h,
-  6h blok = dvě 3h směny; délky ve sloupci `smeny`, např. `{"5":2}`), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí.
+  6h blok = dvě 3h směny; délky ve sloupci `smeny`, např. `{"5":2}`), ne z odstříhaných hodin. Rozhodnutí platí od svého data „platí od“: rozpis týdne bere rozhodnutí platné v jeho pondělí;
+  holič, kterému v tom týdnu ještě žádné neplatí, se plánuje podle svého nejbližšího budoucího rozhodnutí (fix i hodiny, Keksa 5. 12. 2026 –
+  rozpis se rozhodnutím řídí už od týdne 7. 12., nájem dál až od „platí od“; `rozhAkt` ve `web/index.html`).
 - **Fixní bloky (dřív „výhradní okna“ a „pevné bloky“; Keksa 4. 12. 2026):** v textech se čas, který má holič na křesle pevně daný, jmenuje fixní blok, zkratka v rozpisu „(fix)“, holič „s fixem“, směny „mimo fixní bloky“; „výhradní křeslo“ zůstává jako název křesla a ceny, názvy v kódu a databázi (`vyhradni`, `okno`, `pevne`) se nemění. holič má primární, sekundární a případně další křeslo; dva holiči s fixem na jednom křesle jen bez překryvu časů
-  (hlídá databáze). Fixní bloky se berou z rozhodnutí, Nastavení → Křesla jen když rozhodnutí chybí.
+  (hlídá databáze).
+- **Fix jen z rozhodnutí (Keksa 5. 12. 2026, sjednocení):** jediný zdroj fixních bloků je `analytika.najem_rozhodnuti_kreslo`. Staré sloupce
+  `kreslo_kod` a `okno` přímo v `najem_rozhodnuti` jsou zrušené (migrace `20261205040000_fix_jen_z_rozhodnuti.sql`), v Nastavení → Křesla
+  se holič a časy u ostrých dat nezadávají (jen se ukazují z rozhodnutí; zadávání zůstalo v ukázce bez přihlášení), fixní bloky u osoby
+  (`aplikace.osoba.pevne`, Přednost → Fixní bloky) se nemají používat a žádné tam nejsou (Edita má od 5. 12. fix v rozhodnutí na OP4, Aňa zůstala na směnách). V rozpisu mají fixní směny značku „(fix)“ a při schválení týdne se ukládají s příznakem `vyhr`. Rozdíly hlídá
+  Přehledy → Kontrola fixu (`web/prehledy/kontrola-fixu/`, `public.prehled_kontrola_fixu()`). Původní hodnoty před sjednocením jsou
+  v `aplikace.zmena` (kdo „Claude (sjednocení fixních bloků 5. 12. 2026)“).
 - **Skryto, smazat až po prezentaci holičům:** varianty ceníku A–F, pásma, přechodný strop (zrušen, 0 %), vymyšlení holiči v ukázce.
   V Nastavení přepínač „Starší varianty ceníku“.
 - **Režim křesla „3h, 4h nebo 5h směna“ (Keksa 4. 12. 2026, 5h směna přidána týž den):** volný čas křesla mimo fixní bloky (Po–Pá 8–20)

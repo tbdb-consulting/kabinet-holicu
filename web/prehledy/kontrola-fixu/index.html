@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kabinet holičů – Kontrola fixu</title>
+<style>
+:root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--li:#d5dfe8;--text:#1a1a1a;--se:#5a6b7a;--chyba:#d03b3b;--ok:#2e7d32;--zle:#ffe9e6;--zleT:#7a1c12}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212;--karta:#1a1a19;--li:#33332f;--text:#f0efec;--se:#c3c2b7;--odkaz:#8fc1ee;--zle:#4a211c;--zleT:#ffd9d3;--ok:#7cc480}
+}
+*{box-sizing:border-box}
+main a{color:var(--odkaz,#1F4E78)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Verdana,Geneva,sans-serif}
+header{background:var(--b);color:#fff;padding:14px 16px}
+.hl{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;flex:1}
+.cas{font-size:11px;opacity:.85}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.karta{background:var(--karta);border:1px solid var(--li);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 6px}
+.mala{font-size:12.5px;color:var(--se)}
+.chyba{color:var(--chyba)}
+.skryte{display:none!important}
+button{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--li);border-radius:6px;background:var(--karta);color:var(--text);cursor:pointer}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border:1px solid var(--li);padding:4px 7px;text-align:left;vertical-align:top}
+th{font-weight:bold}
+td.r,th.r{text-align:right}
+tr.zle td{background:var(--zle);color:var(--zleT)}
+.stav{font-size:17px;font-weight:bold}.stav.ok{color:var(--ok)}.stav.zle{color:var(--chyba)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
+</style>
+</head>
+<body>
+<header><div class="hl"><h1>Kabinet holičů – Kontrola fixu</h1><span class="cas" id="cas">stránka vygenerována 5. 12. 2026 02:17</span></div></header><script src="../zalozky.js"></script>
+<main>
+<div id="nacitam" class="karta">Načítám…</div>
+<div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
+  <p class="mala">Kontrola pracuje se skutečnými daty. Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Kontrolu vidí jen majitel a TBDB.</p></div>
+<div id="obsah" class="skryte"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// Přehledy → Kontrola fixu (Keksa 5. 12. 2026): fixní bloky platí jen z rozhodnutí o nájmu. Stránka při každém otevření porovná
+// rozhodnutí s ostatními místy, kde se fix může objevit (údaje u holiče, Nastavení → Křesla, schválené týdny), a vypíše rozdíly.
+// Data jen přes public.prehled_kontrola_fixu() – admin a majitel. Nic se neukládá.
+const sb=supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ukaz(id){for(const x of ['nacitam','prihlasit','bez-pristupu','obsah'])$(x).classList.toggle('skryte',x!==id)}
+const DN=['Po','Út','St','Čt','Pá'];
+const kdy=s=>{const d=new Date(s);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const den=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return d+'. '+m+'. '+y};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const blok=([d,a,b])=>DN[d]+' '+a+'–'+b;
+const STAV={schvaleno:'schválený',zverejneno:'zveřejněný',vyuctovano:'vyúčtovaný'};
+// čistý výpočet rozdílů (dá se pustit i mimo prohlížeč)
+function rozdily(D){
+  const R=D.rozhodnuti||[],N=[],bloky=r=>(r.kresla||[]).flatMap(k=>(k.okno||[]).map(o=>[+o[0],+o[1],+o[2],k.kod]));
+  const najdi=j=>R.find(r=>norm(r.jmeno)===norm(j));
+  // 1) uvnitř rozhodnutí
+  R.forEach(r=>{const bl=bloky(r),h=bl.reduce((s,[,a,b])=>s+b-a,0);
+    if(r.zpusob==='vyhradni'&&!bl.length)N.push(['Rozhodnutí o nájmu',r.jmeno,'má fix, ale chybí křeslo a časy']);
+    if(r.zpusob!=='vyhradni'&&bl.length)N.push(['Rozhodnutí o nájmu',r.jmeno,'je veden jen na směnách, ale má zapsané fixní bloky: '+bl.map(blok).join(', ')]);
+    if(r.zpusob==='vyhradni'&&bl.length&&h!==+r.hodin_tyden)N.push(['Rozhodnutí o nájmu',r.jmeno,'časy fixu dávají '+h+' h týdně, zapsáno je '+(+r.hodin_tyden)+' h']);
+    bl.filter(([,a,b])=>a<8||b>20).forEach(b=>N.push(['Rozhodnutí o nájmu',r.jmeno,'fixní blok '+blok(b)+' ('+b[3]+') je mimo dobu 8–20, ve které se křesla plánují']))});
+  // 2) fixní bloky zadané u holiče
+  (D.osoby||[]).forEach(o=>{const r=najdi(o.jmeno),t=(o.pevne||[]).map(blok).join(', ');
+    N.push(['Údaje u holiče (Přednost → Fixní bloky)',o.jmeno,(!r?'fix zadaný u holiče, který nemá rozhodnutí o nájmu: ':bloky(r).length?'fix je zadaný i u holiče, platit má jen rozhodnutí: ':'fix zadaný u holiče, ale podle rozhodnutí je jen na směnách: ')+t])});
+  // 3) Nastavení → Křesla
+  (D.kresla||[]).forEach(k=>N.push(['Nastavení → Křesla (verze od '+den(k.plati_od)+')',k.holic||'–','křeslo '+k.kod+' má v nastavení '+(k.rezim==='vyhradni'?'režim „výhradní“':'vyplněného holiče')+(Array.isArray(k.cas)&&k.cas.length?' a časy '+k.cas.map(blok).join(', '):'')+' – fix má být jen v rozhodnutí']));
+  // 4) schválené týdny proti rozhodnutí
+  (D.tydny||[]).forEach(t=>{const S=t.smeny||[],kde='Rozpis týdne od '+den(t.od)+' ('+(STAV[t.stav]||t.stav)+')';
+    R.forEach(r=>bloky(r).forEach(b=>{const [d,a,bb,kod]=b,a8=Math.max(a,8),b20=Math.min(bb,20);if(b20<=a8)return;
+      const moje=S.filter(s=>norm(s.j)===norm(r.jmeno)&&s.kod===kod&&s.d===d&&s.a<b20&&a8<s.b);
+      const pokryto=moje.reduce((x,s)=>x+Math.min(s.b,b20)-Math.max(s.a,a8),0);
+      if(pokryto<b20-a8)N.push([kde,r.jmeno,'fix '+blok(b)+' na '+kod+' v rozpisu '+(pokryto?'není celý':'chybí')]);
+      S.filter(s=>norm(s.j)!==norm(r.jmeno)&&s.kod===kod&&s.d===d&&s.a<b20&&a8<s.b).forEach(s=>N.push([kde,r.jmeno,'ve fixu '+blok(b)+' na '+kod+' má směnu '+s.j+' ('+s.a+'–'+s.b+')']))}));
+    S.filter(s=>s.vyhr||s.pevny).forEach(s=>{const r=najdi(s.j);
+      if(!r||!bloky(r).some(([d,a,b,kod])=>kod===s.kod&&d===s.d&&a<=s.a&&s.b<=b))N.push([kde,s.j,'směna '+blok([s.d,s.a,s.b])+' na '+s.kod+' je označená jako fix, ale v rozhodnutí takový fix není'])})});
+  return N}
+function kresli(D){
+  const N=rozdily(D),R=(D.rozhodnuti||[]).filter(r=>(r.kresla||[]).some(k=>(k.okno||[]).length)),zle=new Set(N.map(n=>norm(n[1])));
+  let h='<div class="karta"><h2>Kontrola fixních bloků</h2><p class="stav '+(N.length?'zle':'ok')+'">'+(N.length?'Nalezeno rozdílů: '+N.length:'Bez rozdílů – fix je všude podle rozhodnutí o nájmu.')+'</p>'
+    +'<p class="mala">Stav k '+kdy(D.kdy)+'. Fixní bloky platí jen z rozhodnutí o nájmu; stránka je porovnává s údaji u holičů, s Nastavením křesel a se schválenými týdny ('+(D.tydny||[]).length+'). Týdny ve stavu návrh se počítají při každém otevření přímo z rozhodnutí, proto se nekontrolují. '
+    +'<button type="button" id="znovu">Načíst znovu</button></p></div>';
+  if(N.length){const sk={};N.forEach(n=>(sk[n[0]]=sk[n[0]]||[]).push(n));
+    h+='<div class="karta"><h2>Rozdíly</h2>'+Object.keys(sk).map(k=>'<p style="margin:10px 0 0"><b>'+esc(k)+'</b></p><ul>'+sk[k].map(n=>'<li><b>'+esc(n[1])+'</b>: '+esc(n[2])+'</li>').join('')+'</ul>').join('')+'</div>'}
+  h+='<div class="karta"><h2>Fix podle rozhodnutí o nájmu ('+R.length+' holičů)</h2><div class="sc"><table><tr><th>Holič</th><th>Platí od</th><th class="r">Hodin fixu týdně</th><th>Křeslo a časy</th><th class="r">Směny mimo fix</th></tr>'
+    +R.map(r=>'<tr'+(zle.has(norm(r.jmeno))?' class="zle"':'')+'><td><b>'+esc(r.jmeno)+'</b></td><td>'+den(r.plati_od)+'</td><td class="r">'+(+r.hodin_tyden)+'</td><td>'+(r.kresla||[]).filter(k=>(k.okno||[]).length).map(k=>'<b>'+esc(k.kod)+'</b>: '+k.okno.map(blok).join(', ')).join('<br>')+'</td><td class="r">'+(+r.hodin_smeny_tyden?(+r.hodin_smeny_tyden)+' h':'–')+'</td></tr>').join('')
+    +'</table></div><p class="mala">Červeně holič, kterého se týká některý rozdíl. Změna fixu = nové rozhodnutí o nájmu; rozpis týdnů: <a href="../../#majitel/rozpis">Aplikace – Rozpis</a>.</p></div>';
+  $('obsah').innerHTML=h;ukaz('obsah');
+  $('znovu').onclick=()=>{ukaz('nacitam');nacti()};
+}
+async function nacti(){
+  const {data,error}=await sb.rpc('prehled_kontrola_fixu');
+  if(error){if(error.code==='42501'){ukaz('bez-pristupu');return}ukaz('nacitam');$('nacitam').innerHTML='<span class="chyba">Data se nepodařilo načíst: '+esc(error.message)+'</span>';return}
+  kresli(data);
+}
+let spusteno=false;
+sb.auth.onAuthStateChange((ev,s)=>{if(spusteno&&s)return;spusteno=!!s;setTimeout(()=>{if(!s){ukaz('prihlasit');return}nacti()},0)});
+</script>
+</body>
+</html>
