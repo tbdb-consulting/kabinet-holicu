@@ -163,7 +163,7 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 let jazyk='cs'; try{jazyk=localStorage.getItem('kh_jazyk')||'cs'}catch(e){}
 const L=(cs,en)=>jazyk==='en'?en:cs;
 const DNY=()=>L(['Po','Út','St','Čt','Pá'],['Mon','Tue','Wed','Thu','Fri']);
-const DNY_C=()=>L(['pondělí','úterý','středa','čtvrtek','pátek'],['Monday','Tuesday','Wednesday','Thursday','Friday']);
+const DNY_C=()=>L(['pondělí','úterý','středa','čtvrtek','pátek','sobota','neděle'],['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']);
 const DNY_KAZDE=()=>L(['každé pondělí','každé úterý','každou středu','každý čtvrtek','každý pátek'],['every Monday','every Tuesday','every Wednesday','every Thursday','every Friday']);
 const velke=s=>s[0].toUpperCase()+s.slice(1);
 // bloky 0–2 jsou 4hodinové, 3–6 tříhodinové
@@ -741,7 +741,7 @@ function vVolneReal(){
       <div class="vs-v">${vsVyber('n'+n.id,n.a,n.b)}<button type="button" class="tl mal" data-vsberu="${n.id}|${n.a}|${n.b}|${esc(den(n))}"${dis}>${L('Beru','I’ll take it')}</button></div></div>`});
     o+=`<h3>${L('Volná křesla','Free chairs')}</h3>`;
     if(!t.volne.length)o+=`<p class="mala">${L('Všechna křesla jsou obsazená.','All chairs are taken.')}</p>`;
-    [0,1,2,3,4].forEach(d=>{const v=t.volne.map((x,i)=>[x,i]).filter(([x])=>x.d===d);if(!v.length)return;const kl=t.od+'|'+d;
+    [0,1,2,3,4,5,6].forEach(d=>{const v=t.volne.map((x,i)=>[x,i]).filter(([x])=>x.d===d);if(!v.length)return;const kl=t.od+'|'+d;
       o+=`<details class="vs-d" data-vsden="${kl}"${VS.otevr[kl]?' open':''}><summary>${den({d})} <span class="mala">– ${L('volných hodin','free hours')}: ${v.reduce((a,[x])=>a+x.b-x.a,0)}</span></summary>`;
       v.forEach(([x,i])=>{o+=`<div class="smena"><div><b>${x.a}–${x.b}</b> <span class="mala">(${x.b-x.a} h)</span><div class="mala">${kr(x)}</div></div>
         <div class="vs-v">${vsVyber('v'+ti+'-'+i,x.a,x.b)}<button type="button" class="tl mal" data-vsvolna="${ti}|${i}"${dis}>${L('Beru','I’ll take it')}</button></div></div>`});
@@ -784,10 +784,10 @@ function vNajemH(){
   o+=`<p>${L('Předepsáno','Billed')}: <b>${pKc(M.predepsano)}</b> · ${L('zaplaceno','paid')}: <b>${pKc(M.zaplaceno)}</b> · ${zb>0?`<b class="warn">${L('zbývá zaplatit','to pay')} ${pKc(zb)}</b>`:zb<0?`<b class="ok">${L('přeplatek','overpaid')} ${pKc(-zb)}</b>`:`<b class="ok">${L('vše zaplaceno','all paid')}</b>`}
     <button type="button" class="tl mal" data-akce="nhZnovu">${L('Načíst znovu','Reload')}</button></p>`;
   if(zb>0){
-    if(U.iban){const spd=`SPD*1.0*ACC:${U.iban}*AM:${zb.toFixed(2)}*CC:CZK*X-VS:${M.vs}*MSG:NAJEM KABINET`;
+    if(U.iban){const pm=M.predpisy.map(q=>String(q.mesic)).sort().pop(),msg=('NAJEM '+String(M.jmeno||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+(pm?' '+pm.slice(5,7)+'/'+pm.slice(0,4):'')).slice(0,60),spd=`SPD*1.0*ACC:${U.iban}*AM:${zb.toFixed(2)}*CC:CZK*X-VS:${M.vs}*MSG:${msg}`;
       o+=`<div class="radek" style="align-items:flex-start"><div id="nhQr" data-spd="${esc(spd)}" style="width:190px;max-width:60vw;background:#fff;padding:4px;border-radius:6px"></div>
       <div><p style="margin-top:0"><b>${L('QR platba','QR payment')}</b><br><span class="mala">${L('Načti kód v bankovní aplikaci, nebo zadej ručně:','Scan the code in your banking app, or enter manually:')}</span></p>
-      <p>${L('Účet','Account')}: <b>${esc(ibanT(U.iban))}</b>${U.prijemce?'<br>'+esc(U.prijemce):''}<br>${L('Variabilní symbol','Variable symbol')}: <b>${esc(M.vs)}</b><br>${L('Částka','Amount')}: <b>${pKc(zb)}</b></p></div></div>`;
+      <p>${L('Účet','Account')}: <b>${esc(ibanT(U.iban))}</b>${U.prijemce?'<br>'+esc(U.prijemce):''}<br>${L('Variabilní symbol','Variable symbol')}: <b>${esc(M.vs)}</b><br>${L('Zpráva pro příjemce','Message')}: <b>${esc(msg)}</b><br>${L('Částka','Amount')}: <b>${pKc(zb)}</b></p></div></div>`;
       setTimeout(kresliQr,0)}
     else o+=`<p class="mala">${L('Číslo účtu pro platbu sem doplní majitel. Tvůj variabilní symbol:','The owner will add the account number here. Your variable symbol:')} <b>${esc(M.vs)}</b></p>`}
   o+=`</div><div class="karta"><h2>${L('Předpisy','Bills')}</h2>`;
@@ -819,8 +819,8 @@ function vPredpisy(){
   let o=`<div class="karta"><h2>${L('Předpis nájmu','Rent bills')} · ${velke(mesT(P.mesic))}</h2>
     <p class="radek"><button type="button" class="tl mal" data-akce="ppPred">◀ ${L('dřív','earlier')}</button><button type="button" class="tl mal" data-akce="ppDal">${L('později','later')} ▶</button>
     <span class="stitek${P.vystaveno?' pev':''}">${P.vystaveno?L('vystaveno','issued'):L('návrh – živý výpočet','draft – live calculation')}</span> <span class="mala">${L('splatnost','due')} ${datum(P.splatnost)}</span></p>
-    <p class="mala">${L('Nájem = dohodnutá částka z rozhodnutí platného k 1. dni měsíce. Navíc = převzaté a vzaté volné hodiny × cena hodiny. Sleva = hodiny směn, které po holiči někdo převzal (fixní blok bez slevy). Celkem nahoru na desetikoruny.',
-      'Rent = agreed amount from the decision valid on the 1st of the month. Extra = taken-over and free hours × hourly price. Discount = shift hours someone took over (fixed block without discount). Total rounded up to tens.')}</p>
+    <p class="mala">${L('Nájem = dohodnutá částka z rozhodnutí platného k 1. dni měsíce. Navíc = převzaté a vzaté volné hodiny × cena hodiny. Sleva = hodiny, které po holiči někdo převzal: u směny cena hodiny, u fixního bloku poměrná část paušálu (paušál ÷ hodiny fixu týdně ÷ 4,33). Celkem nahoru na desetikoruny.',
+      'Rent = agreed amount from the decision valid on the 1st of the month. Extra = taken-over and free hours × hourly price. Discount = hours someone took over: the hourly price for a shift, a proportional part of the flat fee for a fixed block. Total rounded up to tens.')}</p>
     ${PP.zprava?`<p class="ok"><b>${esc(PP.zprava)}</b></p>`:''}`;
   if(!P.radky.length)o+=`<p>${L('Pro tenhle měsíc není co předepsat (žádné rozhodnutí o nájmu ještě neplatí).','Nothing to bill for this month (no rent decision is in force yet).')}</p>`;
   else{o+=`<div class="tab-obal" style="overflow-x:auto"><table><tr><th>${L('Holič','Barber')}</th><th>VS</th><th>${L('Nájem','Rent')}</th><th>${L('Navíc','Extra')}</th><th>${L('Sleva','Discount')}</th><th>${L('Celkem','Total')}</th><th>${L('Dluh celkem','Balance due')}</th></tr>`;
@@ -838,11 +838,40 @@ function vPredpisy(){
     <p class="radek"><select id="ppHol"><option value="">— ${L('holič','barber')} —</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select>
     <input id="ppDat" type="date" value="${dnes}" style="font:inherit;padding:4px"><input id="ppCas" type="number" placeholder="${L('částka Kč','amount CZK')}" style="width:110px;font:inherit;padding:5px">
     <input id="ppPoz" placeholder="${L('poznámka','note')}" style="width:140px;font:inherit;padding:5px"><button type="button" class="tl" data-akce="ppPlatba">${L('Zapsat platbu','Add payment')}</button></p>`;
+  o+=`<p class="radek"><label>${L('Nahrát výpis z Air Bank (CSV)','Upload Air Bank statement (CSV)')}: <input type="file" id="ppCsv" accept=".csv,text/csv"></label></p><p class="mala">${L('Internetové bankovnictví Air Bank → Historie plateb → export do CSV (ikona vlevo dole). Soubor neotvírej v Excelu, nahraj ho tak, jak se stáhl. Nahrají se jen příchozí platby v Kč (bez vratek na kartu), spárují se podle variabilního symbolu; platba nahraná dřív se podruhé nezapíše. Soubor se čte v prohlížeči, nikam jinam se neposílá.','Air Bank internet banking → Payment history → CSV export. Only incoming CZK payments are loaded and matched by variable symbol; duplicates are skipped.')}</p>`;
   if(!P.platby.length)o+=`<p class="mala">${L('V okolí tohoto měsíce není žádná platba.','No payments around this month.')}</p>`;
   P.platby.forEach(b=>{o+=`<div class="smena"><div><b>${datum(b.datum)} · ${pKc(b.castka)}</b> · ${b.jmeno?esc(b.jmeno):`<span class="warn">${L('nespárováno','unmatched')}</span>`}<div class="mala">VS ${esc(b.vs||'–')}${b.zprava?' · '+esc(b.zprava):''} · ${b.zdroj==='vypis'?L('z výpisu','from statement'):L('ručně','manual')}</div></div>
     <div class="vs-v">${b.holic_id?'':`<select id="ppPr-${b.id}"><option value="">—</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select><button type="button" class="tl mal" data-pppr="${b.id}">${L('Přiřadit','Assign')}</button>`}<button type="button" class="tl mal" data-ppsmaz="${b.id}">${L('Smazat','Delete')}</button></div></div>`});
   return o+'</div>';
 }
+/* --- Správa: import plateb z výpisu Air Bank (CSV z Historie plateb; sloupce se hledají podle názvu v hlavičce) --- */
+function csvRadky(t){const R=[];let r=[],p='',q=false;for(let i=0;i<t.length;i++){const z=t[i];
+  if(q){if(z==='"'){if(t[i+1]==='"'){p+='"';i++}else q=false}else p+=z}
+  else if(z==='"')q=true;else if(z===';'){r.push(p);p=''}else if(z==='\n'||z==='\r'){if(z==='\r'&&t[i+1]==='\n')i++;r.push(p);p='';if(r.length>1||r[0]!=='')R.push(r);r=[]}else p+=z}
+  if(p!==''||r.length){r.push(p);R.push(r)}return R}
+function ppCsvPlatby(t){const R=csvRadky(t.replace(/^\uFEFF/,'')),H=(R[0]||[]).map(x=>x.trim().toLowerCase()),ix=n=>H.indexOf(n);
+  const iD=ix('datum provedení'),iC=ix('částka v měně účtu'),iV=ix('variabilní symbol'),iZ=ix('zpráva pro příjemce'),iU=ix('číslo účtu protistrany'),iR=ix('referenční číslo'),iM=ix('měna účtu'),iK=ix('číslo karty');
+  if(iD<0||iC<0||iV<0||iR<0)return null;
+  const dt=x=>{const m=String(x||'').trim().match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null},g=(r,i)=>i>=0?String(r[i]||'').trim():'';
+  // referenční číslo zkomolené Excelem (1,74549E+11) není jedinečné → klíč z data, částky a účtu + pořadí stejných řádků
+  const poc={};let zkom=0;
+  const P=R.slice(1).filter(r=>!g(r,iK)).map(r=>({ref:g(r,iR),datum:dt(r[iD]),castka:parseFloat(g(r,iC).replace(/\s/g,'').replace(',','.')),vs:g(r,iV),zprava:g(r,iZ),protiucet:g(r,iU),mena:g(r,iM)||'CZK'}))
+    .filter(x=>x.ref&&x.datum&&x.castka>0&&x.mena==='CZK').map(({mena,ref,...x})=>{let id;
+      if(/^\d+$/.test(ref))id='airbank:'+ref;else{zkom++;const k=[x.datum,x.castka,x.protiucet,ref].join('|');poc[k]=(poc[k]||0)+1;id='airbank:'+k+'#'+poc[k]}
+      return {id,...x}});
+  P.zkomolene=zkom;return P}
+async function ppImport(f){if(!f)return;
+  try{const buf=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1250').decode(buf)}
+    const rad=ppCsvPlatby(t);
+    if(!rad)return alert(L('Tohle nevypadá jako výpis z Air Bank: v hlavičce chybí sloupce Datum provedení, Částka v měně účtu, Variabilní symbol nebo Referenční číslo.','This does not look like an Air Bank statement: required columns are missing.'));
+    if(!rad.length)return alert(L('Ve výpisu není žádná příchozí platba v Kč.','No incoming CZK payment in the statement.'));
+    if(!confirm(L(`Ve výpisu je ${rad.length} příchozích plateb za ${rad.reduce((a,x)=>a+x.castka,0).toLocaleString('cs')} Kč. Nahrát?`+(rad.zkomolene?`
+
+Pozor: soubor byl nejspíš otevřen a uložen v Excelu – referenční čísla plateb jsou zkomolená. Nahrát jde, ale příště nahrávej soubor přímo tak, jak ho banka stáhla, jinak se stejná platba může zapsat dvakrát.`:''),`The statement has ${rad.length} incoming payments. Upload?`)))return;
+    const {data,error}=await SB.rpc('app_import_plateb',{p_radky:rad});if(error)return alert(error.message);
+    PP.zprava=L(`Výpis nahrán: nových ${data.novych}, z toho spárovaných podle VS ${data.sparovanych}, už dříve nahraných ${data.duplicit}.`,`Statement loaded: ${data.novych} new, ${data.sparovanych} matched, ${data.duplicit} duplicates.`);
+    NH.stav='';PP.stav='';await ppNacti()
+  }catch(e){alert(String(e.message||e))}}
 /* --- Správa: uvolněné a převzaté směny (public.app_pohyby_smen) --- */
 async function phNacti(){
   if(PH.stav==='nacitam')return;PH.stav='nacitam';
@@ -1676,6 +1705,7 @@ document.addEventListener('change',e=>{
 
   if(t.id==='kdo'){ja=+t.value;return vykresli()}
   if(t.id==='mojeHid'){MOJE.hid=+t.value||null;MOJE.stav='';return vykresli()}
+  if(t.id==='ppCsv'){ppImport(t.files[0]);return}
   if(t.id==='nhHid'){NH.hid=+t.value||null;NH.stav='';NH.data=null;return vykresli()}
   if(t.id==='vsHid'){VS.hid=+t.value||null;VS.stav='';VS.data=null;VS.zprava='';return vykresli()}
   if(t.id==='kartaJ'){kartaJ=t.value;return vykresli()}

@@ -46,7 +46,7 @@ atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – posl
 | K6 | směna jako řádek tabulky, Moje týdny | nasazeno, `7e807bb` |
 | K7 | obrazovka Přání = dotazník po hodinách v rámu | nasazeno, `882df18` |
 | K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | nasazeno, `45054f2` |
-| K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka u týdne | databáze nasazena, web čeká na commit a push; import výpisu ve webu chybí (neznáme banku) |
+| K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka u týdne | nasazeno, `0875671`; pohled holiče ověřen naživo (Testovací holič), Předpisy pro správu na živém webu ještě ne. **K9b** (5. 12., nasazeno): volný čas křesla i víkend a okrajové časy, sleva i u fixu, zpráva v QR platbě, import výpisu Air Bank (CSV) |
 | K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3` | čeká |
 
 K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web na živé adrese jako admin (12 záložek, náhled
@@ -55,8 +55,15 @@ za holiče, pohled nepřihlášeného, přihlášení odkazem z e-mailu na adres
 zveřejnění týdne, obnova ze záloh v `aplikace.zmena`. Všech 7 týdnů je ve stavu návrh; týden 7.–13. 12. čeká na schválení
 a zveřejnění (Tom nebo Keksa). Dotazník po hodinách zatím nikdo nevyplnil.
 
-**Keksa má potvrdit pravidla, která zvolil Claude:** (K5) holič s vyšší osobní předností jde v každém kole plánovače dřív,
-při shodě ten, kdo má splněno nejméně; (K6) plán se ukládá po směnách, ne po hodinách – převzetí části směny = rozdělení řádku; (K8) volný čas křesla jen Po–Pá 8–20 a správa za holiče nejedná.
+**Rozhodnutí Keksy 5. 12. 2026** (formulář `Otázky±205_k8_k9_rozhodnuti_pripominky.html` ve složce zakázky na Disku).
+Potvrzeno beze změny: (K5) holič s vyšší osobní předností jde v každém kole plánovače dřív, při shodě ten, kdo má splněno
+nejméně; (K6) plán se ukládá po směnách, převzetí části směny = rozdělení řádku; (K8) mezera kratší než 3 h po vzetí volného
+času se dovoluje, strop hodin za den ani týden se nehlídá, holič smí brát i v druhé provozovně, správa má jen náhled a za
+holiče nejedná; (K9) variabilní symbol 27 + číslo holiče, splatnost 15. téhož měsíce, první předpis za leden 2027, předpisy
+vystavuje správa ručně tlačítkem, číslo účtu zadá Tom nebo Keksa v aplikaci. Změněno (K9b): volný čas křesla i o víkendu
+a v okrajových časech, sleva za převzatou hodinu i u fixu, zpráva v QR platbě, import výpisu z Air Bank.
+**Keksa má ještě potvrdit:** otevírací dobu o víkendu (Claude zvolil stejnou jako ve všední dny) a to, jestli se
+v exportu Air Bank objeví variabilní symbol a zpráva (ve vzorku z 5. 12. je žádná příchozí platba neměla).
 
 ## Platný stav – jak to funguje
 
@@ -112,23 +119,25 @@ upravuje jen na jednom místě. Odpovědi: Přehledy → Dotazník po hodinách.
 Holič svou směnu nebo její část nabídne (`app_uvolni`, řádek v `aplikace.uvolneni`, `komu` = čísla holičů, prázdné = všem)
 a může nabídku vzít zpět (`app_zrus_uvolneni`); směna je jeho, dokud ji někdo nepřevezme. Kolega převezme celou nabídku nebo
 její část (`app_prevezmi` – řádek směny se rozdělí, zbytek zůstává původnímu holiči a dál nabízený). Volný čas křesla
-(Po–Pá 8–20 mimo směny) si holič vezme přes `app_vezmi_volnou`. Kdo dřív klikne, ten ji má – majitel nic neschvaluje.
+(Po–Ne, Old Place 7–22, Zverimex 7–20, mimo směny; migrace `20261205140000_k9b_…`) si holič vezme přes `app_vezmi_volnou`. Kdo dřív klikne, ten ji má – majitel nic neschvaluje.
 Holič nesmí mít dvě směny ve stejnou dobu. Každý pohyb se zapisuje do `aplikace.smena_pohyb` (podklad pro předpis v K9).
-Přehled pro holiče `app_volne_smeny(p_holic_id)`, pro správu `app_pohyby_smen()` (záložka Uvolněné směny). Víkend a okrajové
-časy se v K8 nenabízejí (zvolil Claude, Keksa má potvrdit).
+Přehled pro holiče `app_volne_smeny(p_holic_id)`, pro správu `app_pohyby_smen()` (záložka Uvolněné směny).
 
 **Nájem a platby (K9, migrace `20261205130000_k9_predpis_a_platby_najmu.sql`).** Holič má stálý variabilní symbol
 `analytika.holic.vs` (27 + trojmístné číslo). Předpis měsíce (`aplikace.predpis_vypocet`) = dohodnutá částka z rozhodnutí
-platného k 1. dni měsíce + převzaté a vzaté volné hodiny × cena hodiny − hodiny směn, které po holiči někdo převzal
-(fix bez slevy), nahoru na desetikoruny; počítají se jen pohyby ve zveřejněných týdnech podle data směny. Správa vidí živý
+platného k 1. dni měsíce + převzaté a vzaté volné hodiny × cena hodiny − hodiny, které po holiči někdo převzal
+(u směny cena hodiny, u fixu poměrná část paušálu = paušál ÷ hodiny fixu týdně ÷ 4,33), nahoru na desetikoruny; počítají se jen pohyby ve zveřejněných týdnech podle data směny. Správa vidí živý
 výpočet a vystavuje ho (`app_predpisy`, `app_vystav_predpisy`, `app_zrus_predpisy`, tabulka `aplikace.predpis`); holič
-vidí jen vystavené (`app_muj_najem`, záložka Nájem s QR platbou ve formátu SPD na částku, která zbývá zaplatit). Platby
+vidí jen vystavené (`app_muj_najem`, záložka Nájem s QR platbou ve formátu SPD na částku, která zbývá zaplatit; zpráva pro příjemce = „NAJEM“ + jméno holiče
+bez diakritiky + měsíc posledního předpisu, např. `NAJEM ADA 01/2027`). Platby
 (`aplikace.platba`) se zapisují ručně (`app_uloz_platbu`) nebo importem (`app_import_plateb`, párování podle VS, ochrana
-proti dvojímu importu; čtení souboru z banky ve webu zatím není). Účet, příjemce a den splatnosti: `aplikace.platebni_udaje`
+proti dvojímu importu; ve webu Předpisy a platby → Nahrát výpis z Air Bank: CSV z Historie plateb, `ppImport`/`ppCsvPlatby`, sloupce se
+hledají podle názvu – Datum provedení, Částka v měně účtu, Variabilní symbol, Zpráva pro příjemce, Číslo účtu protistrany,
+Referenční číslo; jen příchozí v Kč bez vratek na kartu; čtení ověřeno 5. 12. na skutečném exportu – windows-1250, středník, datum `22.11.2026`;
+soubor uložený z Excelu má zkomolená referenční čísla, pak se klíč skládá z data, částky a účtu a aplikace na to upozorní). Účet, příjemce a den splatnosti: `aplikace.platebni_udaje`
 (`app_uloz_platebni_udaje`, kontrola českého IBAN). Vrácení týdne do návrhu maže jeho pohyby (trigger `tyden_navrh_pohyby`,
 záloha v `aplikace.zmena`). Sousední kousky směny téhož holiče se po převzetí a vrácení spojují (`aplikace.smena_spoj`).
-Rozhodnutí platí od 1. 1. 2027, takže první předpis je za leden 2027. Otevřené otázky ke K5–K9:
-`Otázky±205_k8_k9_rozhodnuti_pripominky.html` (složka zakázky na Disku).
+Rozhodnutí platí od 1. 1. 2027, takže první předpis je za leden 2027.
 
 **Přihlášení a role v aplikaci (K8).** Aplikace je jen po přihlášení e-mailem (odkaz, `start()` v `index.html`);
 `public.app_ja()` vrátí roli, číslo holiče, jméno a jazyk. Holič vidí jen Moje týdny, Přání a Volné směny; správa vidí
@@ -138,7 +147,7 @@ běží jen na adrese s `?ukazka` (zmizí v K10).
 
 **Testovací holič** (holič č. 47, Old Place, od 5. 12. 2026) je zkušební účet Keksy pro pohled holiče, ne skutečný holič:
 nemá rozhodnutí o nájmu, takže se neplánuje, ale je vidět ve výběrech a mezi kolegy (22 aktivních místo 21). Jeho e-mail
-dřív měl roli admin; původní řádek oprávnění je v `aplikace.zmena` (oblast `opravneni`). Po zkouškách smazat nebo vypnout.
+dřív měl roli admin; původní řádek oprávnění je v `aplikace.zmena` (oblast `opravneni`). Keksa 5. 12.: nechat do konce zkoušek, pak smazat nebo vypnout.
 
 **Zbytky starého modelu** (do K10): správa vidí do načtení dat v záložkách majitele zkušební data v paměti; `app_nacti` a `app_uloz_osobu`
 vedou osoby jménem; `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (proto ji nejde zrušit);
