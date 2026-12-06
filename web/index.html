@@ -432,7 +432,7 @@ function vMojeTydny(){
   M.tydny.forEach(t=>{const hs=t.smeny.filter(s=>!s.fix).reduce((a,s)=>a+s.b-s.a,0),hf=t.smeny.filter(s=>s.fix).reduce((a,s)=>a+s.b-s.a,0);
     o+=`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)} <span class="mala">(${parText(t.od)})</span></h2>`;
     if(!t.smeny.length)o+=`<p>${L('Tenhle týden nemáš žádnou směnu.','You have no shifts this week.')}</p>`;
-    else{o+=`<p class="mala">${L('Směny','Shifts')}: <b>${hs} h</b>${hs?' (≈ '+(hs*cenaSmeny()).toLocaleString('cs-CZ')+' Kč)':''}${hf?' · '+L('fixní bloky','fixed blocks')+': <b>'+hf+' h</b>':''}</p>`;
+    else{o+=`<p class="mala">${L('Směny','Shifts')}: <b>${hs} h</b>${hs?' (≈ '+pKc(hs*cenaSmeny())+')':''}${hf?' · '+L('fixní bloky','fixed blocks')+': <b>'+hf+' h</b>':''}</p>`;
       t.smeny.forEach(s=>{o+=`<div class="smena"><div><b>${DNY_C()[s.d]} ${datum(pridejDny(t.od,s.d))} · ${s.a}–${s.b}</b> <span class="mala">(${s.b-s.a} h)</span>${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}${svatek(t,s.d)?' '+svStitek():''}
         <div class="mala">${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''} · ${PROV[s.prov]||esc(s.prov)}</div></div></div>`})}
     o+='</div>'});
@@ -521,7 +521,7 @@ function vsDialogUvolnit(ti,sid){
 }
 /* --- K9 (Keksa 5. 12. 2026): nájem holiče s QR platbou (public.app_muj_najem) a předpisy a platby pro správu (public.app_predpisy) --- */
 const NH={stav:'',data:null,hid:null,chyba:''},PP={stav:'',data:null,chyba:'',mesic:null,zprava:''};
-const pKc=n=>Math.round(+n||0).toLocaleString('cs-CZ')+' Kč',mesT=m=>{const d=new Date(m+'T12:00:00');return d.toLocaleDateString(jazyk==='en'?'en-GB':'cs-CZ',{month:'long',year:'numeric'})};
+const pKc=n=>Math.round(+n||0).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ')+(jazyk==='en'?' CZK':' Kč'),mesT=m=>{const d=new Date(m+'T12:00:00');return d.toLocaleDateString(jazyk==='en'?'en-GB':'cs-CZ',{month:'long',year:'numeric'})};
 const ibanT=i=>String(i||'').replace(/(.{4})/g,'$1 ').trim();
 function nactiQr(){return new Promise((ok,ch)=>{if(window.qrcode)return ok();const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';e.onload=ok;e.onerror=ch;document.head.appendChild(e)})}
 function kresliQr(){const e=$('#nhQr');if(!e||!e.dataset.spd)return;nactiQr().then(()=>{const q=qrcode(0,'M');q.addData(e.dataset.spd);q.make();e.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}).catch(()=>{e.textContent=L('QR kód se nepovedlo vykreslit.','The QR code could not be drawn.')})}
