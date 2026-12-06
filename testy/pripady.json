@@ -1,0 +1,962 @@
+[
+ {
+  "id": "P1",
+  "oblast": "Přihlášení",
+  "role": "nikdo",
+  "nazev": "Nepřihlášený vidí jen přihlášení",
+  "kroky": "Otevřít adresu aplikace bez přihlášení.",
+  "ocekavani": "Jen formulář s e-mailem, žádné záložky ani data.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P2",
+  "oblast": "Přihlášení",
+  "role": "nikdo",
+  "nazev": "Neplatný e-mail",
+  "kroky": "Do pole napsat text bez zavináče a kliknout Poslat odkaz.",
+  "ocekavani": "Hláška „Napiš e-mail“, nic se neodešle.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P3",
+  "oblast": "Přihlášení",
+  "role": "nikdo",
+  "nazev": "Odeslání odkazu",
+  "kroky": "Zadat e-mail zkušebního účtu a kliknout Poslat odkaz.",
+  "ocekavani": "Zelená hláška, že odkaz je v e-mailu.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P4",
+  "oblast": "Přihlášení",
+  "role": "holič",
+  "nazev": "Přihlášení odkazem",
+  "kroky": "Otevřít přihlašovací odkaz.",
+  "ocekavani": "Aplikace se otevře na Mých týdnech, v hlavičce jméno holiče.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P5",
+  "oblast": "Přihlášení",
+  "role": "nikdo",
+  "nazev": "Neznámý e-mail",
+  "kroky": "Přihlásit se e-mailem, který není u žádného holiče ani ve správě.",
+  "ocekavani": "Hláška „Tenhle e-mail u nás nemáme“ a tlačítko Odhlásit.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P6",
+  "oblast": "Přihlášení",
+  "role": "holič",
+  "nazev": "Odhlášení",
+  "kroky": "Kliknout Odhlásit.",
+  "ocekavani": "Zpět na přihlašovací formulář.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P7",
+  "oblast": "Přihlášení",
+  "role": "nikdo",
+  "nazev": "Prošlý odkaz",
+  "kroky": "Otevřít už použitý přihlašovací odkaz.",
+  "ocekavani": "Hláška „Odkaz už neplatí, pošli si nový“.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "P8",
+  "oblast": "Přihlášení",
+  "role": "holič",
+  "nazev": "Neaktivní holič se nepřihlásí",
+  "kroky": "V databázi označit holiče jako neaktivního a zavolat zjištění role.",
+  "ocekavani": "Role se nevrátí, aplikace ho nepustí.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "H1",
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "nazev": "Seznam zveřejněných týdnů",
+  "kroky": "Otevřít Moje týdny.",
+  "ocekavani": "Jen zveřejněné týdny, v každém směny holiče s dnem, časem, křeslem a provozovnou.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "H2",
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "nazev": "Týden v návrhu není vidět",
+  "kroky": "Mít jeden týden zveřejněný a další v návrhu.",
+  "ocekavani": "Návrh se holiči neukáže.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "H3",
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "nazev": "Částka u týdne",
+  "kroky": "Podívat se na týden se směnami.",
+  "ocekavani": "U směn orientační částka (hodiny × cena hodiny).",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "H4",
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "nazev": "Fixní blok je označený",
+  "kroky": "Holič s fixním blokem otevře týden.",
+  "ocekavani": "Fixní blok má štítek, směna ne.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "H5",
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "nazev": "Bez směn",
+  "kroky": "Holič bez směn otevře Moje týdny.",
+  "ocekavani": "Srozumitelná hláška, že zatím žádné směny nemá.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "H6",
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "nazev": "Cizí směny nejsou vidět",
+  "kroky": "V databázi zavolat přehled týdnů s číslem jiného holiče.",
+  "ocekavani": "Holič dostane jen své směny, cizí číslo se ignoruje.",
+  "typ": "db",
+  "meni": false
+ },
+ {
+  "id": "R1",
+  "oblast": "Holič – Přání",
+  "role": "holič",
+  "nazev": "Formulář se načte předvyplněný",
+  "kroky": "Otevřít Přání.",
+  "ocekavani": "Mřížka pondělí až pátek 8–20 s naposledy uloženými hodnotami.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "R2",
+  "oblast": "Holič – Přání",
+  "role": "holič",
+  "nazev": "Vyplnění a uložení",
+  "kroky": "Nastavit hodin týdně, vyklikat „určitě chci“, „spíše chci“ a „nemůžu“, uložit.",
+  "ocekavani": "Potvrzení uložení; po znovuotevření jsou hodnoty stejné.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "R3",
+  "oblast": "Holič – Přání",
+  "role": "holič",
+  "nazev": "Sudý a lichý týden zvlášť",
+  "kroky": "Zapnout střídání týdnů a vyplnit lichý týden jinak.",
+  "ocekavani": "Obě sady se uloží a načtou zvlášť.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "R4",
+  "oblast": "Holič – Přání",
+  "role": "holič",
+  "nazev": "Délka v kuse a pořadí křesel",
+  "kroky": "Nastavit nejméně a nejvíc hodin v kuse a pořadí křesel.",
+  "ocekavani": "Uloží se, plánovač je dostane ve vstupech.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "R5",
+  "oblast": "Holič – Přání",
+  "role": "holič",
+  "nazev": "Platí poslední uložení",
+  "kroky": "Uložit přání dvakrát po sobě s jinými hodnotami.",
+  "ocekavani": "Plánovač i přehled berou to druhé.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "R6",
+  "oblast": "Holič – Přání",
+  "role": "správa",
+  "nazev": "Správa přání jen čte",
+  "kroky": "Jako správa otevřít Přání a vybrat holiče.",
+  "ocekavani": "Vidí jeho přání, uložit za něj nejde.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "V1",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Přehled týdne",
+  "kroky": "Otevřít Volné směny.",
+  "ocekavani": "Pro každý zveřejněný týden: moje směny, nabídky kolegů, volná křesla po dnech.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "V2",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Uvolnění celé směny všem",
+  "kroky": "U své směny kliknout Uvolnit, nechat všechny kolegy, potvrdit.",
+  "ocekavani": "U směny text „Nabízíš … všem“ a tlačítko Vzít zpět.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V3",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Uvolnění části směny",
+  "kroky": "Uvolnit jen 2 hodiny z pětihodinové směny.",
+  "ocekavani": "Nabízí se jen zvolený úsek.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V4",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Uvolnění jen vybraným kolegům",
+  "kroky": "Při uvolnění nechat zaškrtnuté dva kolegy.",
+  "ocekavani": "Nabídku vidí jen ti dva, třetí ne.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V5",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Vzít nabídku zpět",
+  "kroky": "Kliknout Vzít zpět.",
+  "ocekavani": "Nabídka zmizí, směna zůstává celá původnímu holiči.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V6",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Převzetí celé nabídky",
+  "kroky": "Druhý holič klikne Beru a potvrdí.",
+  "ocekavani": "Směna je jeho, u prvního zmizí; potvrzení s cenou navíc.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V7",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Převzetí části nabídky (1, 3, 4 a 5 hodin)",
+  "kroky": "Z nabídky vzít jen část.",
+  "ocekavani": "Směna se rozdělí, zbytek zůstává původnímu holiči a dál se nabízí; součet hodin sedí.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V8",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Vzít volný čas křesla ve všední den",
+  "kroky": "Rozbalit den, vybrat křeslo a čas, kliknout Beru.",
+  "ocekavani": "Čas je v Mých směnách, z volných zmizel.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V9",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Volný čas o víkendu",
+  "kroky": "Vzít sobotu 9–12 v Old Place.",
+  "ocekavani": "Projde.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "V10",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Okrajové časy",
+  "kroky": "Vzít 7–8 a 20–22 v Old Place; zkusit 20–22 ve Zverimexu.",
+  "ocekavani": "Old Place projde, Zverimex po 20. hodině odmítne.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "V11",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Dvě směny ve stejnou dobu nejdou",
+  "kroky": "Vzít čas, který se kryje s vlastní směnou.",
+  "ocekavani": "Chybová hláška, nic se nezapíše.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "V12",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Kdo dřív klikne",
+  "kroky": "Dva holiči převezmou stejnou nabídku hned po sobě.",
+  "ocekavani": "První uspěje, druhý dostane hlášku, že už je pryč.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "V13",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Minulost nejde",
+  "kroky": "Zkusit vzít nebo uvolnit směnu, která už začala.",
+  "ocekavani": "Odmítnuto.",
+  "typ": "db",
+  "meni": false
+ },
+ {
+  "id": "V14",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Spojení kousků směny",
+  "kroky": "Převzít část, pak ji vrátit zpět původnímu holiči.",
+  "ocekavani": "Sousední kousky téhož holiče se spojí do jedné směny.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "V15",
+  "oblast": "Holič – Volné směny",
+  "role": "správa",
+  "nazev": "Správa má jen náhled",
+  "kroky": "Jako správa vybrat holiče ve Volných směnách.",
+  "ocekavani": "Vidí totéž co on, tlačítka jsou vypnutá.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "V16",
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "nazev": "Druhá provozovna",
+  "kroky": "Holič ze Zverimexu si vezme čas v Old Place.",
+  "ocekavani": "Projde (potvrzeno 5. 12.).",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "N1",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "Bez předpisu",
+  "kroky": "Otevřít Nájem, když není nic vystaveno.",
+  "ocekavani": "Předepsáno 0, text „zatím žádný předpis“.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "N2",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "Vystavený předpis",
+  "kroky": "Po vystavení předpisu otevřít Nájem.",
+  "ocekavani": "Řádek měsíce s nájmem, hodinami navíc, slevou, splatností a celkem.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "N3",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "QR platba",
+  "kroky": "Podívat se na QR kód a údaje vedle něj.",
+  "ocekavani": "Účet, variabilní symbol, zpráva „NAJEM jméno měsíc/rok“, částka = zbývá zaplatit.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "N4",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "Bez čísla účtu není QR",
+  "kroky": "Účet pro platby je prázdný.",
+  "ocekavani": "QR kód se neukáže, jen variabilní symbol.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "N5",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "Částečná platba",
+  "kroky": "Zapsat platbu menší než předpis.",
+  "ocekavani": "„Zbývá zaplatit“ = rozdíl, QR na rozdíl.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "N6",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "Přeplatek",
+  "kroky": "Zapsat platbu větší než předpis.",
+  "ocekavani": "Text „přeplatek“ a částka, QR se neukáže.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "N7",
+  "oblast": "Holič – Nájem",
+  "role": "holič",
+  "nazev": "Cizí nájem není vidět",
+  "kroky": "V databázi zavolat nájem s číslem jiného holiče.",
+  "ocekavani": "Holič dostane jen svůj.",
+  "typ": "db",
+  "meni": false
+ },
+ {
+  "id": "S1",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Načtení dat",
+  "kroky": "Přihlásit se jako správa.",
+  "ocekavani": "Nejdřív „Načítám data z databáze…“, pak rozpis; v pruhu role a čas uložení.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "S2",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Rozpis týdne",
+  "kroky": "Otevřít Rozpis.",
+  "ocekavani": "Pás 7 týdnů, mapa křesel obou provozoven se směnami a fixními bloky.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "S3",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Přepnutí týdne",
+  "kroky": "Kliknout na jiný týden v pásu.",
+  "ocekavani": "Rozpis se přepočítá pro vybraný týden (sudý / lichý).",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "S4",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Ruční úprava směny",
+  "kroky": "Kliknout na směnu, vybrat jiného holiče, uložit.",
+  "ocekavani": "Směna má nového holiče a značku ruční úpravy; uloží se.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "S5",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Holič, který nemůže",
+  "kroky": "Ručně zadat holiče do času, kdy má „nemůžu“.",
+  "ocekavani": "Dotaz na potvrzení, po potvrzení oranžové označení.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "S6",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Zrušení ručních úprav",
+  "kroky": "Kliknout na zrušení všech ručních úprav.",
+  "ocekavani": "Rozpis je zpět podle plánovače.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "S7",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Schválení týdne",
+  "kroky": "Kliknout Schválit a potvrdit.",
+  "ocekavani": "Stav „schválený“, směny se zapíšou, ruční úpravy jsou zamčené.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "S8",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Zveřejnění týdne",
+  "kroky": "Kliknout Zveřejnit a potvrdit.",
+  "ocekavani": "Stav „zveřejněný“, holič týden vidí v Mých týdnech.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "S9",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Vrácení do úprav",
+  "kroky": "Kliknout Vrátit do úprav.",
+  "ocekavani": "Stav návrh, směny se smažou se zálohou, pohyby týdne také.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "S10",
+  "oblast": "Správa – Rozpis",
+  "role": "odpovědný",
+  "nazev": "Provozní nesmí schvalovat",
+  "kroky": "Jako odpovědný otevřít Rozpis.",
+  "ocekavani": "Tlačítka pro stav týdne nejsou vidět; databáze změnu odmítne.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "S13",
+  "oblast": "Správa – Rozpis",
+  "role": "odpovědný",
+  "nazev": "Provozní – jen rozpis, bez částek nájmu",
+  "kroky": "Jako provozní otevřít správu, projít záložky, kliknout na směnu, zkusit adresu jiné záložky a zeptat se databáze na částky.",
+  "ocekavani": "Ze správy jen Rozpis, Uvolněné směny a Přednost; nikde žádná částka nájmu; směnu nejde změnit; databáze částky neposílá a ostatní funkce správy odmítne.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "S11",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Svátek",
+  "kroky": "Otevřít týden se svátkem.",
+  "ocekavani": "Den je označený jako zavřeno a nepočítá se.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "S12",
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "nazev": "Nevejde se",
+  "kroky": "Otevřít týden, kde se někomu nedá splnit počet hodin.",
+  "ocekavani": "Seznam, komu kolik chybí, s navrženým řešením.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "U1",
+  "oblast": "Správa – Uvolněné směny",
+  "role": "správa",
+  "nazev": "Prázdný přehled",
+  "kroky": "Otevřít Uvolněné směny bez pohybů.",
+  "ocekavani": "„Teď nikdo nic nenabízí“ a „Zatím nic“.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "U2",
+  "oblast": "Správa – Uvolněné směny",
+  "role": "správa",
+  "nazev": "Přehled po pohybech",
+  "kroky": "Po testech V2–V8 otevřít záložku.",
+  "ocekavani": "Aktuální nabídky a historie: kdo nabídl, vzal zpět, převzal, vzal volný čas.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "F1",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Návrh předpisu",
+  "kroky": "Otevřít Předpisy a platby, přepnout na leden 2027.",
+  "ocekavani": "Tabulka holičů s nájmem, navíc, slevou, celkem a dluhem; součet měsíce.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "F2",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Měsíc bez rozhodnutí",
+  "kroky": "Přepnout na prosinec 2026.",
+  "ocekavani": "Text, že není co předepsat.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "F3",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Vystavení předpisů",
+  "kroky": "Kliknout Vystavit předpisy a potvrdit.",
+  "ocekavani": "Stav vystaveno, holič předpis vidí.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F4",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Zrušení vystavení",
+  "kroky": "Kliknout Zrušit vystavení.",
+  "ocekavani": "Holič předpis přestane vidět.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F5",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Hodiny navíc v předpisu",
+  "kroky": "Po převzetí směny a vzetí volného času otevřít předpis měsíce.",
+  "ocekavani": "Přebírající má hodiny navíc × 60 Kč.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F6",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Sleva u směny a u fixu",
+  "kroky": "Převzít hodinu ze směny a hodinu z fixního bloku.",
+  "ocekavani": "U směny sleva 60 Kč, u fixu poměrná část paušálu.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "F7",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Zaokrouhlení",
+  "kroky": "Předpis s necelou částkou.",
+  "ocekavani": "Celkem nahoru na desetikoruny.",
+  "typ": "db",
+  "meni": false
+ },
+ {
+  "id": "F8",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Účet pro platby",
+  "kroky": "Zadat IBAN, příjemce a den splatnosti, uložit.",
+  "ocekavani": "Uloží se; holič vidí QR.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F9",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Chybný IBAN",
+  "kroky": "Zadat IBAN se špatnou kontrolní číslicí.",
+  "ocekavani": "Chybová hláška, neuloží se.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "F10",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Ruční platba",
+  "kroky": "Vybrat holiče, datum, částku, zapsat.",
+  "ocekavani": "Platba v seznamu, dluh holiče se sníží.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F11",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Nahrání výpisu Air Bank",
+  "kroky": "Vybrat soubor CSV z banky a potvrdit.",
+  "ocekavani": "Hláška s počtem nových a spárovaných; vratky na kartu a odchozí platby se přeskočí.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F12",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Stejný výpis podruhé",
+  "kroky": "Nahrát tentýž soubor znovu.",
+  "ocekavani": "Nic nového se nezapíše.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F13",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Výpis uložený z Excelu",
+  "kroky": "Nahrát soubor se zkomolenými referenčními čísly.",
+  "ocekavani": "Upozornění před nahráním, platby se nahrají.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F14",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Jiný soubor než výpis",
+  "kroky": "Nahrát CSV bez potřebných sloupců.",
+  "ocekavani": "Hláška, že to není výpis z Air Bank.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "F15",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Přiřazení nespárované platby",
+  "kroky": "U nespárované platby vybrat holiče a kliknout Přiřadit.",
+  "ocekavani": "Platba je u holiče.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F16",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "nazev": "Smazání platby",
+  "kroky": "Kliknout Smazat a potvrdit.",
+  "ocekavani": "Platba zmizí, dluh se vrátí.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "F17",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "holič",
+  "nazev": "Holič nesmí do předpisů",
+  "kroky": "V databázi zavolat funkce správy jako holič.",
+  "ocekavani": "Všechny odmítnuty.",
+  "typ": "db",
+  "meni": false
+ },
+ {
+  "id": "A1",
+  "oblast": "Správa – Přednost",
+  "role": "správa",
+  "nazev": "Seznam a změna",
+  "kroky": "Otevřít Přednost, změnit holiči číslo 0–3.",
+  "ocekavani": "Uloží se hned, rozpis se přepočítá.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "A2",
+  "oblast": "Správa – Přednost",
+  "role": "odpovědný",
+  "nazev": "Provozní jen čte",
+  "kroky": "Jako odpovědný otevřít Přednost.",
+  "ocekavani": "Pole jsou vypnutá.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A3",
+  "oblast": "Správa – Nastavení",
+  "role": "správa",
+  "nazev": "Verze a pole",
+  "kroky": "Otevřít Nastavení.",
+  "ocekavani": "Seznam verzí, cena hodiny, paušál, hodiny fixu, cíl příjmu, počet týdnů, den generování, křesla.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A4",
+  "oblast": "Správa – Nastavení",
+  "role": "správa",
+  "nazev": "Změna ceny a uložení",
+  "kroky": "Změnit cenu hodiny, počkat na uložení, vrátit zpět.",
+  "ocekavani": "V pruhu „Uloženo do databáze“ s časem; nová verze od pondělí posledního týdne.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "A5",
+  "oblast": "Správa – Nastavení",
+  "role": "správa",
+  "nazev": "Název a režim křesla",
+  "kroky": "Přejmenovat křeslo, vrátit zpět.",
+  "ocekavani": "Uloží se, název je vidět v rozpisu.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "A6",
+  "oblast": "Správa – Nastavení",
+  "role": "správa",
+  "nazev": "Historie změn",
+  "kroky": "Kliknout Historie změn.",
+  "ocekavani": "Tabulka kdy, kdo, co.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A7",
+  "oblast": "Správa – Nájem a ceník",
+  "role": "správa",
+  "nazev": "Rozhodnutí o nájmu",
+  "kroky": "Otevřít Nájem a ceník.",
+  "ocekavani": "Tabulka holičů se způsobem nájmu, hodinami a částkou; přepnutí na ceník.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A8",
+  "oblast": "Správa – Nájem a ceník",
+  "role": "správa",
+  "nazev": "Úprava rozhodnutí",
+  "kroky": "Změnit holiči hodiny týdně s platností od data, uložit, vrátit.",
+  "ocekavani": "Nový záznam s „platí od“, staré zůstává v historii.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "A9",
+  "oblast": "Správa – Simulace směn",
+  "role": "správa",
+  "nazev": "Simulace",
+  "kroky": "Otevřít Simulaci směn.",
+  "ocekavani": "Mapa křesel, seznam holičů s cílem a přidělenými hodinami, položky „nevejde se“.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A10",
+  "oblast": "Správa – Holiči a křesla",
+  "role": "správa",
+  "nazev": "Karta holiče",
+  "kroky": "Otevřít Holiče a křesla, vybrat holiče.",
+  "ocekavani": "Rozvrh, přání, realita z Reservanta, nájem po měsících.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A11",
+  "oblast": "Správa – Holiči a křesla",
+  "role": "správa",
+  "nazev": "Všichni holiči a křesla",
+  "kroky": "Přepnout na všechny holiče a na křesla.",
+  "ocekavani": "Souhrnné tabulky bez chyby.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A12",
+  "oblast": "Správa – Holiči a křesla",
+  "role": "správa",
+  "nazev": "Odkaz na kartu v adrese",
+  "kroky": "Otevřít adresu s kotvou na holiče nebo křeslo.",
+  "ocekavani": "Otevře se rovnou ta karta.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "A13",
+  "oblast": "Správa – Zájem o hodiny",
+  "role": "správa",
+  "nazev": "Mapa zájmu a filtr provozovny",
+  "kroky": "Otevřít Zájem o hodiny, přepnout provozovnu.",
+  "ocekavani": "Mapa po dnech a hodinách, okrajové časy čárkovaně.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "X1",
+  "oblast": "Společné",
+  "role": "holič",
+  "nazev": "Přepnutí jazyka",
+  "kroky": "Kliknout EN, pak CZ.",
+  "ocekavani": "Texty se přepnou, holiči se jazyk uloží k profilu a po přihlášení se obnoví.",
+  "typ": "web",
+  "meni": true
+ },
+ {
+  "id": "X2",
+  "oblast": "Společné",
+  "role": "holič",
+  "nazev": "Šířka telefonu",
+  "kroky": "Projít všechny záložky holiče na šířce telefonu.",
+  "ocekavani": "Nic nepřetéká do strany, tlačítka jdou stisknout.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "X3",
+  "oblast": "Společné",
+  "role": "holič",
+  "nazev": "Holič se nedostane na správu",
+  "kroky": "Jako holič otevřít adresu záložky správy.",
+  "ocekavani": "Vrátí ho na Moje týdny.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "X4",
+  "oblast": "Společné",
+  "role": "správa",
+  "nazev": "Chyba načtení",
+  "kroky": "Simulovat výpadek připojení při načítání záložky.",
+  "ocekavani": "Hláška a tlačítko Zkusit znovu, žádná vymyšlená data.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "X5",
+  "oblast": "Společné",
+  "role": "správa",
+  "nazev": "Obnovení stránky drží záložku",
+  "kroky": "Na záložce správy obnovit stránku.",
+  "ocekavani": "Otevře se stejná záložka.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "X6",
+  "oblast": "Společné",
+  "role": "nikdo",
+  "nazev": "Přehledy bez přihlášení",
+  "kroky": "Otevřít Přehledy bez přihlášení.",
+  "ocekavani": "Žádná data, jen přihlášení.",
+  "typ": "web",
+  "meni": false
+ },
+ {
+  "id": "X7",
+  "oblast": "Společné",
+  "role": "správa",
+  "nazev": "Týdny se dogenerují",
+  "kroky": "Zavolat páteční doplnění týdne v databázi.",
+  "ocekavani": "Přibude další týden v návrhu, starý odpadne, hotové týdny se nemění.",
+  "typ": "db",
+  "meni": true
+ },
+ {
+  "id": "X8",
+  "oblast": "Společné",
+  "role": "správa",
+  "nazev": "Každá změna má záznam",
+  "kroky": "Po testech, které mění data, zkontrolovat historii změn.",
+  "ocekavani": "Ke každé změně řádek kdo, kdy, co, s původní hodnotou.",
+  "typ": "db",
+  "meni": false
+ }
+]

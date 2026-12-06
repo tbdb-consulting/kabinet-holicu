@@ -1,0 +1,87 @@
+// Spouštěč testovacích případů se snímkem každého kroku.
+//   node spust.js <sada>[:skupina]        např.  node spust.js holic:a   |   node spust.js sprava:c
+// Proměnné prostředí: KH_JAZYK=cs|en (jen holič), KH_PRIPADY=V2,V5 (jen vybrané), KH_VEN=složka výstupu,
+//                     KH_MISTNI=složka web na disku (soubory aplikace z disku místo ze živého webu), KH_WEB=adresa aplikace, KH_PROFIL=profil Chromu se zkušebním přihlášením.
+// Výstup (snímky, vysledek.json) patří MIMO repozitář – na snímcích jsou skutečná data.
+const fs = require('fs');
+const path = require('path');
+const { spust, cekej } = require('./cdp.js');
+
+const WEB = process.env.KH_WEB || 'https://tbdb-consulting.github.io/kabinet-holicu/index.html';
+const PROFIL = process.env.KH_PROFIL || 'C:/Projekty TBDB/_kabinet_test_profil';
+const VEN = process.env.KH_VEN || path.join(process.env.TEMP || '.', 'kabinet-testy');
+const JAZYK = process.env.KH_JAZYK === 'en' ? 'en' : 'cs';
+const [sada, skupina] = String(process.argv[2] || '').split(':');
+if (!sada) { console.error('Použití: node spust.js <sada>[:skupina]'); process.exit(2); }
+const S = require('./sady/' + sada + '.js');
+const jen = (process.env.KH_PRIPADY || '').split(',').map(x => x.trim()).filter(Boolean);
+let ids = skupina ? S.skupiny[skupina] : S.pripady.map(p => p.id);
+if (!ids) { console.error('Sada ' + sada + ' nemá skupinu ' + skupina); process.exit(2); }
+if (jen.length) ids = ids.filter(i => jen.includes(i));
+const pripady = ids.map(i => S.pripady.find(p => p.id === i) || (() => { throw new Error('Neznámý případ ' + i); })());
+const cisty = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50);
+const slozka = sada + (S.jazyky ? '-' + JAZYK : '');
+
+(async () => {
+  const P = await spust({ profil: S.anonym ? PROFIL + '_anonym' : PROFIL, port: S.anonym ? 9334 : 9333 });
+  // KH_MISTNI=složka web: soubory aplikace se berou z disku místo ze živého webu (zkouška změn před nasazením, přihlášení zůstává)
+  if (process.env.KH_MISTNI) { const koren = new URL('.', WEB), TYPY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
+    P.na('Fetch.requestPaused', async p => { try { const u = new URL(p.request.url); let rel = decodeURIComponent(u.pathname.slice(koren.pathname.length)); if (!rel || rel.endsWith('/')) rel += 'index.html';
+      const f = path.join(process.env.KH_MISTNI, rel); if (rel.includes('..') || !fs.existsSync(f)) return await P.cdp('Fetch.continueRequest', { requestId: p.requestId });
+      await P.cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: TYPY[rel.split('.').pop()] || 'application/octet-stream' }, { name: 'Cache-Control', value: 'no-store' }], body: fs.readFileSync(f).toString('base64') });
+    } catch (e) { try { await P.cdp('Fetch.continueRequest', { requestId: p.requestId }); } catch (x) {} } });
+    await P.cdp('Fetch.enable', { patterns: [{ urlPattern: koren.href + '*' }] }); console.log('Soubory aplikace beru z ' + process.env.KH_MISTNI); }
+  const mobil = S.zarizeni === 'mobil';
+  await P.velikost(mobil ? 390 : 1440, mobil ? 844 : 900, mobil);
+  const nacti = async (hash = '') => {
+    await P.jdi('about:blank'); await P.jdi(WEB + '?t=' + Date.now() + hash);
+    await P.cekejNa("typeof JA!=='undefined'&&JA.stav!=='nacitam'", 30000, 'načtení aplikace');
+    if (await P.js('return jazyk') !== (S.jazyky ? JAZYK : 'cs')) { await P.klik('#jazyk'); await cekej(600); }
+  };
+  await nacti(S.hash || '');
+  const kdo = await P.js("return {stav:JA.stav,role:JA.role||null,holic_id:JA.holic_id||null}");
+  if (S.ocekavam) { const proc = S.ocekavam(kdo, skupina); if (proc) { await P.konec(); console.error('STOP: ' + proc + ' Teď je ' + JSON.stringify(kdo)); process.exit(3); } }
+  const dir = path.join(VEN, slozka); fs.mkdirSync(dir, { recursive: true });
+  const vysledky = [];
+  for (const pripad of pripady) {
+    const v = { id: pripad.id, nazev: pripad.nazev, sada, skupina: skupina || '', jazyk: S.jazyky ? JAZYK : 'cs', zarizeni: S.zarizeni, kdy: new Date().toISOString(), kroky: [], overeno: [], stav: 'prošel', chyba: null };
+    let n = 0; const d0 = P.dialogy.length, c0 = P.chyby.length;
+    const t = {
+      P, cekej, WEB, JAZYK, nacti, L: (cs, en) => JAZYK === 'en' ? en : cs,
+      // jeden krok = akce + snímek obrazovky; cela = snímek celé stránky
+      async krok(popis, akce, { cela = false, pockej = 400 } = {}) {
+        const dPred = P.dialogy.length;
+        if (akce) await akce();
+        await cekej(pockej);
+        const soubor = `${pripad.id}_${String(++n).padStart(2, '0')}_${cisty(popis)}.png`;
+        await P.snimek(path.join(dir, soubor), { cela });
+        v.kroky.push({ popis, soubor: slozka + '/' + soubor, okna: P.dialogy.slice(dPred).map(x => x.text) });
+      },
+      async over(podminka, popis) { const ok = await P.js(`return !!(${podminka})`); if (!ok) throw new Error('Neplatí: ' + popis); v.overeno.push(popis); },
+      poznamka(text) { v.overeno.push(text); },
+      preskoc(duvod) { const e = new Error(duvod); e.preskoc = true; throw e; },
+      dialogy: () => P.dialogy.slice(d0),
+      async tab(k) { await P.klik(`#nav [data-tab="${k}"]`); await cekej(350); },
+      async ukaz(selektor) { await P.js(`const e=document.querySelector(${JSON.stringify(selektor)});if(e)e.scrollIntoView({block:'center'});return 1`); await cekej(150); },
+      async nahoru() { await P.js('window.scrollTo(0,0);return 1'); await cekej(100); },
+    };
+    try { await pripad.kroky(t); }
+    catch (e) {
+      v.stav = e.preskoc ? 'přeskočen' : 'selhal'; v.chyba = e.message;
+      if (!e.preskoc) try { const soubor = `${pripad.id}_${String(++n).padStart(2, '0')}_chyba.png`; await P.snimek(path.join(dir, soubor)); v.kroky.push({ popis: 'CHYBA: ' + e.message, soubor: slozka + '/' + soubor, okna: P.dialogy.slice(d0).map(x => x.text) }); } catch (x) {}
+      try { await P.js("const d=document.querySelector('#dlg');if(d&&d.open)d.close();return 1"); } catch (x) {}
+    }
+    v.chybyStranky = P.chyby.slice(c0);
+    if (v.chybyStranky.length && v.stav === 'prošel') { v.stav = 'selhal'; v.chyba = 'Chyba ve stránce: ' + v.chybyStranky[0]; }
+    vysledky.push(v);
+    console.log(`${v.stav === 'prošel' ? 'OK ' : v.stav === 'přeskočen' ? '-- ' : 'XX '} ${v.id} ${v.nazev}${v.chyba ? ' — ' + v.chyba : ''}`);
+  }
+  await P.konec();
+  const soub = path.join(VEN, 'vysledek.json');
+  let vse = []; try { vse = JSON.parse(fs.readFileSync(soub, 'utf8')); } catch (e) {}
+  const klic = x => x.sada + '|' + x.jazyk + '|' + x.id;
+  const nove = new Set(vysledky.map(klic));
+  vse = vse.filter(x => !nove.has(klic(x))).concat(vysledky);
+  fs.mkdirSync(VEN, { recursive: true }); fs.writeFileSync(soub, JSON.stringify(vse, null, 1));
+  console.log(`Sada ${sada}${skupina ? ':' + skupina : ''} (${JAZYK}): ${vysledky.filter(x => x.stav === 'prošel').length} z ${vysledky.length} prošlo. Výstup: ${VEN}`);
+})().catch(e => { console.error('CHYBA', e.message); process.exit(1); });

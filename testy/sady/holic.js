@@ -1,0 +1,300 @@
+// Pohled holiče na šířku telefonu (česky i anglicky: KH_JAZYK=en). Přihlášený je zkušební holič.
+// Skupiny podle stavu dat:  a = nic není zveřejněno;  b = týden zveřejněn, kolega nabízí směny (sql/02);
+//                           c = vystavený předpis, účet a částečná platba;  d = přeplatek;  e = bez čísla účtu.
+const fr = (t, vyraz) => t.P.js(`return document.querySelector('#praniRam').contentWindow.eval(${JSON.stringify(vyraz)})`);
+const frKlik = async (t, sel) => { await t.P.js(`const d=document.querySelector('#praniRam').contentDocument,e=d.querySelector(${JSON.stringify(sel)});
+  if(!e)throw new Error('Ve formuláři přání chybí '+${JSON.stringify(sel)});e.scrollIntoView({block:'center'});e.click();return 1`); await t.cekej(200); };
+const praniOtevri = async t => { await t.tab('tydny'); await t.tab('prani');
+  await t.P.cekejNa(`(()=>{try{return document.querySelector('#praniRam').contentWindow.eval("A.stav==='ok'&&!!document.querySelector('button.b')")}catch(e){return false}})()`, 30000, 'načtení formuláře přání');
+  await t.cekej(900); };
+const bunka = async (t, d, h, v) => { for (let i = 0; i < 4; i++) { if (await fr(t, `G()[${d}][${h}-H0]`) === v) return; await frKlik(t, `button[data-b="${d}-${h}"]`); }
+  if (await fr(t, `G()[${d}][${h}-H0]`) !== v) throw new Error(`Buňku ${d}-${h} se nepodařilo nastavit na ${v}`); };
+const praniPlatne = async t => {   // doplní povinné části, aby šel formulář uložit
+  for (let i = 0; i < 70; i++) { const h = await fr(t, 'S.hodin'); if (h === 15) break; await frKlik(t, `button[data-hod="${h < 15 ? 1 : -1}"]`); }
+  await frKlik(t, 'button[data-dl="0-3"]'); await frKlik(t, 'button[data-dl="0-5"]'); await frKlik(t, 'button[data-akce="pondeli"]');
+  await frKlik(t, 'button[data-dny="rovno"]');
+  if (!(await fr(t, 'S.jedno||S.kresla.length>0'))) await frKlik(t, 'button[data-kr]');
+};
+const praniUloz = async t => {
+  await t.krok('Uložit přání', async () => { await frKlik(t, 'button[data-akce="odeslat"]');
+    await t.P.cekejNa(`document.querySelector('#praniRam').contentWindow.eval("S.hotovo===true||Object.keys(S.chyby).length>0")`, 20000, 'odpověď po uložení'); await t.nahoru(); });
+  if (!(await fr(t, 'S.hotovo===true'))) throw new Error('Přání se neuložila: ' + JSON.stringify(await fr(t, 'S.chyby')));
+};
+
+const volneNacti = async t => { await t.tab('volne'); await t.P.klik('[data-akce="vsZnovu"]'); await t.P.cekejNa("VS.stav==='ok'&&VS.data", 20000, 'načtení volných směn'); await t.cekej(300); };
+const tyden = t => t.P.js('return VS.data.tydny[0]||null');
+const kryje = (D, d, a, b) => D.moje.some(s => s.d === d && s.a < b && a < s.b);
+// volný čas křesla: první úsek dané délky, který se nekryje s mými směnami
+const najdiVolno = (D, { dny, prov, delka, okno = [7, 22] }) => { for (const d of dny) for (let i = 0; i < D.volne.length; i++) { const x = D.volne[i];
+  if (x.d !== d || (prov && x.prov !== prov)) continue;
+  for (let a = Math.max(x.a, okno[0]); a + delka <= Math.min(x.b, okno[1]); a++) if (!kryje(D, d, a, a + delka)) return { i, x, a, b: a + delka }; } return null; };
+const poAkci = async (t, alertuPred) => { for (let i = 0; i < 80; i++) { await t.cekej(250);
+  const al = t.dialogy().filter(d => d.typ === 'alert'); if (al.length > alertuPred) { await t.cekej(1500); return { chyba: al[al.length - 1].text }; }
+  if (await t.P.js("return VS.stav==='ok'&&!!VS.zprava")) return { ok: true }; } throw new Error('Akce se nedokončila.'); };
+const alertu = t => t.dialogy().filter(d => d.typ === 'alert').length;
+const vezmiVolno = async (t, v, popis) => {
+  const D = await tyden(t);
+  await t.P.js(`const e=document.querySelector('details[data-vsden="${D.od}|${v.x.d}"]');e.open=true;return 1`); await t.cekej(300);
+  await t.krok('Rozbalený den s volnými křesly', () => t.ukaz(`[data-vsvolna="0|${v.i}"]`));
+  if (v.x.b - v.x.a > 1) { await t.P.vypln(`#vsod-v0-${v.i}`, v.a); await t.P.vypln(`#vsdo-v0-${v.i}`, v.b); }
+  await t.krok(`Vybraný čas ${v.a}–${v.b} na křesle ${v.x.kod}`, () => t.ukaz(`[data-vsvolna="0|${v.i}"]`));
+  const n = alertu(t); let r;
+  await t.krok(popis, async () => { await t.P.klik(`[data-vsvolna="0|${v.i}"]`); r = await poAkci(t, n); await t.nahoru(); });
+  return r;
+};
+const uvolni = async (t, s, { od, doo, komu } = {}) => {
+  await t.krok('Dialog Uvolnit směnu', async () => { await t.ukaz(`[data-vsuvolnit="0|${s.id}"]`); await t.P.klik(`[data-vsuvolnit="0|${s.id}"]`); });
+  if (od != null) { await t.P.vypln('#vsUod', od); await t.P.vypln('#vsUdo', doo); }
+  if (komu === 'vsem') await t.P.klik('[data-akce="vsVsichni"]');
+  if (komu === 'dva') { await t.P.klik('[data-akce="vsNikdo"]'); await t.P.js("[...document.querySelectorAll('.vsUk')].slice(0,2).forEach(c=>c.checked=true);return 1"); }
+  if (od != null || komu === 'dva') await t.krok('Vyplněný dialog');
+  const n = alertu(t); let r;
+  await t.krok('Nabídnout', async () => { await t.P.klik('[data-akce="vsNabidni"]'); r = await poAkci(t, n); await t.ukaz(`[data-vszpet]`); });
+  if (r.chyba) throw new Error('Uvolnění odmítnuto: ' + r.chyba);
+};
+const vratNabidku = async (t, popis = 'Vzít zpět') => { const n = alertu(t);
+  await t.krok(popis, async () => { await t.ukaz('[data-vszpet]'); await t.P.klik('[data-vszpet]'); const r = await poAkci(t, n); if (r.chyba) throw new Error(r.chyba); await t.nahoru(); }); };
+const mojeSmena = (D, min = 1) => D.moje.filter(s => !s.nab && !s.fix && s.b - s.a >= min).sort((p, q) => (q.b - q.a) - (p.b - p.a))[0];
+
+const najemNacti = async t => { await t.tab('najemh'); await t.P.klik('[data-akce="nhZnovu"]'); await t.P.cekejNa("NH.stav==='ok'&&NH.data", 20000, 'načtení nájmu'); await t.cekej(900); };
+const ZB = '((+NH.data.predepsano||0)-(+NH.data.zaplaceno||0))';
+
+const pripady = [
+  { id: 'P4', nazev: 'Přihlášení odkazem – aplikace po přihlášení', async kroky(t) {
+    await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení mých týdnů');
+    await t.krok('Aplikace po přihlášení: Moje týdny, v hlavičce jméno');
+    await t.over("JA.stav==='ok'&&role==='holic'&&tab==='tydny'", 'otevřené Moje týdny');
+    await t.over("document.querySelector('#kdoJsem').textContent.includes(JA.jmeno)&&!!JA.jmeno", 'v hlavičce je jméno holiče');
+  } },
+  { id: 'H5', nazev: 'Bez směn', async kroky(t) {
+    await t.tab('tydny'); await t.P.klik('[data-akce="mojeZnovu"]'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
+    await t.krok('Moje týdny bez zveřejněného týdne');
+    await t.over("MOJE.data.tydny.every(x=>!x.smeny.length)", 'holič nemá žádnou směnu');
+    await t.over("/Zatím není zveřejněný|No week has been published|nemáš žádnou směnu|no shifts this week/.test(document.querySelector('#obsah').textContent)", 'srozumitelná hláška');
+  } },
+  { id: 'N1', nazev: 'Nájem bez předpisu', async kroky(t) {
+    await najemNacti(t); await t.krok('Nájem bez předpisu', null, { cela: true });
+    await t.over("(+NH.data.predepsano||0)===0&&NH.data.predpisy.length===0", 'předepsáno 0, žádný předpis');
+    await t.over("/Zatím tu žádný předpis|No bill yet/.test(document.querySelector('#obsah').textContent)", 'text „zatím žádný předpis“');
+  } },
+  { id: 'R1', nazev: 'Formulář přání se načte předvyplněný', async kroky(t) {
+    await praniOtevri(t); await t.krok('Přání – začátek formuláře');
+    await t.krok('Přání – celý formulář', null, { cela: true });
+    await t.over(`document.querySelector('#praniRam').contentDocument.querySelectorAll('button.b').length===60`, 'mřížka pondělí až pátek 8–20 (60 polí)');
+    await t.over(`document.querySelector('#praniRam').contentWindow.eval("typeof S.hodin==='number'")`, 'hodiny týdně jsou předvyplněné');
+  } },
+  { id: 'R2', nazev: 'Vyplnění a uložení přání', async kroky(t) {
+    await praniOtevri(t); await praniPlatne(t);
+    await t.krok('Hodin týdně: 15', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-hod]').scrollIntoView({block:'center'});return 1`));
+    if (await fr(t, 'S.stridani')) await frKlik(t, 'button[data-tyden="S"]');
+    await bunka(t, 0, 9, 1); await bunka(t, 0, 10, 2); await bunka(t, 1, 14, 3);
+    await t.krok('Mřížka: Po 9 určitě, Po 10 spíše, Út 14 nemůžu', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="0-11"]').scrollIntoView({block:'center'});return 1`));
+    await praniUloz(t);
+    await praniOtevri(t);
+    await t.krok('Po znovuotevření', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="0-11"]').scrollIntoView({block:'center'});return 1`));
+    if (!(await fr(t, 'S.hodin===15&&S.mriz.S[0][9-H0]===1&&S.mriz.S[0][10-H0]===2&&S.mriz.S[1][14-H0]===3'))) throw new Error('Po znovuotevření hodnoty nesedí.');
+    t.poznamka('po znovuotevření jsou hodnoty stejné');
+  } },
+  { id: 'R3', nazev: 'Sudý a lichý týden zvlášť', async kroky(t) {
+    await praniOtevri(t); await praniPlatne(t);
+    if (!(await fr(t, 'S.stridani'))) await frKlik(t, 'input[data-akce="stridani"]');
+    await frKlik(t, 'button[data-tyden="S"]'); await bunka(t, 2, 9, 1);
+    await frKlik(t, 'button[data-tyden="L"]'); await bunka(t, 2, 9, 3);
+    await t.krok('Lichý týden: St 9 nemůžu', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="2-11"]').scrollIntoView({block:'center'});return 1`));
+    await praniUloz(t);
+    await praniOtevri(t);
+    await frKlik(t, 'button[data-tyden="L"]');
+    await t.krok('Po znovuotevření – lichý týden', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="2-11"]').scrollIntoView({block:'center'});return 1`));
+    if (!(await fr(t, 'S.stridani===true&&S.mriz.S[2][9-H0]===1&&S.mriz.L[2][9-H0]===3'))) throw new Error('Sudý a lichý týden se nenačetly zvlášť.');
+    t.poznamka('obě sady se uložily a načetly zvlášť');
+  } },
+  { id: 'R4', nazev: 'Délka v kuse a pořadí křesel', async kroky(t) {
+    await praniOtevri(t); await praniPlatne(t);
+    await frKlik(t, 'button[data-dl="1-4"]'); await frKlik(t, 'button[data-dl="1-8"]');
+    await t.krok('Úterý: 4 až 8 hodin v kuse');
+    await frKlik(t, 'button[data-dny="min"]');
+    if (await fr(t, 'S.jedno')) await frKlik(t, 'button[data-akce="jedno"]');
+    for (let i = 0; i < 12 && await fr(t, 'S.kresla.length>0'); i++) await frKlik(t, 'button.kr.on[data-kr]');
+    const kr = await t.P.js(`return [...document.querySelector('#praniRam').contentDocument.querySelectorAll('button[data-kr]')].slice(0,2).map(b=>b.dataset.kr)`);
+    await frKlik(t, `button[data-kr="${kr[1]}"]`); await frKlik(t, `button[data-kr="${kr[0]}"]`);
+    await t.krok(`Pořadí křesel: ${kr[1]}, ${kr[0]}`);
+    await praniUloz(t);
+    await praniOtevri(t);
+    await t.krok('Po znovuotevření', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-dl="1-8"]').scrollIntoView({block:'center'});return 1`));
+    if (!(await fr(t, `S.delka[1]&&S.delka[1][0]===4&&S.delka[1][1]===8&&S.dny==='min'&&S.kresla[0]==='${kr[1]}'&&S.kresla[1]==='${kr[0]}'`))) throw new Error('Délka v kuse nebo pořadí křesel se nenačetly.');
+    t.poznamka('délka v kuse, počet dnů a pořadí křesel se uložily');
+  } },
+  { id: 'X1', nazev: 'Přepnutí jazyka', async kroky(t) {
+    await t.tab('tydny'); await t.nahoru();
+    const j0 = await t.P.js('return jazyk');
+    await t.krok('Výchozí jazyk');
+    await t.krok('Přepnuto', async () => { await t.P.klik('#jazyk'); await t.cekej(1200); });
+    await t.over(`jazyk!=='${j0}'&&document.documentElement.lang===jazyk&&JA.jazyk===jazyk`, 'texty se přepnuly a jazyk se uložil k profilu');
+    await t.P.jdi('about:blank'); await t.P.jdi(t.WEB + '?t=' + Date.now()); await t.P.cekejNa("typeof JA!=='undefined'&&JA.stav==='ok'", 30000, 'načtení'); await t.cekej(500);
+    await t.over(`jazyk!=='${j0}'`, 'po novém načtení se jazyk obnovil z profilu');
+    await t.krok('Přepnuto zpět', async () => { await t.P.klik('#jazyk'); await t.cekej(1200); });
+    await t.over(`jazyk==='${j0}'`, 'jazyk je zpět');
+  } },
+  { id: 'X2', nazev: 'Šířka telefonu', async kroky(t) {
+    for (const [k, c] of [['tydny', "MOJE.stav==='ok'"], ['prani', '1'], ['volne', "VS.stav==='ok'"], ['najemh', "NH.stav==='ok'"]]) {
+      if (k === 'prani') await praniOtevri(t); else { await t.tab(k); await t.P.cekejNa(c, 20000, 'načtení ' + k); await t.cekej(700); }
+      await t.krok('Záložka ' + k + ' na telefonu', null, { cela: true });
+      await t.over('document.documentElement.scrollWidth<=window.innerWidth+1', k + ': nic nepřetéká do strany');
+      if (k === 'prani') await t.over(`(()=>{const d=document.querySelector('#praniRam').contentDocument.documentElement;return d.scrollWidth<=d.clientWidth+1})()`, 'prani: formulář nepřetéká');
+    }
+  } },
+  { id: 'X3', nazev: 'Holič se nedostane na správu', async kroky(t) {
+    await t.nacti('#majitel/predpisy'); await t.cekej(1500);
+    await t.krok('Adresa záložky správy otevřená holičem');
+    await t.over("role==='holic'&&tab==='tydny'", 'vrátilo ho to na Moje týdny');
+    await t.over("!document.querySelector('#nav [data-tab=\"rozpis\"]')&&!document.querySelector('#nav [data-tab=\"predpisy\"]')", 'záložky správy nejsou vidět');
+  } },
+
+  { id: 'V1', nazev: 'Volné směny – přehled týdne', async kroky(t) {
+    await volneNacti(t); await t.krok('Volné směny – začátek');
+    await t.krok('Volné směny – celá stránka', null, { cela: true });
+    await t.over('VS.data.tydny.length>=1', 'je vidět zveřejněný týden');
+    await t.over("document.querySelectorAll('details.vs-d').length>0", 'volná křesla jsou po dnech');
+  } },
+  { id: 'V8', nazev: 'Vzít volný čas křesla ve všední den', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t);
+    const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: 'OP', delka: 5, okno: [8, 20] }) || najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: 'OP', delka: 3, okno: [8, 20] });
+    if (!v) t.preskoc('Ve zveřejněném týdnu není ve všední den volný úsek aspoň 3 hodiny.');
+    const r = await vezmiVolno(t, v, 'Beru – potvrzeno'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'čas je v Mých směnách');
+    await t.krok('Moje směny po převzetí', () => t.ukaz('[data-vsuvolnit]'));
+  } },
+  { id: 'V9', nazev: 'Volný čas o víkendu', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t);
+    const v = najdiVolno(D, { dny: [5], prov: 'OP', delka: 3, okno: [9, 12] });
+    if (!v) t.preskoc('V sobotu 9–12 není v Old Place volno (nebo se kryje s mou směnou).');
+    const r = await vezmiVolno(t, v, 'Beru sobotu 9–12'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===5&&s.a<=9&&s.b>=12)`, 'sobota 9–12 je v Mých směnách');
+  } },
+  { id: 'V16', nazev: 'Druhá provozovna', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t);
+    const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: 'ZV', delka: 3, okno: [8, 20] });
+    if (!v) t.preskoc('Ve Zverimexu není ve všední den volný úsek 3 hodiny.');
+    const r = await vezmiVolno(t, v, 'Beru čas ve druhé provozovně'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.prov==='ZV'&&s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'holič z Old Place má čas ve Zverimexu');
+  } },
+  { id: 'V11', nazev: 'Dvě směny ve stejnou dobu nejdou', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t); let v = null;
+    for (const s of D.moje) { const i = D.volne.findIndex(x => x.d === s.d && x.a < s.b && s.a < x.b); if (i >= 0) { const x = D.volne[i]; v = { i, x, a: Math.max(x.a, s.a), b: Math.min(x.b, s.b) }; break; } }
+    if (!v) t.preskoc('Není volné křeslo ve stejnou dobu jako moje směna.');
+    const pred = D.moje.reduce((a, s) => a + s.b - s.a, 0);
+    const r = await vezmiVolno(t, v, 'Beru čas, který se kryje s mou směnou');
+    if (!r.chyba) throw new Error('Kryjící se čas prošel, měl být odmítnut.');
+    t.poznamka('chybová hláška: ' + r.chyba);
+    await t.over(`VS.data.tydny[0].moje.reduce((a,s)=>a+s.b-s.a,0)===${pred}`, 'nic se nezapsalo');
+  } },
+  { id: 'H1', nazev: 'Seznam zveřejněných týdnů', async kroky(t) {
+    await t.tab('tydny'); await t.P.klik('[data-akce="mojeZnovu"]'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení'); await t.cekej(400);
+    await t.krok('Moje týdny se směnami'); await t.krok('Moje týdny – celá stránka', null, { cela: true });
+    await t.over('MOJE.data.tydny.length>=1&&MOJE.data.tydny.some(x=>x.smeny.length>0)', 'zveřejněný týden se směnami holiče');
+    await t.over("MOJE.data.tydny.every(x=>x.smeny.every(s=>s.kod&&s.prov&&s.a<s.b))", 'u směny je den, čas, křeslo a provozovna');
+  } },
+  { id: 'H2', nazev: 'Týden v návrhu není vidět', async kroky(t) {
+    await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
+    await t.krok('Vidět je jen zveřejněný týden');
+    await t.over('MOJE.data.tydny.length===1', 'ze 7 týdnů plánu je vidět jen jeden zveřejněný');
+  } },
+  { id: 'H3', nazev: 'Částka u týdne', async kroky(t) {
+    await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
+    await t.krok('Hodiny a orientační částka u týdne');
+    await t.over("(()=>{const h=MOJE.data.tydny[0].smeny.filter(s=>!s.fix).reduce((a,s)=>a+s.b-s.a,0);return h>0&&document.querySelector('#obsah').textContent.includes('≈ '+(h*cenaSmeny()).toLocaleString('cs-CZ'))})()", 'částka = hodiny × cena hodiny');
+  } },
+  { id: 'H4', nazev: 'Fixní blok je označený', async kroky(t) {
+    await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
+    if (!(await t.P.js('return MOJE.data.tydny.some(x=>x.smeny.some(s=>s.fix))'))) t.preskoc('Zkušební holič nemá v týdnu fixní blok (připravuje ho sql/02).');
+    await t.krok('Fixní blok se štítkem', () => t.ukaz('.stitek.pev'));
+    await t.over("document.querySelectorAll('#obsah .stitek.pev').length===MOJE.data.tydny.reduce((a,x)=>a+x.smeny.filter(s=>s.fix).length,0)", 'štítek mají jen fixní bloky');
+  } },
+  { id: 'V2', nazev: 'Uvolnění celé směny všem', async kroky(t) {
+    await volneNacti(t); const s = mojeSmena(await tyden(t)); if (!s) t.preskoc('Nemám žádnou směnu k uvolnění.');
+    await uvolni(t, s, { komu: 'vsem' });
+    await t.over(`(()=>{const x=VS.data.tydny[0].moje.find(m=>m.id===${s.id});return x&&x.nab&&!x.nab.komu&&x.nab.a===${s.a}&&x.nab.b===${s.b}})()`, 'u směny je „Nabízíš … všem“ a tlačítko Vzít zpět');
+  } },
+  { id: 'V5', nazev: 'Vzít nabídku zpět', async kroky(t) {
+    await volneNacti(t); if (!(await t.P.js('return VS.data.tydny[0].moje.some(m=>m.nab)'))) t.preskoc('Žádná moje nabídka není (spusť nejdřív V2).');
+    const pred = (await tyden(t)).moje.reduce((a, s) => a + s.b - s.a, 0);
+    await t.krok('Směna s nabídkou', () => t.ukaz('[data-vszpet]'));
+    await vratNabidku(t);
+    await t.over(`VS.data.tydny[0].moje.every(m=>!m.nab)&&VS.data.tydny[0].moje.reduce((a,s)=>a+s.b-s.a,0)===${pred}`, 'nabídka zmizela, směna zůstala celá');
+  } },
+  { id: 'V3', nazev: 'Uvolnění části směny', async kroky(t) {
+    await volneNacti(t); const s = mojeSmena(await tyden(t), 3); if (!s) t.preskoc('Nemám směnu aspoň na 3 hodiny.');
+    await uvolni(t, s, { od: s.a, doo: s.a + 2 });
+    await t.over(`(()=>{const x=VS.data.tydny[0].moje.find(m=>m.nab);return x&&x.nab.a===${s.a}&&x.nab.b===${s.a + 2}})()`, `nabízí se jen úsek ${s.a}–${s.a + 2}`);
+    await vratNabidku(t, 'Úklid: vzít zpět');
+  } },
+  { id: 'V4', nazev: 'Uvolnění jen vybraným kolegům', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t), s = mojeSmena(D); if (!s) t.preskoc('Nemám žádnou směnu k uvolnění.');
+    if ((await t.P.js('return (VS.data.kolegove||[]).length')) < 3) t.preskoc('Je potřeba aspoň 3 kolegové.');
+    await uvolni(t, s, { komu: 'dva' });
+    await t.over(`(()=>{const x=VS.data.tydny[0].moje.find(m=>m.nab);return x&&x.nab.komu&&x.nab.komu.length===2})()`, 'nabídka je jen pro dva vybrané kolegy');
+    await vratNabidku(t, 'Úklid: vzít zpět');
+  } },
+  { id: 'V6', nazev: 'Převzetí celé nabídky', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a === 3 && !kryje(D, x.d, x.a, x.b));
+    if (!n) t.preskoc('Žádný kolega nenabízí tříhodinovou směnu (připravuje ji sql/02).');
+    await t.krok('Nabídka kolegy', () => t.ukaz(`[data-vsberu^="${n.id}|"]`));
+    const a0 = alertu(t); let r;
+    await t.krok('Beru – potvrzeno', async () => { await t.P.klik(`[data-vsberu^="${n.id}|"]`); r = await poAkci(t, a0); await t.nahoru(); });
+    if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
+    if (!t.dialogy().some(d => d.typ === 'confirm' && /\d+ (Kč|CZK)/.test(d.text))) throw new Error('V potvrzení chybí cena navíc.');
+    t.poznamka('potvrzení uvádí cenu navíc');
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===${n.d}&&s.a<=${n.a}&&s.b>=${n.b})&&!VS.data.tydny[0].nabidky.some(x=>x.id===${n.id})`, 'směna je moje a z nabídek zmizela');
+    await t.krok('Moje směny po převzetí', () => t.ukaz('[data-vsuvolnit]'));
+  } },
+  { id: 'V7', nazev: 'Převzetí části nabídky', async kroky(t) {
+    await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a >= 4 && !kryje(D, x.d, x.a, x.a + 2));
+    if (!n) t.preskoc('Žádný kolega nenabízí delší směnu (připravuje ji sql/02).');
+    await t.P.vypln(`#vsod-n${n.id}`, n.a); await t.P.vypln(`#vsdo-n${n.id}`, n.a + 2);
+    await t.krok(`Z nabídky ${n.a}–${n.b} vybrána část ${n.a}–${n.a + 2}`, () => t.ukaz(`[data-vsberu^="${n.id}|"]`));
+    const a0 = alertu(t); let r;
+    await t.krok('Beru část – potvrzeno', async () => { await t.P.klik(`[data-vsberu^="${n.id}|"]`); r = await poAkci(t, a0); await t.nahoru(); });
+    if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===${n.d}&&s.a<=${n.a}&&s.b>=${n.a + 2})`, 'převzatá část je moje');
+    await t.over(`VS.data.tydny[0].nabidky.some(x=>x.d===${n.d}&&x.a===${n.a + 2}&&x.b===${n.b})`, 'zbytek zůstal kolegovi a dál se nabízí');
+    await t.krok('Zbytek nabídky', () => t.ukaz('[data-vsberu]'));
+  } },
+
+  { id: 'N2', nazev: 'Vystavený předpis', async kroky(t) {
+    await najemNacti(t); await t.krok('Nájem s předpisem'); await t.krok('Nájem – celá stránka', null, { cela: true });
+    await t.over('NH.data.predpisy.length>=1&&+NH.data.predepsano>0', 'je vidět předpis měsíce a částka');
+    await t.over("/splatnost|due/.test(document.querySelector('#obsah').textContent)", 'u předpisu je splatnost');
+  } },
+  { id: 'N3', nazev: 'QR platba', async kroky(t) {
+    await najemNacti(t); await t.P.cekejNa("!!document.querySelector('#nhQr svg')", 15000, 'vykreslení QR kódu');
+    await t.krok('QR kód a údaje k platbě', () => t.ukaz('#nhQr'));
+    await t.over(`(()=>{const s=document.querySelector('#nhQr').dataset.spd;return s.includes('ACC:'+NH.data.udaje.iban)&&s.includes('X-VS:'+NH.data.vs)&&s.includes('AM:'+${ZB}.toFixed(2))&&/MSG:NAJEM [A-Z0-9 ]+ \\d\\d\\/\\d{4}$/.test(s)})()`, 'kód nese účet, variabilní symbol, částku = zbývá zaplatit a zprávu „NAJEM jméno měsíc/rok“');
+    await t.over("document.querySelector('#obsah').textContent.includes(NH.data.vs)", 'variabilní symbol je vypsaný vedle kódu');
+  } },
+  { id: 'N5', nazev: 'Částečná platba', async kroky(t) {
+    await najemNacti(t);
+    if (!(await t.P.js(`return +NH.data.zaplaceno>0&&${ZB}>0`))) t.preskoc('Není zapsaná částečná platba (zapisuje ji sprava:c, případ F10).');
+    await t.P.cekejNa("!!document.querySelector('#nhQr svg')", 15000, 'vykreslení QR kódu');
+    await t.krok('Zbývá zaplatit po částečné platbě');
+    await t.over(`document.querySelector('#nhQr').dataset.spd.includes('AM:'+${ZB}.toFixed(2))&&NH.data.platby.length>=1`, 'zbývá zaplatit = rozdíl, QR je na rozdíl');
+    await t.krok('Seznam plateb', () => t.P.js('window.scrollTo(0,document.body.scrollHeight);return 1'));
+  } },
+  { id: 'N6', nazev: 'Přeplatek', async kroky(t) {
+    await najemNacti(t);
+    if (!(await t.P.js(`return ${ZB}<0`))) t.preskoc('Holič nemá přeplatek (připravuje ho sql/04).');
+    await t.krok('Přeplatek');
+    await t.over("!document.querySelector('#nhQr')&&/přeplatek|overpaid/.test(document.querySelector('#obsah').textContent)", 'text „přeplatek“ a QR kód se neukazuje');
+  } },
+  { id: 'N4', nazev: 'Bez čísla účtu není QR', async kroky(t) {
+    await najemNacti(t);
+    if (!(await t.P.js(`return ${ZB}>0&&!(NH.data.udaje||{}).iban`))) t.preskoc('Je potřeba dluh a prázdný účet pro platby (připravuje sql/05).');
+    await t.krok('Nájem bez čísla účtu');
+    await t.over("!document.querySelector('#nhQr')&&document.querySelector('#obsah').textContent.includes(NH.data.vs)", 'QR kód není, je vidět jen variabilní symbol');
+  } },
+];
+module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
+  skupiny: { a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+    b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
+    b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
+    c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
+  ocekavam: k => k.stav === 'ok' && k.role === 'holic' ? null : 'Sada holic čeká přihlášeného zkušebního holiče bez role správy (viz sql/90_role.sql).' };

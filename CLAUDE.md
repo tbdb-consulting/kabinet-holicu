@@ -79,6 +79,10 @@ se mění jen tady, ne v `holic_kontakt`. Plánují se holiči s primární prov
 holič v Old Place), odpovědný (pověřený provozní). Holič řádek nemá – přihlásí se e-mailem z `analytika.holic` a dostane roli
 `holic` (jen aktivní). Funkce: `analytika.moje_role()`, `analytika.muj_holic()`, `analytika.over_pristup(array[…])`,
 `aplikace.kdo()`. Přehledy holič nevidí. Přihlášení vždy odkazem do e-mailu.
+**Provozní (odpovědný)** vidí ze správy jen Rozpis (k nahlédnutí), Uvolněné směny a Přednost (ke čtení), bez částek nájmu
+(Keksa 6. 12. 2026): `app_najem_rozhodnuti` a `prehled_prani_holicu` mu částky a poznámku vrací prázdné, ostatní funkce
+s penězi ho odmítnou (migrace `20261206100000_provozni_rozpis_bez_castek.sql`; web `provozni()`, `PROV_TABY`) – na živém webu až po nasazení.
+Státní svátky jsou v rozpisu a v Moje týdny jen označené štítkem, plánuje se na ně dál.
 
 **Křesla** = `analytika.kreslo` (kód, provozovna, název, pořadí, aktivní) + `analytika.kreslo_rezim` (režim s „platí od“;
 od 1. 1. 2027 všech 10 křesel `3h+4h+5h`). Čte `app_kresla(p_den)`, ukládá `app_uloz_kresla`. Old Place OP1–OP6, Zverimex Z1–Z4.
