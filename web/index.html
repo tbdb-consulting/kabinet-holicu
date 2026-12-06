@@ -195,7 +195,7 @@ const krJm=kod=>{const k=(D&&D.kresla||[]).find(x=>x.kod===kod),n=(k&&k.nazev)||
 // k tomu tydnu, genDen, genCas. Varianty ceníku A–F, pásma, atraktivita, víkendová sazba a přechodný strop jsou smazané.
 const MRTVA_POLE=['cena','cMin','cMax','r1','r2','r3','r4','nacil','vyhrPevna','atrVaha','trzbaH','beta','pPodil','gama','zakZ','zakSpol','zakHlad','pasmaCen','vikend','sazbaVO','blokPodil','poledne','pasmaPosun','pasmaPred','pasmaPredKdy','strop','stropMes','sazba','uzaverka','starsi','cenaVer','cenyVer','atrVer','podil','kritPoradi','kritZap','sila','zv','kresel','kresel3','maxDen','osoby'];   // K10: pole ukázkového rozpisu
 const BLOK_PODIL=60;   // kontrola cíle příjmu: počítá se s tím, že se zarezervuje 60 % sdílené kapacity
-const CENA_VYCH={prijem:15,vyhrCena:12200,vyhrDen:10,blokPevna:60,upravy:[],kresla:[]};
+const CENA_VYCH={najemOdPrvniho:1,prijem:15,vyhrCena:12200,vyhrDen:10,blokPevna:60,upravy:[],kresla:[]};
 const cenaSmeny=()=>+D.blokPevna>0?+D.blokPevna:60;   // pevná cena hodiny ve směně (Keksa 4. 12. 2026), stejná v každém čase a v obou provozovnách
 
 /* ===== Načtení skutečných dat z databáze (Keksa 1. 12. 2026) =====
@@ -609,7 +609,9 @@ async function ppImport(f){if(!f)return;
     if(!rad.length)return alert(L('Ve výpisu není žádná příchozí platba v Kč.','No incoming CZK payment in the statement.'));
     if(!confirm(L(`Ve výpisu je ${rad.length} příchozích plateb za ${rad.reduce((a,x)=>a+x.castka,0).toLocaleString('cs')} Kč. Nahrát?`+(rad.zkomolene?`
 
-Pozor: soubor byl nejspíš otevřen a uložen v Excelu – referenční čísla plateb jsou zkomolená. Nahrát jde, ale příště nahrávej soubor přímo tak, jak ho banka stáhla, jinak se stejná platba může zapsat dvakrát.`:''),`The statement has ${rad.length} incoming payments. Upload?`)))return;
+Pozor: soubor byl nejspíš otevřen a uložen v Excelu – referenční čísla plateb jsou zkomolená. Nahrát jde, ale příště nahrávej soubor přímo tak, jak ho banka stáhla, jinak se stejná platba může zapsat dvakrát.`:''),`The statement has ${rad.length} incoming payments. Upload?`+(rad.zkomolene?`
+
+Warning: the file was probably opened and saved in Excel – the payment reference numbers are damaged. You can upload it, but next time upload the file exactly as the bank exported it, otherwise the same payment may be saved twice.`:''))))return;
     const {data,error}=await SB.rpc('app_import_plateb',{p_radky:rad});if(error)return alert(error.message);
     PP.zprava=L(`Výpis nahrán: nových ${data.novych}, z toho spárovaných podle VS ${data.sparovanych}, už dříve nahraných ${data.duplicit}.`,`Statement loaded: ${data.novych} new, ${data.sparovanych} matched, ${data.duplicit} duplicates.`);
     NH.stav='';PP.stav='';await ppNacti()
@@ -1115,6 +1117,7 @@ function vPravidla(){
   // K3 (Keksa 5. 12. 2026): jedna pevná cena hodiny směny, bez variant ceníku, atraktivity a přechodného stropu
   const ovl=`${p('blokPevna',L('Cena hodiny směny (Kč/h)','Shift hour price (CZK/h)'),L(`každá hodina ve sdílené směně, v obou provozovnách, včetně víkendu a okrajových časů`+(X&&X.cenaBlokuVyp!=null?` · kontrola: na cíl příjmu by vyšlo <b>${c(X.cenaBlokuVyp)} Kč</b>`:''),'every shared-shift hour in both shops, weekends and edge hours included'),1,500,1)}
   ${p('prijem',L('Příjem majitele proti dnešku (%)','Owner’s income vs today (%)'),L('jen pro kontrolu ceny hodiny, cenu nemění; Keksa 1. 12. 2026: +15 %','check only, does not change the price; Keksa 1 Dec 2026: +15 %'),-50,200)}
+  ${p('najemOdPrvniho',L('Změna nájmu platí jen od 1. dne měsíce','Rent changes apply only from the 1st of a month'),L('1 = ano: rozhodnutí o nájmu s jiným dnem „platí od“ databáze odmítne · 0 = ne: změna může platit od libovolného dne (Keksa 6. 12. 2026)','1 = yes: a rent decision valid from another day is refused · 0 = no: any day'),0,1,1)}
   ${X?`<div class="dlazdice" style="margin-top:10px"><div><b>${c(X.cenaBloku)} ${L('Kč/h','CZK/h')}</b><span>${L('cena hodiny směny','shift hour price')}</span></div>
    <div><b>${c(X.prijem)} ${L('Kč','CZK')}</b><span>${L('majitel měsíčně','owner monthly')} (${L('cíl','target')} ${c(X.cil)})</span></div></div>`:''}
   <p class="mala">${L('Změnu potvrď Enterem nebo kliknutím vedle.','Confirm a change with Enter or by clicking elsewhere.')}</p>`;

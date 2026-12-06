@@ -140,6 +140,16 @@
   "meni": false
  },
  {
+  "oblast": "Holič – Moje týdny",
+  "role": "holič",
+  "typ": "db",
+  "meni": false,
+  "id": "H7",
+  "nazev": "Vypnutí holiče se směnou a nabídkou",
+  "kroky": "Holiči se zveřejněnou směnou a otevřenou nabídkou vypnout účet.",
+  "ocekavani": "Zjištění: co po něm v týdnu zůstane."
+ },
+ {
   "id": "R1",
   "oblast": "Holič – Přání",
   "role": "holič",
@@ -360,6 +370,16 @@
   "meni": true
  },
  {
+  "oblast": "Holič – Volné směny",
+  "role": "holič",
+  "typ": "db",
+  "meni": false,
+  "id": "V17",
+  "nazev": "Řetězec na jedné směně",
+  "kroky": "A nabídne 9–14, B převezme 9–11, A vezme zbytek nabídky zpět; spočítat předpis obou.",
+  "ocekavani": "B má 9–11 a platí 2 h navíc, A má 11–14 a slevu za 2 h, žádná nabídka nezůstane."
+ },
+ {
   "id": "N1",
   "oblast": "Holič – Nájem",
   "role": "holič",
@@ -518,6 +538,16 @@
   "ocekavani": "Stav návrh, směny se smažou se zálohou, pohyby týdne také.",
   "typ": "web",
   "meni": true
+ },
+ {
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "typ": "db",
+  "meni": false,
+  "id": "S14",
+  "nazev": "Stav „vyúčtováno“",
+  "kroky": "Zveřejněný týden přepnout na vyúčtováno; holič zkusí směnu uvolnit a vzít volný čas.",
+  "ocekavani": "Holič týden dál vidí, směny už měnit nejde."
  },
  {
   "id": "S10",
@@ -750,6 +780,26 @@
   "meni": false
  },
  {
+  "oblast": "Správa – Předpisy a platby",
+  "role": "holič",
+  "typ": "db",
+  "meni": false,
+  "id": "F18",
+  "nazev": "Zrušení předpisů po platbě",
+  "kroky": "Vystavit předpisy, zapsat platbu, předpisy zrušit.",
+  "ocekavani": "Platba zůstane, holič má přeplatek."
+ },
+ {
+  "oblast": "Správa – Předpisy a platby",
+  "role": "holič",
+  "typ": "db",
+  "meni": false,
+  "id": "F19",
+  "nazev": "Majitel smí totéž co admin, ale nepřidá admina",
+  "kroky": "Jako majitel číst předpisy, pohyby, historii, rozhodnutí, vrátit týden do návrhu; zkusit přidat oprávnění.",
+  "ocekavani": "Vše projde, přidání oprávnění ne."
+ },
+ {
   "id": "A1",
   "oblast": "Správa – Přednost",
   "role": "správa",
@@ -830,6 +880,36 @@
   "meni": true
  },
  {
+  "oblast": "Správa – Nájem a ceník",
+  "role": "správa",
+  "typ": "db",
+  "meni": false,
+  "id": "A8a",
+  "nazev": "Změna nájmu jen od 1. dne měsíce",
+  "kroky": "Uložit rozhodnutí o nájmu s „platí od“ 15. dne.",
+  "ocekavani": "Databáze ho odmítne s vysvětlením."
+ },
+ {
+  "oblast": "Správa – Nájem a ceník",
+  "role": "správa",
+  "typ": "db",
+  "meni": false,
+  "id": "A8b",
+  "nazev": "Po vypnutí pravidla jde jakýkoli den",
+  "kroky": "V nastavení najemOdPrvniho = 0 a uložit rozhodnutí od 15. dne.",
+  "ocekavani": "Uloží se."
+ },
+ {
+  "oblast": "Správa – Nájem a ceník",
+  "role": "správa",
+  "typ": "db",
+  "meni": false,
+  "id": "A8c",
+  "nazev": "Nové rozhodnutí platí až od svého měsíce",
+  "kroky": "Rozhodnutí o 1 000 Kč vyšší od 1. 2. 2027; spočítat předpis za leden a únor.",
+  "ocekavani": "Leden beze změny, únor o 1 000 Kč vyšší."
+ },
+ {
   "id": "A9",
   "oblast": "Správa – Simulace směn",
   "role": "správa",
@@ -878,6 +958,16 @@
   "ocekavani": "Mapa po dnech a hodinách, okrajové časy čárkovaně.",
   "typ": "web",
   "meni": false
+ },
+ {
+  "oblast": "Správa – Zájem o hodiny",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "id": "A14",
+  "nazev": "Přepínač: změna nájmu jen od 1. dne měsíce",
+  "kroky": "Otevřít Nastavení.",
+  "ocekavani": "Pole je vidět a má hodnotu 1."
  },
  {
   "id": "X1",
@@ -958,5 +1048,15 @@
   "ocekavani": "Ke každé změně řádek kdo, kdy, co, s původní hodnotou.",
   "typ": "db",
   "meni": false
+ },
+ {
+  "oblast": "Společné",
+  "role": "správa",
+  "typ": "db",
+  "meni": false,
+  "id": "X9",
+  "nazev": "Chybějící týden se doplní",
+  "kroky": "Smazat poslední týden plánu a spustit doplnění týdnů.",
+  "ocekavani": "Týden je zpět ve stavu návrh, plán má zase 7 týdnů."
  }
 ]

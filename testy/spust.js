@@ -1,6 +1,7 @@
 // Spouštěč testovacích případů se snímkem každého kroku.
 //   node spust.js <sada>[:skupina]        např.  node spust.js holic:a   |   node spust.js sprava:c
 // Proměnné prostředí: KH_JAZYK=cs|en (jen holič), KH_PRIPADY=V2,V5 (jen vybrané), KH_VEN=složka výstupu,
+//                     KH_PRIPONA=majitel|mobil… (vlastní složka snímků a soubor výsledků), KH_ZARIZENI=mobil|pocitac (přebije zařízení sady),
 //                     KH_MISTNI=složka web na disku (soubory aplikace z disku místo ze živého webu), KH_WEB=adresa aplikace, KH_PROFIL=profil Chromu se zkušebním přihlášením.
 // Výstup (snímky, vysledek.json) patří MIMO repozitář – na snímcích jsou skutečná data.
 const fs = require('fs');
@@ -20,7 +21,8 @@ if (!ids) { console.error('Sada ' + sada + ' nemá skupinu ' + skupina); process
 if (jen.length) ids = ids.filter(i => jen.includes(i));
 const pripady = ids.map(i => S.pripady.find(p => p.id === i) || (() => { throw new Error('Neznámý případ ' + i); })());
 const cisty = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50);
-const slozka = sada + (S.jazyky ? '-' + JAZYK : '');
+const PRIPONA = process.env.KH_PRIPONA || '';   // např. majitel, mobil – snímky do vlastní složky a výsledky do vysledek-<přípona>.json
+const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA : '');
 
 (async () => {
   const P = await spust({ profil: S.anonym ? PROFIL + '_anonym' : PROFIL, port: S.anonym ? 9334 : 9333 });
@@ -31,7 +33,7 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '');
       await P.cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: TYPY[rel.split('.').pop()] || 'application/octet-stream' }, { name: 'Cache-Control', value: 'no-store' }], body: fs.readFileSync(f).toString('base64') });
     } catch (e) { try { await P.cdp('Fetch.continueRequest', { requestId: p.requestId }); } catch (x) {} } });
     await P.cdp('Fetch.enable', { patterns: [{ urlPattern: koren.href + '*' }] }); console.log('Soubory aplikace beru z ' + process.env.KH_MISTNI); }
-  const mobil = S.zarizeni === 'mobil';
+  const mobil = (process.env.KH_ZARIZENI || S.zarizeni) === 'mobil';
   await P.velikost(mobil ? 390 : 1440, mobil ? 844 : 900, mobil);
   const nacti = async (hash = '') => {
     await P.jdi('about:blank'); await P.jdi(WEB + '?t=' + Date.now() + hash);
@@ -77,7 +79,7 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '');
     console.log(`${v.stav === 'prošel' ? 'OK ' : v.stav === 'přeskočen' ? '-- ' : 'XX '} ${v.id} ${v.nazev}${v.chyba ? ' — ' + v.chyba : ''}`);
   }
   await P.konec();
-  const soub = path.join(VEN, 'vysledek.json');
+  const soub = path.join(VEN, PRIPONA ? 'vysledek-' + PRIPONA + '.json' : 'vysledek.json');
   let vse = []; try { vse = JSON.parse(fs.readFileSync(soub, 'utf8')); } catch (e) {}
   const klic = x => x.sada + '|' + x.jazyk + '|' + x.id;
   const nove = new Set(vysledky.map(klic));

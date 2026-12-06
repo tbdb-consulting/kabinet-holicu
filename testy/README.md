@@ -3,10 +3,11 @@
 Opakovatelné testy aplikace v Chromu (Chrome DevTools Protocol, čistý Node 22+, nic se neinstaluje).
 Každý krok se vyfotí; ze snímků se skládá zpráva `zprava.html` a později video.
 
-- `pripady.json` – seznam všech 95 případů (číslo, kroky, očekávání).
-- `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` – databázové případy (blok se celý vrátí).
+- `pripady.json` – seznam všech 106 případů (číslo, kroky, očekávání).
+- `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` a `sql/db_testy2.sql` – databázové případy (blok se celý vrátí).
 - `spust.js <sada>[:skupina]` – spustí sadu, snímky a `vysledek.json` uloží do složky `KH_VEN` (MIMO repozitář – na snímcích jsou skutečná data).
 - `zprava.js` – složí `zprava.html`.
+- `video.js` – ze snímků složí videa po procesech s titulkem u každého kroku (potřebuje ffmpeg; výstup `KH_VEN/video`).
 - `prihlas.js` + `prihlas-schranka.js` – jednorázové přihlášení zkušebního účtu do testovacího profilu (`KH_PROFIL`, výchozí `C:/Projekty TBDB/_kabinet_test_profil`).
 
 ## Pořadí celého běhu na ostré databázi
@@ -15,11 +16,14 @@ Zkušební holič má `analytika.holic.id = 47`; zkušební týden je poslední 
 
 1. `node spust.js anonym`
 2. `node spust.js holic:a` (a znovu s `KH_JAZYK=en`)
-3. `sql/90_role.sql` část a) → `node spust.js sprava:a` → `node spust.js sprava:b` (schválí a zveřejní zkušební týden)
+3. `sql/90_role.sql` část a) → `node spust.js sprava:a` → `node spust.js sprava:v` (cena a název křesla – změní a vrátí) → `node spust.js sprava:b` (schválí a zveřejní zkušební týden)
 4. `sql/02_kolega_a_fix.sql`, `sql/90_role.sql` část c) → `node spust.js holic:b`, pak `KH_JAZYK=en node spust.js holic:b2`
 5. `sql/90_role.sql` část a) → `node spust.js sprava:c`
 6. `sql/90_role.sql` část c) → `holic:c` → `sql/04_preplatek.sql` → `holic:d` → `sql/05_bez_uctu.sql` → `holic:e` (vše cs i en)
 7. `sql/90_role.sql` část a) + b) → `node spust.js sprava:o`; zpět na admin → `node spust.js sprava:d` (zruší předpisy, týden vrátí do návrhu)
-8. `sql/99_uklid.sql`, `sql/db_testy.sql`, `node zprava.js`
+8. role `majitel` → `KH_PRIPONA=majitel node spust.js sprava:a`; správa na telefonu: `KH_PRIPONA=mobil KH_ZARIZENI=mobil node spust.js sprava:a`
+9. `sql/99_uklid.sql`, `sql/db_testy.sql`, `sql/db_testy2.sql`, `node zprava.js`, `node video.js`
 
-Nespouští se A4, A5, A8 (na ostrých datech vytvářejí trvalé verze), P5 a P6 (ručně).
+Změny před nasazením: `KH_MISTNI=<složka web>` bere soubory aplikace z disku místo ze živého webu.
+
+Nespouští se A8 (úprava rozhodnutí o nájmu nemá obrazovku; pravidla ověřují A8a–A8c v databázi), P5 a P6 (ručně).
