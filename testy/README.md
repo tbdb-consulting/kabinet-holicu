@@ -3,7 +3,7 @@
 Opakovatelné testy aplikace v Chromu (Chrome DevTools Protocol, čistý Node 22+, nic se neinstaluje).
 Každý krok se vyfotí; ze snímků se skládá zpráva `zprava.html` a později video.
 
-- `pripady.json` – seznam všech 108 případů (číslo, kroky, očekávání).
+- `pripady.json` – seznam všech 109 případů (číslo, kroky, očekávání).
 - `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` a `sql/db_testy2.sql` – databázové případy (blok se celý vrátí).
 - `spust.js <sada>[:skupina]` – spustí sadu, snímky a `vysledek.json` uloží do složky `KH_VEN` (MIMO repozitář – na snímcích jsou skutečná data).
 - `zprava.js` – složí `zprava.html`.
@@ -16,7 +16,7 @@ Zkušební holič má `analytika.holic.id = 47`; zkušební týden je poslední 
 
 1. `node spust.js anonym`
 2. `node spust.js holic:a` (a znovu s `KH_JAZYK=en`)
-3. `sql/90_role.sql` část a) → `node spust.js sprava:a` → `node spust.js sprava:v` (cena a název křesla – změní a vrátí) → `node spust.js sprava:b` (schválí a zveřejní zkušební týden)
+3. `sql/90_role.sql` část a) → `node spust.js sprava:a` → `node spust.js sprava:v` (cena, název křesla a barva holiče – změní a vrátí) → `node spust.js sprava:b` (schválí a zveřejní zkušební týden)
 4. `sql/02_kolega_a_fix.sql`, `sql/90_role.sql` část c) → `node spust.js holic:b`, pak `KH_JAZYK=en node spust.js holic:b2`
 5. `sql/90_role.sql` část a) → `node spust.js sprava:c`
 6. `sql/90_role.sql` část c) → `holic:c` → `sql/04_preplatek.sql` → `holic:d` → `sql/05_bez_uctu.sql` → `holic:e` (vše cs i en)

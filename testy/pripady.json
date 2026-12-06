@@ -990,6 +990,16 @@
   "ocekavani": "Pole je vidět a má hodnotu 1."
  },
  {
+  "oblast": "Správa – Zájem o hodiny",
+  "role": "správa",
+  "typ": "web",
+  "meni": true,
+  "id": "A15",
+  "nazev": "Barva holiče",
+  "kroky": "V záložce Přednost změnit holiči barvu, načíst znovu, otevřít Rozpis, barvu vrátit.",
+  "ocekavani": "Barva se uloží, přežije nové načtení, úseky v rozpisu mají barvu holiče."
+ },
+ {
   "id": "X1",
   "oblast": "Společné",
   "role": "holič",

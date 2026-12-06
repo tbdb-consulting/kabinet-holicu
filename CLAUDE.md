@@ -85,7 +85,8 @@ s penězi ho odmítnou (migrace `20261206100000_provozni_rozpis_bez_castek.sql`;
 Státní svátky jsou v rozpisu a v Moje týdny jen označené štítkem, plánuje se na ně dál.
 **Změna nájmu platí jen od 1. dne měsíce** (Keksa 6. 12. 2026): trigger `najem_rozhodnuti_plati_od` odmítne rozhodnutí s jiným dnem „platí od“;
 vypnout jde v Nastavení polem `najemOdPrvniho` = 0 (migrace `20261206180000_najem_zmena_od_prvniho.sql`). Úprava rozhodnutí o nájmu obrazovku nemá.
-Zjištění z testů 6. 12.: stav týdne „vyúčtováno“ nemá ve webu tlačítko; vypnutému holiči zůstanou směny i otevřené nabídky; nový holič se zakládá jen v databázi.
+Stav „vyúčtováno“ = uzavřený týden (tlačítko „Uzavřít týden“ u zveřejněného týdne; uzavřený jde jen znovu otevřít, ne vrátit do úprav). Barva holiče: `analytika.holic.barva` (#rrggbb), nastavuje se v záložce Přednost (`app_uloz_barvu`), barví úseky v Rozpisu a na kartách křesel; pohledy holiče (Moje týdny, Volné směny) barvy zatím nemají.
+Zjištění z testů 6. 12.: vypnutému holiči zůstanou směny i otevřené nabídky; nový holič se zakládá jen v databázi.
 
 **Křesla** = `analytika.kreslo` (kód, provozovna, název, pořadí, aktivní) + `analytika.kreslo_rezim` (režim s „platí od“;
 od 1. 1. 2027 všech 10 křesel `3h+4h+5h`). Čte `app_kresla(p_den)`, ukládá `app_uloz_kresla`. Old Place OP1–OP6, Zverimex Z1–Z4.
