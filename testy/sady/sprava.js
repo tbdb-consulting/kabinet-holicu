@@ -123,6 +123,17 @@ const pripady = [
     await t.krok('Pás týdnů se zveřejněným týdnem', () => t.nahoru());
     await t.over("tydenDb().stav==='zverejneno'", 'stav týdne je „zveřejněný holičům“');
   } },
+  { id: 'S15', nazev: 'Uzavření týdne (vyúčtováno) a znovuotevření', async kroky(t) {
+    await tab(t, 'rozpis'); await vyberTyden(t, TYDEN);
+    if (await stavTydne(t) !== 'zverejneno') t.preskoc('Zkušební týden není zveřejněný.');
+    await t.krok('Zveřejněný týden má tlačítko Uzavřít', () => t.ukaz('[data-akce="uzavrit"]'));
+    await t.krok('Uzavřeno', async () => { await t.P.klik('[data-akce="uzavrit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='vyuctovano'", 30000, 'uzavření'); await t.ukaz('[data-akce="otevrit"]'); });
+    if (!t.dialogy().some(d => d.typ === 'confirm' && /Uzavřít týden|Close the week/.test(d.text))) throw new Error('Chybí dotaz na potvrzení.');
+    await t.over("!document.querySelector('[data-akce=\"vratit\"]')&&!document.querySelector('[data-akce=\"uzavrit\"]')", 'uzavřený týden nejde vrátit do úprav ani uzavřít podruhé');
+    await t.krok('Pás týdnů s uzavřeným týdnem', () => t.nahoru());
+    await t.krok('Znovu otevřeno', async () => { await t.P.klik('[data-akce="otevrit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='zverejneno'", 30000, 'otevření'); await t.ukaz('[data-akce="vratit"]'); });
+    await t.over("tydenDb().stav==='zverejneno'&&Array.isArray(tydenDb().smeny)&&tydenDb().smeny.length>0", 'týden je zpět zveřejněný a směny zůstaly');
+  } },
   { id: 'S9', nazev: 'Vrácení do úprav', async kroky(t) {
     await tab(t, 'rozpis'); await vyberTyden(t, TYDEN);
     if (await stavTydne(t) === 'navrh') t.preskoc('Zkušební týden je v návrhu.');
@@ -390,5 +401,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

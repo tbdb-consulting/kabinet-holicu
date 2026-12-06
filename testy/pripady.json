@@ -530,6 +530,16 @@
   "meni": true
  },
  {
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "typ": "web",
+  "meni": true,
+  "id": "S15",
+  "nazev": "Uzavření týdne (vyúčtováno) a znovuotevření",
+  "kroky": "U zveřejněného týdne kliknout na „Uzavřít týden (vyúčtováno)“, potvrdit; pak „Znovu otevřít“.",
+  "ocekavani": "Stav „uzavřený (vyúčtovaný)“, tlačítko „Vrátit do úprav“ zmizí; po otevření je týden zase zveřejněný a směny zůstaly."
+ },
+ {
   "id": "S9",
   "oblast": "Správa – Rozpis",
   "role": "správa",
@@ -548,6 +558,16 @@
   "nazev": "Stav „vyúčtováno“",
   "kroky": "Zveřejněný týden přepnout na vyúčtováno; holič zkusí směnu uvolnit a vzít volný čas.",
   "ocekavani": "Holič týden dál vidí, směny už měnit nejde."
+ },
+ {
+  "oblast": "Správa – Rozpis",
+  "role": "správa",
+  "typ": "db",
+  "meni": false,
+  "id": "S16",
+  "nazev": "Přechody stavu u uzavřeného týdne",
+  "kroky": "Uzavřený týden zkusit vrátit do úprav a schválit; znovu otevřít; zkusit uzavřít týden v návrhu.",
+  "ocekavani": "Vrácení, schválení i uzavření návrhu databáze odmítne, směny zůstanou; znovuotevření projde."
  },
  {
   "id": "S10",

@@ -174,6 +174,19 @@ holiče.
 - **Fáze 3:** nahradit Reservanto (datový model počítat se zákazníky a jejich rezervacemi); web pro zákazníky na
   kabinetholicu.cz (ukázka `Claude outputs\261201_KABINET_navrh_web_zakaznici.html`); EET 2.0 jen jako možná varianta
   (`Claude outputs\261128_KABINET_EET2_stav.md`).
+- **Fáze 3 – rozhodnutí Keksy 6. 12. 2026** (formulář `Otázky\261206_KABINET_procesy_faze3_pripominky.html`):
+  - *Odpadlý zákazník:* „poslední chvíle“ = 24 hodin před stříháním, čas se počítá jen z doby Po–Pá 8–22; nabídka končí
+    1 hodinu před plánovaným střihem; nabízí se přednostně zákazníkům, kteří dali souhlas v aplikaci, a pak těm, které
+    označil holič; zákazníkům jiných holičů ne; kanál primárně aplikace, sekundárně e-mail.
+  - *Reservanto:* fáze 3 se spouští zároveň s přepnutím na objednávání v aplikaci, v tu chvíli Reservanto končí.
+  - *Rezervace:* zákazník v prvním kroku zvolí, jestli vybírá termín, nebo holiče, a podle toho se otevře kalendář;
+    potvrzení e-mailem a připomínka e-mailem 24 hodin před střihem; zákazník vidí jen volné termíny (ne ceny).
+  - *Účet zákazníka:* cíl je, aby jich mělo účet co nejvíc, ale celý proces musí fungovat i bez účtu.
+  - *Web pro zákazníky:* až fáze 4; do té doby zůstává dnešní kabinetholicu.cz, ve fázi 4 ho nový nahradí.
+  - *Více firem:* jiné firmy jsou budoucnost; ve fázi 3 přibudou dvě franšízy „Naproti“ a „Masna“. Firmy, provozovny,
+    křesla a holiče zakládá admin, majitel až po proškolení. Jeden e-mail smí patřit holiči ve dvou firmách.
+    Účtování jiným firmám se rozhodne později.
+  - *EET:* realizovat se nebude.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
 - **Data pro rozhodování Toma:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy). Historie
   z Reservanta pseudonymizovaně ve schématu `analytika`. Rozbor 2. 12.: vytíženost hodin kopíruje počet holičů v práci,

@@ -1,7 +1,7 @@
 -- Databázové případy doplněné podle procesů (6. 12. 2026): A8a–A8c, S14, V17, H7, F18, F19, X9.
 -- Celý blok končí výjimkou „VYSLEDEK {…}“ – tím se VŠECHNO vrátí, v databázi nezůstane nic.
 do $$
-declare v jsonb := '{}'; r jsonb; x text; y text; tw date := '2027-01-18'; e47 text; adm text; kol int; hr int; rid bigint;
+declare v jsonb := '{}'; r jsonb; x text; y text; z text; tw date := '2027-01-18'; e47 text; adm text; kol int; hr int; rid bigint;
   sid bigint; uid bigint; n int; n2 int; c1 int; c2 int; c3 int; cena numeric;
 begin
   execute $f$create function pg_temp.jako(p_email text) returns void language sql as
@@ -61,6 +61,17 @@ begin
     begin perform public.app_vezmi_volnou(tw, 1, 3, 9, 12); y := 'prošlo'; exception when others then y := sqlerrm; end;
     v := v || jsonb_build_object('S14', jsonb_build_object('ok', jsonb_path_exists(r, '$.tydny[*] ? (@.stav == "vyuctovano")') and x <> 'prošlo' and y <> 'prošlo',
       'holic_vidi_tyden', jsonb_path_exists(r, '$.tydny[*] ? (@.stav == "vyuctovano")'), 'uvolnit', x, 'vzit_volnou', y));
+    -- S16 přechody: uzavřený týden nejde vrátit do úprav ani schválit, směna zůstane; znovu otevřít jde; uzavřít jde jen zveřejněný
+    perform pg_temp.jako(adm);
+    begin perform public.app_stav_tydne(tw, 'navrh', null); x := 'prošlo'; exception when others then x := sqlerrm; end;
+    begin perform public.app_stav_tydne(tw, 'schvaleno', '[]'::jsonb); y := 'prošlo'; exception when others then y := sqlerrm; end;
+    select count(*) into c1 from aplikace.smena where id = sid;
+    perform public.app_stav_tydne(tw, 'zverejneno', null);
+    select count(*) into c2 from aplikace.tyden where od = tw and stav = 'zverejneno';
+    perform public.app_stav_tydne(tw - 7, 'navrh', null);
+    begin perform public.app_stav_tydne(tw - 7, 'vyuctovano', null); z := 'prošlo'; exception when others then z := sqlerrm; end;
+    v := v || jsonb_build_object('S16', jsonb_build_object('ok', x <> 'prošlo' and y <> 'prošlo' and z <> 'prošlo' and c1 = 1 and c2 = 1,
+      'vratit_do_uprav', x, 'schvalit', y, 'smena_zustala', c1 = 1, 'znovu_otevreno', c2 = 1, 'uzavrit_navrh', z));
     update aplikace.tyden set stav = 'zverejneno' where od = tw;
   exception when others then v := v || jsonb_build_object('S14', jsonb_build_object('ok', false, 'chyba', sqlerrm)); update aplikace.tyden set stav = 'zverejneno' where od = tw; end;
 

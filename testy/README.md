@@ -3,7 +3,7 @@
 Opakovatelné testy aplikace v Chromu (Chrome DevTools Protocol, čistý Node 22+, nic se neinstaluje).
 Každý krok se vyfotí; ze snímků se skládá zpráva `zprava.html` a později video.
 
-- `pripady.json` – seznam všech 106 případů (číslo, kroky, očekávání).
+- `pripady.json` – seznam všech 108 případů (číslo, kroky, očekávání).
 - `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` a `sql/db_testy2.sql` – databázové případy (blok se celý vrátí).
 - `spust.js <sada>[:skupina]` – spustí sadu, snímky a `vysledek.json` uloží do složky `KH_VEN` (MIMO repozitář – na snímcích jsou skutečná data).
 - `zprava.js` – složí `zprava.html`.
@@ -21,6 +21,7 @@ Zkušební holič má `analytika.holic.id = 47`; zkušební týden je poslední 
 5. `sql/90_role.sql` část a) → `node spust.js sprava:c`
 6. `sql/90_role.sql` část c) → `holic:c` → `sql/04_preplatek.sql` → `holic:d` → `sql/05_bez_uctu.sql` → `holic:e` (vše cs i en)
 7. `sql/90_role.sql` část a) + b) → `node spust.js sprava:o`; zpět na admin → `node spust.js sprava:d` (zruší předpisy, týden vrátí do návrhu)
+   Samostatně jde stav týdne projít skupinou `sprava:u` (schválit, zveřejnit, uzavřít a znovu otevřít, vrátit do návrhu).
 8. role `majitel` → `KH_PRIPONA=majitel node spust.js sprava:a`; správa na telefonu: `KH_PRIPONA=mobil KH_ZARIZENI=mobil node spust.js sprava:a`
 9. `sql/99_uklid.sql`, `sql/db_testy.sql`, `sql/db_testy2.sql`, `node zprava.js`, `node video.js`
 
