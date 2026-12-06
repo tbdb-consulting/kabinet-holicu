@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Kabinet holičů – kdy chceš stříhat</title>
 <style>
-:root{--b:#1F4E78;--li:#d5dfe8;--se:#5a6b7a;--chci:#2e7d32;--ne:#90a4ae;--fix:#1F4E78;--chyba:#c62828}
+:root{--b:#1F4E78;--li:#d5dfe8;--se:#5a6b7a;--chci:#2e7d32;--ne:#90a4ae;--muzu:#fff1b8;--muzu-o:#e6c95c;--fix:#1F4E78;--chyba:#c62828}
 *{box-sizing:border-box}
 body{margin:0;background:#f4f7fa;color:#1a1a1a;font:15px/1.55 Verdana,Geneva,sans-serif}
 header{background:var(--b);color:#fff;padding:16px}
@@ -50,6 +50,7 @@ th{color:var(--se);font-weight:normal;font-size:12px;padding:2px}
 td{padding:2px;text-align:center}
 td.h{font-size:11.5px;color:var(--se);white-space:nowrap;width:44px}
 .b{width:100%;min-height:34px;border:1px solid var(--li);border-radius:5px;background:#fff;color:var(--se);font-size:11.5px;padding:0}
+.b.s0{background:var(--muzu);border-color:var(--muzu-o)}
 .b.s1{background:var(--chci);color:#fff;border-color:var(--chci)}
 .b.s2{background:#aed581;color:#1b3d0a;border-color:#aed581}
 .b.s3{background:var(--ne);color:#fff;border-color:var(--ne)}
@@ -73,7 +74,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4f7fa
 </style>
 </head>
 <body>
-<header><div><span class="cas">vygenerováno 5. 12. 2026 15:09</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
+<header><div><span class="cas">vygenerováno 6. 12. 2026 16:58</span><h1 id="nadpis"></h1><p id="pod"></p></div></header>
 <main id="m"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -191,12 +192,12 @@ function kresli(){
     <div class="stri"><label><input type="checkbox" data-akce="stridani"${S.stridani?' checked':''}> <span>${L('Máš jiný rozvrh v sudém a v lichém týdnu? Zaškrtni a vyplníš každý zvlášť.','Is your schedule different in even and odd weeks? Tick this and fill in each one.')}</span></label>
       <div class="tydny">${tydny().map((t,i)=>`<div class="${i?'':'ted'}"><b>${t.kod} · ${t.par==='S'?L('sudý','even'):L('lichý','odd')}</b>${t.od}–${t.do}${i?'':'<br><b>'+L('tento týden','this week')+'</b>'}</div>`).join('')}</div>
       <p class="mala" style="margin:4px 0 0">${L('Tento týden a dalších 6 – ať víš, který je sudý a který lichý.','This week and the next 6 – so you know which is even and which is odd.')}</p></div>
-    <p>${L('Klikni na hodinu: jednou = <b>určitě chci</b>, podruhé = <b>spíše chci</b>, potřetí = <b>nemůžu</b>. Co necháš prázdné, bereme jako „můžu, když bude potřeba“. Kliknutím na den nebo na čas vlevo označíš celý sloupec nebo řádek.','Click an hour: once = <b>definitely want</b>, twice = <b>rather want</b>, three times = <b>can’t</b>. Anything left empty means “I can if needed”. Click a day or a time on the left to mark a whole column or row.')}</p>
+    <p>${L('Klikni na hodinu: jednou = <b>určitě chci</b>, podruhé = <b>spíše chci</b>, potřetí = <b>nemůžu</b>. Co neoznačíš, zůstane žluté = „můžu, když bude potřeba“. Kliknutím na den nebo na čas vlevo označíš celý sloupec nebo řádek.','Click an hour: once = <b>definitely want</b>, twice = <b>rather want</b>, three times = <b>can’t</b>. Anything you don’t mark stays yellow = “I can if needed”. Click a day or a time on the left to mark a whole column or row.')}</p>
     ${S.fix?`<div class="fixb${S.upravFix?' upr':''}"><b>${L('Tvůj fix','Your fix')}:</b> ${fixText()}${fixZmenen()?' <b>('+L('změněno','changed')+')</b>':''}
       <p class="mala" style="margin:4px 0 8px">${S.upravFix?L('Teď měníš fix: klikni na hodinu, kterou chceš do fixu přidat, nebo na „fix“, který chceš zrušit. Změna je návrh, platí až po schválení.','You are editing your fix: click an hour to add it, or click a “fix” to remove it. The change is a proposal until it is approved.'):L('Fix se ti předvyplnil podle toho, jak je domluvený. Když ho chceš jinak, klikni na „Změnit fix“.','Your fix is pre-filled as agreed. If you want it differently, click “Change fix”.')}</p>
       <div class="radek" style="margin:0"><button class="tl${S.upravFix?' on':''}" data-akce="upravfix">${S.upravFix?L('Hotovo, fix je nastavený','Done, fix is set'):L('Změnit fix','Change fix')}</button>${fixZmenen()?`<button class="tl" data-akce="fixzpet">${L('Vrátit původní fix','Restore original fix')}</button>`:''}</div></div>`:''}
     ${S.stridani?`<div class="radek"><button class="tl${S.tyden==='S'?' on':''}" data-tyden="S">${L('Sudý týden','Even week')}</button><button class="tl${S.tyden==='L'?' on':''}" data-tyden="L">${L('Lichý týden','Odd week')}</button></div>`:''}
-    <div class="leg"><span><i style="background:var(--chci)"></i>${L('určitě chci','definitely want')}</span><span><i style="background:#aed581"></i>${L('spíše chci','rather want')}</span><span><i style="background:var(--ne)"></i>${L('nemůžu','can’t')}</span><span><i></i>${L('prázdné = můžu, když bude potřeba','empty = can if needed')}</span>${S.fix?`<span><i style="background:#c7d7e6"></i>${L('tvůj fix','your fix')}</span>`:''}</div>
+    <div class="leg"><span><i style="background:var(--chci)"></i>${L('určitě chci','definitely want')}</span><span><i style="background:#aed581"></i>${L('spíše chci','rather want')}</span><span><i style="background:var(--ne)"></i>${L('nemůžu','can’t')}</span><span><i style="background:var(--muzu);border-color:var(--muzu-o)"></i>${L('můžu, když bude potřeba','can if needed')}</span>${S.fix?`<span><i style="background:#c7d7e6"></i>${L('tvůj fix','your fix')}</span>`:''}</div>
     <table><tr><th></th>${DNY.map((x,d)=>`<th><button class="den" data-den="${d}">${L(x[1],x[2])}</button></th>`).join('')}</tr>`;
   for(let h=H0;h<H1;h++)o+=`<tr><td class="h"><button class="den" style="font-weight:normal;font-size:11.5px;color:var(--se)" data-hodina="${h}">${h}–${h+1}</button></td>${DNY.map((_,d)=>{const v=g[d][h-H0];
     return jeFix(d,h)?(S.upravFix?`<td><button class="b fx jde" data-b="${d}-${h}">fix</button></td>`:`<td><button class="b fx" disabled>fix</button></td>`):`<td><button class="b s${v}" data-b="${d}-${h}">${v===1?L('určitě','sure'):v===2?L('spíše','rather'):v===3?'✕':''}</button></td>`}).join('')}</tr>`;
