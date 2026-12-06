@@ -183,6 +183,10 @@ holiče.
   - *Rezervace:* zákazník v prvním kroku zvolí, jestli vybírá termín, nebo holiče, a podle toho se otevře kalendář;
     potvrzení e-mailem a připomínka e-mailem 24 hodin před střihem; zákazník vidí jen volné termíny (ne ceny).
   - *Účet zákazníka:* cíl je, aby jich mělo účet co nejvíc, ale celý proces musí fungovat i bez účtu.
+  - *Návrh Keksy 7. 12. 2026, nerozhodnuto – drobný příspěvek při platbě QR:* pokud budou zákazníci platit přes QR,
+    může být součástí platby dobrovolný drobný příspěvek (například 20 Kč) na aktuální dobročinnou věc, kterou Kabinet
+    podporuje. Projekty by navrhovali sami holiči, nebo by mohl mít každý holič svůj. Otevřené: jestli zákazníci přes QR
+    platit budou, kdo projekty schvaluje, na čí účet příspěvek jde a jak se předává dál, účetní stránka (neověřeno).
   - *Web pro zákazníky:* až fáze 4; do té doby zůstává dnešní kabinetholicu.cz, ve fázi 4 ho nový nahradí.
   - *Více firem:* jiné firmy jsou budoucnost; ve fázi 3 přibudou dvě franšízy „Naproti“ a „Masna“. Firmy, provozovny,
     křesla a holiče zakládá admin, majitel až po proškolení. Jeden e-mail smí patřit holiči ve dvou firmách.
