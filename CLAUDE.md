@@ -196,7 +196,7 @@ holiče.
   oznámení v bance nastaví on, od 1 Kč. Oznámení chodí do vyhrazené schránky u Googlu (založí admin, přístup má i správce
   aplikace); skript Googlu je čte každých 5 minut a platbu pošle do databáze. Holič potvrzení e-mailem nedostává, stačí
   stav v aplikaci. Na nepřiřaditelnou platbu se neupozorňuje, přiřadí ji ručně admin nebo majitel. Nahrání výpisu
-  zůstává jen jako možnost. Neověřeno: jestli „Kód transakce“ z e-mailu = „Referenční číslo“ ve výpisu.
+  zůstává jen jako možnost. Ověřeno 6. 12. 2026 na dvou platbách: „Kód transakce“ z e-mailu = „Referenční číslo“ v exportu Historie plateb.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
 - **Data pro rozhodování Toma:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy). Historie
   z Reservanta pseudonymizovaně ve schématu `analytika`. Rozbor 2. 12.: vytíženost hodin kopíruje počet holičů v práci,
