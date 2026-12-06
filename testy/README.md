@@ -3,7 +3,7 @@
 Opakovatelné testy aplikace v Chromu (Chrome DevTools Protocol, čistý Node 22+, nic se neinstaluje).
 Každý krok se vyfotí; ze snímků se skládá zpráva `zprava.html` a později video.
 
-- `pripady.json` – seznam všech 109 případů (číslo, kroky, očekávání).
+- `pripady.json` – seznam všech 110 případů (číslo, kroky, očekávání).
 - `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` a `sql/db_testy2.sql` – databázové případy (blok se celý vrátí).
 - `spust.js <sada>[:skupina]` – spustí sadu, snímky a `vysledek.json` uloží do složky `KH_VEN` (MIMO repozitář – na snímcích jsou skutečná data).
 - `zprava.js` – složí `zprava.html`.
@@ -24,6 +24,10 @@ Zkušební holič má `analytika.holic.id = 47`; zkušební týden je poslední 
    Samostatně jde stav týdne projít skupinou `sprava:u` (schválit, zveřejnit, uzavřít a znovu otevřít, vrátit do návrhu).
 8. role `majitel` → `KH_PRIPONA=majitel node spust.js sprava:a`; správa na telefonu: `KH_PRIPONA=mobil KH_ZARIZENI=mobil node spust.js sprava:a`
 9. `sql/99_uklid.sql`, `sql/db_testy.sql`, `sql/db_testy2.sql`, `node zprava.js`, `node video.js`
+
+Pohled holiče: `node spust.js sprava:p` (role admin nebo majitel).
+
+Skutečný telefon (Android, kabel, zapnuté ladění přes USB): `adb forward tcp:9335 localabstract:chrome_devtools_remote`, v Chromu telefonu otevřít aplikaci a přihlásit zkušební účet, pak `KH_TELEFON=9335 KH_PRIPONA=telefon node spust.js holic:a` (velikost okna se nemění, prohlížeč se nezavírá).
 
 Změny před nasazením: `KH_MISTNI=<složka web>` bere soubory aplikace z disku místo ze živého webu.
 

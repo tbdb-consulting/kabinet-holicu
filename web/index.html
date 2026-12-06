@@ -346,8 +346,24 @@ const $=s=>document.querySelector(s);
 const TABY=()=>({holic:[['tydny',L('Moje týdny','My weeks')],['prani',L('Přání','Wishes')],['volne',L('Volné směny','Free shifts')],['najemh',L('Nájem','Rent')]],
   majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')]]});
 
+// Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
+let POHLED=null;
+const pohledSmi=()=>JA.stav==='ok'&&(JA.role==='admin'||JA.role==='majitel');
+function pohledNastav(p){POHLED=p;const id=p?p.id:null;MOJE.hid=id;MOJE.stav='';MOJE.data=null;VS.hid=id;VS.stav='';VS.data=null;VS.zprava='';NH.hid=id;NH.stav='';NH.data=null;
+  if(p){role='holic';tab='tydny'}else{role='majitel';tab='rozpis'}vykresli();scrollTo(0,0)}
+async function pohledDialog(){
+  dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3><p class="mala">${L('Načítám seznam holičů…','Loading barbers…')}</p>`);
+  const {data,error}=await SB.rpc('app_moje_tydny',{p_holic_id:null}),H=data&&data.holici||[];
+  dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3>
+    <p class="mala">${L('Celá aplikace se přepne do toho, co po přihlášení vidí vybraný holič: Moje týdny, Volné směny a Nájem. Je to jen náhled – za holiče nejde nic změnit. Zpět se vrátíš tlačítkem „Zpět do správy“.','The whole app switches to what the chosen barber sees after login. It is a read-only preview.')}</p>
+    ${error||!H.length?`<p class="chyba">${L('Seznam holičů se nepodařilo načíst','Barbers could not be loaded')}${error?': '+esc(error.message):''}</p>`:`<p><select id="pohledHid" style="font-size:16px;max-width:100%">${H.map(h=>`<option value="${h.id}"${POHLED&&POHLED.id===h.id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></p>`}
+    <div class="radek">${error||!H.length?'':`<button type="button" class="tl hl" data-akce="pohledOk">${L('Zobrazit','Show')}</button>`}${tlZavrit()}</div>`);
+}
+const pohledPruh=()=>`<div class="ukazka" id="pohledPruh"><b>${L('Pohled holiče','Barber’s view')}: ${esc(POHLED.jmeno)}</b> – ${L('vidíš to, co on po přihlášení. Je to jen náhled, nic za něj nejde změnit.','you see what they see after login. Read-only preview.')}
+  <button type="button" class="tl mal" data-akce="pohled">${L('Jiný holič','Another barber')}</button> <button type="button" class="tl mal hl" data-akce="pohledKonec">${L('Zpět do správy','Back to admin')}</button></div>`;
 const jeHolicTab=k=>TABY().holic.some(x=>x[0]===k);
 const navTaby=()=>{const T=TABY();if(JA.stav!=='ok'||!JA.role)return [];
+  if(POHLED&&pohledSmi())return T.holic;
   if(provozni())return T.majitel.filter(x=>PROV_TABY.includes(x[0])).concat(JA.holic_id?T.holic.map(([k,t])=>[k,t+' ('+L('holič','barber')+')']):[]);
   return sprava()?T.majitel.concat(T.holic.map(([k,t])=>[k,t+' ('+L('holič','barber')+')'])):T.holic};
 function hlavicka(){
@@ -355,7 +371,7 @@ function hlavicka(){
   document.title=L('Kabinet holičů – křesla','Kabinet holičů – chairs');
   $('#nadpis').textContent=document.title;
   $('#jazyk').textContent=L('EN','CZ');$('#jazyk').title=L('Switch to English','Přepnout do češtiny');
-  $('#kdoJsem').innerHTML=JA.stav==='ok'?`${esc(JA.jmeno||({admin:'admin',majitel:L('majitel','owner'),odpovedny:L('provozní','manager')})[JA.role]||'')}<button type="button" data-akce="jaOdhlasit">${L('Odhlásit','Log out')}</button>`:'';
+  $('#kdoJsem').innerHTML=JA.stav==='ok'?`${esc(JA.jmeno||({admin:'admin',majitel:L('majitel','owner'),odpovedny:L('provozní','manager')})[JA.role]||'')}${pohledSmi()&&!POHLED?`<button type="button" data-akce="pohled" title="${L('Přepnout celou aplikaci do toho, co vidí vybraný holič','Switch the whole app to what a chosen barber sees')}">👁 ${L('Pohled holiče','Barber’s view')}</button>`:''}<button type="button" data-akce="jaOdhlasit">${L('Odhlásit','Log out')}</button>`:'';
   $('#nav').innerHTML=navTaby().map(([k,t])=>{
     return `<button type="button" data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`}).join('');
 }
@@ -379,11 +395,13 @@ function vykresli(){
   hlavicka();
   if(JA.stav!=='ok'||!JA.role){$('#obsah').innerHTML=vVstup();return}
   if(!sprava()&&role!=='holic'){role='holic';tab='tydny'}
+  if(POHLED&&!pohledSmi())POHLED=null;
+  if(POHLED&&(role!=='holic'||!jeHolicTab(tab))){role='holic';tab='tydny'}
   if(provozni()&&((role==='majitel'&&!PROV_TABY.includes(tab))||(role==='holic'&&!JA.holic_id))){role='majitel';tab='rozpis'}
   try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&(pohledHK==='kresla'||kartaJ)?'/'+encodeURIComponent(hkSuf()):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
-  $('#obsah').innerHTML=(role==='majitel'?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
+  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(role==='majitel'?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
 }
@@ -406,7 +424,7 @@ async function mojeNacti(){
 function vMojeTydny(){
   const M=MOJE.data,PROV={OP:'Old Place',ZV:'Zverimex'};
   let o=`<div class="karta"><h2>${M.jmeno?L('Ahoj','Hi')+' '+esc(M.jmeno):L('Moje týdny','My weeks')}</h2>`;
-  if(M.holici)o+=`<p><label>${L('Zobrazit směny holiče','Show shifts of')}: <select id="mojeHid"><option value="">— ${L('vyber','choose')} —</option>${M.holici.map(h=>`<option value="${h.id}"${h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>
+  if(M.holici&&!POHLED)o+=`<p><label>${L('Zobrazit směny holiče','Show shifts of')}: <select id="mojeHid"><option value="">— ${L('vyber','choose')} —</option>${M.holici.map(h=>`<option value="${h.id}"${h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>
     <p class="mala">${L('Náhled pro majitele a admina: přesně to, co holič uvidí po přihlášení. Holič vidí jen zveřejněné týdny a jen své směny.','Preview for the owner and admin: exactly what the barber sees after login – published weeks and own shifts only.')}</p>`;
   o+=`<p class="mala">${L('Tady jsou tvoje směny v týdnech, které majitel zveřejnil. Každou směnu si zapiš do Reservanta jako dosud.','Your shifts in the weeks the owner has published. Enter each shift in Reservanto as usual.')} <button type="button" class="tl mal" data-akce="mojeZnovu">${L('Načíst znovu','Reload')}</button></p></div>`;
   if(!M.holic_id)return o;
@@ -435,7 +453,7 @@ function vPraniReal(){
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const f=document.getElementById('praniRam');if(!f)return;
   if(e.data.khVyska)f.style.height=Math.max(300,+e.data.khVyska||0)+'px';if(e.data.khNahoru)f.scrollIntoView({block:'start'})});
-function vPrani(){return vPraniReal()}
+function vPrani(){if(POHLED)return `<div class="karta"><h2>${L('Přání','Wishes')}</h2><p>${L(`Formulář přání vyplňuje ${esc(POHLED.jmeno)} sám, v náhledu se neotvírá. Holič tu vidí formulář se svými naposledy uloženými přáními. Jeho přání najdeš ve správě v záložce Holiči a křesla.`,'The wishes form is filled in by the barber; it is not opened in the preview. Their wishes are in Barbers & chairs.')}</p></div>`;return vPraniReal()}
 
 /* --- Holič: Volné směny ze skutečných dat (K8, Keksa 5. 12. 2026) ---
    public.app_volne_smeny: moje směny (dají se nabídnout kolegům), nabídky kolegů a volný čas křesel ve zveřejněných týdnech.
@@ -462,7 +480,7 @@ function vVolneReal(){
   if(!VS.data)return `<div class="karta"><p class="mala">${L('Načítám volné směny…','Loading free shifts…')}</p></div>`;
   const M=VS.data,PROV={OP:'Old Place',ZV:'Zverimex'},dis=M.nahled?' disabled':'',kr=s=>`${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''} · ${PROV[s.prov]||esc(s.prov)}`;
   let o=`<div class="karta"><h2>${L('Volné směny','Free shifts')}</h2>`;
-  if(M.holici)o+=`<p><label>${L('Náhled za holiče','Preview for')}: <select id="vsHid"><option value="">— ${L('já','me')} —</option>${M.holici.map(h=>`<option value="${h.id}"${M.nahled&&h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>`;
+  if(M.holici&&!POHLED)o+=`<p><label>${L('Náhled za holiče','Preview for')}: <select id="vsHid"><option value="">— ${L('já','me')} —</option>${M.holici.map(h=>`<option value="${h.id}"${M.nahled&&h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>`;
   if(M.nahled)o+=`<p class="mala">${L('Náhled pro správu: přesně to, co holič vidí. Brát ani uvolňovat za něj nejde.','Preview for admins: exactly what the barber sees. You can’t take or release shifts for them.')}</p>`;
   o+=`<p class="mala">${L(`Vezmi si volný čas na křesle nebo směnu, kterou nabízí kolega. Kdo dřív klikne, ten ji má. Každá hodina navíc stojí ${cenaSmeny()} Kč. Co si vezmeš, zapiš si do Reservanta.`,
     `Take free chair time or a shift a colleague offers. First click wins. Each extra hour costs ${cenaSmeny()} CZK. Enter what you take in Reservanto.`)}
@@ -521,7 +539,7 @@ function vNajemH(){
   if(!NH.data)return `<div class="karta"><p class="mala">${L('Načítám…','Loading…')}</p></div>`;
   const M=NH.data,U=M.udaje||{},zb=(+M.predepsano||0)-(+M.zaplaceno||0);
   let o=`<div class="karta"><h2>${L('Nájem','Rent')}${M.jmeno?' · '+esc(M.jmeno):''}</h2>`;
-  if(M.holici)o+=`<p><label>${L('Náhled za holiče','Preview for')}: <select id="nhHid"><option value="">— ${L('já','me')} —</option>${M.holici.map(h=>`<option value="${h.id}"${M.nahled&&h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>`;
+  if(M.holici&&!POHLED)o+=`<p><label>${L('Náhled za holiče','Preview for')}: <select id="nhHid"><option value="">— ${L('já','me')} —</option>${M.holici.map(h=>`<option value="${h.id}"${M.nahled&&h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>`;
   if(!M.holic_id)return o+`<p>${L('Nejsi vedený jako holič – vyber nahoře, za koho se chceš podívat.','You’re not listed as a barber – choose above whose view to see.')}</p></div>`;
   o+=`<p>${L('Předepsáno','Billed')}: <b>${pKc(M.predepsano)}</b> · ${L('zaplaceno','paid')}: <b>${pKc(M.zaplaceno)}</b> · ${zb>0?`<b class="warn">${L('zbývá zaplatit','to pay')} ${pKc(zb)}</b>`:zb<0?`<b class="ok">${L('přeplatek','overpaid')} ${pKc(-zb)}</b>`:`<b class="ok">${L('vše zaplaceno','all paid')}</b>`}
     <button type="button" class="tl mal" data-akce="nhZnovu">${L('Načíst znovu','Reload')}</button></p>`;
@@ -1237,6 +1255,9 @@ document.addEventListener('click',e=>{
   if(ds.krcdel){const [i,q]=ds.krcdel.split('|').map(Number),k=D.kresla[i],c=casK(k);c.splice(q,1);k.cas=c;uloz();return vykresli()}
   const a=ds.akce;
   if(a==='zavri')return zavri();
+  if(a==='pohled'){if(pohledSmi()&&SB)pohledDialog();return}
+  if(a==='pohledOk'){const e=$('#pohledHid');if(!e)return;const p={id:+e.value,jmeno:e.options[e.selectedIndex].text};$('#dlg').close();return pohledNastav(p)}
+  if(a==='pohledKonec')return pohledNastav(null);
   if(a==='mojeZnovu'){MOJE.stav='';return vykresli()}
   if(a==='nhZnovu'){NH.stav='';NH.data=null;return vykresli()}
   if(a==='ppZnovu'){PP.stav='';PP.data=null;return vykresli()}

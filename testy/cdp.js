@@ -7,18 +7,21 @@ const path = require('path');
 const CHROME = process.env.KH_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const cekej = ms => new Promise(r => setTimeout(r, ms));
 
-async function spust({ profil, port = 9333, okno = false }) {
-  fs.mkdirSync(profil, { recursive: true });
+// pripoj = port už běžícího Chromu (např. Chrome v telefonu přes „adb forward tcp:9335 localabstract:chrome_devtools_remote“):
+// nic se nespouští, použije se karta, jejíž adresa obsahuje „karta“; velikost okna se nemění a prohlížeč se na konci nezavírá.
+async function spust({ profil, port = 9333, okno = false, pripoj = 0, karta = '' }) {
+  if (pripoj) port = pripoj; else fs.mkdirSync(profil, { recursive: true });
   const arg = [`--remote-debugging-port=${port}`, `--user-data-dir=${profil}`, '--no-first-run', '--no-default-browser-check',
     '--disable-features=Translate', '--window-size=1400,1000', '--lang=cs'];
   if (!okno) arg.push('--headless=new', '--hide-scrollbars');
   arg.push('about:blank');
-  const proc = spawn(CHROME, arg, { stdio: 'ignore', detached: false });
+  const proc = pripoj ? { kill() {} } : spawn(CHROME, arg, { stdio: 'ignore', detached: false });
   let info = null;
   for (let i = 0; i < 60 && !info; i++) { await cekej(250); try { info = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch (e) {} }
   if (!info) { proc.kill(); throw new Error('Chrome se nespustil (port ' + port + ').'); }
   const seznam = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const strana = seznam.find(t => t.type === 'page');
+  const strana = seznam.find(t => t.type === 'page' && (!pripoj || t.url.includes(karta)));
+  if (!strana) throw new Error('V připojeném Chromu není otevřená karta s aplikací (' + karta + ').');
   const ws = new WebSocket(strana.webSocketDebuggerUrl);
   await new Promise((ok, ch) => { ws.onopen = ok; ws.onerror = () => ch(new Error('WebSocket se nepřipojil.')); });
   let id = 0; const ceka = new Map(), posl = new Map(), chyby = [];
@@ -38,6 +41,7 @@ async function spust({ profil, port = 9333, okno = false }) {
     cdp, chyby, dialogy, proc,
     na(udalost, f) { posl.set(udalost, (posl.get(udalost) || []).concat(f)); },
     async velikost(sirka, vyska, mobil) {
+      if (pripoj) return;   // skutečné zařízení má svou velikost
       await cdp('Emulation.setDeviceMetricsOverride', { width: sirka, height: vyska, deviceScaleFactor: mobil ? 2 : 1, mobile: !!mobil });
       await cdp('Emulation.setTouchEmulationEnabled', { enabled: !!mobil });
     },
@@ -71,7 +75,7 @@ async function spust({ profil, port = 9333, okno = false }) {
       const r = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: cela, fromSurface: true });
       fs.writeFileSync(soubor, Buffer.from(r.data, 'base64'));
     },
-    async konec() { try { await cdp('Browser.close'); } catch (e) {} await cekej(400); try { proc.kill(); } catch (e) {} }
+    async konec() { if (pripoj) { try { ws.close(); } catch (e) {} return; } try { await cdp('Browser.close'); } catch (e) {} await cekej(400); try { proc.kill(); } catch (e) {} }
   };
   return P;
 }

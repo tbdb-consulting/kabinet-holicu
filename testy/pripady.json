@@ -1088,5 +1088,15 @@
   "nazev": "Chybějící týden se doplní",
   "kroky": "Smazat poslední týden plánu a spustit doplnění týdnů.",
   "ocekavani": "Týden je zpět ve stavu návrh, plán má zase 7 týdnů."
+ },
+ {
+  "oblast": "Společné",
+  "role": "admin, majitel",
+  "typ": "web",
+  "meni": false,
+  "id": "X10",
+  "nazev": "Pohled holiče jedním tlačítkem",
+  "kroky": "V záhlaví kliknout na „Pohled holiče“, vybrat holiče, projít Moje týdny, Volné směny, Nájem a Přání, pak „Zpět do správy“.",
+  "ocekavani": "Aplikace ukáže jen záložky holiče s jeho daty, nic nejde změnit; po návratu je správa zpět."
  }
 ]

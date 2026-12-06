@@ -25,7 +25,8 @@ const PRIPONA = process.env.KH_PRIPONA || '';   // např. majitel, mobil – sn�
 const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA : '');
 
 (async () => {
-  const P = await spust({ profil: S.anonym ? PROFIL + '_anonym' : PROFIL, port: S.anonym ? 9334 : 9333 });
+  // KH_TELEFON=port: Chrome ve skutečném telefonu připojeném kabelem (viz cdp.js); karta s aplikací v něm musí být otevřená
+  const P = await spust({ profil: S.anonym ? PROFIL + '_anonym' : PROFIL, port: S.anonym ? 9334 : 9333, pripoj: +process.env.KH_TELEFON || 0, karta: 'kabinet-holicu' });
   // KH_MISTNI=složka web: soubory aplikace se berou z disku místo ze živého webu (zkouška změn před nasazením, přihlášení zůstává)
   if (process.env.KH_MISTNI) { const koren = new URL('.', WEB), TYPY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
     P.na('Fetch.requestPaused', async p => { try { const u = new URL(p.request.url); let rel = decodeURIComponent(u.pathname.slice(koren.pathname.length)); if (!rel || rel.endsWith('/')) rel += 'index.html';

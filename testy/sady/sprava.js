@@ -354,6 +354,24 @@ const pripady = [
     await t.nacti('#majitel/prednost'); await data(t);
     await t.over(`REAL.simV.holici.find(o=>o.holic_id===${hid}).barva==='${b0}'`, 'původní barva je zpět');
   } },
+  { id: 'X10', nazev: 'Pohled holiče jedním tlačítkem', async kroky(t) {
+    await tab(t, 'rozpis'); await t.krok('Tlačítko Pohled holiče v záhlaví', () => t.nahoru());
+    await t.P.klik('[data-akce="pohled"]'); await t.P.cekejNa("!!document.querySelector('#pohledHid')", 20000, 'seznam holičů');
+    const hid = await t.P.js("const e=document.querySelector('#pohledHid');const o=[...e.options].find(o=>o.value!=='47');if(o)e.value=o.value;return +e.value");
+    await t.krok('Výběr holiče');
+    await t.P.klik('[data-akce="pohledOk"]'); await t.P.cekejNa(`MOJE.stav==='ok'&&MOJE.data&&MOJE.data.holic_id===${hid}`, 20000, 'Moje týdny holiče');
+    await t.krok('Moje týdny očima holiče', null, { cela: true });
+    await t.over("!!document.querySelector('#pohledPruh')&&document.querySelectorAll('#nav [data-tab]').length===4&&!document.querySelector('#mojeHid')&&!document.querySelector('[data-akce=\"pohled\"]:not(.tl)')", 'pruh pohledu, jen čtyři záložky holiče, žádný další výběr');
+    await t.tab('volne'); await t.P.cekejNa(`VS.data&&VS.data.holic_id===${hid}`, 20000, 'Volné směny holiče');
+    await t.krok('Volné směny očima holiče');
+    await t.over("VS.data.nahled===true&&!document.querySelector('#vsHid')&&[...document.querySelectorAll('[data-vsvolna],[data-vsberu],[data-vsuvolnit]')].every(e=>e.disabled)", 'jen náhled – brát ani uvolňovat nejde');
+    await t.tab('najemh'); await t.P.cekejNa(`NH.stav==='ok'&&NH.data&&NH.data.holic_id===${hid}`, 20000, 'Nájem holiče');
+    await t.krok('Nájem očima holiče');
+    await t.tab('prani'); await t.krok('Přání – v náhledu se formulář neotvírá');
+    await t.over("!document.querySelector('#praniRam')", 'formulář přání se v náhledu neotevře');
+    await t.krok('Zpět do správy', async () => { await t.P.klik('[data-akce="pohledKonec"]'); await data(t); await t.cekej(500); });
+    await t.over("!document.querySelector('#pohledPruh')&&role==='majitel'&&tab==='rozpis'&&document.querySelectorAll('#nav [data-tab]').length>4", 'správa je zpět');
+  } },
   { id: 'A6', nazev: 'Historie změn', async kroky(t) {
     await tab(t, 'nastaveni');
     await t.krok('Historie změn', async () => { await t.P.klik('[data-akce="zmeny"]'); await t.P.cekejNa("!!document.querySelector('#zmenyTab table')", 20000, 'historie'); await t.ukaz('#zmenyTab'); });
@@ -419,5 +437,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };
