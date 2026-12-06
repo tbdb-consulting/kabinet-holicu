@@ -354,6 +354,16 @@ const pripady = [
     await t.nacti('#majitel/prednost'); await data(t);
     await t.over(`REAL.simV.holici.find(o=>o.holic_id===${hid}).barva==='${b0}'`, 'původní barva je zpět');
   } },
+  { id: 'F20', nazev: 'Stav oznámení z banky', async kroky(t) {
+    await pp(t, MESIC); await t.P.cekejNa("PP.banka!==undefined", 20000, 'stav oznámení z banky');
+    await t.over("!!PP.banka&&typeof PP.banka.klic==='boolean'", 'databáze vrátila stav příjmu oznámení');
+    await t.krok('Řádek Oznámení z banky v Platbách', () => t.ukaz('[data-akce="ppKlic"]'));
+    await t.over("[...document.querySelectorAll('.smena b')].some(e=>/Oznámení z banky|Bank notices/.test(e.textContent))", 'řádek je vidět');
+    await t.over("!!document.querySelector('[data-akce=\"ppKlic\"]')===(JA.role==='admin')", 'klíč pro skript smí vytvořit jen admin');
+    await t.over("PP.banka.klic||/není zapnutý|is off/.test(document.body.innerText)", 'bez klíče je napsáno, že příjem není zapnutý');
+    const x = await t.P.js("const r=await SB.rpc('app_platby_z_banky',{p_klic:'spatny-klic-spatny-klic-spatny-klic-0000',p_platby:[]});return r.error?'odmítnuto':'POVOLENO'");
+    if (x !== 'odmítnuto') throw new Error('Zápis platby se špatným klíčem prošel.');
+  } },
   { id: 'X10', nazev: 'Pohled holiče jedním tlačítkem', async kroky(t) {
     await tab(t, 'rozpis'); await t.krok('Tlačítko Pohled holiče v záhlaví', () => t.nahoru());
     await t.P.klik('[data-akce="pohled"]'); await t.P.cekejNa("!!document.querySelector('#pohledHid')", 20000, 'seznam holičů');
@@ -437,5 +447,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

@@ -562,7 +562,8 @@ async function ppNacti(){
   if(PP.stav==='nacitam')return;PP.stav='nacitam';
   if(!PP.mesic){const d=new Date();PP.mesic=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'}
   try{const {data,error}=await SB.rpc('app_predpisy',{p_mesic:PP.mesic});
-    if(error){PP.stav='chyba';PP.chyba=error.message}else{PP.data=data;PP.stav='ok'}
+    if(error){PP.stav='chyba';PP.chyba=error.message}else{PP.data=data;PP.stav='ok';
+      try{const b=await SB.rpc('app_banka_stav');PP.banka=b.error?null:b.data}catch(e){PP.banka=null}}
   }catch(e){PP.stav='chyba';PP.chyba=String(e.message||e)}
   if(tab==='predpisy')vykresli();
 }
@@ -598,12 +599,25 @@ function vPredpisy(){
     <p class="radek"><select id="ppHol"><option value="">— ${L('holič','barber')} —</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select>
     <input id="ppDat" type="date" value="${dnes}" style="font:inherit;padding:4px"><input id="ppCas" type="number" placeholder="${L('částka Kč','amount CZK')}" style="width:110px;font:inherit;padding:5px">
     <input id="ppPoz" placeholder="${L('poznámka','note')}" style="width:140px;font:inherit;padding:5px"><button type="button" class="tl" data-akce="ppPlatba">${L('Zapsat platbu','Add payment')}</button></p>`;
+  o+=ppBanka();
   o+=`<p class="radek"><label>${L('Nahrát výpis z Air Bank (CSV)','Upload Air Bank statement (CSV)')}: <input type="file" id="ppCsv" accept=".csv,text/csv"></label></p><p class="mala">${L('Internetové bankovnictví Air Bank → Historie plateb → export do CSV (ikona vlevo dole). Soubor neotvírej v Excelu, nahraj ho tak, jak se stáhl. Nahrají se jen příchozí platby v Kč (bez vratek na kartu), spárují se podle variabilního symbolu; platba nahraná dřív se podruhé nezapíše. Soubor se čte v prohlížeči, nikam jinam se neposílá.','Air Bank internet banking → Payment history → CSV export. Only incoming CZK payments are loaded and matched by variable symbol; duplicates are skipped.')}</p>`;
   if(!P.platby.length)o+=`<p class="mala">${L('V okolí tohoto měsíce není žádná platba.','No payments around this month.')}</p>`;
-  P.platby.forEach(b=>{o+=`<div class="smena"><div><b>${datum(b.datum)} · ${pKc(b.castka)}</b> · ${b.jmeno?esc(b.jmeno):`<span class="warn">${L('nespárováno','unmatched')}</span>`}<div class="mala">VS ${esc(b.vs||'–')}${b.zprava?' · '+esc(b.zprava):''} · ${b.zdroj==='vypis'?L('z výpisu','from statement'):L('ručně','manual')}</div></div>
+  P.platby.forEach(b=>{o+=`<div class="smena"><div><b>${datum(b.datum)} · ${pKc(b.castka)}</b> · ${b.jmeno?esc(b.jmeno):`<span class="warn">${L('nespárováno','unmatched')}</span>`}<div class="mala">VS ${esc(b.vs||'–')}${b.zprava?' · '+esc(b.zprava):''} · ${b.zdroj==='vypis'?L('z výpisu','from statement'):b.zdroj==='banka'?L('z oznámení banky','from bank notice'):L('ručně','manual')}</div></div>
     <div class="vs-v">${b.holic_id?'':`<select id="ppPr-${b.id}"><option value="">—</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select><button type="button" class="tl mal" data-pppr="${b.id}">${L('Přiřadit','Assign')}</button>`}<button type="button" class="tl mal" data-ppsmaz="${b.id}">${L('Smazat','Delete')}</button></div></div>`});
   return o+'</div>';
 }
+/* --- Správa: stav příjmu oznámení z banky (public.app_banka_stav); klíč pro skript schránky vytváří jen admin --- */
+const ppKdy=x=>x?new Date(x).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):L('zatím nikdy','never yet');
+function ppBanka(){const B=PP.banka;if(!B)return '';
+  const stare=B.klic&&(!B.beh||new Date(B.ted)-new Date(B.beh)>30*60000);
+  let o=`<div class="smena" style="display:block"><b>${L('Oznámení z banky','Bank notices')}</b> `;
+  if(!B.klic)o+=`<span class="mala">${L('Automatický příjem plateb z e-mailů banky není zapnutý.','Automatic intake of bank e-mail notices is off.')}</span>`;
+  else{o+=`<span class="mala">${L('Schránka se naposledy ozvala','Mailbox last reported')}: ${ppKdy(B.beh)} · ${L('poslední oznámení o platbě','last payment notice')}: ${ppKdy(B.platba)}</span>`;
+    if(stare)o+=`<div class="warn">${L('Schránka se neozvala déle než 30 minut – nové platby tu teď nemusí být.','No report from the mailbox for over 30 minutes – new payments may be missing.')}</div>`;
+    if(+B.neprectenych)o+=`<div class="warn">${L(`E-mailů z banky, které se nepodařilo přečíst: ${+B.neprectenych}. Tyhle platby zapiš ručně nebo nahraj výpis.`,`Bank e-mails that could not be read: ${+B.neprectenych}. Add these payments manually or upload a statement.`)}</div>`}
+  if(JA.role==='admin')o+=`<p class="radek"><button type="button" class="tl mal" data-akce="ppKlic">${B.klic?L('Vytvořit nový klíč pro skript','Create a new script key'):L('Vytvořit klíč pro skript','Create script key')}</button></p>`;
+  if(PP.klic)o+=`<p class="warn">${L('Klíč pro skript schránky – zkopíruj ho hned, znovu se neukáže:','Script key – copy it now, it will not be shown again:')}</p><input readonly value="${esc(PP.klic)}" onfocus="this.select()" style="width:100%;font:inherit;padding:5px">`;
+  return o+'</div>'}
 /* --- Správa: import plateb z výpisu Air Bank (CSV z Historie plateb; sloupce se hledají podle názvu v hlavičce) --- */
 function csvRadky(t){const R=[];let r=[],p='',q=false;for(let i=0;i<t.length;i++){const z=t[i];
   if(q){if(z==='"'){if(t[i+1]==='"'){p+='"';i++}else q=false}else p+=z}
@@ -1264,6 +1278,8 @@ document.addEventListener('click',e=>{
   if(a==='ppPred'||a==='ppDal'){ppPosun(a==='ppDal'?1:-1);PP.data=null;return vykresli()}
   if(a==='ppVystav'){if(confirm(L(`Vystavit předpisy za ${mesT(PP.mesic)}? Holiči je pak uvidí.`,`Issue bills for ${mesT(PP.mesic)}? Barbers will see them.`)))ppAkce('app_vystav_predpisy',{p_mesic:PP.mesic},L('Předpisy jsou vystavené.','Bills issued.'));return}
   if(a==='ppZrus'){if(confirm(L('Zrušit vystavení? Holiči předpis přestanou vidět.','Cancel the issue? Barbers will no longer see the bill.')))ppAkce('app_zrus_predpisy',{p_mesic:PP.mesic},L('Vystavení je zrušené.','Issue cancelled.'));return}
+  if(a==='ppKlic'){if(!confirm(L('Vytvořit klíč pro skript schránky? Dosavadní klíč tím přestane platit a skript bude potřeba nastavit znovu.','Create a script key? The current key stops working.')))return;
+    SB.rpc('app_banka_novy_klic').then(({data,error})=>{if(error)return alert(error.message);PP.klic=data;PP.stav='';ppNacti()});return}
   if(a==='ppUdaje'){ppAkce('app_uloz_platebni_udaje',{p_iban:$('#ppIban').value,p_prijemce:$('#ppPrij').value,p_splat_den:+$('#ppSpl').value},L('Účet je uložený.','Account saved.'));return}
   if(a==='ppPlatba'){const h=+$('#ppHol').value,c=+$('#ppCas').value;if(!h||!c||!$('#ppDat').value)return alert(L('Vyber holiče, datum a částku.','Choose a barber, date and amount.'));
     ppAkce('app_uloz_platbu',{p_holic_id:h,p_datum:$('#ppDat').value,p_castka:c,p_zprava:$('#ppPoz').value||null},L('Platba je zapsaná.','Payment added.'));return}

@@ -1000,6 +1000,16 @@
   "ocekavani": "Barva se uloží, přežije nové načtení, úseky v rozpisu mají barvu holiče."
  },
  {
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "id": "F20",
+  "nazev": "Stav oznámení z banky",
+  "kroky": "Otevřít Předpisy a platby, najít řádek Oznámení z banky; zkusit zápis platby se špatným klíčem.",
+  "ocekavani": "Řádek ukáže stav příjmu, klíč smí vytvořit jen admin, zápis se špatným klíčem databáze odmítne."
+ },
+ {
   "id": "X1",
   "oblast": "Společné",
   "role": "holič",

@@ -26,6 +26,7 @@ Zkušební holič má `analytika.holic.id = 47`; zkušební týden je poslední 
 9. `sql/99_uklid.sql`, `sql/db_testy.sql`, `sql/db_testy2.sql`, `node zprava.js`, `node video.js`
 
 Pohled holiče: `node spust.js sprava:p` (role admin nebo majitel).
+Stav oznámení z banky: `node spust.js sprava:k` (nic nemění; klíč pro skript test nevytváří).
 
 Skutečný telefon (Android, kabel, zapnuté ladění přes USB): `adb forward tcp:9335 localabstract:chrome_devtools_remote`, v Chromu telefonu otevřít aplikaci a přihlásit zkušební účet, pak `KH_TELEFON=9335 KH_PRIPONA=telefon node spust.js holic:a` (velikost okna se nemění, prohlížeč se nezavírá).
 

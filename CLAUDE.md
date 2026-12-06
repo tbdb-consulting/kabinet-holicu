@@ -188,6 +188,15 @@ holiče.
     křesla a holiče zakládá admin, majitel až po proškolení. Jeden e-mail smí patřit holiči ve dvou firmách.
     Účtování jiným firmám se rozhodne později.
   - *EET:* realizovat se nebude.
+- **Platby z oznámení banky (Keksa 6. 12. 2026):** databáze hotová (`app_platby_z_banky` s tajným klíčem, `app_banka_stav`,
+  `app_banka_novy_klic` jen admin; migrace `20261206230000`), skript schránky v `nastroje/banka_oznameni.gs`. Chybí: schránka
+  u Googlu, klíč vložený do skriptu, nastavení oznámení v bance. Dvojí zápis výpis ↔ oznámení hlídá i shoda data ± 1 den,
+  částky a symbolu (sloupec `par_id`). Air Bank posílá e-mail o příchozí platbě
+  (podepsaný doménou airbank.cz; obsahuje částku, datum, variabilní symbol, kód transakce). Účet je majitele provozovny,
+  oznámení v bance nastaví on, od 1 Kč. Oznámení chodí do vyhrazené schránky u Googlu (založí admin, přístup má i správce
+  aplikace); skript Googlu je čte každých 5 minut a platbu pošle do databáze. Holič potvrzení e-mailem nedostává, stačí
+  stav v aplikaci. Na nepřiřaditelnou platbu se neupozorňuje, přiřadí ji ručně admin nebo majitel. Nahrání výpisu
+  zůstává jen jako možnost. Neověřeno: jestli „Kód transakce“ z e-mailu = „Referenční číslo“ ve výpisu.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
 - **Data pro rozhodování Toma:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy). Historie
   z Reservanta pseudonymizovaně ve schématu `analytika`. Rozbor 2. 12.: vytíženost hodin kopíruje počet holičů v práci,
