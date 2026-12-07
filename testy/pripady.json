@@ -1168,5 +1168,25 @@
   "nazev": "Provozní: přepínač Holič / Provozní",
   "kroky": "Jako provozní otevřít aplikaci, přepnout na Provozní a zpět.",
   "ocekavani": "Začíná jako holič, přepne se rovnou na Rozpis s Uvolněnými směnami; dlaždice správy ani Přednost nemá."
+ },
+ {
+  "id": "X16",
+  "oblast": "Společné",
+  "role": "holič",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Nájem průběžně",
+  "kroky": "Jako holič otevřít Nájem; kartu zkontrolovat i se vzorovými daty v prohlížeči.",
+  "ocekavani": "Karta „Nájem průběžně“ ukazuje předběžnou částku za měsíc bez předpisu, s křeslem navíc a předaným křeslem, bez QR platby. Zatím jen pro Testovacího holiče a náhled správy."
+ },
+ {
+  "id": "X17",
+  "oblast": "Společné",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Nájem průběžně v náhledu správy za holiče",
+  "kroky": "Jako správa otevřít Nájem holiče a vybrat jiného holiče.",
+  "ocekavani": "Správa vidí průběžný nájem vybraného holiče, jen za měsíce bez vystaveného předpisu."
  }
 ]

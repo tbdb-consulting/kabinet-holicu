@@ -127,6 +127,10 @@ hodiny fixu týdně ÷ 4,33), nahoru na desetikoruny; jen pohyby ve zveřejněn�
 zpráva „NAJEM jméno MM/RRRR“). První předpis za leden 2027, splatnost 15. Platby `aplikace.platba`: ručně
 (`app_uloz_platbu`), importem výpisu Air Bank (`app_import_plateb`, párování podle VS; podrobnosti formátu v kódu
 `ppImport`/`ppCsvPlatby`) nebo z oznámení banky. Účet, příjemce, splatnost: `aplikace.platebni_udaje`.
+**Nájem průběžně** (7. 12. 2026): `app_muj_najem` vrací `prubezne` – předběžný nájem za tento a příští měsíc stejným
+výpočtem jako předpis, jen za měsíce bez vystaveného předpisu. Na obrazovce Nájem karta `#nhPrub` bez QR platby; zatím ji
+vidí jen Testovací holič a správa v náhledu za holiče (`napSmi()||M.nahled`) – skuteční holiči až na pokyn Keksy.
+Testy X16 (`holic:x`) a X17 (`sprava:u`), nic nezapisují.
 **Platby z oznámení banky:** databáze hotová (`app_platby_z_banky` s tajným klíčem, `app_banka_stav`, `app_banka_novy_klic`
 jen admin), skript `nastroje/banka_oznameni.gs`. Chybí: schránka u Googlu, klíč ve skriptu, nastavení oznámení v bance
 (nastaví majitel účtu, od 1 Kč). Schránku založí admin, skript ji čte každých 5 minut; holič potvrzení e-mailem nedostává. Dvojí zápis hlídá shoda data ± 1 den, částky a symbolu (`par_id`); kód transakce
@@ -154,8 +158,7 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPO
 
 ## Dohodnuto, nepostaveno
 
-- **Holič:** „Nájem průběžně“ – předběžný nájem už během měsíce („Předběžně, kolik máš za měsíc zaplatit za nájem. Částka
-  se může změnit, když si vezmeš nebo předáš křeslo.“); jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
+- **Holič:** jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
   přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne; dlaždice
   „Ostatní“ pro méně časté obrazovky.
 - **Zprávy:** jeden panel, na dlaždici počet nových a od koho; hned i zprávy mezi holiči; e-mail jen podle nastavení

@@ -389,6 +389,14 @@ const pripady = [
     await nastav('ppCas', '');
     await t.over(`((PP.data.udaje||{}).splat_den||15)===${+s0||15}`, 'nic se neuložilo – den splatnosti v datech je beze změny');
   } },
+  { id: 'X17', nazev: 'Nájem průběžně v náhledu správy za holiče', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení');
+    await t.P.js("role='holic';tab='najemh';vykresli();return 1"); await t.P.cekejNa("NH.stav==='ok'", 20000, 'načtení nájmu');
+    await t.P.js("const x=(NH.data.holici||[]).find(h=>h.id!==JA.holic_id);NH.hid=x?x.id:null;NH.stav='';NH.data=null;vykresli();return 1"); await t.P.cekejNa("NH.stav==='ok'", 20000, 'načtení nájmu vybraného holiče');
+    await t.over("NH.data.nahled===true&&Array.isArray(NH.data.prubezne)", 'správa dostane průběžný nájem vybraného holiče');
+    await t.over("!!document.querySelector('#nhPrub')===(NH.data.prubezne.length>0)&&NH.data.prubezne.every(q=>!NH.data.predpisy.some(p=>String(p.mesic)===String(q.mesic)))", 'karta je vidět, když je co ukázat, a jen za měsíce bez předpisu');
+    await t.P.js("NH.hid=null;NH.stav='';NH.data=null;return 1");
+  } },
   { id: 'X14', nazev: 'Úvodní stránka správy z dlaždic a přepínač Holič / Správa', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
     await t.over("role==='holic'&&tab==='domu'&&!!document.querySelector('#navRezim')", 'správce, který stříhá, začíná v pohledu holiče a má nahoře přepínač');
@@ -557,5 +565,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

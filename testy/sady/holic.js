@@ -143,6 +143,19 @@ const pripady = [
       if (k === 'prani') await t.over(`(()=>{const d=document.querySelector('#praniRam').contentDocument.documentElement;return d.scrollWidth<=d.clientWidth+1})()`, 'prani: formulář nepřetéká');
     }
   } },
+  { id: 'X16', nazev: 'Nájem průběžně', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení');
+    await t.P.js("role='holic';tab='najemh';vykresli();return 1"); await t.P.cekejNa("NH.stav==='ok'", 20000, 'načtení nájmu');
+    await t.over("Array.isArray(NH.data.prubezne)", 'databáze posílá průběžný nájem');
+    await t.over("!!document.querySelector('#nhPrub')===(NH.data.prubezne.length>0)", 'karta je vidět, jen když je co ukázat');
+    // vzorová data jen v paměti prohlížeče (do databáze se nic nezapisuje), po kontrole se načtou skutečná
+    await t.P.js("NH.data=Object.assign({},NH.data,{prubezne:[{mesic:'2027-01-01',najem:5200,hodin_navic:3,navic:180,hodin_prevzatych:2,sleva:120,celkem:5260}]});vykresli();return 1");
+    await t.over("/Nájem průběžně|Rent so far/.test(document.querySelector('#nhPrub h2').textContent)&&/5[\\s,]?260/.test(document.querySelector('#nhPrub').textContent)", 'karta ukazuje měsíc a předběžnou částku');
+    await t.over("/křeslo navíc|extra chair/.test(document.querySelector('#nhPrub').textContent)&&/předané křeslo|chair passed on/.test(document.querySelector('#nhPrub').textContent)&&/Předběžně|preliminary/.test(document.querySelector('#nhPrub').textContent)", 'je vidět křeslo navíc, předané křeslo a slovo předběžně');
+    await t.over("!document.querySelector('#nhPrub #nhQr')&&document.documentElement.scrollWidth<=innerWidth+1", 'u průběžného nájmu není QR platba a stránka nepřetéká');
+    await t.krok('Nájem průběžně (vzorová data jen v prohlížeči)', () => t.nahoru());
+    await t.P.js("NH.stav='';NH.data=null;vykresli();return 1"); await t.P.cekejNa("NH.stav==='ok'", 20000, 'znovunačtení skutečného nájmu');
+  } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
@@ -329,7 +342,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
