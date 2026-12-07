@@ -1128,5 +1128,15 @@
   "nazev": "Nápovědy: otazníky u pojmů a prázdné obrazovky",
   "kroky": "Ťuknout na otazník u pojmu, zavřít ho ťuknutím jinam, projít obrazovky, na prázdné obrazovce kliknout na tlačítko, nápovědy vypnout a zapnout.",
   "ocekavani": "U prvního výskytu pojmu je otazník s jednou větou vysvětlení, prázdná obrazovka říká proč a nabízí další krok, vypnutím nápověd obojí zmizí. Zatím jen pro Testovacího holiče."
+ },
+ {
+  "id": "F21",
+  "oblast": "Správa – Předpisy a platby",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Splatnost a částka tlačítky",
+  "kroky": "V Předpisech a platbách měnit den splatnosti tlačítky +1 a −1 a částku platby tlačítky 1000, 100, 10, 1; nic neukládat.",
+  "ocekavani": "Den splatnosti zůstává mezi 1 a 28, částka se skládá z kroků, jde i napsat a nejde pod nulu."
  }
 ]

@@ -38,6 +38,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
 .q{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;min-width:0;min-height:0;box-sizing:border-box;border-radius:50%;border:1px solid var(--tlb);background:var(--tl);color:var(--text);font-size:11px;font-weight:700;line-height:1;padding:0;margin:0 0 0 4px;cursor:pointer;vertical-align:middle;font-family:inherit}
 #napBub{position:fixed;z-index:60;box-sizing:border-box;background:var(--karta);color:var(--text);border:1px solid var(--tlb);border-left:5px solid var(--warn);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:13.5px;line-height:1.4}
 @media print{.q,#napBub{display:none}}
+.kroky{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}.kroky .tl.mal{min-width:44px}
 details.vic{margin:6px 0}details.vic>summary{cursor:pointer;color:var(--se);font-size:12.5px;font-weight:600}details.vic>p{margin-top:4px}
 .tl{background:var(--tl);border:1px solid var(--tlb);color:var(--text);border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
 .tl.hl-tl{background:#1F4E78;border-color:#1F4E78;color:#fff}
@@ -323,6 +324,8 @@ let role='holic', tab='tydny';
 const JA={stav:'nacitam',role:null,holic_id:null,jmeno:'',jazyk:null,chyba:'',zprava:'',ok:'',posilam:false};
 const sprava=()=>['admin','majitel','odpovedny'].includes(JA.role);
 // provozní (role odpovedny, Keksa 6. 12. 2026): ze správy jen rozpis k nahlédnutí, uvolněné směny a přednost ke čtení – bez částek nájmu (databáze mu je neposílá)
+// tlačítka místo psaní (Keksa 7. 12. 2026): přičtou krok k číselnému poli; pole jde dál i přepsat
+const krokTl=(cil,k,min,max,pop)=>`<button type="button" class="tl mal" data-akce="krok" data-cil="${cil}" data-k="${k}" data-min="${min}" data-max="${max}" title="${pop}">${k>0?'+':'−'}${Math.abs(k)}</button>`;
 const provozni=()=>JA.role==='odpovedny',PROV_TABY=['rozpis','zadosti'];   // přednost vidí jen majitel a admin (Keksa 7. 12. 2026)
 // osobní přednost: pět pojmenovaných úrovní, v databázi číslo 0–4
 const PRED=()=>[[4,'🥇 '+L('Zlatá','Gold')],[3,'🥈 '+L('Stříbrná','Silver')],[2,'🥉 '+L('Bronzová','Bronze')],[1,'🥔 '+L('Bramborová','Potato')],[0,L('Žádná','None')]],predNazev=v=>(PRED().find(x=>x[0]===(+v||0))||PRED()[4])[1];
@@ -693,12 +696,15 @@ function vPredpisy(){
     <p class="radek"><label>IBAN <input id="ppIban" value="${esc(ibanT(U.iban))}" placeholder="CZ.. .... .... .... .... ...." style="width:270px;max-width:100%;font:inherit;padding:5px"></label>
     <label>${L('Příjemce','Payee')} <input id="ppPrij" value="${esc(U.prijemce||'')}" style="width:180px;font:inherit;padding:5px"></label>
     <label>${L('Den splatnosti','Due day')} <input id="ppSpl" type="number" min="1" max="28" value="${U.splat_den||15}" style="width:60px;font:inherit;padding:5px"></label>
+    <span class="kroky">${krokTl('ppSpl',-1,1,28,L('O den dřív','One day earlier'))}${krokTl('ppSpl',1,1,28,L('O den později','One day later'))}</span>
     <button type="button" class="tl" data-akce="ppUdaje">${L('Uložit','Save')}</button></p>
     ${U.iban?'':`<p class="warn">${L('Bez čísla účtu holič neuvidí QR platbu.','Without an account number the barber won’t see the QR payment.')}</p>`}</div>
   <div class="karta"><h2>${L('Platby','Payments')}</h2>
     <p class="radek"><select id="ppHol"><option value="">— ${L('holič','barber')} —</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select>
     <input id="ppDat" type="date" value="${dnes}" style="font:inherit;padding:4px"><input id="ppCas" type="number" placeholder="${L('částka Kč','amount CZK')}" style="width:110px;font:inherit;padding:5px">
-    <input id="ppPoz" placeholder="${L('poznámka','note')}" style="width:140px;font:inherit;padding:5px"><button type="button" class="tl" data-akce="ppPlatba">${L('Zapsat platbu','Add payment')}</button></p>`;
+    <input id="ppPoz" placeholder="${L('poznámka','note')}" style="width:140px;font:inherit;padding:5px"></p>
+    <p class="radek kroky" id="ppCasKroky"><span class="mala">${L('Částka','Amount')}:</span> ${[1000,100,10,1].map(k=>krokTl('ppCas',k,0,9999999,L('Přičíst k částce','Add to the amount'))).join('')} <span class="mala">·</span> ${[-1000,-100,-10,-1].map(k=>krokTl('ppCas',k,0,9999999,L('Odečíst z částky','Subtract from the amount'))).join('')}</p>
+    <p><button type="button" class="tl" data-akce="ppPlatba">${L('Zapsat platbu','Add payment')}</button></p>`;
   o+=ppBanka();
   o+=`<p class="radek"><label>${L('Nahrát výpis z Air Bank (CSV)','Upload Air Bank statement (CSV)')}: <input type="file" id="ppCsv" accept=".csv,text/csv"></label></p><p class="mala">${L('Internetové bankovnictví Air Bank → Historie plateb → export do CSV (ikona vlevo dole). Soubor neotvírej v Excelu, nahraj ho tak, jak se stáhl. Nahrají se jen příchozí platby v Kč (bez vratek na kartu), spárují se podle variabilního symbolu; platba nahraná dřív se podruhé nezapíše. Soubor se čte v prohlížeči, nikam jinam se neposílá.','Air Bank internet banking → Payment history → CSV export. Only incoming CZK payments are loaded and matched by variable symbol; duplicates are skipped.')}</p>`;
   if(!P.platby.length)o+=`<p class="mala">${L('V okolí tohoto měsíce není žádná platba.','No payments around this month.')}</p>`;
@@ -1383,6 +1389,7 @@ document.addEventListener('click',e=>{
   if(a==='ppZrus'){if(confirm(L('Zrušit vystavení? Holiči předpis přestanou vidět.','Cancel the issue? Barbers will no longer see the bill.')))ppAkce('app_zrus_predpisy',{p_mesic:PP.mesic},L('Vystavení je zrušené.','Issue cancelled.'));return}
   if(a==='ppKlic'){if(!confirm(L('Vytvořit klíč pro skript schránky? Dosavadní klíč tím přestane platit a skript bude potřeba nastavit znovu.','Create a script key? The current key stops working.')))return;
     SB.rpc('app_banka_novy_klic').then(({data,error})=>{if(error)return alert(error.message);PP.klic=data;PP.stav='';ppNacti()});return}
+  if(a==='krok'){const e=document.getElementById(ds.cil);if(!e)return;e.value=Math.max(+ds.min,Math.min(+ds.max,(Math.round(+e.value)||0)+(+ds.k)));return}
   if(a==='ppUdaje'){ppAkce('app_uloz_platebni_udaje',{p_iban:$('#ppIban').value,p_prijemce:$('#ppPrij').value,p_splat_den:+$('#ppSpl').value},L('Účet je uložený.','Account saved.'));return}
   if(a==='ppPlatba'){const h=+$('#ppHol').value,c=+$('#ppCas').value;if(!h||!c||!$('#ppDat').value)return alert(L('Vyber holiče, datum a částku.','Choose a barber, date and amount.'));
     ppAkce('app_uloz_platbu',{p_holic_id:h,p_datum:$('#ppDat').value,p_castka:c,p_zprava:$('#ppPoz').value||null},L('Platba je zapsaná.','Payment added.'));return}

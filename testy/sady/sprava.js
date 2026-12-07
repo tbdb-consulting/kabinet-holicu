@@ -369,6 +369,26 @@ const pripady = [
     const x = await t.P.js("const r=await SB.rpc('app_platby_z_banky',{p_klic:'spatny-klic-spatny-klic-spatny-klic-0000',p_platby:[]});return r.error?'odmítnuto':'POVOLENO'");
     if (x !== 'odmítnuto') throw new Error('Zápis platby se špatným klíčem prošel.');
   } },
+  { id: 'F21', nazev: 'Splatnost a částka tlačítky', async kroky(t) {
+    await pp(t, MESIC);
+    const hod = id => t.P.js(`return document.querySelector('#${id}').value`), nastav = (id, v) => t.P.js(`document.querySelector('#${id}').value='${v}';return 1`);
+    const klik = async (cil, k, n = 1) => { for (let i = 0; i < n; i++) { await t.P.klik(`[data-akce="krok"][data-cil="${cil}"][data-k="${k}"]`); await t.cekej(120); } };
+    const s0 = await hod('ppSpl');
+    await nastav('ppSpl', 15); await klik('ppSpl', 1); await t.over("document.querySelector('#ppSpl').value==='16'", 'tlačítko +1 posune den splatnosti z 15 na 16');
+    await klik('ppSpl', -1, 2); await t.over("document.querySelector('#ppSpl').value==='14'", 'tlačítko −1 posune den splatnosti zpět');
+    await nastav('ppSpl', 28); await klik('ppSpl', 1); await t.over("document.querySelector('#ppSpl').value==='28'", 'den splatnosti nejde nad 28');
+    await nastav('ppSpl', 1); await klik('ppSpl', -1); await t.over("document.querySelector('#ppSpl').value==='1'", 'den splatnosti nejde pod 1');
+    await nastav('ppSpl', s0);
+    await nastav('ppCas', ''); await klik('ppCas', 1000); await klik('ppCas', 100, 2); await klik('ppCas', 10); await klik('ppCas', 1);
+    await t.over("document.querySelector('#ppCas').value==='1211'", 'kroky 1000, 100, 10 a 1 složí částku 1211');
+    await t.krok('Částka složená tlačítky', () => t.ukaz('#ppCasKroky'));
+    await klik('ppCas', -100); await t.over("document.querySelector('#ppCas').value==='1111'", 'tlačítko −100 částku sníží');
+    await t.P.vypln('#ppCas', 250); await klik('ppCas', 10); await t.over("document.querySelector('#ppCas').value==='260'", 'částku jde i napsat a tlačítkem upravit');
+    await klik('ppCas', -1000); await t.over("document.querySelector('#ppCas').value==='0'", 'částka nejde pod nulu');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka s tlačítky nepřetéká do šířky');
+    await nastav('ppCas', '');
+    await t.over(`((PP.data.udaje||{}).splat_den||15)===${+s0||15}`, 'nic se neuložilo – den splatnosti v datech je beze změny');
+  } },
   { id: 'X11', nazev: 'Nápovědy: pruh „Co teď“ a Víc informací', async kroky(t) {
     const cisto = () => t.P.js("localStorage.removeItem('kh_nap');localStorage.removeItem('kh_nap_n');NAP.zap=true;NAP.n={};NAP.posl='';NAP.velky={};NAP.otevr={};return 1");
     await cisto(); await tab(t, 'predpisy'); await t.P.cekejNa("PP.stav==='ok'&&!!document.querySelector('#napPruh')", 20000, 'pruh nápovědy v Předpisech');
@@ -498,5 +518,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20'], n: ['X11', 'X12'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };
