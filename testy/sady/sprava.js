@@ -532,7 +532,7 @@ const pripady = [
     await t.over(`pohledHK==='kresla'&&kartaK===${JSON.stringify(k)}`, 'otevřela se karta toho křesla');
   } },
   { id: 'A13', nazev: 'Mapa zájmu a filtr provozovny', async kroky(t) {
-    await tab(t, 'zajem'); await t.cekej(1200); await t.krok('Zájem o hodiny'); await t.krok('Celá stránka', null, { cela: true });
+    await tab(t, 'zajem'); await t.cekej(1200); await t.krok('Zájem o křeslo'); await t.krok('Celá stránka', null, { cela: true });
     const v = await t.P.js("const s=document.querySelector('select[data-fprov]');if(!s)return null;const o=[...s.options].find(o=>!o.selected);return o?o.value:null");
     if (v == null) throw new Error('Chybí filtr provozovny.');
     await t.krok('Jiná provozovna', async () => { await t.P.vypln('select[data-fprov]', v); await t.cekej(1000); });

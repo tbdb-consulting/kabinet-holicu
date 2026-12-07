@@ -70,7 +70,7 @@ const pripady = [
     await t.tab('tydny'); await t.P.klik('[data-akce="mojeZnovu"]'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
     await t.krok('Moje týdny bez zveřejněného týdne');
     await t.over("MOJE.data.tydny.every(x=>!x.smeny.length)", 'holič nemá žádnou směnu');
-    await t.over("/Zatím není zveřejněný|No week has been published|nemáš žádnou směnu|no shifts this week/.test(document.querySelector('#obsah').textContent)", 'srozumitelná hláška');
+    await t.over("/Zatím není zveřejněný|No week has been published|nemáš žádné rezervované křeslo|no reserved chair this week/.test(document.querySelector('#obsah').textContent)", 'srozumitelná hláška');
   } },
   { id: 'N1', nazev: 'Nájem bez předpisu', async kroky(t) {
     await najemNacti(t); await t.krok('Nájem bez předpisu', null, { cela: true });

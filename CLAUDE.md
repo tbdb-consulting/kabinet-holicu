@@ -243,6 +243,14 @@ holiče.
   kolik máš za měsíc zaplatit za nájem. Částka se může změnit, když si vezmeš nebo předáš křeslo.“ Obrazovka „Zájem o hodiny“
   se přejmenuje na „Zájem o křeslo“, druhá obrazovka nebude. Řádek „sleva“ → „předané křeslo“; slovo „směny“ →
   „rezervované křeslo“ (přejmenování v celé aplikaci až po dlaždicích).
+- **Přejmenování slov v aplikaci (7. 12. 2026), vidí všichni uživatelé:** na obrazovkách holiče, v předpisu, v Uvolněných
+  křeslech a v hláškách rozpisu: směna → rezervované křeslo (Volná křesla, Uvolněná křesla, Moje rezervovaná křesla,
+  Uvolnit / Převzít křeslo); Přání → záložka a dlaždice „Chci stříhat“, nadpis „Kdy chci stříhat“ (krátký název je návrh
+  Claude, Keksa ho nepotvrdil); navíc → křeslo navíc; sleva → předané křeslo; Zájem o hodiny → Zájem o křeslo; jméno
+  majitele v textech → „majitel“. Anglické znění upraveno stejně. **Záměrně ponecháno slovo „směna“** ve výpočtových
+  obrazovkách správy (Nastavení, Nájem a ceník, Simulace směn, karty holičů a křesel, tabulka rozpisu): tam znamená
+  sdílenou směnu jako protiklad výhradního křesla a fixního bloku – čeká na rozhodnutí Keksy. Slovo „přání“ jako obecné
+  slovo v textech zůstává. Názvy v databázi a v kódu (`smena`, `sleva`, `navic`) se nemění.
 - **Úvodní stránka holiče z dlaždic (krok 4a, 7. 12. 2026), jen pro Testovacího holiče:** záložka `domu` – karta „Můj den“
   (dnešek, posun po dnech jen dopředu, celý týden, nejbližší další směna; čas od–do, křeslo, provozovna; žádné částky)
   a dlaždice Moje směny, Chci stříhat, Volné směny, Love (zatím jen Nájem). Holič bez role správy nemá záložky nahoře,

@@ -142,7 +142,7 @@ function vSimulace(){
 .sm .sm-o{color:var(--se)}.sm .sm-n label{display:block;margin:4px 0;padding:6px 8px;border:1px solid var(--li);border-radius:6px;cursor:pointer}.sm .sm-n input{margin-right:6px}
 .sm .sm-z{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;background:var(--tl);border:1px solid var(--li)}.sm .sm-z.v2{background:#e3f2e6;color:#123d1c;border-color:#9cc8a6}
 .sm textarea{width:100%;min-height:70px;margin-top:6px;box-sizing:border-box;font:inherit}
-</style><h2>Simulace směn <span class="mala">(jen Tom a admin · počítá se živě z databáze, nic se neukládá)</span></h2><div id="smObsah"><p class="mala">Načítám…</p></div></div>`;
+</style><h2>Simulace směn <span class="mala">(jen majitel a admin · počítá se živě z databáze, nic se neukládá)</span></h2><div id="smObsah"><p class="mala">Načítám…</p></div></div>`;
 }
 async function smNacti(){
   const el=()=>document.getElementById('smObsah');
