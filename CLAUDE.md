@@ -251,6 +251,13 @@ holiče.
   obrazovkách správy (Nastavení, Nájem a ceník, Simulace směn, karty holičů a křesel, tabulka rozpisu): tam znamená
   sdílenou směnu jako protiklad výhradního křesla a fixního bloku – čeká na rozhodnutí Keksy. Slovo „přání“ jako obecné
   slovo v textech zůstává. Názvy v databázi a v kódu (`smena`, `sleva`, `navic`) se nemění.
+- **Jméno zastupující roli (Keksa 7. 12. 2026):** tabulka `aplikace.role_jmeno (role, jmeno, jmeno_komu, zmeneno)`, jeden
+  řádek na roli (admin, majitel, odpovedny, holic); prázdné jméno = aplikace píše obecné slovo role. Majitel se v textech
+  uvádí jménem (nastaveno v databázi, do repozitáře se jména nepíšou). `public.app_ja()` posílá jména jako `role_jmena`;
+  web je má v `ROLE_JM`, `RJ(role, 'kdo'|'komu')` vrací jméno nebo obecné slovo. V textech se píše značka `{majitel}`,
+  `{Majitel}`, `{majiteli}`, anglicky `{owner}`, `{Owner}` – doplní ji `L()`. Značky pro ostatní role zatím nejsou
+  (v textech se nepoužívají). Jméno se mění jen v databázi, obrazovka na to není. 7. pád („s majitelem“) značku nemá.
+  Rozhodnutí „v textech nepsat jména lidí“ tím přestalo platit pro role, které mají jméno v tabulce.
 - **Úvodní stránka holiče z dlaždic (krok 4a, 7. 12. 2026), jen pro Testovacího holiče:** záložka `domu` – karta „Můj den“
   (dnešek, posun po dnech jen dopředu, celý týden, nejbližší další směna; čas od–do, křeslo, provozovna; žádné částky)
   a dlaždice Moje směny, Chci stříhat, Volné směny, Love (zatím jen Nájem). Holič bez role správy nemá záložky nahoře,

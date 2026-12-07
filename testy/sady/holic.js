@@ -176,6 +176,8 @@ const pripady = [
     await t.over("!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'ani u směn nejsou částky');
     await t.P.js("DOMU.den=0;MOJE.stav='';MOJE.data=null;vykresli();return 1"); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'znovunačtení skutečných směn');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'úvodní stránka nepřetéká do šířky');
+    await t.over("!/\{[A-Za-z]+\}/.test(document.querySelector('#obsah').textContent)&&typeof RJ('majitel')==='string'", 'v textech nezůstala nedoplněná značka jména role');
+    await t.over("JA.role_jmena&&RJ('majitel')===((JA.role_jmena.majitel||{}).kdo||L('majitel','the owner'))&&L('{Majitel}','{Owner}')[0]===L('{Majitel}','{Owner}')[0].toUpperCase()", 'jméno role se bere z databáze, bez něj obecné slovo');
   } },
   { id: 'X3', nazev: 'Holič se nedostane na správu', async kroky(t) {
     await t.nacti('#majitel/predpisy'); await t.cekej(1500);

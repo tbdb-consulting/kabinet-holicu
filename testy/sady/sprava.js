@@ -416,6 +416,7 @@ const pripady = [
     await t.P.klik('#spravaDl a.dl[href="#majitel/holici/vsichni"]'); await t.cekej(900); await t.over("tab==='holici'&&pohledHK==='holici'", 'dlaždice Holiči otevře karty holičů');
     await t.P.klik('#navDomu'); await t.cekej(400);
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka s dlaždicemi nepřetéká do šířky');
+    await t.over("!/\{[A-Za-z]+\}/.test(document.querySelector('#obsah').textContent)&&typeof RJ('majitel')==='string'", 'v textech nezůstala nedoplněná značka jména role');
     await t.P.klik('#navRezim [data-r="holic"]'); await t.cekej(500); await t.over("role==='holic'&&tab==='domu'", 'přepínač vrátí do pohledu holiče');
   } },
   { id: 'X15', nazev: 'Provozní: přepínač Holič / Provozní, bez dlaždic správy', async kroky(t) {
