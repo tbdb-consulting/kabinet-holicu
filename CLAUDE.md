@@ -201,6 +201,15 @@ holiče.
   aplikace); skript Googlu je čte každých 5 minut a platbu pošle do databáze. Holič potvrzení e-mailem nedostává, stačí
   stav v aplikaci. Na nepřiřaditelnou platbu se neupozorňuje, přiřadí ji ručně admin nebo majitel. Nahrání výpisu
   zůstává jen jako možnost. Ověřeno 6. 12. 2026 na dvou platbách: „Kód transakce“ z e-mailu = „Referenční číslo“ v exportu Historie plateb.
+- **Vzhled a nápovědy – rozhodnutí Keksy 7. 12. 2026, nic z toho není postavené** (formuláře `Otázky/261207_KABINET_vzhled_a_napovedy_pripominky.html`
+  a `…_v2_pripominky.html` ve složce zakázky): úvodní stránka z dlaždic; peníze na úvodní stránce nejsou vidět, vše o penězích pod
+  dlaždicí „Lóve“ (holič: Nájem + nový modul Příjmy z práce, kde si holič značí platby QR / hotově; majitel: předpisy, platby, ceník);
+  holič má nahoře svůj den (čas, křeslo, později zákazníci) a panel zpráv a nabídek (nový modul); Tom má výchozí pohled holiče
+  a přepínač do role majitele; admin má na úvodní stránce přepínání rolí a dlaždici Admin; méně časté obrazovky pod společnou
+  dlaždicí; nápovědy (pruh „Co teď“, průvodce česky i anglicky, rozbalovací texty, otazníky u pojmů) jdou zapnout a vypnout;
+  varování typu „měnit smí majitel“ nepsat; přednost pět úrovní (zlatá, stříbrná, bronzová, bramborová, žádná = výchozí);
+  den splatnosti 15 s tlačítky ± 1; částky po krocích 1, 10, 100, 1000 a možnost napsat; první verzi vidí jen Testovací holič.
+  Pořadí práv: admin (plná) › majitel › provozní. Čeká na potvrzení verze 2 a na schválení slovníku pojmů.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
 - **Data pro rozhodování Toma:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy). Historie
   z Reservanta pseudonymizovaně ve schématu `analytika`. Rozbor 2. 12.: vytíženost hodin kopíruje počet holičů v práci,
