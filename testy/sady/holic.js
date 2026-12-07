@@ -165,6 +165,17 @@ const pripady = [
     await t.krok('Okno připomínky', () => t.nahoru());
     await t.P.klik('#dlg [data-akce="pripOdesli"]'); await t.cekej(300);
     await t.over("document.querySelector('#dlg').open&&document.querySelector('#pripStav').textContent.length>5", 'prázdnou připomínku okno neodešle a řekne proč');
+    // tři stavy tlačítka Diktovat s napodobeným rozpoznáním řeči (skutečný mikrofon test nemá): čeká → nahrává → klid
+    await t.P.js("window.__sr=window.SpeechRecognition;window.__wsr=window.webkitSpeechRecognition;window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){setTimeout(()=>this.onaudiostart&&this.onaudiostart(),1500)}stop(){setTimeout(()=>this.onend&&this.onend(),50)}};return 1");
+    await t.P.klik('#dlg [data-akce="pripZavri"]'); await t.cekej(300);
+    await t.P.klik('#pripKarta [data-akce="pripOtevri"]'); await t.cekej(400);
+    await t.krok('Diktování: mikrofon se připravuje', async () => { await t.P.klik('#pripMic'); }, { pockej: 300 });
+    await t.over("(b=>b.classList.contains('ceka')&&!b.classList.contains('on')&&/ještě nemluv|wait/.test(b.textContent)&&getComputedStyle(b).backgroundColor==='rgb(245, 197, 66)')(document.querySelector('#pripMic'))", 'po kliknutí je tlačítko žluté a říká, ať se ještě nemluví');
+    await t.krok('Diktování: nahrává', () => t.cekej(1600));
+    await t.over("(b=>b.classList.contains('on')&&!b.classList.contains('ceka')&&/Mluv|Speak/.test(b.textContent)&&getComputedStyle(b).backgroundColor==='rgb(198, 40, 40)')(document.querySelector('#pripMic'))", 'jakmile prohlížeč nahrává, tlačítko zčervená a vyzve k mluvení');
+    await t.P.klik('#pripMic'); await t.cekej(400);
+    await t.over("(b=>!b.classList.contains('on')&&!b.classList.contains('ceka')&&/Diktovat|Dictate/.test(b.textContent))(document.querySelector('#pripMic'))", 'druhé kliknutí diktování zastaví a tlačítko se vrátí do klidu');
+    await t.P.js("window.SpeechRecognition=window.__sr;window.webkitSpeechRecognition=window.__wsr;return 1");
     await t.P.js("document.querySelector('#pripText').value='zkouška, neodesílá se';return 1");
     await t.P.klik('#dlg [data-akce="pripZavri"]'); await t.cekej(300);
     await t.over("!document.querySelector('#dlg').open", 'Zrušit okno zavře bez odeslání');

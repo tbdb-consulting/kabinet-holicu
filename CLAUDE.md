@@ -37,14 +37,16 @@ Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = aplikace; dotaz
 | V kódu a databázi | Holič a běžné obrazovky | Poznámka |
 |---|---|---|
 | `smena` | rezervované křeslo | Volná křesla, Uvolněná křesla, Moje rezervovaná křesla, Uvolnit / Převzít křeslo |
-| `prani` | záložka a dlaždice „Chci stříhat“, nadpis „Kdy chci stříhat“ | krátký název je návrh Claude, Keksa ho nepotvrdil; obecné slovo „přání“ v textech zůstává |
+| `prani` | záložka a dlaždice „Chci stříhat“, nadpis „Kdy chci stříhat“ | název potvrdil Keksa 7. 12. 2026; obecné slovo „přání“ v textech zůstává |
 | `navic` | křeslo navíc | |
 | `sleva` | předané křeslo | hodiny, které po holiči někdo převzal |
 | `zajem` | Zájem o křeslo | druhá obrazovka nebude |
 | peníze | Love (srdíčko) | |
 
-- **Slovo „směna“ zůstává** ve výpočtových obrazovkách správy (Nastavení, Nájem a ceník, Simulace směn, karty holičů
-  a křesel, tabulka rozpisu) jako sdílená směna v protikladu k výhradnímu křeslu a fixnímu bloku – čeká na rozhodnutí Keksy.
+- **Slovo „směna“ se v textech aplikace nepoužívá ani ve správě** (Keksa 7. 12. 2026): sdílená směna → „sdílené křeslo“
+  (proti výhradnímu křeslu a fixnímu bloku), směna jako kus času → „rezervace“ (cena hodiny rezervace, 3h rezervace,
+  přidělené rezervace, rezervace proti přání), Simulace směn → „Simulace rozpisu“. Přejmenováno i v komentářích kódu;
+  anglické texty („shift“) zůstaly. V tomto souboru a v testech slovo „směna“ dál znamená řádek `aplikace.smena`.
 - **Fixní blok** = čas pevně daný holiči na křesle („(fix)“, holič „s fixem“). Slovo „blok“ pro směnu se nepoužívá.
   „Výhradní křeslo“ je název ceny. Názvy v kódu a databázi (`vyhradni`, `okno`, `pevne`, `vyhr`, `smena`…) se nemění.
 - **Jméno zastupující roli:** tabulka `aplikace.role_jmeno (role, jmeno, jmeno_komu)`, řádek na roli (admin, majitel,
@@ -75,7 +77,8 @@ se, ale je vidět ve výběrech. Jeho e-mail dřív měl roli admin (původní �
 Nechat do konce zkoušek, pak smazat nebo vypnout.
 
 **Role.** `analytika.opravneni` (e-mail, role, `holic_id`, firma): admin (TBDB) › majitel (zároveň holič v Old Place) ›
-odpovědný (provozní). Holič řádek nemá – přihlásí se e-mailem z `analytika.holic` (jen aktivní). Funkce `analytika.moje_role()`,
+odpovědný (provozní). Roli provozního přiděluje a odebírá i majitel (Přehledy → Uživatelé a práva,
+`prehled_ulozit_opravneni`, `prehled_smazat_opravneni`; jiné role jen admin; migrace `20261207230000`). Holič řádek nemá – přihlásí se e-mailem z `analytika.holic` (jen aktivní). Funkce `analytika.moje_role()`,
 `muj_holic()`, `over_pristup(array[…])`, `aplikace.kdo()`, `public.app_ja()`. Přihlášení vždy odkazem do e-mailu, aplikace
 je jen po přihlášení. Přehledy holič nevidí. Správa má náhled za holiče, jednat za něj nejde. Jazyk si holič přepne v hlavičce (`app_uloz_jazyk`).
 **Provozní** vidí ze správy jen Rozpis (k nahlédnutí) a Uvolněná křesla, bez částek a bez přednosti (`provozni()`,
@@ -106,7 +109,8 @@ splněno nejméně. Holič bez rozhodnutí se neplánuje. `web/js/vypocet.js` (`
 
 **Týdny a směny.** Klouzavý plán 7 týdnů, v pátek v 15:00 se dogeneruje další; vygenerované se nepřepočítávají. Sudý
 a lichý týden souvisle od 5. 1. 2026. Svátky jsou jen označené, plánuje se na ně. Stavy: návrh → schváleno → zveřejněno →
-vyúčtováno (`app_stav_tydne`; uzavřený týden jde jen znovu otevřít). Schválení zapíše směny do `aplikace.smena`
+vyúčtováno (`app_stav_tydne` – jen majitel a admin; uzavřený týden jde jen znovu otevřít, tím je splněno „uzavřený týden
+mění jen majitel a admin“, ověřeno 7. 12. 2026). Schválení zapíše směny do `aplikace.smena`
 (`smena_bez_prekryvu`), vrácení do návrhu je smaže se zálohou i s pohyby. `app_tydny`, `app_moje_tydny(p_holic_id)`.
 Směny si holiči sami zadají do Reservanta.
 
@@ -175,13 +179,15 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPO
   Sady `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují do ostré databáze – jen na výslovný pokyn.
 - Sady správy potřebují dočasnou roli Testovacího holiče: `testy/sql/90_role.sql` (admin; pro `sprava:o` přepnout na
   `odpovedny`), po běhu ji vždy odebrat a ověřit, že oprávnění jsou zase 4. Úklid: `testy/sql/99_uklid.sql`.
+- Zkušební účet je přihlášený v profilu `C:/Projekty TBDB/_kabinet_test_profil`. Odhlášení téhož účtu kdekoli jinde
+  (tlačítko Odhlásit odhlašuje všechna zařízení) ho zruší – testy pak hlásí „Zkušební účet není přihlášený“ a je potřeba
+  `node prihlas.js` (otevře okno, Keksa se přihlásí odkazem z e-mailu). Stalo se 7. 12. 2026 večer.
 - Seznam případů `testy/pripady.json`. Staré záložky (pro ostatní uživatele) testy už neproklikávají.
 
 ## Dohodnuto, nepostaveno
 
 **Pokyn Keksy 7. 12. 2026 (odpovědi k `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`):** Claude může stavět samostatně
-všechno z návrhu dalších kroků – nejdřív část B (název „Chci stříhat“ platí; uzavřený týden mění majitel a admin; majitel
-přiděluje roli provozního; „směna“ ve výpočtových obrazovkách správy sjednotit se slovníkem), pak část C v pořadí Zprávy →
+všechno z návrhu dalších kroků – část B (hotovo 7. 12. 2026 kromě slova „směna“, viz Slova v aplikaci), pak část C v pořadí Zprávy →
 dlaždice Ostatní a jméno zákazníka v Můj den → kalendář → úvodní stránka admina → křesla po provozovnách a zamykání
 nastavení → Příjmy z práce (vzhled). Zkušební data zatím zůstávají. Push na živý web dál jen s výslovným souhlasem.
 **Zápis do logu je od 7. 12. 2026 vypnutý (pokyn Keksy: „Přestaň zapisovat. Až s ostrým startem.“)** – zapnout až na jeho pokyn
@@ -201,7 +207,7 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
   platba jde na účet holiče.
 - **Správa:** křesla po provozovnách; úvodní stránka admina s přepínáním rolí a dlaždicí Admin; admin v pohledu holiče
   nesmí uvolňovat; důležitá nastavení chránit před omylem (návrh: zamčená pole, „Upravit“, uložení s přehledem bylo → bude);
-  roli provozního smí přidělit i majitel; uzavřený týden smí změnit jen majitel a admin; ceny a paušály tlačítky; krok 5
+  ceny a paušály tlačítky; krok 5
   nápověd (úvodní průvodce); nápovědy jdou zapnout a vypnout.
 - **Nejasné:** „vyfoť mě“ u Příjmů z práce.
 - **Klíčová funkce pro holiče (fáze 3, má přednost):** když zákazník odpadne na poslední chvíli (24 h před střihem, čas se

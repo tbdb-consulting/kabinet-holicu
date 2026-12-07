@@ -1,7 +1,7 @@
-/* Majitel → Nájem a ceník: živá tabulka nájmu (dnes / dohodnuto / nově za cenu hodiny směny) s filtry, řazením a nápovědami
+/* Majitel → Nájem a ceník: živá tabulka nájmu (dnes / dohodnuto / nově za cenu hodiny rezervace) s filtry, řazením a nápovědami
    + záložka „Jak vznikl ceník“ (postup, ceník, výhradní křesla, kontrola cíle, pravidla).
    Panel „Zkusit jinak“ mění cenu hodiny a cíl jen dočasně (nic neukládá); trvale se to mění v Nastavení.
-   K3 (Keksa 5. 12. 2026): jedna pevná cena hodiny směny – pásma, varianty ceníku a přechodný strop jsou smazané.
+   K3 (Keksa 5. 12. 2026): jedna pevná cena hodiny rezervace – pásma, varianty ceníku a přechodný strop jsou smazané.
    Používá globální D, REAL, spoctiDopad(), cenaSmeny(), BLOK_PODIL, L(), esc() z index.html. Data jen po přihlášení (Tom, admin). */
 const NJ={sub:'tab',over:{},F:{},SORT:{k:null,dir:-1},smer:'',bezNul:false,malo:false,R:[],X:null};
 if((decodeURIComponent(location.hash.slice(1)).split('/')[2]||'')==='cenik')NJ.sub='cenik';   // odkaz #majitel/najem/cenik otevře rovnou Jak vznikl ceník
@@ -20,8 +20,8 @@ const NJ_COL=[
  {k:'d',n:'Dnes',t:'od',s:1,tip:'Kolik holič platí dnes měsíčně podle dotazníku (průměr uvedených měsíců). Odkud přesně je částka, ukazuje sloupec Původ.'},
  {k:'o',n:'Původ<br>dnešního nájmu',l:1,t:'sel',s:1,opt:Object.keys(NJ_PUV),tip:'Jak spolehlivá je dnešní částka: stejný = každý měsíc stejně; kolísá = průměr různých měsíců; jen průměr = měsíce chybí nebo jsou 0, bere se uvedený průměr; neplatí = 0 Kč.'},
  {k:'dh',n:'Dnes<br>Kč/h',t:'od',s:1,tip:'Dnešní nájem ÷ odstříhané hodiny – kolik holič dnes skutečně platí za hodinu křesla.'},
- {k:'dg',n:'Dohodnuto<br>4. 12.',t:'od',s:1,tip:'Měsíční platba podle posledního rozhodnutí ze schůzky s Tomem (databáze): paušál výhradního křesla, nebo povinné směny × cena hodiny, nahoru na desetikoruny. Prázdné = holič rozhodnutí nemá.'},
- {k:'n',n:'Nově',t:'od',s:1,tip:'Nový nájem: stejné hodiny jako dosud × cena hodiny směny (i o víkendu a v okrajových časech). U výhradního křesla jeho paušál.'},
+ {k:'dg',n:'Dohodnuto<br>4. 12.',t:'od',s:1,tip:'Měsíční platba podle posledního rozhodnutí ze schůzky s Tomem (databáze): paušál výhradního křesla, nebo povinné rezervace × cena hodiny, nahoru na desetikoruny. Prázdné = holič rozhodnutí nemá.'},
+ {k:'n',n:'Nově',t:'od',s:1,tip:'Nový nájem: stejné hodiny jako dosud × cena hodiny rezervace (i o víkendu a v okrajových časech). U výhradního křesla jeho paušál.'},
  {k:'np',n:'Změna proti<br>dnešku (%)',t:'od',s:1,tip:'Nový nájem minus dnešní nájem, v Kč a v %. Červeně zdražení, zeleně zlevnění. Filtr od–do se zadává v %.'}];
 
 function njSpocti(){
@@ -42,15 +42,15 @@ function vNajem(){
   if(!REAL)return `<div class="karta"><h2>Nájem a ceník</h2><p class="mala">Tabulku nájmu a výpočet ceníku vidí jen Tom a admin: klikněte nahoře na „Načíst data z dotazníku“ (s přihlášením).</p></div>`;
   setTimeout(njKresli,0);
   return `<div class="karta nj"><h2>Nájem a ceník <span class="mala">(jen Tom a admin · Reservanto ${esc(REAL.obdobi)})</span></h2>
-  <div class="nj-sub"><button type="button" data-njsub="tab" class="${NJ.sub==='tab'?'on':''}"${njT('Co platí každý holič dnes, co má dohodnuto a co vyjde nově za cenu hodiny směny. Filtry, řazení a součty.')}>Tabulka nájmu</button>
-  <button type="button" data-njsub="cenik" class="${NJ.sub==='cenik'?'on':''}"${njT('Cena hodiny směny: postup kontrolního výpočtu, ceník, výhradní křesla, kontrola cíle a pravidla.')}>Jak vznikl ceník</button></div>
+  <div class="nj-sub"><button type="button" data-njsub="tab" class="${NJ.sub==='tab'?'on':''}"${njT('Co platí každý holič dnes, co má dohodnuto a co vyjde nově za cenu hodiny rezervace. Filtry, řazení a součty.')}>Tabulka nájmu</button>
+  <button type="button" data-njsub="cenik" class="${NJ.sub==='cenik'?'on':''}"${njT('Cena hodiny rezervace: postup kontrolního výpočtu, ceník, výhradní křesla, kontrola cíle a pravidla.')}>Jak vznikl ceník</button></div>
   <div id="njZkus"></div><div id="njObsah"></div></div><div id="njTip"></div><div id="njPop"></div>`;
 }
 
 function njZkus(){
   const o=NJ.over,v=k=>o[k]??D[k],zm=Object.keys(o).length;
   return `<div class="nj-zkus"><b${njT('Dočasně změní výpočet jen tady, aby šlo vidět, co by se stalo. Nic se neukládá – trvale se cena mění v Nastavení.')}>Zkusit jinak</b>
-  <label${njT('Cena jedné hodiny ve sdílené směně. Stejná v obou provozovnách a v každém čase.')}>cena hodiny <input type="number" data-njo="blokPevna" value="${esc(v('blokPevna')??'')}" step="1" min="1" max="500"> Kč</label>
+  <label${njT('Cena jedné hodiny na sdíleném křesle. Stejná v obou provozovnách a v každém čase.')}>cena hodiny <input type="number" data-njo="blokPevna" value="${esc(v('blokPevna')??'')}" step="1" min="1" max="500"> Kč</label>
   <label${njT('O kolik víc má majitel vybrat proti dnešnímu nájmu (dotazník). Jen pro kontrolu – cenu hodiny nemění.')}>cíl +<input type="number" data-njo="prijem" value="${esc(v('prijem'))}" step="1" min="0" max="100"> %</label>
   ${zm?`<button type="button" class="tl mal" data-njreset${njT('Vrátí hodnoty uložené v Nastavení.')}>vrátit uložené</button> <span class="nj-pozor">zkouška – neuloženo</span>`:''}
   <a class="mala" href="#majitel/nastaveni"${njT('Trvalé nastavení ceny (uloží se pro všechny).')}>Nastavení ceny →</a></div>`;
@@ -86,7 +86,7 @@ function njTabulka(){
   const rzL=REAL.rozhL||[],rzS=rzL.reduce((a,r)=>a+(+r.castka_mesic||0),0),rzN=rzL.length,rzD=rzL.reduce((a,r)=>a+(+r.dnes_mesic||0),0),rzC=rzD*(1+(+(NJ.over.prijem??D.prijem)||0)/100);
   const dl=document.getElementById('njDl');
   if(dl)dl.innerHTML=`<div${njT('Součet dnešních nájmů holičů v tabulce (podle dotazníku).')}><b>${njC(tD)} Kč</b><span>majitel vybírá dnes</span></div>
-   <div${njT(`Kolik majitel vybere, když holiči odstříhají stejné hodiny jako dosud za cenu hodiny směny ${njC(X.cenaBloku)} Kč. Cíl pro kontrolu: dnešek + ${NJ.over.prijem??D.prijem} %.`)}><b>${njC(tN)} Kč (${tN>=tD?'+':'−'}${Math.abs(njPr(tN,tD))} %)</b><span>nově za stejné hodiny</span></div>
+   <div${njT(`Kolik majitel vybere, když holiči odstříhají stejné hodiny jako dosud za cenu hodiny rezervace ${njC(X.cenaBloku)} Kč. Cíl pro kontrolu: dnešek + ${NJ.over.prijem??D.prijem} %.`)}><b>${njC(tN)} Kč (${tN>=tD?'+':'−'}${Math.abs(njPr(tN,tD))} %)</b><span>nově za stejné hodiny</span></div>
    <div${njT('Součet měsíčních plateb podle posledních rozhodnutí všech holičů (i těch, kteří v tabulce nejsou). V závorce rozdíl proti cíli: dnešek + cíl % z Nastavení.')}><b>${njC(rzS)} Kč${rzC?` (${rzS>=rzC?'+':'−'}${njC(Math.abs(rzS-rzC))})`:''}</b><span>podle rozhodnutí, ${rzN} holičů</span></div>`;
   const F=NJ.F;
   let V=R.filter(x=>{
@@ -110,7 +110,7 @@ function njTabulka(){
 }
 
 /* --- Jak vznikl ceník --- */
-// cena hodiny směny (Keksa 4. a 5. 12. 2026): kontrolní dopočet ceny, ceník, výhradní křesla a kontrola cíle
+// cena hodiny rezervace (Keksa 4. a 5. 12. 2026): kontrolní dopočet ceny, ceník, výhradní křesla a kontrola cíle
 function njCenikG(X,v){
   const n10=x=>Math.ceil(Math.round(x*100)/1000)*10,c=X.cenaBloku,pr=+v('prijem')||0,podil=BLOK_PODIL;
   const vk=vyhrUseky(),vB=vyhrBez(),vH=vk.reduce((s,k)=>s+k.hod,0)+vB.reduce((s,r)=>s+(+r.hodin_tyden||0),0),dnesV=(X.cilB+X.pausal)/(1+pr/100);
@@ -121,12 +121,12 @@ function njCenikG(X,v){
   <li${njT('Holič s výhradním křeslem platí pevnou částku za své hodiny bez ohledu na to, kolik jich odstříhá. Cena se počítá poměrně z ceny výhradního křesla v Nastavení.')}><b>Odečtou se paušály výhradních křesel</b>${pv?` (${new Set(vk.map(k=>k.holic)).size+vB.length} holičů, ${vH} h týdně): − ${njC(X.pausal)} Kč`:': žádné'}. Zbývá vybrat <b>${njC(X.cilB)} Kč</b> ze sdílených hodin.</li>
   <li${njT('Všední dny 8–20 = 12 h × 5 dní = 60 h týdně na křeslo. Fixní hodiny se odečtou, měsíc = 4,33 týdne.')}><b>Sdílená kapacita</b>: ${D.kresla.length} křesel × 60 h − ${vH} fixních h = ${njC(kapT)} h týdně × 4,33 = <b>${njC(X.kapS)} h měsíčně</b>.</li>
   <li${njT('Počítá se s tím, že si holiči zarezervují jen část sdílených hodin. Podíl je pevně 60 %.')}><b>Zarezervuje se ${podil} %</b> sdílené kapacity = <b>${njC(X.blokH)} h měsíčně</b>.</li>
-  <li${njT('Zaokrouhluje se nahoru na celé koruny, platby (směny, nájmy, paušály) nahoru na desetikoruny.')}>Dopočtem na cíl by cena hodiny vyšla ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = ${njC(X.cenaBlokuVyp)} Kč, <b>cena je ale stanovená pevně: ${c} Kč</b> (Nastavení → Cena hodiny směny). Stejná pro každou hodinu v obou provozovnách.</li></ol>
+  <li${njT('Zaokrouhluje se nahoru na celé koruny, platby (rezervace, nájmy, paušály) nahoru na desetikoruny.')}>Dopočtem na cíl by cena hodiny vyšla ${njC(X.cilB)} Kč ÷ ${njC(X.blokH)} h = ${njC(X.cenaBlokuVyp)} Kč, <b>cena je ale stanovená pevně: ${c} Kč</b> (Nastavení → Cena hodiny rezervace). Stejná pro každou hodinu v obou provozovnách.</li></ol>
   <h3>2. Ceník</h3>
   <table class="nj-pas"><tr><th class="l">Co</th><th class="r">Kč</th></tr>
-  <tr><td class="l">Hodina ve směně</td><td class="r"><b>${c}</b></td></tr>
-  <tr><td class="l">3hodinová směna</td><td class="r">${njC(n10(3*c))}</td></tr>
-  <tr><td class="l">4hodinová směna</td><td class="r">${njC(n10(4*c))}</td></tr>
+  <tr><td class="l">Hodina rezervace</td><td class="r"><b>${c}</b></td></tr>
+  <tr><td class="l">3hodinová rezervace</td><td class="r">${njC(n10(3*c))}</td></tr>
+  <tr><td class="l">4hodinová rezervace</td><td class="r">${njC(n10(4*c))}</td></tr>
   <tr><td class="l">Víkend a okrajové časy 7–8 a 20–22 za hodinu</td><td class="r">${c}</td></tr></table>
   <h3>3. Výhradní křesla</h3>
   ${vk.length||vB.length?`<table class="nj-pas"><tr><th class="l">Křeslo</th><th class="l">Holič a časy</th><th class="r">h týdně</th><th class="r"${njT('Cena výhradního křesla × fixní hodiny ÷ hodiny, za které cena platí (Nastavení), nahoru na desetikoruny.')}>Paušál Kč/měs.</th></tr>
@@ -137,9 +137,9 @@ function njCenikG(X,v){
   <tr><td class="l">${njC(X.blokH)} zarezervovaných h × ${c} Kč</td><td class="r">${njC(X.blokH*c)} Kč</td></tr>
   <tr class="soucet"><td class="l"${njT('Cena hodiny je stanovená pevně, proto se celkem liší od cíle.')}><b>Celkem při ${podil} % rezervací</b></td><td class="r"><b>${njC(X.pausal+X.blokH*c)} Kč</b></td></tr>
   <tr><td class="l"${njT('Kladné číslo = majitel vybere víc než cíl.')}>Rozdíl proti cíli</td><td class="r">${(X.pausal+X.blokH*c-X.cilB-X.pausal)>=0?'+':'−'}${njC(Math.abs(X.pausal+X.blokH*c-X.cilB-X.pausal))} Kč</td></tr></table>
-  <p class="mala">Když si holiči zarezervují víc než ${podil} % sdílených hodin, majitel vybere víc, když méně, vybere méně. Kolik kdo zaplatí za přidělené směny, je v záložce <a href="#majitel/holici/vsichni">Holiči a křesla</a>; tabulka nájmu tady počítá se stejnými hodinami, jaké holiči odstříhali v Reservantu.</p>
+  <p class="mala">Když si holiči zarezervují víc než ${podil} % sdílených hodin, majitel vybere víc, když méně, vybere méně. Kolik kdo zaplatí za přidělené rezervace, je v záložce <a href="#majitel/holici/vsichni">Holiči a křesla</a>; tabulka nájmu tady počítá se stejnými hodinami, jaké holiči odstříhali v Reservantu.</p>
   <h3>5. Pravidla</h3><ul class="nj-prav">
-  <li><b>Zaokrouhlení</b>: cena hodiny nahoru na celé koruny, směny, nájmy a paušály nahoru na desetikoruny.</li>
+  <li><b>Zaokrouhlení</b>: cena hodiny nahoru na celé koruny, rezervace, nájmy a paušály nahoru na desetikoruny.</li>
   <li><b>Zverimex po 20 h</b> zavřeno – večerní hodiny holičů Zverimexu se počítají v Old Place.</li></ul></div>`;
 }
 function njCenik(X){
