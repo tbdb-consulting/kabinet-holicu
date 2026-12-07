@@ -210,6 +210,29 @@ holiče.
   varování typu „měnit smí majitel“ nepsat; přednost pět úrovní (zlatá, stříbrná, bronzová, bramborová, žádná = výchozí);
   den splatnosti 15 s tlačítky ± 1; částky po krocích 1, 10, 100, 1000 a možnost napsat; první verzi vidí jen Testovací holič.
   Pořadí práv: admin (plná) › majitel › provozní. Čeká na potvrzení verze 2 a na schválení slovníku pojmů.
+- **Vzhled a nápovědy – připomínky Keksy k verzi 2 (7. 12. 2026), mimo slovník nic z toho není postavené:**
+  dlaždice nahradí záložky nahoře; dlaždice peněz se jmenuje „Love“ se symbolem srdíčka; společná dlaždice méně častých
+  obrazovek se jmenuje „Ostatní“; v textech aplikace nepsat jména lidí (majitel, ne jméno).
+  *Holič:* úvodní stránka ukazuje dnešek – křeslo, hodinu od–do a jméno zákazníka; jde posunout na další den nebo ukázat
+  celý týden; bez dnešní směny se ukáže nejbližší další. Chce export kalendáře holiče do Google kalendáře s volbou rozsahu
+  od dneška až na 6 týdnů (způsob navrhnout).
+  *Příjmy z práce (fáze 3, vzhled obrazovek už teď):* QR kód se ukazuje vždy, holič může ručně přepnout na hotovost;
+  v čase zakázky má být snadné přejít na detail zakázky, zadat platbu a objednat další termín; částka tlačítky
+  (výchozí 400, 500, 600, 700 a úpravy +50, −50, +10, −10), hodnoty tlačítek si holič nastaví v profilu; příjmy vidí
+  holič i majitel; platba QR jde na účet holiče.
+  *Majitel:* Love pod Správu, Uvolněné směny pod Rozpis; Holiči a Křesla zvlášť, Křesla po provozovnách (dvě obrazovky);
+  Přednost v rámci Nastavení a jen pro majitele – provozní ani holiči o přednosti nemají vědět; „Zájem o hodiny“ rozšířit
+  o zájem o křeslo (upřesnit). Provozní začíná jako holič a přepíná se do role provozního stejně jako majitel.
+  *Admin:* v pohledu holiče nesmí uvolňovat směny. Důležitá nastavení navrhnout tak, aby je majitel nezměnil omylem.
+  *Zprávy:* jeden panel, na dlaždici počet nových a od koho; hned v první verzi i zprávy mezi holiči; e-mailem jen podle
+  nastavení holiče, výchozí vypnuto.
+  *Přednost v databázi:* 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná.
+  *Slova:* „směna“ → „směny“; „Přání“ → „Kdy chci stříhat“ (pro tlačítko najít kratší název); „navíc“ → „křeslo navíc“;
+  „sleva“ → „postoupené křeslo“; u uvolněné směny dodat, že kdo ji vezme, platí nájem; uzavřený týden má jít změnit správě
+  a vyšším rolím, když to bude nutné. Přejmenování v celé aplikaci zatím neproběhlo.
+  Nejasné, čeká na upřesnění: „předběžně“ u slova Předpis, „vyfoť mě“ u Příjmů z práce, „zájem o křeslo“.
+- **Nápovědy – postaveno a nasazeno 7. 12. 2026, jen pro Testovacího holiče:** krok 1 (pruh „Co teď“, „Víc informací“)
+  a krok 2 (otazníky u pojmů, prázdné obrazovky s tlačítkem). Testy X11 a X12, skupina `sprava:n`.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
 - **Data pro rozhodování Toma:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy). Historie
   z Reservanta pseudonymizovaně ve schématu `analytika`. Rozbor 2. 12.: vytíženost hodin kopíruje počet holičů v práci,

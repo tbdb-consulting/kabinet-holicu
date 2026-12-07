@@ -444,10 +444,10 @@ const NAP_H='(?<![\\p{L}\\p{N}])(?:',NAP_K=')(?![\\p{L}\\p{N}])';
 const napRe=(x,i)=>new RegExp(NAP_H+x+NAP_K,i===false?'u':'iu');
 // [klíč, výraz česky, výraz anglicky, název, věta] – konkrétnější pojmy před obecnými
 const NAP_POJ=()=>[
-  ['uvolnena',napRe('uvolněn(?:á|é|ou|ých|ým|ými) směn\\p{L}*'),napRe('released shifts?'),L('Uvolněná směna','Released shift'),L('Směna, kterou kolega nemůže a nabízí ji ostatním. Dokud ji nikdo nevezme, platí ji dál on.','A shift a colleague cannot work and offers to others. Until someone takes it, they keep paying for it.')],
+  ['uvolnena',napRe('uvolněn(?:á|é|ou|ých|ým|ými) směn\\p{L}*'),napRe('released shifts?'),L('Uvolněná směna','Released shift'),L('Směna, kterou kolega nemůže a nabízí ji ostatním. Dokud ji nikdo nevezme, platí ji dál on. Když ji vezmeš, platíš nájem ty.','A shift a colleague cannot work and offers to others. Until someone takes it, they keep paying for it. If you take it, you pay the rent for it.')],
   ['volna',napRe('voln(?:á|é|ou|ých|ým|ými) směn\\p{L}*'),napRe('free shifts?'),L('Volná směna','Free shift'),L('Hodina, kdy je křeslo volné. Můžeš si ji vzít navíc.','An hour when a chair is free. You can take it as an extra.')],
   ['prevzit',napRe('převz(?:ít|al|ala|ali|etí|atá|até|atou)(?: směn\\p{L}*)?'),napRe('t(?:ake|ook|aken) over'),L('Převzít směnu','Take over a shift'),L('Vezmeš směnu po kolegovi. Zaplatíš ji ty a jemu se odečte.','You take a colleague’s shift. You pay for it and it is deducted from theirs.')],
-  ['smena',new RegExp('(?<![\\p{L}\\p{N}])(?<!(?:voln\\p{L}{1,3}|uvolněn\\p{L}{1,3}|převz\\p{L}{1,4})\\s)(?:směn(?:a|u|y|ě|ou|ách|ám|ami)?'+NAP_K,'iu'),new RegExp('(?<![\\p{L}\\p{N}])(?<!(?:free|released)\\s)(?:shifts?'+NAP_K,'iu'),L('Směna','Shift'),L('Hodiny na křesle, které máš v týdnu rezervované. Platíš je, i když zákazník nepřijde.','The hours on a chair you have booked in a week. You pay for them even if no customer comes.')],
+  ['smena',new RegExp('(?<![\\p{L}\\p{N}])(?<!(?:voln\\p{L}{1,3}|uvolněn\\p{L}{1,3}|převz\\p{L}{1,4})\\s)(?:směn(?:a|u|y|ě|ou|ách|ám|ami)?'+NAP_K,'iu'),new RegExp('(?<![\\p{L}\\p{N}])(?<!(?:free|released)\\s)(?:shifts?'+NAP_K,'iu'),L('Směny','Shifts'),L('Hodiny na křesle, které máš v týdnu rezervované. Platíš je, i když zákazník nepřijde.','The hours on a chair you have booked in a week. You pay for them even if no customer comes.')],
   ['fix',napRe('fixní\\p{L}* blok\\p{L}*|fix(?:u|em|y|ů)?'),napRe('fixed blocks?'),L('Fixní blok','Fixed block'),L('Stejné hodiny na stejném křesle každý týden. Křeslo je v tu dobu jen tvoje.','The same hours on the same chair every week. The chair is yours alone at that time.')],
   ['pausal',napRe('paušál\\p{L}*'),napRe('flat (?:fee|rate)s?|lump sums?'),L('Paušál','Flat fee'),L('Pevná měsíční částka za fixní blok, stejná každý měsíc.','A fixed monthly amount for a fixed block, the same every month.')],
   ['prani',napRe('přání'),napRe('wish(?:es)?'),L('Přání','Wishes'),L('Hodiny, kdy chceš stříhat. Podle přání se skládá rozpis.','The hours when you want to work. The schedule is built from the wishes.')],
@@ -469,7 +469,8 @@ function napPojmy(){
   if(!napSmi()||!NAP.zap)return;
   const uzly=[],w=document.createTreeWalker($('#obsah'),NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode()))if(n.nodeValue.trim().length>2&&n.parentElement&&!n.parentElement.closest(NAP_VYNECH))uzly.push(n);
-  NAP_POJ().forEach(p=>{const re=jazyk==='en'?p[2]:p[1];
+  NAP_POJ().forEach(p=>{if(p[0]==='prednost'&&!(role==='majitel'&&!provozni()))return;   // o přednosti ví jen majitel (Keksa 7. 12. 2026)
+    const re=jazyk==='en'?p[2]:p[1];
     for(let i=0;i<uzly.length;i++){const m=re.exec(uzly[i].nodeValue);if(!m)continue;
       const zb=uzly[i].splitText(m.index+m[0].length),b=document.createElement('button');
       b.type='button';b.className='q';b.dataset.poj=p[0];b.textContent='?';b.setAttribute('aria-label',L('Co znamená: ','What it means: ')+p[3]);
