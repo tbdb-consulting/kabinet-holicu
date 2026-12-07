@@ -231,6 +231,13 @@ holiče.
   „sleva“ → „postoupené křeslo“; u uvolněné směny dodat, že kdo ji vezme, platí nájem; uzavřený týden má jít změnit správě
   a vyšším rolím, když to bude nutné. Přejmenování v celé aplikaci zatím neproběhlo.
   Nejasné, čeká na upřesnění: „předběžně“ u slova Předpis, „vyfoť mě“ u Příjmů z práce, „zájem o křeslo“.
+- **Vzhled a nápovědy – odpovědi Keksy k verzi 3 (7. 12. 2026), nic z toho není postavené:** obrazovka přání má nadpis
+  „Kdy chci stříhat“ a na tlačítku kratší výstižný název (zatím nevybrán); přejmenování slov v celé aplikaci až po
+  dlaždicích; v předpisu místo „sleva“ psát „předané křeslo“ (hodiny objednané předem = „rezervované křeslo“ – upřesnit);
+  kalendář do Google kalendáře odběrem přes tajný odkaz (ne soubor), v události jen den, čas a křestní jméno,
+  uvolněná a nepřevzatá směna se do kalendáře nedává; roli provozního smí přidělit i majitel; u Příjmů z práce je QR kód
+  výchozí a hotovost ruční přepnutí; uzavřený týden smí změnit jen majitel a admin; přednost jen pro majitele má platit
+  hned pro všechny. Nevyjasněno: vysvětlivka u slova Předpis a obrazovka „zájem o křeslo“.
 - **Nápovědy – postaveno a nasazeno 7. 12. 2026, jen pro Testovacího holiče:** krok 1 (pruh „Co teď“, „Víc informací“)
   a krok 2 (otazníky u pojmů, prázdné obrazovky s tlačítkem). Testy X11 a X12, skupina `sprava:n`.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
