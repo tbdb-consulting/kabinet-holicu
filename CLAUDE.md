@@ -4,282 +4,184 @@ Rezervace křesel pro Kabinet holičů, zakázka TBDB **T26-09-1**. Web HTML + J
 Stav a historie: `README.md`. Kontext zakázky: repozitář `tbdb-consulting/tbdb`, soubor `Klienti/Kabinet-holicu/KONTEXT.md`.
 Web: https://tbdb-consulting.github.io/kabinet-holicu/ (kořen = aplikace; dotazníky každý na vlastní adrese).
 
-*Revize 5. 12. 2026: soubor zkrácen ze 411 řádků. Deník kroků K1–K7 a překonaná rozhodnutí (varianty ceníku A–F, pásma,
-atraktivita, bodová přednost, přechodný strop) jsou v historii Gitu – poslední plné znění v commitu `882df18`.*
+*Revize 7. 12. 2026: soubor zkrácen z 327 řádků. Tabulka kroků K1–K10 s commity, postupné verze připomínek ke vzhledu
+(v1–v4) a podrobnosti importu výpisu jsou v historii Gitu – poslední plné znění v commitu `d3d5935` (starší revize `882df18`).*
 
 ## Pravidla projektu (vždy)
 
 - **Repozitář je veřejný.** Push do `main` spustí `.github/workflows/nasadit.yml` a zveřejní složku `web` – jen s výslovným
-  souhlasem uživatele, pokaždé znovu. Commit jen na žádost. Do repozitáře žádné skutečné odpovědi, osobní údaje ani kontakty
-  (kontakty holičů jen v `Data\Kontakty\` a v databázi; e-maily holičů nevypisovat ani do chatu).
+  souhlasem uživatele, pokaždé znovu. Commit jen na žádost. Do repozitáře žádné skutečné odpovědi, osobní údaje, jména ani
+  kontakty (kontakty holičů jen v `Data\Kontakty\` a v databázi; e-maily holičů nevypisovat ani do chatu).
 - Publishable klíč v `web/` je schválená výjimka (`.gitleaksignore`, Keksa 23. 11. 2026). Jiné klíče nikdy.
 - **Supabase** projekt `kabinet-holicu` (`bgnzfrxnvkifvpmrilgd`): migrace nasazuje Claude sám (`apply_migration`), ověří dotazem
   a soubor uloží do `supabase/migrations/`. Bez konektoru ručně: https://supabase.com/dashboard/project/bgnzfrxnvkifvpmrilgd/sql
-- **Postup po krocích K1–K10:** každý krok = záloha → změna → ověření → souhlas s nasazením. Před zrušením sloupce, tabulky
-  nebo dat uložit původní obsah do `aplikace.zmena (kdo, oblast, klic, pred, po)`. Vždy napsat, co nešlo ověřit s přihlášením.
-- **Zveřejnění týdne holičům jen na výslovný pokyn** (holiči by ho viděli). Zkušební změny na živých datech vždy vrátit.
+- **Postup:** záloha → změna → ověření → souhlas s nasazením. Před zrušením sloupce, tabulky nebo dat uložit původní obsah
+  do `aplikace.zmena (kdo, oblast, klic, pred, po)`. Vždy napsat, co nešlo ověřit.
+- **Zveřejnění týdne holičům jen na výslovný pokyn.** Zkušební změny na živých datech vždy vrátit. Zkušební data se
+  nemažou průběžně – smažou se najednou na pokyn Keksy (zatím zůstává zkušební platba 100 Kč u Testovacího holiče).
 - **Údaje o jednotlivých holičích nedoplňovat a neptat se na ně** (Keksa 5. 12.); stačí e-mail pro přihlášení.
-- **Podklady se skutečnými daty** (ceník, dopad, dotazník, přání) jsou v tabulce `analytika.podklad` a v Přehledech → Podklady
-  (jen admin a majitel), nikdy v repozitáři. Nahrává Claude přes `execute_sql` a ověří md5 proti souboru.
-  Výstupy `testdata/` zůstávají v `.gitignore` (skutečná jména s vymyšlenými přáními).
-- **Stavba webu:** `web/index.html` = aplikace; dotazníky a přehledy každý ve vlastní složce s popisným názvem
-  (`web/dotaznik-pro-holice-hodiny/`, `web/prehledy/…`). Po změně skriptu zvednout verzi v odkazu (`?v=…`).
+- **Podklady se skutečnými daty** (ceník, dopad, dotazník, přání) jsou v `analytika.podklad` a v Přehledech → Podklady
+  (jen admin a majitel), nikdy v repozitáři. Nahrává Claude přes `execute_sql` a ověří md5. `testdata/` je v `.gitignore`.
+- **Stavba webu:** `web/index.html` = aplikace; dotazníky a přehledy každý ve vlastní složce s popisným názvem. Po změně
+  skriptu zvednout verzi v odkazu (`?v=…`).
 - Aplikace se používá hlavně v mobilu – každou změnu zkontrolovat i v úzkém zobrazení.
-- **Čas vygenerování** na každé HTML stránce (i lokální podklad a formulář): „vygenerováno 4. 12. 2026 14:35“, vždy aktuální.
+- **Čas vygenerování** na každé HTML stránce (i lokální podklad a formulář), vždy aktuální.
 - **Tón dotazníků a aplikace:** přátelsky, tykat, krátce, bez technického vyjadřování a bez vysvětlování, proč se ptáme;
-  pravidla podávat jako domluvu. Psát „klikni“ (ne „ťukni“, „klepni“), anglicky „click“ (ne „tap“).
-- **Pojmy:** jen **fixní blok** (čas pevně daný holiči na křesle; v rozpisu „(fix)“, holič „s fixem“) a **směna**.
-  Slovo „blok“ pro směnu se nepoužívá (v textech aplikace odstraněno v K10; „fixní blok“ zůstává). „Výhradní křeslo“ zůstává jako název ceny; názvy
-  v kódu a databázi (`vyhradni`, `okno`, `pevne`, `vyhr`) se nemění.
+  pravidla podávat jako domluvu. „Klikni“ (ne „ťukni“), anglicky „click“. Varování typu „měnit smí majitel“ nepsat.
 - **Individuální přání holiče → parametr pro všechny**, ne výjimka pro jednoho.
 - **Parametry ze vstupního mailu neplatí:** 50 Kč/h, uzávěrka 15., pravidlo 25 % před a po 14:00, zveřejnění kolem 20.
+- **Nové prvky vzhledu** (dlaždice, nápovědy) vidí nejdřív jen Testovací holič (`napSmi()`, `domuSmi()`); texty vidí všichni.
 
-## Stav kroků (5. 12. 2026)
+## Slova v aplikaci (od 7. 12. 2026)
 
-| Krok | Obsah | Stav |
+| V kódu a databázi | Holič a běžné obrazovky | Poznámka |
 |---|---|---|
-| K1 | holič číslem, pole u holiče, uživatelé a role | nasazeno, `13afd3f` |
-| K2 | křesla jen v databázi | nasazeno, `13afd3f` |
-| K3 | jedna cena hodiny, starý ceník smazán | nasazeno, `13afd3f` |
-| K4 | rozhodnutí o nájmu + fixní bloky po řádcích | nasazeno, `3cea800` |
-| K5 | jeden plánovač, osobní přednost 0–3 | nasazeno, `3cea800` |
-| K6 | směna jako řádek tabulky, Moje týdny | nasazeno, `7e807bb` |
-| K7 | obrazovka Přání = dotazník po hodinách v rámu | nasazeno, `882df18` |
-| K8 | volné směny, uvolnění a převzetí; jazyk na profilu holiče; přihlášení přímo v aplikaci; bez „Zobrazit jako“ | nasazeno, `45054f2` |
-| K9 | předpis a platby nájmu, QR platba, variabilní symbol, částka u týdne | nasazeno, `0875671`; pohled holiče ověřen naživo (Testovací holič), Předpisy pro správu na živém webu ještě ne. **K9b** (5. 12., nasazeno): volný čas křesla i víkend a okrajové časy, sleva i u fixu, zpráva v QR platbě, import výpisu Air Bank (CSV) |
-| K10 | úklid: ukázkový model, „blok“ → „směna“, `aplikace.osoba`, `app_uloz_osobu`, `KRESLA_VYCH`, pole `kresel`, `kresel3`, `maxDen` | databáze nasazena (migrace `20261205150000_k10_…`), web nasazen 5. 12. (`6d8443d`); ověřeno na živém webu jako správa se skutečnými daty (Testovací holič měl na zkoušku dočasně roli admin, vráceno): všech 13 záložek, karty holičů a křesel, přepnutí týdne, nahrání výpisu, přiřazení platby, vystavení a zrušení předpisů za leden 2027 |
+| `smena` | rezervované křeslo | Volná křesla, Uvolněná křesla, Moje rezervovaná křesla, Uvolnit / Převzít křeslo |
+| `prani` | záložka a dlaždice „Chci stříhat“, nadpis „Kdy chci stříhat“ | krátký název je návrh Claude, Keksa ho nepotvrdil; obecné slovo „přání“ v textech zůstává |
+| `navic` | křeslo navíc | |
+| `sleva` | předané křeslo | hodiny, které po holiči někdo převzal |
+| `zajem` | Zájem o křeslo | druhá obrazovka nebude |
+| peníze | Love (srdíčko) | |
 
-K5–K7 ověřeny na živém webu s přihlášením jako admin. K8: funkce ověřeny testem v databázi, web na živé adrese jako admin (12 záložek, náhled
-za holiče, pohled nepřihlášeného, přihlášení odkazem z e-mailu na adrese aplikace – 5. 12. Keksa).
-**Neověřeno:** skutečné přihlášení holiče (Moje týdny, uložení přání, braní a uvolnění směny),
-zveřejnění týdne, obnova ze záloh v `aplikace.zmena`. Všech 7 týdnů je ve stavu návrh; týden 7.–13. 12. čeká na schválení
-a zveřejnění (Tom nebo Keksa). Dotazník po hodinách zatím nikdo nevyplnil.
+- **Slovo „směna“ zůstává** ve výpočtových obrazovkách správy (Nastavení, Nájem a ceník, Simulace směn, karty holičů
+  a křesel, tabulka rozpisu) jako sdílená směna v protikladu k výhradnímu křeslu a fixnímu bloku – čeká na rozhodnutí Keksy.
+- **Fixní blok** = čas pevně daný holiči na křesle („(fix)“, holič „s fixem“). Slovo „blok“ pro směnu se nepoužívá.
+  „Výhradní křeslo“ je název ceny. Názvy v kódu a databázi (`vyhradni`, `okno`, `pevne`, `vyhr`, `smena`…) se nemění.
+- **Jméno zastupující roli:** tabulka `aplikace.role_jmeno (role, jmeno, jmeno_komu)`, řádek na roli (admin, majitel,
+  odpovedny, holic); prázdné = obecné slovo role. Majitel má jméno nastavené v databázi (do repozitáře se nepíše, mění se
+  jen v databázi). `app_ja()` posílá `role_jmena`, web `ROLE_JM`, `RJ(role,'kdo'|'komu')`. V textech značky `{majitel}`,
+  `{Majitel}`, `{majiteli}`, `{owner}`, `{Owner}` – doplní `L()`. Ostatní role a 7. pád značku nemají.
 
-**Rozhodnutí Keksy 5. 12. 2026** (formulář `Otázky±205_k8_k9_rozhodnuti_pripominky.html` ve složce zakázky na Disku).
-Potvrzeno beze změny: (K5) holič s vyšší osobní předností jde v každém kole plánovače dřív, při shodě ten, kdo má splněno
-nejméně; (K6) plán se ukládá po směnách, převzetí části směny = rozdělení řádku; (K8) mezera kratší než 3 h po vzetí volného
-času se dovoluje, strop hodin za den ani týden se nehlídá, holič smí brát i v druhé provozovně, správa má jen náhled a za
-holiče nejedná; (K9) variabilní symbol 27 + číslo holiče, splatnost 15. téhož měsíce, první předpis za leden 2027, předpisy
-vystavuje správa ručně tlačítkem, číslo účtu zadá Tom nebo Keksa v aplikaci. Změněno (K9b): volný čas křesla i o víkendu
-a v okrajových časech, sleva za převzatou hodinu i u fixu, zpráva v QR platbě, import výpisu z Air Bank.
-**Keksa má ještě potvrdit:** otevírací dobu o víkendu (Claude zvolil stejnou jako ve všední dny) a to, jestli se
-v exportu Air Bank objeví variabilní symbol a zpráva (ve vzorku z 5. 12. je žádná příchozí platba neměla).
+## Stav
 
-## Platný stav – jak to funguje
+K1–K10 (holič číslem, křesla v databázi, jedna cena hodiny, rozhodnutí o nájmu, plánovač, směny v tabulce, přání, volné
+směny, předpisy a platby, úklid ukázkového modelu) jsou nasazené a ověřené na živém webu jako správa a jako Testovací holič.
+**Neověřeno:** přihlášení skutečného holiče, zveřejnění týdne, obnova ze záloh v `aplikace.zmena`, tmavý režim, skutečný
+telefon. K 7. 12. jsou všechny týdny ve stavu návrh; dotazník po hodinách zatím nikdo nevyplnil.
+**Keksa má potvrdit:** otevírací dobu o víkendu (Claude zvolil stejnou jako ve všední dny) a jestli se ve výpisu Air Bank
+objeví variabilní symbol a zpráva (ve vzorku z 5. 12. je žádná příchozí platba neměla).
 
-**Cena.** Hodina směny pevně 60 Kč od 1. 1. 2027 (i víkend a okrajové časy, obě provozovny; `blokPevna`, funkce `cenaSmeny()`).
+## Jak to funguje
+
+**Cena.** Hodina směny pevně 60 Kč od 1. 1. 2027 (i víkend a okrajové časy, obě provozovny; `blokPevna`, `cenaSmeny()`).
 Výhradní křeslo paušál 12 200 Kč měsíčně za 50 h týdně, menší fix poměrně. Nájem za směny = hodin týdně × 4,33 × 60 Kč.
-Platby nahoru na desetikoruny, cena hodiny nahoru na celé koruny. Cíl +15 % je jen kontrola, rozdíl se ukazuje Tomovi.
+Platby nahoru na desetikoruny, cena hodiny na celé koruny. Cíl +15 % je jen kontrola, rozdíl vidí majitel.
 
-**Holič** = `analytika.holic` (číslo, `zobrazene`, `cele_jmeno`, `email`, `telefon`, `jazyk`, `provozovna_id`, `provozovna2_id`,
-`prednost`, `aktivni`). Všude se odkazuje číslem (`holic_id`); jméno páruje `analytika.holic_podle_jmena()`. Kontakt a jazyk
-se mění jen tady, ne v `holic_kontakt`. Plánují se holiči s primární provozovnou Old Place a Zverimex; Kabinet Naproti ne.
+**Holič** = `analytika.holic` (číslo, `zobrazene`, `cele_jmeno`, `email`, `telefon`, `jazyk`, `provozovna_id`,
+`provozovna2_id`, `prednost`, `barva`, `vs`, `aktivni`). Všude se odkazuje číslem (`holic_id`). Plánují se holiči
+s primární provozovnou Old Place a Zverimex; Kabinet Naproti ne. Nový holič se zakládá jen v databázi; vypnutému zůstanou
+směny i otevřené nabídky. **Testovací holič** (č. 47, Old Place) je zkušební účet Keksy: nemá rozhodnutí o nájmu, neplánuje
+se, ale je vidět ve výběrech. Jeho e-mail dřív měl roli admin (původní řádek v `aplikace.zmena`, oblast `opravneni`).
+Nechat do konce zkoušek, pak smazat nebo vypnout.
 
-**Uživatelé a role.** Správa = `analytika.opravneni` (e-mail, role, `holic_id`, firma): admin (TBDB), majitel (Tom, zároveň
-holič v Old Place), odpovědný (pověřený provozní). Holič řádek nemá – přihlásí se e-mailem z `analytika.holic` a dostane roli
-`holic` (jen aktivní). Funkce: `analytika.moje_role()`, `analytika.muj_holic()`, `analytika.over_pristup(array[…])`,
-`aplikace.kdo()`. Přehledy holič nevidí. Přihlášení vždy odkazem do e-mailu.
-**Provozní (odpovědný)** vidí ze správy jen Rozpis (k nahlédnutí), Uvolněné směny a Přednost (ke čtení), bez částek nájmu
-(Keksa 6. 12. 2026): `app_najem_rozhodnuti` a `prehled_prani_holicu` mu částky a poznámku vrací prázdné, ostatní funkce
-s penězi ho odmítnou (migrace `20261206100000_provozni_rozpis_bez_castek.sql`; web `provozni()`, `PROV_TABY`) – na živém webu až po nasazení.
-Státní svátky jsou v rozpisu a v Moje týdny jen označené štítkem, plánuje se na ně dál.
-**Změna nájmu platí jen od 1. dne měsíce** (Keksa 6. 12. 2026): trigger `najem_rozhodnuti_plati_od` odmítne rozhodnutí s jiným dnem „platí od“;
-vypnout jde v Nastavení polem `najemOdPrvniho` = 0 (migrace `20261206180000_najem_zmena_od_prvniho.sql`). Úprava rozhodnutí o nájmu obrazovku nemá.
-Stav „vyúčtováno“ = uzavřený týden (tlačítko „Uzavřít týden“ u zveřejněného týdne; uzavřený jde jen znovu otevřít, ne vrátit do úprav). Barva holiče: `analytika.holic.barva` (#rrggbb), nastavuje se v záložce Přednost (`app_uloz_barvu`), barví úseky v Rozpisu a na kartách křesel; pohledy holiče (Moje týdny, Volné směny) barvy zatím nemají.
-Zjištění z testů 6. 12.: vypnutému holiči zůstanou směny i otevřené nabídky; nový holič se zakládá jen v databázi.
+**Role.** `analytika.opravneni` (e-mail, role, `holic_id`, firma): admin (TBDB) › majitel (zároveň holič v Old Place) ›
+odpovědný (provozní). Holič řádek nemá – přihlásí se e-mailem z `analytika.holic` (jen aktivní). Funkce `analytika.moje_role()`,
+`muj_holic()`, `over_pristup(array[…])`, `aplikace.kdo()`, `public.app_ja()`. Přihlášení vždy odkazem do e-mailu, aplikace
+je jen po přihlášení. Přehledy holič nevidí. Správa má náhled za holiče, jednat za něj nejde. Jazyk si holič přepne v hlavičce (`app_uloz_jazyk`).
+**Provozní** vidí ze správy jen Rozpis (k nahlédnutí) a Uvolněná křesla, bez částek a bez přednosti (`provozni()`,
+`PROV_TABY`; funkce s penězi ho odmítnou). `app_simulace_vstupy` mu číslo přednosti dál posílá (rozpis se počítá v prohlížeči).
 
-**Křesla** = `analytika.kreslo` (kód, provozovna, název, pořadí, aktivní) + `analytika.kreslo_rezim` (režim s „platí od“;
-od 1. 1. 2027 všech 10 křesel `3h+4h+5h`). Čte `app_kresla(p_den)`, ukládá `app_uloz_kresla`. Old Place OP1–OP6, Zverimex Z1–Z4.
-Režim `3h+4h+5h`: volný čas mimo fix (Po–Pá 8–20) se skládá ze směn 3, 4 a 5 h bez pevné mřížky a nesmí zůstat mezera
-kratší než 3 h. Okrajové časy 7–8 a 20–22 se evidují, ale nepřidělují automaticky; Zverimex má 20–22 zavřeno.
+**Přednost** = `analytika.holic.prednost`: 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná (`PRED()`,
+`app_uloz_prednost`). Vidí a mění jen majitel a admin; provozní ani holiči o ní nemají vědět. Barva holiče
+(`holic.barva`, `app_uloz_barvu`) se nastavuje tamtéž a barví Rozpis a karty křesel.
 
-**Rozhodnutí o nájmu** = zdroj pravdy o nájmu a hodinách. `analytika.najem_rozhodnuti` ukládá jen dohodnuté (holič,
-rozhodnuto, platí od, `hodin_smen_tyden`, `smeny` – složení např. `{"5":2}`, `castka_mesic`, `dnes_mesic`, přání, stav,
-poznámka). Fixní bloky po řádcích v `analytika.fixni_blok` (rozhodnutí, křeslo, den 0–4, `hod_od`, `hod_do`; trigger odmítne
-překryv). Počítaná pole dává pohled `analytika.v_najem_rozhodnuti` (a `_posledni`), čte `public.app_najem_rozhodnuti()`.
-Platí poslední záznam podle „platí od“; rozpis týdne bere rozhodnutí platné v jeho pondělí, a kdo ještě žádné platné nemá,
-plánuje se podle nejbližšího budoucího (`rozhAkt`). Rozdíly hlídá Přehledy → Kontrola fixu (`prehled_kontrola_fixu()`).
+**Křesla** = `analytika.kreslo` + `analytika.kreslo_rezim` (režim s „platí od“; od 1. 1. 2027 všech 10 křesel `3h+4h+5h`).
+`app_kresla(p_den)`, `app_uloz_kresla`. Old Place OP1–OP6, Zverimex Z1–Z4. Volný čas mimo fix (Po–Pá 8–20) se skládá ze
+směn 3, 4 a 5 h, nesmí zůstat mezera kratší než 3 h. Okrajové časy 7–8 a 20–22 se nepřidělují automaticky; Zverimex má
+20–22 zavřeno.
 
-**Nastavení** (`aplikace.nastaveni.data`, verze s platností od pondělí týdne) drží jen ceny a parametry: `blokPevna`,
-`vyhrCena`, `vyhrDen`, `prijem`, `tydnu`, `genDen`, `genCas`. `kresel`, `kresel3` a `maxDen` patřily ukázkovému rozpisu a v K10 zmizely (v `MRTVA_POLE`, z uložených verzí smazány se zálohou v `aplikace.zmena`).
-Zrušená pole jsou v `MRTVA_POLE` a po načtení se mažou.
+**Rozhodnutí o nájmu** = zdroj pravdy o nájmu a hodinách: `analytika.najem_rozhodnuti` (holič, platí od, `hodin_smen_tyden`,
+`smeny`, `castka_mesic`, …) + fixní bloky v `analytika.fixni_blok` (trigger odmítne překryv). Počítaná pole
+`analytika.v_najem_rozhodnuti`, čte `app_najem_rozhodnuti()`. Platí poslední záznam podle „platí od“; kdo ještě platné nemá,
+plánuje se podle nejbližšího budoucího (`rozhAkt`). Změna jen od 1. dne měsíce (trigger; vypnout polem `najemOdPrvniho` = 0).
+Úprava rozhodnutí obrazovku nemá. Rozdíly hlídá Přehledy → Kontrola fixu.
 
-**Plánovač.** Jediný: `smSpocti(V, par)` ve `web/js/simulace.js`. Vstupy `public.app_simulace_vstupy()` (rozhodnutí, poslední
-odpověď z dotazníku po hodinách, jinak 1. dotazník a Reservanto za 3 měsíce). Rozpis ho volá přes `simTydne()` / `rozpisReal()`
-v `index.html`, výsledek v `SIM_KES`. Co se nevejde, dostane konkrétní položky s navrženými řešeními (Simulace směn).
-`web/js/vypocet.js` (`KV`) má jen `kryti, dlazba, DK, HODINY, TYD_MES, hranice, ucastnik`. Přednost = osobní číslo 0–3
-(`analytika.holic.prednost`, ukládá `app_uloz_prednost`). Holič bez rozhodnutí se neplánuje.
+**Nastavení** (`aplikace.nastaveni.data`, verze s platností od pondělí): `blokPevna`, `vyhrCena`, `vyhrDen`, `prijem`,
+`tydnu`, `genDen`, `genCas`, `najemOdPrvniho`. Zrušená pole jsou v `MRTVA_POLE`. Den splatnosti a částky se zadávají
+i tlačítky (`krokTl`).
 
-**Týdny a směny.** Klouzavý plán 7 týdnů („T50 (7.–13. 12.)“, plán „T50+7“), v pátek v 15:00 se dogeneruje další týden;
-už vygenerované se nepřepočítávají. Sudý a lichý týden se počítá souvisle od 5. 1. 2026. Svátky se počítají. Stavy týdne:
-návrh → schváleno → zveřejněno → vyúčtováno (`app_stav_tydne`). Schválení zapíše směny do `aplikace.smena` (týden, křeslo,
-holič, den 0–6, `hod_od`, `hod_do`, `druh` smena/fix, `rucne`; pravidlo `smena_bez_prekryvu`), vrácení do návrhu je smaže
-se zálohou. `app_tydny` skládá směny z tabulky; `app_moje_tydny(p_holic_id)` dá holiči jen jeho směny ve zveřejněných týdnech
-(admin a majitel si holiče vyberou). Po vygenerování si holiči směny sami zadají do Reservanta.
+**Plánovač.** Jediný: `smSpocti(V, par)` ve `web/js/simulace.js`, vstupy `app_simulace_vstupy()`. Rozpis ho volá přes
+`simTydne()` / `rozpisReal()`, výsledek v `SIM_KES`. Holič s vyšší předností jde v každém kole dřív, při shodě ten, kdo má
+splněno nejméně. Holič bez rozhodnutí se neplánuje. `web/js/vypocet.js` (`KV`) má jen pomocné výpočty.
 
-**Přání holiče** = dotazník po hodinách (`web/dotaznik-pro-holice-hodiny/`; `?test` = ukázka, `?vlozeno` = v rámu aplikace).
-Hodin týdně, mřížka Po–Pá 8–20 (určitě chci · spíše chci · nemůžu, zvlášť sudý a lichý týden), nejméně a nejvíc hodin v kuse
-po dnech, rozložení dnů, pořadí křesel, poznámka. `public.hodiny_nacist()` předvyplní, `public.hodiny_odeslat()` uloží nový
-řádek do `public.dotaznik_hodiny` (platí poslední). Obrazovka Přání (`vPraniReal`) vkládá tutéž stránku do rámu – formulář se
-upravuje jen na jednom místě. Odpovědi: Přehledy → Dotazník po hodinách. První dotazník je jen archiv a zdroj předvyplnění.
+**Týdny a směny.** Klouzavý plán 7 týdnů, v pátek v 15:00 se dogeneruje další; vygenerované se nepřepočítávají. Sudý
+a lichý týden souvisle od 5. 1. 2026. Svátky jsou jen označené, plánuje se na ně. Stavy: návrh → schváleno → zveřejněno →
+vyúčtováno (`app_stav_tydne`; uzavřený týden jde jen znovu otevřít). Schválení zapíše směny do `aplikace.smena`
+(`smena_bez_prekryvu`), vrácení do návrhu je smaže se zálohou i s pohyby. `app_tydny`, `app_moje_tydny(p_holic_id)`.
+Směny si holiči sami zadají do Reservanta.
 
-**Volné směny (K8, migrace `20261205120000_k8_volne_smeny_uvolneni_jazyk.sql`).** Jen ve zveřejněných týdnech a do budoucna.
-Holič svou směnu nebo její část nabídne (`app_uvolni`, řádek v `aplikace.uvolneni`, `komu` = čísla holičů, prázdné = všem)
-a může nabídku vzít zpět (`app_zrus_uvolneni`); směna je jeho, dokud ji někdo nepřevezme. Kolega převezme celou nabídku nebo
-její část (`app_prevezmi` – řádek směny se rozdělí, zbytek zůstává původnímu holiči a dál nabízený). Volný čas křesla
-(Po–Ne, Old Place 7–22, Zverimex 7–20, mimo směny; migrace `20261205140000_k9b_…`) si holič vezme přes `app_vezmi_volnou`. Kdo dřív klikne, ten ji má – majitel nic neschvaluje.
-Holič nesmí mít dvě směny ve stejnou dobu. Každý pohyb se zapisuje do `aplikace.smena_pohyb` (podklad pro předpis v K9).
-Přehled pro holiče `app_volne_smeny(p_holic_id)`, pro správu `app_pohyby_smen()` (záložka Uvolněné směny).
+**Přání holiče** = dotazník po hodinách (`web/dotaznik-pro-holice-hodiny/`; `?test` = ukázka, `?vlozeno` = v rámu aplikace):
+hodin týdně, mřížka Po–Pá 8–20 zvlášť sudý a lichý týden, hodiny v kuse, pořadí křesel. `hodiny_nacist()`, `hodiny_odeslat()`
+→ `public.dotaznik_hodiny` (platí poslední). Obrazovka v aplikaci vkládá tutéž stránku do rámu.
 
-**Nájem a platby (K9, migrace `20261205130000_k9_predpis_a_platby_najmu.sql`).** Holič má stálý variabilní symbol
-`analytika.holic.vs` (27 + trojmístné číslo). Předpis měsíce (`aplikace.predpis_vypocet`) = dohodnutá částka z rozhodnutí
-platného k 1. dni měsíce + převzaté a vzaté volné hodiny × cena hodiny − hodiny, které po holiči někdo převzal
-(u směny cena hodiny, u fixu poměrná část paušálu = paušál ÷ hodiny fixu týdně ÷ 4,33), nahoru na desetikoruny; počítají se jen pohyby ve zveřejněných týdnech podle data směny. Správa vidí živý
-výpočet a vystavuje ho (`app_predpisy`, `app_vystav_predpisy`, `app_zrus_predpisy`, tabulka `aplikace.predpis`); holič
-vidí jen vystavené (`app_muj_najem`, záložka Nájem s QR platbou ve formátu SPD na částku, která zbývá zaplatit; zpráva pro příjemce = „NAJEM“ + jméno holiče
-bez diakritiky + měsíc posledního předpisu, např. `NAJEM ADA 01/2027`). Platby
-(`aplikace.platba`) se zapisují ručně (`app_uloz_platbu`) nebo importem (`app_import_plateb`, párování podle VS, ochrana
-proti dvojímu importu; ve webu Předpisy a platby → Nahrát výpis z Air Bank: CSV z Historie plateb, `ppImport`/`ppCsvPlatby`, sloupce se
-hledají podle názvu – Datum provedení, Částka v měně účtu, Variabilní symbol, Zpráva pro příjemce, Číslo účtu protistrany,
-Referenční číslo; jen příchozí v Kč bez vratek na kartu; čtení ověřeno 5. 12. na skutečném exportu – windows-1250, středník, datum `22.11.2026`;
-soubor uložený z Excelu má zkomolená referenční čísla, pak se klíč skládá z data, částky a účtu a aplikace na to upozorní). Účet, příjemce a den splatnosti: `aplikace.platebni_udaje`
-(`app_uloz_platebni_udaje`, kontrola českého IBAN). Vrácení týdne do návrhu maže jeho pohyby (trigger `tyden_navrh_pohyby`,
-záloha v `aplikace.zmena`). Sousední kousky směny téhož holiče se po převzetí a vrácení spojují (`aplikace.smena_spoj`).
-Rozhodnutí platí od 1. 1. 2027, takže první předpis je za leden 2027.
+**Volná a uvolněná křesla.** Jen ve zveřejněných týdnech a do budoucna. Holič svou směnu nebo její část nabídne
+(`app_uvolni`, `aplikace.uvolneni`, `komu` prázdné = všem), může vzít zpět (`app_zrus_uvolneni`); platí ji, dokud ji někdo
+nepřevezme (`app_prevezmi`, i jedna hodina – řádek směny se rozdělí). Volný čas křesla (Po–Ne, Old Place 7–22, Zverimex
+7–20) přes `app_vezmi_volnou`. Kdo dřív klikne, ten ji má, majitel nic neschvaluje; mezera pod 3 h se dovoluje, strop hodin
+se nehlídá, lze brát i v druhé provozovně. Pohyby v `aplikace.smena_pohyb`. `app_volne_smeny`, `app_pohyby_smen`.
 
-**Přihlášení a role v aplikaci (K8).** Aplikace je jen po přihlášení e-mailem (odkaz, `start()` v `index.html`);
-`public.app_ja()` vrátí roli, číslo holiče, jméno a jazyk. Holič vidí jen Moje týdny, Přání a Volné směny; správa vidí
-všechny záložky (holičské s příponou „(holič)“ a s náhledem za vybraného holiče – jednat za něj nejde). Jazyk se přepíná
-tlačítkem v hlavičce a holiči se ukládá do `analytika.holic.jazyk` (`app_uloz_jazyk`). Ukázka s vymyšlenými daty (`?ukazka`, přepínač „Zobrazit jako“,
-vymyšlení holiči, rozdělení `rozdel()`, ukládání do `localStorage`) je od K10 zrušená. Objekt `D` ve webu drží jen nastavení,
-křesla a seznam týdnů z databáze; správa do načtení dat vidí „Načítám data z databáze…“ (`stavDat`, `nacitamData`,
-`POTREBUJE_DATA`). Záložka Přehled (počítala jen z ukázkového rozpisu) je zrušená – skutečné přehledy jsou v Přehledech.
+**Nájem a platby.** Variabilní symbol `holic.vs` (27 + číslo). Předpis měsíce (`aplikace.predpis_vypocet`) = dohodnutá
+částka z rozhodnutí platného k 1. dni + křeslo navíc × cena hodiny − předané křeslo (u směny cena hodiny, u fixu paušál ÷
+hodiny fixu týdně ÷ 4,33), nahoru na desetikoruny; jen pohyby ve zveřejněných týdnech. Správa vystavuje ručně
+(`app_predpisy`, `app_vystav_predpisy`, `app_zrus_predpisy`), holič vidí jen vystavené (`app_muj_najem`, QR platba SPD,
+zpráva „NAJEM jméno MM/RRRR“). První předpis za leden 2027, splatnost 15. Platby `aplikace.platba`: ručně
+(`app_uloz_platbu`), importem výpisu Air Bank (`app_import_plateb`, párování podle VS; podrobnosti formátu v kódu
+`ppImport`/`ppCsvPlatby`) nebo z oznámení banky. Účet, příjemce, splatnost: `aplikace.platebni_udaje`.
+**Platby z oznámení banky:** databáze hotová (`app_platby_z_banky` s tajným klíčem, `app_banka_stav`, `app_banka_novy_klic`
+jen admin), skript `nastroje/banka_oznameni.gs`. Chybí: schránka u Googlu, klíč ve skriptu, nastavení oznámení v bance
+(nastaví majitel účtu, od 1 Kč). Schránku založí admin, skript ji čte každých 5 minut; holič potvrzení e-mailem nedostává. Dvojí zápis hlídá shoda data ± 1 den, částky a symbolu (`par_id`); kód transakce
+z e-mailu = referenční číslo ve výpisu. Nepřiřaditelnou platbu přiřadí ručně admin nebo majitel.
 
-**Testovací holič** (holič č. 47, Old Place, od 5. 12. 2026) je zkušební účet Keksy pro pohled holiče, ne skutečný holič:
-nemá rozhodnutí o nájmu, takže se neplánuje, ale je vidět ve výběrech a mezi kolegy (22 aktivních místo 21). Jeho e-mail
-dřív měl roli admin; původní řádek oprávnění je v `aplikace.zmena` (oblast `opravneni`). Keksa 5. 12.: nechat do konce zkoušek, pak smazat nebo vypnout.
+**Vzhled (kroky 1–4, zatím jen Testovací holič).** Nápovědy: pruh „Co teď“ (`NAP_TXT`), otazníky u pojmů (`NAP_POJ`,
+`napPojmy`), prázdné obrazovky s tlačítkem (`napPrazdno`). Holič: záložka `domu` – „Můj den“ (dnešek, posun dopředu, týden,
+nejbližší další křeslo; bez částek) a dlaždice (`vDomu`, `domuDlazdice`). Správa: kdo sám stříhá, začíná jako holič
+a přepíná se nahoře (`navDlazdice`, `#navRezim`); majitel a admin mají `uvod` (Rozpis, Správa) a `sprava` (Love, Holiči,
+Křesla, Nastavení, Simulace směn, Zájem o křeslo); vedle sebe Rozpis + Uvolněná křesla, Nastavení + Přednost, Předpisy +
+Nájem a ceník. Provozní se přepíná rovnou na Rozpis.
 
-**Zbytky starého modelu** (po K10): `aplikace.osoba`, `app_uloz_osobu` a `analytika.osoba_do_holice` jsou zrušené (obsah v `aplikace.zmena`,
-oblast `osoba-zruseno`); `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (proto ji nejde zrušit);
-`analytika.holic_provozovna` čte `v_rezervace` – nerušit bez rozhodnutí; `holic_ucet` je prázdná; zkušební „Zkouška“ nemá číslo
-holiče.
+**Zbytky starého modelu:** `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (nejde zrušit);
+`analytika.holic_provozovna` čte `v_rezervace` – nerušit bez rozhodnutí; `holic_ucet` je prázdná.
 
-## Co je dohodnuto dál
+## Testy
 
-- **K8 – volné směny:** kdo dřív klikne, ten ji má; holič při uvolnění vybírá, komu ji nabízí (výchozí všem); uvolněnou
-  směnu platí dál, dokud ji někdo nepřevezme; převzít jde i jedna hodina. Jazyk si přepne holič sám na profilu.
-- **K9 – platby nájmu:** import z výpisu účtu, vyúčtování měsíčně, převzaté hodiny 60 Kč zvlášť v předpisu, QR platba,
-  variabilní symbol jako stálé pole holiče (doladit).
-- **Klíčová funkce pro holiče (fáze 3, má přednost):** když zákazník odpadne na poslední chvíli, aplikace nabídne termín
-  dalším zákazníkům holiče (zpráva v aplikaci nebo přes WhatsApp).
-- **Fáze 3:** nahradit Reservanto (datový model počítat se zákazníky a jejich rezervacemi); web pro zákazníky na
-  kabinetholicu.cz (ukázka `Claude outputs\261201_KABINET_navrh_web_zakaznici.html`); EET 2.0 jen jako možná varianta
-  (`Claude outputs\261128_KABINET_EET2_stav.md`).
-- **Fáze 3 – rozhodnutí Keksy 6. 12. 2026** (formulář `Otázky\261206_KABINET_procesy_faze3_pripominky.html`):
-  - *Odpadlý zákazník:* „poslední chvíle“ = 24 hodin před stříháním, čas se počítá jen z doby Po–Pá 8–22; nabídka končí
-    1 hodinu před plánovaným střihem; nabízí se přednostně zákazníkům, kteří dali souhlas v aplikaci, a pak těm, které
-    označil holič; zákazníkům jiných holičů ne; kanál primárně aplikace, sekundárně e-mail.
-  - *Reservanto:* fáze 3 se spouští zároveň s přepnutím na objednávání v aplikaci, v tu chvíli Reservanto končí.
-  - *Rezervace:* zákazník v prvním kroku zvolí, jestli vybírá termín, nebo holiče, a podle toho se otevře kalendář;
-    potvrzení e-mailem a připomínka e-mailem 24 hodin před střihem; zákazník vidí jen volné termíny (ne ceny).
-  - *Účet zákazníka:* cíl je, aby jich mělo účet co nejvíc, ale celý proces musí fungovat i bez účtu.
-  - *Návrh Keksy 7. 12. 2026, nerozhodnuto – drobný příspěvek při platbě QR:* pokud budou zákazníci platit přes QR,
-    může být součástí platby dobrovolný drobný příspěvek (například 20 Kč) na aktuální dobročinnou věc, kterou Kabinet
-    podporuje. Projekty by navrhovali sami holiči, nebo by mohl mít každý holič svůj. Otevřené: jestli zákazníci přes QR
-    platit budou, kdo projekty schvaluje, na čí účet příspěvek jde a jak se předává dál, účetní stránka (neověřeno).
-  - *Web pro zákazníky:* až fáze 4; do té doby zůstává dnešní kabinetholicu.cz, ve fázi 4 ho nový nahradí.
-  - *Více firem:* jiné firmy jsou budoucnost; ve fázi 3 přibudou dvě franšízy „Naproti“ a „Masna“. Firmy, provozovny,
-    křesla a holiče zakládá admin, majitel až po proškolení. Jeden e-mail smí patřit holiči ve dvou firmách.
-    Účtování jiným firmám se rozhodne později.
-  - *EET:* realizovat se nebude.
-- **Platby z oznámení banky (Keksa 6. 12. 2026):** databáze hotová (`app_platby_z_banky` s tajným klíčem, `app_banka_stav`,
-  `app_banka_novy_klic` jen admin; migrace `20261206230000`), skript schránky v `nastroje/banka_oznameni.gs`. Chybí: schránka
-  u Googlu, klíč vložený do skriptu, nastavení oznámení v bance. Dvojí zápis výpis ↔ oznámení hlídá i shoda data ± 1 den,
-  částky a symbolu (sloupec `par_id`). Air Bank posílá e-mail o příchozí platbě
-  (podepsaný doménou airbank.cz; obsahuje částku, datum, variabilní symbol, kód transakce). Účet je majitele provozovny,
-  oznámení v bance nastaví on, od 1 Kč. Oznámení chodí do vyhrazené schránky u Googlu (založí admin, přístup má i správce
-  aplikace); skript Googlu je čte každých 5 minut a platbu pošle do databáze. Holič potvrzení e-mailem nedostává, stačí
-  stav v aplikaci. Na nepřiřaditelnou platbu se neupozorňuje, přiřadí ji ručně admin nebo majitel. Nahrání výpisu
-  zůstává jen jako možnost. Ověřeno 6. 12. 2026 na dvou platbách: „Kód transakce“ z e-mailu = „Referenční číslo“ v exportu Historie plateb.
-- **Vzhled a nápovědy – rozhodnutí Keksy 7. 12. 2026, nic z toho není postavené** (formuláře `Otázky/261207_KABINET_vzhled_a_napovedy_pripominky.html`
-  a `…_v2_pripominky.html` ve složce zakázky): úvodní stránka z dlaždic; peníze na úvodní stránce nejsou vidět, vše o penězích pod
-  dlaždicí „Lóve“ (holič: Nájem + nový modul Příjmy z práce, kde si holič značí platby QR / hotově; majitel: předpisy, platby, ceník);
-  holič má nahoře svůj den (čas, křeslo, později zákazníci) a panel zpráv a nabídek (nový modul); Tom má výchozí pohled holiče
-  a přepínač do role majitele; admin má na úvodní stránce přepínání rolí a dlaždici Admin; méně časté obrazovky pod společnou
-  dlaždicí; nápovědy (pruh „Co teď“, průvodce česky i anglicky, rozbalovací texty, otazníky u pojmů) jdou zapnout a vypnout;
-  varování typu „měnit smí majitel“ nepsat; přednost pět úrovní (zlatá, stříbrná, bronzová, bramborová, žádná = výchozí);
-  den splatnosti 15 s tlačítky ± 1; částky po krocích 1, 10, 100, 1000 a možnost napsat; první verzi vidí jen Testovací holič.
-  Pořadí práv: admin (plná) › majitel › provozní. Čeká na potvrzení verze 2 a na schválení slovníku pojmů.
-- **Vzhled a nápovědy – připomínky Keksy k verzi 2 (7. 12. 2026), mimo slovník nic z toho není postavené:**
-  dlaždice nahradí záložky nahoře; dlaždice peněz se jmenuje „Love“ se symbolem srdíčka; společná dlaždice méně častých
-  obrazovek se jmenuje „Ostatní“; v textech aplikace nepsat jména lidí (majitel, ne jméno).
-  *Holič:* úvodní stránka ukazuje dnešek – křeslo, hodinu od–do a jméno zákazníka; jde posunout na další den nebo ukázat
-  celý týden; bez dnešní směny se ukáže nejbližší další. Chce export kalendáře holiče do Google kalendáře s volbou rozsahu
-  od dneška až na 6 týdnů (způsob navrhnout).
-  *Příjmy z práce (fáze 3, vzhled obrazovek už teď):* QR kód se ukazuje vždy, holič může ručně přepnout na hotovost;
-  v čase zakázky má být snadné přejít na detail zakázky, zadat platbu a objednat další termín; částka tlačítky
-  (výchozí 400, 500, 600, 700 a úpravy +50, −50, +10, −10), hodnoty tlačítek si holič nastaví v profilu; příjmy vidí
-  holič i majitel; platba QR jde na účet holiče.
-  *Majitel:* Love pod Správu, Uvolněné směny pod Rozpis; Holiči a Křesla zvlášť, Křesla po provozovnách (dvě obrazovky);
-  Přednost v rámci Nastavení a jen pro majitele – provozní ani holiči o přednosti nemají vědět; „Zájem o hodiny“ rozšířit
-  o zájem o křeslo (upřesnit). Provozní začíná jako holič a přepíná se do role provozního stejně jako majitel.
-  *Admin:* v pohledu holiče nesmí uvolňovat směny. Důležitá nastavení navrhnout tak, aby je majitel nezměnil omylem.
-  *Zprávy:* jeden panel, na dlaždici počet nových a od koho; hned v první verzi i zprávy mezi holiči; e-mailem jen podle
-  nastavení holiče, výchozí vypnuto.
-  *Přednost v databázi:* 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná.
-  *Slova:* „směna“ → „směny“; „Přání“ → „Kdy chci stříhat“ (pro tlačítko najít kratší název); „navíc“ → „křeslo navíc“;
-  „sleva“ → „postoupené křeslo“; u uvolněné směny dodat, že kdo ji vezme, platí nájem; uzavřený týden má jít změnit správě
-  a vyšším rolím, když to bude nutné. Přejmenování v celé aplikaci zatím neproběhlo.
-  Nejasné, čeká na upřesnění: „předběžně“ u slova Předpis, „vyfoť mě“ u Příjmů z práce, „zájem o křeslo“.
-- **Vzhled a nápovědy – odpovědi Keksy k verzi 3 (7. 12. 2026), nic z toho není postavené:** obrazovka přání má nadpis
-  „Kdy chci stříhat“ a na tlačítku kratší výstižný název (zatím nevybrán); přejmenování slov v celé aplikaci až po
-  dlaždicích; v předpisu místo „sleva“ psát „předané křeslo“ (hodiny objednané předem = „rezervované křeslo“ – upřesnit);
-  kalendář do Google kalendáře odběrem přes tajný odkaz (ne soubor), v události jen den, čas a křestní jméno,
-  uvolněná a nepřevzatá směna se do kalendáře nedává; roli provozního smí přidělit i majitel; u Příjmů z práce je QR kód
-  výchozí a hotovost ruční přepnutí; uzavřený týden smí změnit jen majitel a admin; přednost jen pro majitele má platit
-  hned pro všechny. Nevyjasněno: vysvětlivka u slova Předpis a obrazovka „zájem o křeslo“.
-- **Vzhled a nápovědy – odpovědi Keksy k verzi 4 (7. 12. 2026), nic z toho není postavené:** holič má vidět předběžný
-  nájem už během měsíce, ještě před vystavením předpisu (nová funkce), pod názvem „Nájem průběžně“; vysvětlivka: „Předběžně,
-  kolik máš za měsíc zaplatit za nájem. Částka se může změnit, když si vezmeš nebo předáš křeslo.“ Obrazovka „Zájem o hodiny“
-  se přejmenuje na „Zájem o křeslo“, druhá obrazovka nebude. Řádek „sleva“ → „předané křeslo“; slovo „směny“ →
-  „rezervované křeslo“ (přejmenování v celé aplikaci až po dlaždicích).
-- **Přejmenování slov v aplikaci (7. 12. 2026), vidí všichni uživatelé:** na obrazovkách holiče, v předpisu, v Uvolněných
-  křeslech a v hláškách rozpisu: směna → rezervované křeslo (Volná křesla, Uvolněná křesla, Moje rezervovaná křesla,
-  Uvolnit / Převzít křeslo); Přání → záložka a dlaždice „Chci stříhat“, nadpis „Kdy chci stříhat“ (krátký název je návrh
-  Claude, Keksa ho nepotvrdil); navíc → křeslo navíc; sleva → předané křeslo; Zájem o hodiny → Zájem o křeslo; jméno
-  majitele v textech → „majitel“. Anglické znění upraveno stejně. **Záměrně ponecháno slovo „směna“** ve výpočtových
-  obrazovkách správy (Nastavení, Nájem a ceník, Simulace směn, karty holičů a křesel, tabulka rozpisu): tam znamená
-  sdílenou směnu jako protiklad výhradního křesla a fixního bloku – čeká na rozhodnutí Keksy. Slovo „přání“ jako obecné
-  slovo v textech zůstává. Názvy v databázi a v kódu (`smena`, `sleva`, `navic`) se nemění.
-- **Jméno zastupující roli (Keksa 7. 12. 2026):** tabulka `aplikace.role_jmeno (role, jmeno, jmeno_komu, zmeneno)`, jeden
-  řádek na roli (admin, majitel, odpovedny, holic); prázdné jméno = aplikace píše obecné slovo role. Majitel se v textech
-  uvádí jménem (nastaveno v databázi, do repozitáře se jména nepíšou). `public.app_ja()` posílá jména jako `role_jmena`;
-  web je má v `ROLE_JM`, `RJ(role, 'kdo'|'komu')` vrací jméno nebo obecné slovo. V textech se píše značka `{majitel}`,
-  `{Majitel}`, `{majiteli}`, anglicky `{owner}`, `{Owner}` – doplní ji `L()`. Značky pro ostatní role zatím nejsou
-  (v textech se nepoužívají). Jméno se mění jen v databázi, obrazovka na to není. 7. pád („s majitelem“) značku nemá.
-  Rozhodnutí „v textech nepsat jména lidí“ tím přestalo platit pro role, které mají jméno v tabulce.
-- **Úvodní stránka holiče z dlaždic (krok 4a, 7. 12. 2026), jen pro Testovacího holiče:** záložka `domu` – karta „Můj den“
-  (dnešek, posun po dnech jen dopředu, celý týden, nejbližší další směna; čas od–do, křeslo, provozovna; žádné částky)
-  a dlaždice Moje směny, Chci stříhat, Volné směny, Love (zatím jen Nájem). Holič bez role správy nemá záložky nahoře,
-  vrací se tlačítkem „Domů“. Názvy dlaždic jsou návrh Claude, Keksa krátký název místo „Přání“ ještě nevybral.
-  Nepostaveno: Zprávy, Ostatní, Příjmy z práce, jméno zákazníka, kalendář. Test X13, skupina `holic:x` (nic nezapisuje).
-- **Úvodní stránka správy z dlaždic (krok 4b, 7. 12. 2026), jen pro Testovacího holiče s rolí správy:** kdo má roli správy
-  a sám stříhá, začíná v pohledu holiče a nahoře má přepínač Holič / Správa (provozní: Holič / Provozní). Majitel a admin:
-  záložka `uvod` (Rozpis, Správa) a `sprava` (Love, Holiči, Křesla, Nastavení, Simulace směn, Zájem o křeslo); vedle sebe
-  jsou Rozpis + Uvolněné směny, Nastavení + Přednost, Předpisy + Nájem a ceník. Provozní se přepíná rovnou na Rozpis.
-  Nepostaveno: úvodní stránka admina s přepínáním rolí, Zprávy, křesla po provozovnách, zamykání důležitých nastavení.
-  Testy X14 (`sprava:u`) a X15 (`sprava:o`); pomocník `t.tab` přepíná přímo, když záložka v liště není.
-- **Přednost (krok 3b, 7. 12. 2026):** pět úrovní – 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná (migrace
-  `20261207040000_prednost_pet_urovni.sql`, uložené hodnoty se neměnily); záložku Přednost vidí jen majitel a admin, provozní ne.
-  Vstupy plánovače (`app_simulace_vstupy`) číslo přednosti provoznímu dál posílají – návrh rozpisu se počítá v prohlížeči.
-- **Nápovědy – postaveno a nasazeno 7. 12. 2026, jen pro Testovacího holiče:** krok 1 (pruh „Co teď“, „Víc informací“)
-  a krok 2 (otazníky u pojmů, prázdné obrazovky s tlačítkem). Testy X11 a X12, skupina `sprava:n`.
-- **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
-- **Data pro rozhodování Toma:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy). Historie
-  z Reservanta pseudonymizovaně ve schématu `analytika`. Rozbor 2. 12.: vytíženost hodin kopíruje počet holičů v práci,
-  lepší ukazatel poptávky je plnění (nejvyšší 16–19 a 9–10 h, nejnižší 12–14 h).
-- **Upřesnění o holičích od provozního** (kdo je aktivní, kde stříhá): `Přepisy\261201_Jakub_hlasovky_opraveny.md`,
-  promítnuto do databáze.
+`cd testy; node spust.js <sada>:<skupina>` – bez `KH_MISTNI` běží proti živému webu, s `KH_MISTNI=<složka web>` proti místním
+souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPONA=mobil KH_ZARIZENI=mobil`, `KH_PRIPONA=en KH_JAZYK=en`.
+- **Jako kontrolu pouštět jen sady, které nezapisují:** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`.
+  Sady `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují do ostré databáze – jen na výslovný pokyn.
+- Sady správy potřebují dočasnou roli Testovacího holiče: `testy/sql/90_role.sql` (admin; pro `sprava:o` přepnout na
+  `odpovedny`), po běhu ji vždy odebrat a ověřit, že oprávnění jsou zase 4. Úklid: `testy/sql/99_uklid.sql`.
+- Seznam případů `testy/pripady.json`. Staré záložky (pro ostatní uživatele) testy už neproklikávají.
+
+## Dohodnuto, nepostaveno
+
+- **Holič:** „Nájem průběžně“ – předběžný nájem už během měsíce („Předběžně, kolik máš za měsíc zaplatit za nájem. Částka
+  se může změnit, když si vezmeš nebo předáš křeslo.“); jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
+  přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne; dlaždice
+  „Ostatní“ pro méně časté obrazovky.
+- **Zprávy:** jeden panel, na dlaždici počet nových a od koho; hned i zprávy mezi holiči; e-mail jen podle nastavení
+  holiče, výchozí vypnuto.
+- **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,
+  platbu a další termín; částka tlačítky (400, 500, 600, 700 a ±50, ±10, hodnoty si holič nastaví); vidí holič i majitel;
+  platba jde na účet holiče.
+- **Správa:** křesla po provozovnách; úvodní stránka admina s přepínáním rolí a dlaždicí Admin; admin v pohledu holiče
+  nesmí uvolňovat; důležitá nastavení chránit před omylem (návrh: zamčená pole, „Upravit“, uložení s přehledem bylo → bude);
+  roli provozního smí přidělit i majitel; uzavřený týden smí změnit jen majitel a admin; ceny a paušály tlačítky; krok 5
+  nápověd (úvodní průvodce); nápovědy jdou zapnout a vypnout.
+- **Nejasné:** „vyfoť mě“ u Příjmů z práce.
+- **Klíčová funkce pro holiče (fáze 3, má přednost):** když zákazník odpadne na poslední chvíli (24 h před střihem, čas se
+  počítá jen z Po–Pá 8–22), aplikace nabídne termín dalším zákazníkům téhož holiče – nejdřív těm se souhlasem v aplikaci,
+  pak označeným holičem; nabídka končí 1 h před střihem; kanál aplikace, pak e-mail.
+- **Fáze 3 (rozhodnutí 6. 12. 2026):** spouští se zároveň s přepnutím objednávání do aplikace, Reservanto v tu chvíli končí.
+  Zákazník nejdřív zvolí, jestli vybírá termín, nebo holiče; potvrzení a připomínka 24 h předem e-mailem; vidí jen volné
+  termíny, ne ceny. Účet zákazníka je cíl, ale vše musí jít i bez něj. Přibudou franšízy „Naproti“ a „Masna“; firmy,
+  provozovny, křesla a holiče zakládá admin, majitel až po proškolení; jeden e-mail smí patřit holiči ve dvou firmách.
+  EET se dělat nebude. Web pro zákazníky až fáze 4 (ukázka `Claude outputs\261201_KABINET_navrh_web_zakaznici.html`).
+  Nerozhodnuto: dobrovolný příspěvek (např. 20 Kč) na dobročinnost při platbě QR.
+- **Více firem od začátku:** firma → provozovna → holič → zákazník, data oddělená řádkovým zabezpečením.
+- **Data pro rozhodování majitele:** vytíženost křesel a holičů, příjem z nájmu, vývoj, predikce (Přehledy); historie
+  z Reservanta pseudonymizovaně ve schématu `analytika`. Lepší ukazatel poptávky než vytíženost je plnění.
+- Formuláře s rozhodnutími jsou ve složce zakázky na Disku, podsložka `Otázky` (`261206_…procesy_faze3…`,
+  `261207_…vzhled_a_napovedy…` v1–v4). Upřesnění o holičích od provozního: `Přepisy\261201_Jakub_hlasovky_opraveny.md`.
 
 ## Obecná pravidla TBDB (platí i v cloudu a z telefonu)
 
