@@ -148,6 +148,16 @@ a přepíná se nahoře (`navDlazdice`, `#navRezim`); majitel a admin mají `uvo
 Křesla, Nastavení, Simulace směn, Zájem o křeslo); vedle sebe Rozpis + Uvolněná křesla, Nastavení + Přednost, Předpisy +
 Nájem a ceník. Provozní se přepíná rovnou na Rozpis.
 
+**Log (Keksa 7. 12. 2026, migrace `20261207190000_log.sql`):** vše, co se v aplikaci provedlo, je v `aplikace.log`.
+Úroveň 1 = změna dat – zapisuje spoušť `zz_log` (`aplikace.log_spoust()`) na 17 tabulkách, i zásahy přímo v databázi; u změny
+jen změněné sloupce (před → po); chyba logu změnu neblokuje. Úroveň 2 = akce bez změny (otevření, odhlášení, chyba volání
+databáze), úroveň 3 = prohlížení obrazovek – posílá web po dávkách přes `public.app_log()` (`logPridej`, `logOdesli`,
+`logObr`, `logObal`). Prohlížení jde vypnout (`aplikace.log_volby`, `app_log_volby`, zaškrtávátko v Historii). Log jde jen
+přidávat (`log_jen_pridavat`); úklid `aplikace.log_uklid()` 1. dne v měsíci (úloha `kabinet-log-uklid`): úroveň 1 nikdy,
+úroveň 2 po 24 měsících, úroveň 3 po 6 měsících. Čte jen admin: Nastavení → Historie (záložka `log`, `app_log_cti`, `vLog`).
+Odhad růstu asi 38 MB ročně, s fází 3 asi 113 MB; Supabase tarif Pro (ověřeno 7. 12. 2026). Návrh a odpovědi:
+`Otázky/261207_KABINET_logy_navrh_pripominky.html` ve složce zakázky.
+
 **Zbytky starého modelu:** `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (nejde zrušit);
 `analytika.holic_provozovna` čte `v_rezervace` – nerušit bez rozhodnutí; `holic_ucet` je prázdná.
 
@@ -155,7 +165,9 @@ Nájem a ceník. Provozní se přepíná rovnou na Rozpis.
 
 `cd testy; node spust.js <sada>:<skupina>` – bez `KH_MISTNI` běží proti živému webu, s `KH_MISTNI=<složka web>` proti místním
 souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPONA=mobil KH_ZARIZENI=mobil`, `KH_PRIPONA=en KH_JAZYK=en`.
-- **Jako kontrolu pouštět jen sady, které nezapisují:** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`.
+- **Jako kontrolu pouštět jen sady, které po sobě nic nenechají:** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`.
+  Pozor: `sprava:a` ostrá data na chvíli mění a vrací (cena hodiny, přednost a barva holiče, název křesla, ruční úprava
+  týdne) – po běhu ověřit, že je vše zpět. Každý běh testů zapisuje do logu (úroveň 2 a 3, u `sprava:a` i úroveň 1).
   Sady `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují do ostré databáze – jen na výslovný pokyn.
 - Sady správy potřebují dočasnou roli Testovacího holiče: `testy/sql/90_role.sql` (admin; pro `sprava:o` přepnout na
   `odpovedny`), po běhu ji vždy odebrat a ověřit, že oprávnění jsou zase 4. Úklid: `testy/sql/99_uklid.sql`.
@@ -166,9 +178,9 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPO
 - **Holič:** jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
   přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne; dlaždice
   „Ostatní“ pro méně časté obrazovky.
-- **Log všeho, co se v aplikaci provedlo (Keksa 7. 12. 2026) – jen návrh, čeká na odpovědi:** formulář
-  `Otázky±207_KABINET_logy_navrh_pripominky.html` (jedna tabulka `aplikace.log` se sloupcem úroveň 1–3, plnění spouští
-  v databázi a dávkami z webu, odhad asi 38 MB ročně dnes a asi 113 MB ročně s fází 3, lhůty mazání). Nic nepostaveno.
+- **Log – zbývá:** funkce nenastavují název akce (`kh.akce`), akce se jmenují `tabulka.pridat/zmenit/smazat`; zdroj
+  „automat“ u naplánovaných úloh není ověřený. Platí návrh Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa
+  se neukládá, čte jen admin.
 - **Zprávy:** jeden panel, na dlaždici počet nových a od koho; hned i zprávy mezi holiči; e-mail jen podle nastavení
   holiče, výchozí vypnuto.
 - **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,

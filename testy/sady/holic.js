@@ -172,6 +172,17 @@ const pripady = [
     await t.over("!document.querySelector('#pripKarta')", 'na dalších obrazovkách tlačítko není');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka nepřetéká do šířky');
   } },
+  { id: 'X20', nazev: 'Log: web zapisuje otevření a prohlížení, holič Historii nevidí', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(500);
+    await t.over("typeof logPridej==='function'&&SB.__log===true&&LOG.posl===role+'/'+tab", 'web si pamatuje naposledy zapsanou obrazovku');
+    await t.over("LOG.q.some(x=>x.akce==='otevreni')||LOG.q.length===0", 'otevření aplikace čeká ve frontě, nebo už je odeslané');
+    await t.P.js("tab='volne';vykresli();return 1"); await t.cekej(300);
+    await t.over("JA.log_prohlizeni===false||LOG.q.some(x=>x.akce==='obrazovka'&&x.obrazovka==='holic/volne')", 'přechod na jinou obrazovku se zařadí do fronty');
+    await t.P.js("role='majitel';tab='log';vykresli();return 1"); await t.cekej(300);
+    await t.over("role==='holic'&&tab!=='log'&&!document.querySelector('#logTab,#logFiltr')", 'holič se na Historii nedostane');
+    await t.over("await SB.rpc('app_log_cti').then(r=>!!r.error)", 'databáze holiči log nevydá');
+    await t.over("await logOdesli().then(()=>LOG.q.length===0)", 'fronta se odešle do databáze a vyprázdní');
+  } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
@@ -358,7 +369,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

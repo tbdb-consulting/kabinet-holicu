@@ -413,6 +413,18 @@ const pripady = [
     await t.over("!document.querySelector('#pripKarta')", 'na dalších obrazovkách tlačítko není');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka nepřetéká do šířky');
   } },
+  { id: 'X21', nazev: 'Log: Historie pro admina v Nastavení', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t);
+    await t.P.js("role='majitel';tab='nastaveni';vykresli();return 1"); await t.cekej(600);
+    await t.over("!!document.querySelector('#logOdkaz [data-tab=\"log\"]')", 'admin má v Nastavení odkaz na Historii');
+    await t.P.klik('#logOdkaz [data-tab="log"]'); await t.P.cekejNa("LG.stav==='ok'", 20000, 'načtení logu');
+    await t.over("tab==='log'&&!!document.querySelector('#logSouhrn')&&!!document.querySelector('#logTab,#logPrazdno')", 'Historie ukazuje souhrn a záznamy');
+    await t.krok('Historie (log)', () => t.nahoru());
+    await t.P.js("document.querySelector('#logUroven').value='1';return 1"); await t.P.klik('#logFiltr [data-akce="logHledej"]'); await t.P.cekejNa("LG.stav==='ok'", 20000, 'filtr');
+    await t.over("LG.f.uroven==='1'&&LG.data.radky.every(r=>r.uroven===1)", 'filtr podle úrovně vrací jen změny dat');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka nepřetéká do šířky');
+    await t.P.js("LG.f={uroven:'',holic:'',akce:'',od:'',do:''};LG.stav='';LG.data=null;role='majitel';tab=spravaStart();vykresli();return 1");
+  } },
   { id: 'X14', nazev: 'Úvodní stránka správy z dlaždic a přepínač Holič / Správa', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
     await t.over("role==='holic'&&tab==='domu'&&!!document.querySelector('#navRezim')", 'správce, který stříhá, začíná v pohledu holiče a má nahoře přepínač');
@@ -581,5 +593,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19', 'X21'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

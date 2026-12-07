@@ -1208,5 +1208,25 @@
   "nazev": "Dotaz k aplikaci – tlačítko a okno (bez odeslání)",
   "kroky": "Na úvodní obrazovce kliknout na Dotaz k aplikaci, zkusit odeslat prázdnou, zavřít.",
   "ocekavani": "Okno s polem na text, nápovědou a diktováním; prázdná se neodešle; test nic neodesílá."
+ },
+ {
+  "id": "X20",
+  "oblast": "Společné",
+  "role": "holič",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Log: web zapisuje otevření a prohlížení, holič Historii nevidí",
+  "kroky": "Otevřít aplikaci, přejít na jinou obrazovku, zkusit otevřít Historii, odeslat frontu.",
+  "ocekavani": "Události čekají ve frontě a odešlou se; holič log nevidí ani přes databázi. Do logu přibudou jen záznamy o prohlížení."
+ },
+ {
+  "id": "X21",
+  "oblast": "Společné",
+  "role": "admin",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Log: Historie pro admina v Nastavení",
+  "kroky": "Jako admin otevřít Nastavení → Historie, vyfiltrovat změny dat.",
+  "ocekavani": "Souhrn, tabulka záznamů a filtr fungují; nic se nemění."
  }
 ]

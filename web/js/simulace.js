@@ -148,7 +148,7 @@ async function smNacti(){
   const el=()=>document.getElementById('smObsah');
   try{
     await nactiSkript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-    const sb=SB||(SB=supabase.createClient(SB_URL,SB_KEY));
+    const sb=SB||(SB=(typeof logObal==='function'?logObal:x=>x)(supabase.createClient(SB_URL,SB_KEY)));
     const {data:{session}}=await sb.auth.getSession();
     if(!session){if(el())el().innerHTML='<p>Simulaci vidí jen přihlášený majitel nebo admin. <a href="prehledy/">Přihlásit se e-mailem v Přehledech</a>, pak se sem vrátit.</p>';return}
     const {data,error}=await sb.rpc('app_simulace_vstupy');
