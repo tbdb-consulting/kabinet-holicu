@@ -64,7 +64,9 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA :
       poznamka(text) { v.overeno.push(text); },
       preskoc(duvod) { const e = new Error(duvod); e.preskoc = true; throw e; },
       dialogy: () => P.dialogy.slice(d0),
-      async tab(k) { await P.klik(`#nav [data-tab="${k}"]`); await cekej(350); },
+      async tab(k) { if (await P.js(`return !!document.querySelector('#nav [data-tab="${k}"]')`)) await P.klik(`#nav [data-tab="${k}"]`);
+        else await P.js(`tab='${k}';role=jeHolicTab('${k}')?'holic':'majitel';vykresli();return 1`);   // holič s dlaždicemi nemá záložky v horní liště
+        await cekej(350); },
       async ukaz(selektor) { await P.js(`const e=document.querySelector(${JSON.stringify(selektor)});if(e)e.scrollIntoView({block:'center'});return 1`); await cekej(150); },
       async nahoru() { await P.js('window.scrollTo(0,0);return 1'); await cekej(100); },
     };

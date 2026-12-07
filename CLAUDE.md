@@ -238,6 +238,16 @@ holiče.
   uvolněná a nepřevzatá směna se do kalendáře nedává; roli provozního smí přidělit i majitel; u Příjmů z práce je QR kód
   výchozí a hotovost ruční přepnutí; uzavřený týden smí změnit jen majitel a admin; přednost jen pro majitele má platit
   hned pro všechny. Nevyjasněno: vysvětlivka u slova Předpis a obrazovka „zájem o křeslo“.
+- **Vzhled a nápovědy – odpovědi Keksy k verzi 4 (7. 12. 2026), nic z toho není postavené:** holič má vidět předběžný
+  nájem už během měsíce, ještě před vystavením předpisu (nová funkce), pod názvem „Nájem průběžně“; vysvětlivka: „Předběžně,
+  kolik máš za měsíc zaplatit za nájem. Částka se může změnit, když si vezmeš nebo předáš křeslo.“ Obrazovka „Zájem o hodiny“
+  se přejmenuje na „Zájem o křeslo“, druhá obrazovka nebude. Řádek „sleva“ → „předané křeslo“; slovo „směny“ →
+  „rezervované křeslo“ (přejmenování v celé aplikaci až po dlaždicích).
+- **Úvodní stránka holiče z dlaždic (krok 4a, 7. 12. 2026), jen pro Testovacího holiče:** záložka `domu` – karta „Můj den“
+  (dnešek, posun po dnech jen dopředu, celý týden, nejbližší další směna; čas od–do, křeslo, provozovna; žádné částky)
+  a dlaždice Moje směny, Chci stříhat, Volné směny, Love (zatím jen Nájem). Holič bez role správy nemá záložky nahoře,
+  vrací se tlačítkem „Domů“. Názvy dlaždic jsou návrh Claude, Keksa krátký název místo „Přání“ ještě nevybral.
+  Nepostaveno: Zprávy, Ostatní, Příjmy z práce, jméno zákazníka, kalendář. Test X13, skupina `holic:x` (nic nezapisuje).
 - **Přednost (krok 3b, 7. 12. 2026):** pět úrovní – 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná (migrace
   `20261207040000_prednost_pet_urovni.sql`, uložené hodnoty se neměnily); záložku Přednost vidí jen majitel a admin, provozní ne.
   Vstupy plánovače (`app_simulace_vstupy`) číslo přednosti provoznímu dál posílají – návrh rozpisu se počítá v prohlížeči.

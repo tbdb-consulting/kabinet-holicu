@@ -1035,7 +1035,7 @@
   "role": "holič",
   "nazev": "Holič se nedostane na správu",
   "kroky": "Jako holič otevřít adresu záložky správy.",
-  "ocekavani": "Vrátí ho na Moje týdny.",
+  "ocekavani": "Vrátí ho na obrazovku holiče (Moje týdny, s dlaždicemi úvodní stránka).",
   "typ": "web",
   "meni": false
  },
@@ -1138,5 +1138,15 @@
   "nazev": "Splatnost a částka tlačítky",
   "kroky": "V Předpisech a platbách měnit den splatnosti tlačítky +1 a −1 a částku platby tlačítky 1000, 100, 10, 1; nic neukládat.",
   "ocekavani": "Den splatnosti zůstává mezi 1 a 28, částka se skládá z kroků, jde i napsat a nejde pod nulu."
+ },
+ {
+  "id": "X13",
+  "oblast": "Společné",
+  "role": "holič",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Úvodní stránka holiče z dlaždic",
+  "kroky": "Jako holič otevřít úvodní stránku, posunout den, přepnout na celý týden, projít všechny dlaždice a vrátit se tlačítkem Domů.",
+  "ocekavani": "Nahoře je dnešek bez částek, den jde posunout jen dopředu, týden má sedm dní, každá dlaždice otevře svou obrazovku a Domů vrátí zpět. Zatím jen pro Testovacího holiče."
  }
 ]
