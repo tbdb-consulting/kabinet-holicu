@@ -585,7 +585,7 @@
   "role": "odpovědný",
   "nazev": "Provozní – jen rozpis, bez částek nájmu",
   "kroky": "Jako provozní otevřít správu, projít záložky, kliknout na směnu, zkusit adresu jiné záložky a zeptat se databáze na částky.",
-  "ocekavani": "Ze správy jen Rozpis, Uvolněné směny a Přednost; nikde žádná částka nájmu; směnu nejde změnit; databáze částky neposílá a ostatní funkce správy odmítne.",
+  "ocekavani": "Ze správy jen Rozpis a Uvolněné směny; nikde žádná částka nájmu; směnu nejde změnit; databáze částky neposílá a ostatní funkce správy odmítne.",
   "typ": "web",
   "meni": false
  },
@@ -824,7 +824,7 @@
   "oblast": "Správa – Přednost",
   "role": "správa",
   "nazev": "Seznam a změna",
-  "kroky": "Otevřít Přednost, změnit holiči číslo 0–3.",
+  "kroky": "Otevřít Přednost, změnit holiči úroveň (zlatá, stříbrná, bronzová, bramborová, žádná).",
   "ocekavani": "Uloží se hned, rozpis se přepočítá.",
   "typ": "web",
   "meni": true
@@ -833,9 +833,9 @@
   "id": "A2",
   "oblast": "Správa – Přednost",
   "role": "odpovědný",
-  "nazev": "Provozní jen čte",
-  "kroky": "Jako odpovědný otevřít Přednost.",
-  "ocekavani": "Pole jsou vypnutá.",
+  "nazev": "Provozní ji nevidí",
+  "kroky": "Jako provozní projít záložky a zkusit adresu záložky Přednost.",
+  "ocekavani": "Záložka Přednost v nabídce není a adresou se na ni provozní nedostane.",
   "typ": "web",
   "meni": false
  },

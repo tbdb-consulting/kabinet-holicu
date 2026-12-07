@@ -149,7 +149,7 @@ const pripady = [
   } },
   { id: 'S13', nazev: 'Provozní – jen rozpis, bez částek nájmu', async kroky(t) {
     await tab(t, 'rozpis'); await t.krok('Záložky provozního');
-    await t.over("JSON.stringify([...document.querySelectorAll('#nav [data-tab]')].map(b=>b.dataset.tab).filter(k=>!jeHolicTab(k)))===JSON.stringify(['rozpis','zadosti','prednost'])", 'ze správy jen Rozpis, Uvolněné směny a Přednost');
+    await t.over("JSON.stringify([...document.querySelectorAll('#nav [data-tab]')].map(b=>b.dataset.tab).filter(k=>!jeHolicTab(k)))===JSON.stringify(['rozpis','zadosti'])", 'ze správy jen Rozpis a Uvolněné směny');
     await t.over("document.querySelectorAll('.seg').length>0&&!/\d\s*(Kč|CZK)/.test(document.querySelector('#obsah').innerText+[...document.querySelectorAll('#obsah [title]')].map(e=>e.title).join(' '))", 'rozpis má směny a nikde v něm není částka v Kč (ani v nápovědě u směn)');
     await t.over("!document.querySelector('#obsah').innerText.includes('Dopad')", 'panel Dopad na nájem chybí');
     await t.krok('Klik na směnu nic neotevře', async () => { await t.P.klik('.seg'); });
@@ -289,18 +289,23 @@ const pripady = [
   } },
   { id: 'A1', nazev: 'Přednost – seznam a změna', async kroky(t) {
     await tab(t, 'prednost'); await t.krok('Přednost');
-    const hid = await t.P.js("const e=document.querySelector('input[data-tom][data-hid=\"'+JA.holic_id+'\"]')||document.querySelector('input[data-tom]');return e?e.dataset.hid:null");
+    const hid = await t.P.js("const e=document.querySelector('select[data-tom][data-hid=\"'+JA.holic_id+'\"]')||document.querySelector('select[data-tom]');return e?e.dataset.hid:null");
     if (!hid) throw new Error('V seznamu není žádný holič.');
-    const sel = `input[data-tom][data-hid="${hid}"]`, v0 = +(await t.P.js(`return document.querySelector('${sel}').value`)), v1 = (v0 + 1) % 4, n = alertu(t);
-    await t.krok(`Změna přednosti ${v0} → ${v1}`, async () => { await t.P.vypln(sel, v1); await t.cekej(2000); await t.ukaz(sel); });
+    const sel = `select[data-tom][data-hid="${hid}"]`, v0 = +(await t.P.js(`return document.querySelector('${sel}').value`)), v1 = (v0 + 1) % 5, n = alertu(t);
+    const zvol = v => t.P.js(`const e=document.querySelector('${sel}');e.value='${v}';e.dispatchEvent(new Event('change',{bubbles:true}));return 1`);
+    await t.over(`document.querySelectorAll('${sel} option').length===5&&/Zlatá|Gold/.test(document.querySelector('${sel}').textContent)`, 'přednost má pět pojmenovaných úrovní');
+    await t.krok(`Změna přednosti ${v0} → ${v1}`, async () => { await zvol(v1); await t.cekej(2000); await t.ukaz(sel); });
     await t.over(`+REAL.simV.holici.find(x=>x.holic_id===${hid}).prednost===${v1}`, 'změna se uložila hned');
-    await t.krok('Vráceno zpět', async () => { await t.P.vypln(sel, v0); await t.cekej(2000); await t.ukaz(sel); });
+    await t.krok('Vráceno zpět', async () => { await zvol(v0); await t.cekej(2000); await t.ukaz(sel); });
     await t.over(`+(REAL.simV.holici.find(x=>x.holic_id===${hid}).prednost||0)===${v0}`, 'původní hodnota je zpět');
     if (alertu(t) > n) throw new Error('Uložení hlásilo chybu: ' + t.dialogy().pop().text);
   } },
-  { id: 'A2', nazev: 'Přednost – provozní jen čte', async kroky(t) {
-    await tab(t, 'prednost'); await t.krok('Přednost očima provozního');
-    await t.over("document.querySelectorAll('input[data-tom]').length>0&&[...document.querySelectorAll('input[data-tom]')].every(e=>e.disabled)", 'pole jsou vypnutá');
+  { id: 'A2', nazev: 'Přednost – provozní ji nevidí', async kroky(t) {
+    await tab(t, 'rozpis'); await t.krok('Záložky provozního bez Přednosti');
+    await t.over("!document.querySelector('#nav [data-tab=\"prednost\"]')", 'záložka Přednost v nabídce není');
+    await t.P.js("location.hash='#majitel/prednost';return 1"); await t.cekej(600); await t.P.js("role='majitel';tab='prednost';vykresli();return 1"); await t.cekej(400);
+    await t.over("tab==='rozpis'&&!document.querySelector('[data-tom]')", 'na Přednost se provozní nedostane ani adresou');
+    await t.over("!document.querySelector('#obsah .q[data-poj=\"prednost\"]')", 'ani vysvětlivka přednosti se provoznímu neukáže');
   } },
   { id: 'A3', nazev: 'Nastavení – verze a pole', async kroky(t) {
     await tab(t, 'nastaveni'); await t.krok('Nastavení'); await t.krok('Celá stránka', null, { cela: true });

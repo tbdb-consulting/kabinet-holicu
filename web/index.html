@@ -323,7 +323,9 @@ let role='holic', tab='tydny';
 const JA={stav:'nacitam',role:null,holic_id:null,jmeno:'',jazyk:null,chyba:'',zprava:'',ok:'',posilam:false};
 const sprava=()=>['admin','majitel','odpovedny'].includes(JA.role);
 // provozní (role odpovedny, Keksa 6. 12. 2026): ze správy jen rozpis k nahlédnutí, uvolněné směny a přednost ke čtení – bez částek nájmu (databáze mu je neposílá)
-const provozni=()=>JA.role==='odpovedny',PROV_TABY=['rozpis','zadosti','prednost'];
+const provozni=()=>JA.role==='odpovedny',PROV_TABY=['rozpis','zadosti'];   // přednost vidí jen majitel a admin (Keksa 7. 12. 2026)
+// osobní přednost: pět pojmenovaných úrovní, v databázi číslo 0–4
+const PRED=()=>[[4,'🥇 '+L('Zlatá','Gold')],[3,'🥈 '+L('Stříbrná','Silver')],[2,'🥉 '+L('Bronzová','Bronze')],[1,'🥔 '+L('Bramborová','Potato')],[0,L('Žádná','None')]],predNazev=v=>(PRED().find(x=>x[0]===(+v||0))||PRED()[4])[1];
 
 /* ===== Sudý a lichý týden (Keksa 3. 12. 2026) =====
    Parita se počítá souvisle od pondělí 5. 1. 2026 (sudý), stejná pro všechny. Ne podle čísla týdne v kalendáři:
@@ -1147,7 +1149,7 @@ function vHolici(){
    `<p><span${T(L(`Směny v ukázkovém rozpisu (${J}) podle přání, přednosti a křesel v Nastavení (jeden týden).`,'Shifts in the sample schedule.'))}>${L('Směny týdně','Shifts a week')}: ${x.r&&x.r.smeny.length?x.r.smeny.map(([d,a,b])=>DNY()[d]+' '+a+'–'+b).join(', '):'–'}</span> · `
    +`<span${T(spl==null?L('Bez přání do budoucna nejde spočítat.','No wish.'):L(`Přidělené hodiny ÷ hodiny, které chce = ${c(x.r.h)} ÷ ${c(x.r.cil)} h týdně = ${spl} %.`,'Granted ÷ wished hours.'))}>${L('splněno','granted')} ${spl==null?'–':spl+' %'}</span></p>
    <p><span${T(tNov)}>${L('Nájem','Rent')} <b>${c(x.novN)} ${L('Kč','CZK')}</b> ${L('měsíčně','a month')} (${L('dnes','today')} ${c(h.dnesDot)})</span>, `
-   +`<span${T(L(`Osobní přednost 0–3 ze záložky Přednost. Kdo ji má vyšší, jde při plánování směn v každém kole na řadu dřív.`,'Personal priority 0–3 from the Priority tab.'))}>${L('osobní přednost','personal priority')} ${(simO(h.j)||{}).prednost??'–'}</span>.</p>`}
+   +`<span${T(L(`Osobní přednost ze záložky Přednost. Kdo ji má vyšší, jde při plánování směn v každém kole na řadu dřív.`,'Personal priority from the Priority tab.'))}>${L('osobní přednost','personal priority')} ${simO(h.j)?predNazev(simO(h.j).prednost):'–'}</span>.</p>`}
    <p class="mala">${L('Mění se podle Nastavení (křesla, ceník, cíl příjmu) a Přednosti. Po najetí myší nebo klepnutí na číslo se ukáže, co znamená.','Changes with Settings and Priority. Hover or tap a number for an explanation.')}</p></div><div id="njTip"></div>`;
   return o;
 }
@@ -1159,13 +1161,13 @@ function vPrednost(){
   const muze=!!(DB&&(DB.role==='admin'||DB.role==='majitel'));
   const radky=REAL.simV?REAL.simV.holici.map(o=>{const r=(REAL.rozhL||[]).find(x=>x.jmeno===o.klic);return {j:(r&&r.j)||o.jmeno,id:o.holic_id,p:+o.prednost||0,b:o.barva||''}}):[];
   radky.sort((a,b)=>a.j.localeCompare(b.j,'cs'));
-  let o=`<div class="karta"><h2>${L('Osobní přednost','Personal priority')}</h2><p class="mala">${L(`Vidí a mění jen majitel, holiči o ní nevědí. U holiče je číslo 0–3: při plánování směn jde v každém kole na řadu nejdřív holič s vyšší předností, mezi holiči se stejnou předností ten, kdo má splněno nejméně. 0 = bez přednosti.
+  let o=`<div class="karta"><h2>${L('Osobní přednost','Personal priority')}</h2><p class="mala">${L(`Vidí a mění jen majitel, holiči o ní nevědí. Vidí ji jen majitel, provozní ne. Je pět úrovní: zlatá, stříbrná, bronzová, bramborová a žádná. Při plánování směn jde v každém kole na řadu nejdřív holič s vyšší předností, mezi holiči se stejnou předností ten, kdo má splněno nejméně. Výchozí je žádná.
   Fixní bloky se sem nezadávají – jsou v rozhodnutí o nájmu a přidělují se vždy jako první. Změna se hned uloží k holiči do databáze a zaznamená se (kdo, kdy).`,
-  `Only the owner sees and changes this. Each barber has a number 0–3: in every planning round the barber with the higher priority goes first; among equals the one with the least granted. 0 = no priority. Fixed blocks are part of the rent decision and are always placed first.`)}</p>
+  `Only the owner sees and changes this. Neither barbers nor managers see it. There are five levels: gold, silver, bronze, potato and none. In every planning round the barber with the higher priority goes first; among equals the one with the least granted. The default is none. Fixed blocks are part of the rent decision and are always placed first.`)}</p>
   ${!REAL.simV?`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst. Zkus „Načíst data z dotazníku“ znovu.','Planner inputs could not be loaded.')}</p>`:''}
-  <div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Osobní přednost (0–3)','Personal priority (0–3)')}</th><th>${L('Barva v rozpisu','Colour in the schedule')}</th></tr>`;
+  <div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Osobní přednost','Personal priority')}</th><th>${L('Barva v rozpisu','Colour in the schedule')}</th></tr>`;
   radky.forEach((x,ix)=>{o+=`<tr><td class="r mala">${ix+1}</td><td style="white-space:nowrap">${esc(x.j)}</td>
-    <td><input type="number" min="0" max="3" step="1" data-tom="${esc(x.j)}" data-hid="${x.id}" value="${x.p}" style="width:56px"${muze?'':' disabled'}></td>
+    <td><select data-tom="${esc(x.j)}" data-hid="${x.id}"${muze?'':' disabled'}>${PRED().map(([v,n])=>`<option value="${v}"${v===x.p?' selected':''}>${n}</option>`).join('')}</select></td>
     <td style="white-space:nowrap"><input type="color" data-barva="${x.id}" value="${/^#[0-9a-f]{6}$/.test(x.b)?x.b:'#dddddd'}"${muze?'':' disabled'}> <span class="seg" style="display:inline-block;width:auto;cursor:default;${x.b?`background:${x.b};color:#1a1a1a`:''}">9–13 ${esc(x.j)}</span></td></tr>`});
   o+=`</table></div><p class="mala">${L('Barva: stejnou barvu mají plochy směn a fixních bloků holiče v Rozpisu a na kartách křesel. Změna se hned uloží a zaznamená. Oranžový rámeček v rozpisu dál znamená směnu proti přání.','Colour: used for the barber’s shifts and fixed blocks in the Schedule and on chair cards. Saved immediately.')}</p></div>`;
   return o+vDopad();
@@ -1424,7 +1426,7 @@ document.addEventListener('change',e=>{
   if(t.id==='kartaK'){kartaK=t.value;return vykresli()}
   if(t.dataset.barva){const id=+t.dataset.barva,v=String(t.value||'').toLowerCase(),o=REAL&&REAL.simV?REAL.simV.holici.find(x=>x.holic_id===id):null;if(!o||!SB)return;const st=o.barva;if(v===st)return;
     o.barva=v;vykresli();SB.rpc('app_uloz_barvu',{p_holic_id:id,p_barva:v}).then(({error})=>{if(error){o.barva=st;alert(L('Barva se neuložila: ','Colour was not saved: ')+error.message);vykresli()}});return}
-  if(t.dataset.tom){const v=Math.max(0,Math.min(3,Math.round(+t.value)||0)),id=+t.dataset.hid||0;
+  if(t.dataset.tom){const v=Math.max(0,Math.min(4,Math.round(+t.value)||0)),id=+t.dataset.hid||0;
     // skutečná data: osobní přednost patří holiči v databázi (analytika.holic.prednost), ukládá se hned
     if(REAL){const o=id&&REAL.simV?REAL.simV.holici.find(x=>x.holic_id===id):null;if(!o||!SB)return vykresli();const st=o.prednost;if(v===(+st||0))return vykresli();
       o.prednost=v;SIM_KES={};if(typeof SM!=='undefined')SM.V=null;vykresli();

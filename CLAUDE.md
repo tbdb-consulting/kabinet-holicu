@@ -238,6 +238,9 @@ holiče.
   uvolněná a nepřevzatá směna se do kalendáře nedává; roli provozního smí přidělit i majitel; u Příjmů z práce je QR kód
   výchozí a hotovost ruční přepnutí; uzavřený týden smí změnit jen majitel a admin; přednost jen pro majitele má platit
   hned pro všechny. Nevyjasněno: vysvětlivka u slova Předpis a obrazovka „zájem o křeslo“.
+- **Přednost (krok 3b, 7. 12. 2026):** pět úrovní – 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná (migrace
+  `20261207040000_prednost_pet_urovni.sql`, uložené hodnoty se neměnily); záložku Přednost vidí jen majitel a admin, provozní ne.
+  Vstupy plánovače (`app_simulace_vstupy`) číslo přednosti provoznímu dál posílají – návrh rozpisu se počítá v prohlížeči.
 - **Nápovědy – postaveno a nasazeno 7. 12. 2026, jen pro Testovacího holiče:** krok 1 (pruh „Co teď“, „Víc informací“)
   a krok 2 (otazníky u pojmů, prázdné obrazovky s tlačítkem). Testy X11 a X12, skupina `sprava:n`.
 - **Více firem od začátku:** firma → provozovna → holič → zákazník, data firem oddělená řádkovým zabezpečením.
