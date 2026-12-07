@@ -248,6 +248,12 @@ holiče.
   a dlaždice Moje směny, Chci stříhat, Volné směny, Love (zatím jen Nájem). Holič bez role správy nemá záložky nahoře,
   vrací se tlačítkem „Domů“. Názvy dlaždic jsou návrh Claude, Keksa krátký název místo „Přání“ ještě nevybral.
   Nepostaveno: Zprávy, Ostatní, Příjmy z práce, jméno zákazníka, kalendář. Test X13, skupina `holic:x` (nic nezapisuje).
+- **Úvodní stránka správy z dlaždic (krok 4b, 7. 12. 2026), jen pro Testovacího holiče s rolí správy:** kdo má roli správy
+  a sám stříhá, začíná v pohledu holiče a nahoře má přepínač Holič / Správa (provozní: Holič / Provozní). Majitel a admin:
+  záložka `uvod` (Rozpis, Správa) a `sprava` (Love, Holiči, Křesla, Nastavení, Simulace směn, Zájem o křeslo); vedle sebe
+  jsou Rozpis + Uvolněné směny, Nastavení + Přednost, Předpisy + Nájem a ceník. Provozní se přepíná rovnou na Rozpis.
+  Nepostaveno: úvodní stránka admina s přepínáním rolí, Zprávy, křesla po provozovnách, zamykání důležitých nastavení.
+  Testy X14 (`sprava:u`) a X15 (`sprava:o`); pomocník `t.tab` přepíná přímo, když záložka v liště není.
 - **Přednost (krok 3b, 7. 12. 2026):** pět úrovní – 4 zlatá, 3 stříbrná, 2 bronzová, 1 bramborová, 0 žádná (migrace
   `20261207040000_prednost_pet_urovni.sql`, uložené hodnoty se neměnily); záložku Přednost vidí jen majitel a admin, provozní ne.
   Vstupy plánovače (`app_simulace_vstupy`) číslo přednosti provoznímu dál posílají – návrh rozpisu se počítá v prohlížeči.

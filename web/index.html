@@ -43,6 +43,9 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
 .dl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--text);background:var(--karta);border:1px solid var(--li);border-radius:12px;padding:14px;cursor:pointer;min-height:96px}
 .dl:hover,.dl:focus-visible{border-color:var(--b);background:var(--tl)}.dl .di{font-size:26px;line-height:1.2}.dl b{font-size:16px}.dl small{color:var(--se);font-size:12.5px}
 .domu-d{margin:10px 0 2px}.domu-n{margin-top:10px}
+.rezim{display:inline-flex;border:1px solid rgba(255,255,255,.45);border-radius:8px;overflow:hidden;margin-right:8px;vertical-align:middle}
+.rezim button{border:0!important;border-radius:0!important;margin:0!important}.rezim button.on{background:#fff!important;color:var(--b)!important;font-weight:700}
+a.dl{box-sizing:border-box}
 details.vic{margin:6px 0}details.vic>summary{cursor:pointer;color:var(--se);font-size:12.5px;font-weight:600}details.vic>p{margin-top:4px}
 .tl{background:var(--tl);border:1px solid var(--tlb);color:var(--text);border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
 .tl.hl-tl{background:#1F4E78;border-color:#1F4E78;color:#fff}
@@ -362,13 +365,13 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
 const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Přání','Wishes')],['volne',L('Volné směny','Free shifts')],['najemh',L('Nájem','Rent')]]),
-  majitel:[['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')]]});
+  majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněné směny','Released shifts')],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace směn','Shift simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o hodiny','Demand by hour')]])});
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
 let POHLED=null;
 const pohledSmi=()=>JA.stav==='ok'&&(JA.role==='admin'||JA.role==='majitel');
 function pohledNastav(p){POHLED=p;const id=p?p.id:null;MOJE.hid=id;MOJE.stav='';MOJE.data=null;VS.hid=id;VS.stav='';VS.data=null;VS.zprava='';NH.hid=id;NH.stav='';NH.data=null;
-  if(p){role='holic';tab=holicStart()}else{role='majitel';tab='rozpis'}vykresli();scrollTo(0,0)}
+  if(p){role='holic';tab=holicStart()}else{role='majitel';tab=spravaStart()}vykresli();scrollTo(0,0)}
 async function pohledDialog(){
   dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3><p class="mala">${L('Načítám seznam holičů…','Loading barbers…')}</p>`);
   const {data,error}=await SB.rpc('app_moje_tydny',{p_holic_id:null}),H=data&&data.holici||[];
@@ -390,7 +393,7 @@ function hlavicka(){
   $('#nadpis').textContent=document.title;
   $('#jazyk').textContent=L('EN','CZ');$('#jazyk').title=L('Switch to English','Přepnout do češtiny');
   $('#kdoJsem').innerHTML=JA.stav==='ok'?`${esc(JA.jmeno||({admin:'admin',majitel:L('majitel','owner'),odpovedny:L('provozní','manager')})[JA.role]||'')}${pohledSmi()&&!POHLED?`<button type="button" data-akce="pohled" title="${L('Přepnout celou aplikaci do toho, co vidí vybraný holič','Switch the whole app to what a chosen barber sees')}">👁 ${L('Pohled holiče','Barber’s view')}</button>`:''}<button type="button" data-akce="jaOdhlasit">${L('Odhlásit','Log out')}</button>`:'';
-  if(domuSmi()&&!sprava()&&!POHLED&&role==='holic'){$('#nav').innerHTML=tab==='domu'?'':`<button type="button" data-tab="domu" id="navDomu">‹ 🏠 ${L('Domů','Home')}</button>`;return}
+  if(domuSmi()&&!POHLED){$('#nav').innerHTML=navDlazdice();return}
   $('#nav').innerHTML=navTaby().map(([k,t])=>{
     return `<button type="button" data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`}).join('');
 }
@@ -416,6 +419,8 @@ const napLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 const NAP={zap:napLs('kh_nap')!=='0',n:(()=>{try{return JSON.parse(napLs('kh_nap_n')||'{}')||{}}catch(e){return {}}})(),posl:'',velky:{},otevr:{}};
 const napSmi=()=>JA.stav==='ok'&&+JA.holic_id===47;
 const NAP_TXT=()=>({
+  uvod:[L('Tady začíná správa. Nahoře se přepneš zpět do pohledu holiče.','Admin starts here. Switch back to the barber’s view at the top.')],
+  sprava:[L('Vyber, co chceš spravovat. Zpět se vrátíš tlačítkem Domů.','Choose what to manage. The Home button takes you back.')],
   domu:[L('Nahoře vidíš svůj den. Dlaždicemi se dostaneš na směny, přání a nájem.','Your day is at the top. The tiles take you to shifts, wishes and rent.')],
   tydny:[L('Tohle jsou tvoje směny na nejbližší týdny. Nemůžeš přijít? Směnu uvolníš ve Volných směnách.','These are your shifts for the coming weeks. Can’t make it? Release the shift in Free shifts.'),'volne',L('Volné směny','Free shifts')],
   prani:[L('Vyplň, kdy chceš stříhat. Podle přání se skládá rozpis.','Fill in when you want to work. The schedule is built from these wishes.'),'tydny',L('Moje týdny','My weeks')],
@@ -508,7 +513,8 @@ function vykresli(){
   if(provozni()&&((role==='majitel'&&!PROV_TABY.includes(tab))||(role==='holic'&&!JA.holic_id))){role='majitel';tab='rozpis'}
   try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&(pohledHK==='kresla'||kartaJ)?'/'+encodeURIComponent(hkSuf()):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
-  const f={domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  if(role==='majitel'&&(tab==='uvod'||tab==='sprava')&&!(domuSmi()&&!provozni()))tab='rozpis';
+  const f={uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
   napVic();napPojmy();
   uloz();
@@ -591,6 +597,35 @@ function vDomu(){
   }
   o+=`</div><div class="dlz" id="domuDl">${domuDlazdice().map(([k,ik,n,p])=>`<button type="button" class="dl" data-tab="${k}"><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></button>`).join('')}</div>`;
   return o;
+}
+/* --- Úvodní stránka správy z dlaždic a přepínač Holič / Správa (krok 4b, Keksa 7. 12. 2026). Zatím jen pro Testovacího holiče.
+   Majitel, admin i provozní, kteří sami stříhají, začínají v pohledu holiče a do správy se přepínají nahoře.
+   Majitel a admin: úvodní stránka (Rozpis, Správa) a pod Správou dlaždice méně častých obrazovek; peníze (Love) jsou až tam.
+   Provozní má ze správy jen Rozpis a Uvolněné směny, proto se přepíná rovnou na Rozpis. Záložky nahoře nahrazuje lišta:
+   přepínač, tlačítko zpět a sousední obrazovky (Rozpis + Uvolněné směny, Nastavení + Přednost, Předpisy + Nájem a ceník). */
+const spravaStart=()=>domuSmi()&&!provozni()?'uvod':'rozpis';
+const NAV_SKUP=()=>[['rozpis','zadosti'],['nastaveni','prednost'],['predpisy','najem']];
+function navDlazdice(){
+  const T=TABY(),naz=k=>(T.majitel.concat(T.holic).find(x=>x[0]===k)||[k,k])[1],tl=(k,t,id)=>`<button type="button" data-tab="${k}"${id?` id="${id}"`:''} class="${k===tab?'on':''}">${t}</button>`;
+  let o='';
+  if(sprava()&&JA.holic_id)o+=`<span class="rezim" id="navRezim"><button type="button" data-akce="rezim" data-r="holic" class="${role==='holic'?'on':''}">✂️ ${L('Holič','Barber')}</button><button type="button" data-akce="rezim" data-r="majitel" class="${role==='majitel'?'on':''}">🗂 ${provozni()?L('Provozní','Manager'):L('Správa','Admin')}</button></span>`;
+  if(role==='holic'){if(tab!=='domu')o+=tl('domu','‹ 🏠 '+L('Domů','Home'),'navDomu');return o}
+  if(provozni())return o+PROV_TABY.map(k=>tl(k,naz(k))).join('');
+  if(tab==='uvod')return o;
+  const sk=NAV_SKUP().find(s=>s.includes(tab)),pod=tab==='sprava'||tab==='rozpis'||tab==='zadosti';
+  o+=pod?tl('uvod','‹ 🏠 '+L('Domů','Home'),'navDomu'):tl('sprava','‹ 🗂 '+L('Správa','Admin'),'navDomu');
+  if(sk)o+=sk.map(k=>tl(k,naz(k))).join('');
+  return o;
+}
+const dlTl=(k,ik,n,p)=>`<button type="button" class="dl" data-tab="${k}"><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></button>`;
+const dlOdkaz=(h,ik,n,p)=>`<a class="dl" href="${h}" style="text-decoration:none"><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></a>`;
+function vUvod(){
+  return `<div class="karta"><h2>${L('Správa','Admin')}</h2><p class="mala">${L('Rozpis týdne a uvolněné směny najdeš pod Rozpisem. Všechno ostatní je pod Správou.','The weekly schedule and released shifts are under Schedule. Everything else is under Admin.')}</p></div>
+  <div class="dlz" id="uvodDl">${dlTl('rozpis','📋',L('Rozpis','Schedule'),L('rozpis týdne a uvolněné směny','weekly schedule and released shifts'))}${dlTl('sprava','🗂',L('Správa','Admin'),L('holiči, křesla, nastavení, Love','barbers, chairs, settings, Love'))}</div>`;
+}
+function vSprava(){
+  return `<div class="karta"><h2>${L('Správa','Admin')}</h2><p class="mala">${L('Méně časté obrazovky. Důležitá nastavení měň s rozmyslem – ukládají se hned.','Less frequent screens. Change important settings with care – they save immediately.')}</p></div>
+  <div class="dlz" id="spravaDl">${dlTl('predpisy','❤️','Love',L('předpisy, platby, nájem a ceník','bills, payments, rent and prices'))}${dlOdkaz('#majitel/holici/vsichni','💈',L('Holiči','Barbers'),L('karty holičů','barber cards'))}${dlOdkaz('#majitel/holici/kresla','💺',L('Křesla','Chairs'),L('karty křesel','chair cards'))}${dlTl('nastaveni','⚙️',L('Nastavení','Settings'),L('pravidla rozpisu a přednost','schedule rules and priority'))}${dlTl('simulace','🧪',L('Simulace směn','Shift simulation'),L('zkouška rozpisu','trial schedule'))}${dlTl('zajem','📊',L('Zájem o křeslo','Demand for chairs'),L('kolik holičů chce kterou hodinu','how many barbers want each hour'))}</div>`;
 }
 /* --- Holič: Moje týdny (klouzavý plán) --- */
 function vTydny(){
@@ -1401,6 +1436,7 @@ document.addEventListener('click',e=>{
   if(ds.tab){tab=ds.tab;role=jeHolicTab(tab)?'holic':'majitel';return vykresli()}
   if(ds.akce==='napVyp'||ds.akce==='napZap'){NAP.zap=ds.akce==='napZap';napLs('kh_nap',NAP.zap?'1':'0');return vykresli()}
   if(ds.poj)return napBub(t);
+  if(ds.akce==='rezim'){if(ds.r==='holic'){role='holic';tab=holicStart()}else{role='majitel';tab=spravaStart()}vykresli();scrollTo(0,0);return}
   if(ds.akce==='domuDen'){DOMU.den=Math.max(0,DOMU.den+(+ds.k));return vykresli()}
   if(ds.akce==='domuJdi'){DOMU.den=Math.max(0,+ds.k||0);DOMU.tyden=false;return vykresli()}
   if(ds.akce==='domuTyden'){DOMU.tyden=!DOMU.tyden;return vykresli()}
@@ -1527,7 +1563,7 @@ async function start(){
     const {data,error}=await sb.rpc('app_ja');if(error)throw error;
     Object.assign(JA,{role:null,holic_id:null,jmeno:'',jazyk:null},data||{});JA.stav='ok';
     if(JA.holic_id&&(JA.jazyk==='cs'||JA.jazyk==='en')){jazyk=JA.jazyk;try{localStorage.setItem('kh_jazyk',jazyk)}catch(e){}}
-    if(!sprava()){role='holic';if(!Z_ADRESY||!jeHolicTab(tab)||decodeURIComponent(location.hash.slice(1)).split('/')[1]==='domu')tab=holicStart()}else if(!Z_ADRESY){role='majitel';tab='rozpis'}
+    if(!sprava()){role='holic';if(!Z_ADRESY||!jeHolicTab(tab)||decodeURIComponent(location.hash.slice(1)).split('/')[1]==='domu')tab=holicStart()}else if(!Z_ADRESY){if(domuSmi()&&JA.holic_id){role='holic';tab='domu'}else{role='majitel';tab=spravaStart()}}
     vykresli();
     if(sprava())nactiZDatabaze(true);
   }catch(e){JA.stav='chyba';JA.chyba=String(e.message||e);vykresli()}
