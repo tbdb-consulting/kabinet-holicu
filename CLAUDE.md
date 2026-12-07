@@ -157,6 +157,10 @@ přidávat (`log_jen_pridavat`); úklid `aplikace.log_uklid()` 1. dne v měsíci
 úroveň 2 po 24 měsících, úroveň 3 po 6 měsících. Čte jen admin: Nastavení → Historie (záložka `log`, `app_log_cti`, `vLog`).
 Odhad růstu asi 38 MB ročně, s fází 3 asi 113 MB; Supabase tarif Pro (ověřeno 7. 12. 2026). Návrh a odpovědi:
 `Otázky/261207_KABINET_logy_navrh_pripominky.html` ve složce zakázky.
+Lidské názvy (migrace `20261207210000_log_volani.sql`): spoušť zapisuje `volani` (funkce, kterou web zavolal – z `request.path`)
+a `transakce`; funkce se kvůli tomu nemění. Web v Historii řádky jedné transakce spojí (`logSkupiny`) a pojmenuje podle
+slovníku `LOGN` (`logNazev`, `logNazevSkupiny`); **nová zapisující funkce `app_…` nebo tabulka se spouští = doplnit do `LOGN`**.
+Filtr „akce nebo tabulka“ hledá dál v názvech z databáze. Záznamy před 7. 12. 2026 20:30 nemají `volani` ani `transakce`.
 
 **Zbytky starého modelu:** `doplneni_otazka` a `doplneni_souhrn` mají cizí klíč na `holic_kontakt` (nejde zrušit);
 `analytika.holic_provozovna` čte `v_rezervace` – nerušit bez rozhodnutí; `holic_ucet` je prázdná.
@@ -167,7 +171,7 @@ Odhad růstu asi 38 MB ročně, s fází 3 asi 113 MB; Supabase tarif Pro (ově�
 souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPONA=mobil KH_ZARIZENI=mobil`, `KH_PRIPONA=en KH_JAZYK=en`.
 - **Jako kontrolu pouštět jen sady, které po sobě nic nenechají:** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`.
   Pozor: `sprava:a` ostrá data na chvíli mění a vrací (cena hodiny, přednost a barva holiče, název křesla, ruční úprava
-  týdne) – po běhu ověřit, že je vše zpět. Každý běh testů zapisuje do logu (úroveň 2 a 3, u `sprava:a` i úroveň 1).
+  týdne) – po běhu ověřit, že je vše zpět. Když je zápis do logu zapnutý, každý běh testů do něj zapisuje (úroveň 2 a 3, u `sprava:a` i úroveň 1).
   Sady `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují do ostré databáze – jen na výslovný pokyn.
 - Sady správy potřebují dočasnou roli Testovacího holiče: `testy/sql/90_role.sql` (admin; pro `sprava:o` přepnout na
   `odpovedny`), po běhu ji vždy odebrat a ověřit, že oprávnění jsou zase 4. Úklid: `testy/sql/99_uklid.sql`.
@@ -175,12 +179,21 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPO
 
 ## Dohodnuto, nepostaveno
 
+**Pokyn Keksy 7. 12. 2026 (odpovědi k `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`):** Claude může stavět samostatně
+všechno z návrhu dalších kroků – nejdřív část B (název „Chci stříhat“ platí; uzavřený týden mění majitel a admin; majitel
+přiděluje roli provozního; „směna“ ve výpočtových obrazovkách správy sjednotit se slovníkem), pak část C v pořadí Zprávy →
+dlaždice Ostatní a jméno zákazníka v Můj den → kalendář → úvodní stránka admina → křesla po provozovnách a zamykání
+nastavení → Příjmy z práce (vzhled). Zkušební data zatím zůstávají. Push na živý web dál jen s výslovným souhlasem.
+**Zápis do logu je od 7. 12. 2026 vypnutý (pokyn Keksy: „Přestaň zapisovat. Až s ostrým startem.“)** – zapnout až na jeho pokyn
+s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace.log_volby.zapisovat`, migrace
+`20261207220000_log_vypinac.sql`). Při vypnutém zápisu nezapisuje spoušť ani web; zkušební záznamy do č. 281 v logu zůstaly.
+
 - **Holič:** jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
   přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne; dlaždice
   „Ostatní“ pro méně časté obrazovky.
-- **Log – zbývá:** funkce nenastavují název akce (`kh.akce`), akce se jmenují `tabulka.pridat/zmenit/smazat`; zdroj
-  „automat“ u naplánovaných úloh není ověřený. Platí návrh Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa
-  se neukládá, čte jen admin.
+- **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
+  Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin. Návrh dalších kroků celé
+  zakázky čeká na připomínky: `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`.
 - **Zprávy:** jeden panel, na dlaždici počet nových a od koho; hned i zprávy mezi holiči; e-mail jen podle nastavení
   holiče, výchozí vypnuto.
 - **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,

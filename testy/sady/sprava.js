@@ -418,10 +418,12 @@ const pripady = [
     await t.P.js("role='majitel';tab='nastaveni';vykresli();return 1"); await t.cekej(600);
     await t.over("!!document.querySelector('#logOdkaz [data-tab=\"log\"]')", 'admin má v Nastavení odkaz na Historii');
     await t.P.klik('#logOdkaz [data-tab="log"]'); await t.P.cekejNa("LG.stav==='ok'", 20000, 'načtení logu');
-    await t.over("tab==='log'&&!!document.querySelector('#logSouhrn')&&!!document.querySelector('#logTab,#logPrazdno')", 'Historie ukazuje souhrn a záznamy');
+    await t.over("tab==='log'&&!!document.querySelector('#logSouhrn')&&!!document.querySelector('#logTab,#logPrazdno')&&!!document.querySelector('#logZapis')&&document.querySelector('#logZapis').checked===(JA.log_zapis!==false)&&!!document.querySelector('#logVypnuto')===(JA.log_zapis===false)", 'Historie ukazuje souhrn a záznamy');
     await t.krok('Historie (log)', () => t.nahoru());
     await t.P.js("document.querySelector('#logUroven').value='1';return 1"); await t.P.klik('#logFiltr [data-akce="logHledej"]'); await t.P.cekejNa("LG.stav==='ok'", 20000, 'filtr');
     await t.over("LG.f.uroven==='1'&&LG.data.radky.every(r=>r.uroven===1)", 'filtr podle úrovně vrací jen změny dat');
+    await t.over("[...document.querySelectorAll('#logTab td.lgA')].every(td=>!['.pridat','.zmenit','.smazat','app_'].some(x=>td.textContent.includes(x)))", 'akce jsou pojmenované lidsky, ne názvem z databáze');
+    await t.over("logSkupiny([{transakce:5},{transakce:5},{transakce:null},{transakce:6}]).length===3&&logNazevSkupiny([{volani:'app_uvolni'}])!=='app_uvolni'&&logNazev({akce:'predpis.pridat'}).indexOf('predpis')<0", 'řádky jedné události se spojí a pojmenují');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka nepřetéká do šířky');
     await t.P.js("LG.f={uroven:'',holic:'',akce:'',od:'',do:''};LG.stav='';LG.data=null;role='majitel';tab=spravaStart();vykresli();return 1");
   } },

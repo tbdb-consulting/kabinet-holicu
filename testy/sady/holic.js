@@ -174,10 +174,10 @@ const pripady = [
   } },
   { id: 'X20', nazev: 'Log: web zapisuje otevření a prohlížení, holič Historii nevidí', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(500);
-    await t.over("typeof logPridej==='function'&&SB.__log===true&&LOG.posl===role+'/'+tab", 'web si pamatuje naposledy zapsanou obrazovku');
+    await t.over("typeof logPridej==='function'&&SB.__log===true&&(JA.log_zapis===false?LOG.q.length===0:LOG.posl===role+'/'+tab)", 'web si pamatuje naposledy zapsanou obrazovku; při vypnutém logu nic neřadí');
     await t.over("LOG.q.some(x=>x.akce==='otevreni')||LOG.q.length===0", 'otevření aplikace čeká ve frontě, nebo už je odeslané');
     await t.P.js("tab='volne';vykresli();return 1"); await t.cekej(300);
-    await t.over("JA.log_prohlizeni===false||LOG.q.some(x=>x.akce==='obrazovka'&&x.obrazovka==='holic/volne')", 'přechod na jinou obrazovku se zařadí do fronty');
+    await t.over("JA.log_zapis===false||JA.log_prohlizeni===false||LOG.q.some(x=>x.akce==='obrazovka'&&x.obrazovka==='holic/volne')", 'přechod na jinou obrazovku se zařadí do fronty');
     await t.P.js("role='majitel';tab='log';vykresli();return 1"); await t.cekej(300);
     await t.over("role==='holic'&&tab!=='log'&&!document.querySelector('#logTab,#logFiltr')", 'holič se na Historii nedostane');
     await t.over("await SB.rpc('app_log_cti').then(r=>!!r.error)", 'databáze holiči log nevydá');

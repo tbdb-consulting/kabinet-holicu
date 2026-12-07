@@ -1439,14 +1439,14 @@ function vZajem(){
    (otevření aplikace, odhlášení, chyba volání databáze) a úroveň 3 (prohlížení obrazovek; jde vypnout – JA.log_prohlizeni).
    Log čte jen admin: Nastavení → Historie (záložka `log`, public.app_log_cti). Chyba logu nikdy nesmí rozbít aplikaci. */
 const LOG={q:[],rel:(()=>{try{return crypto.randomUUID()}catch(e){return null}})(),posl:'',posilam:false};
-function logPridej(z){try{LOG.q.push(Object.assign({obrazovka:role+'/'+tab,zarizeni:innerWidth<768?'mobil':'pc',jazyk,relace:LOG.rel,t:Date.now()},z));if(LOG.q.length>200)LOG.q.splice(0,LOG.q.length-200);if(LOG.q.length>=20)logOdesli()}catch(e){}}
+function logPridej(z){try{if(JA.log_zapis===false)return;LOG.q.push(Object.assign({obrazovka:role+'/'+tab,zarizeni:innerWidth<768?'mobil':'pc',jazyk,relace:LOG.rel,t:Date.now()},z));if(LOG.q.length>200)LOG.q.splice(0,LOG.q.length-200);if(LOG.q.length>=20)logOdesli()}catch(e){}}
 async function logOdesli(){
   if(LOG.posilam||!LOG.q.length||!SB||JA.stav!=='ok')return;LOG.posilam=true;
   const d=LOG.q.splice(0,50),ted=Date.now();
   try{await SB.rpc('app_log',{p_zaznamy:d.map(x=>{const y=Object.assign({},x,{pred_s:Math.round((ted-x.t)/1000)});delete y.t;return y})})}catch(e){}
   LOG.posilam=false;
 }
-function logObr(){if(JA.stav!=='ok'||JA.log_prohlizeni===false)return;const k=role+'/'+tab+(POHLED?'/nahled':'');if(k===LOG.posl)return;LOG.posl=k;logPridej({akce:'obrazovka',obrazovka:k})}
+function logObr(){if(JA.stav!=='ok'||JA.log_prohlizeni===false||JA.log_zapis===false)return;const k=role+'/'+tab+(POHLED?'/nahled':'');if(k===LOG.posl)return;LOG.posl=k;logPridej({akce:'obrazovka',obrazovka:k})}
 // chyba volání databáze se zapíše do logu; samotné volání se neprovádí dvakrát (obaluje se jen jeho then)
 function logObal(sb){
   if(sb.__log)return sb;sb.__log=true;const puv=sb.rpc.bind(sb);
@@ -1473,26 +1473,52 @@ function vLog(){
   if(!M)return o+`<p class="mala">${L('Načítám…','Loading…')}</p></div>`;
   const P=M.pocty||{};
   o+=`<p class="mala" id="logSouhrn">${L('Záznamů','Records')}: ${[1,2,3].map(u=>`${UR[u]} <b>${(+P[u]||0).toLocaleString(L('cs','en'))}</b>`).join(' · ')} · ${L('velikost','size')} <b>${((+M.velikost||0)/1048576).toFixed(1)} MB</b></p>
-  <p class="radek"><label><input type="checkbox" id="logProhl"${M.prohlizeni?' checked':''}> ${L('Zapisovat i prohlížení obrazovek','Also record screen views')}</label></p>
+  ${M.zapisovat===false?`<p class="warn" id="logVypnuto">${L('Zápis do logu je vypnutý – nic nového se nezapisuje. Zapni ho s ostrým startem aplikace.','Logging is off – nothing new is recorded. Turn it on at launch.')}</p>`:''}
+  <p class="radek"><label><input type="checkbox" id="logZapis"${M.zapisovat===false?'':' checked'}> ${L('Zapisovat do logu','Record to the log')}</label> <label><input type="checkbox" id="logProhl"${M.prohlizeni?' checked':''}${M.zapisovat===false?' disabled':''}> ${L('Zapisovat i prohlížení obrazovek','Also record screen views')}</label></p>
   <p class="radek" id="logFiltr"><select id="logUroven" aria-label="${L('Úroveň','Level')}"><option value="">${L('všechny úrovně','all levels')}</option>${[1,2,3].map(u=>`<option value="${u}"${F.uroven===String(u)?' selected':''}>${u} – ${UR[u]}</option>`).join('')}</select>
   <select id="logHolic" aria-label="${L('Holič','Barber')}"><option value="">${L('všichni holiči','all barbers')}</option>${(M.holici||[]).map(h=>`<option value="${h.id}"${F.holic===String(h.id)?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select>
-  <input id="logAkce" type="text" size="12" placeholder="${L('akce nebo tabulka','action or table')}" value="${esc(F.akce)}">
+  <input id="logAkce" type="text" size="12" placeholder="${L('akce nebo tabulka','action or table')}" title="${L('Hledá v názvech z databáze, například predpis, app_uvolni, obrazovka. Název z databáze ukáže najetí myší na akci.','Searches database names, e.g. predpis, app_uvolni, obrazovka. Hover over an action to see its database name.')}" value="${esc(F.akce)}">
   <label>${L('od','from')} <input id="logOd" type="date" value="${esc(F.od)}"></label> <label>${L('do','to')} <input id="logDo" type="date" value="${esc(F.do)}"></label>
   <button type="button" class="tl mal" data-akce="logHledej">${L('Zobrazit','Show')}</button></p></div>`;
   o+=`<div class="karta" style="overflow-x:auto">`;
   if(!M.radky.length)o+=`<p class="mala" id="logPrazdno">${L('Žádný záznam tomu neodpovídá.','No record matches.')}</p>`;
-  else{const js=x=>x==null?'':esc(JSON.stringify(x));
+  else{const js=x=>x==null?'':esc(JSON.stringify(x)),uniq=a=>[...new Set(a.filter(Boolean))];
     o+=`<table id="logTab"><tr><th>${L('Kdy','When')}</th><th>${L('Úr.','Lvl')}</th><th>${L('Kdo','Who')}</th><th>${L('Akce','Action')}</th><th>${L('Čeho se týká','Concerns')}</th><th>${L('Podrobnosti','Details')}</th></tr>`;
-    M.radky.forEach(r=>{const d=new Date(r.kdy),kdy=d.toLocaleDateString(L('cs-CZ','en-GB'))+' '+d.toLocaleTimeString(L('cs-CZ','en-GB'));
-      const ceho=[r.holic?esc(r.holic):'',r.objekt?esc(String(r.objekt).replace(/^(aplikace|analytika|public)\./,''))+(r.objekt_id?' #'+esc(String(r.objekt_id).includes('@')?'…':r.objekt_id):''):'',r.tyden_od?L('týden od ','week of ')+datum(r.tyden_od):'',r.obrazovka?esc(r.obrazovka):''].filter(Boolean).join(' · ');
-      const pod=(r.vysledek!=='ok'?`<b class="warn">${esc(r.vysledek)}</b> `:'')+(r.zprava?esc(r.zprava)+' ':'')+(r.pred||r.po?`<details><summary>${L('před → po','before → after')}</summary><div class="mala" style="white-space:pre-wrap;word-break:break-word">${js(r.pred)||'–'}\n→ ${js(r.po)||'–'}</div></details>`:'');
-      o+=`<tr><td style="white-space:nowrap">${kdy}</td><td>${r.uroven}</td><td>${esc(r.kdo||(r.zdroj==='sql'?L('databáze','database'):r.zdroj==='automat'?L('automat','automation'):'–'))}${r.kdo_role?` <span class="mala">(${esc(r.kdo_role)})</span>`:''}${r.zarizeni?` <span class="mala">${esc(r.zarizeni)}</span>`:''}</td><td>${esc(r.akce)}</td><td>${ceho}</td><td>${pod}</td></tr>`});
+    logSkupiny(M.radky).forEach(g=>{const r=g[0],d=new Date(r.kdy),kdy=d.toLocaleDateString(L('cs-CZ','en-GB'))+' '+d.toLocaleTimeString(L('cs-CZ','en-GB'));
+      const obj=x=>x.objekt_id&&!String(x.objekt_id).includes('@')?' #'+esc(x.objekt_id):'';
+      const hol=uniq(g.map(x=>x.holic)),tyd=uniq(g.map(x=>x.tyden_od));
+      const ceho=[hol.length>3?hol.length+' '+L('holičů','barbers'):hol.map(esc).join(', '),tyd.length>2?tyd.length+' '+L('týdnů','weeks'):tyd.map(x=>L('týden od ','week of ')+datum(x)).join(', '),g.length===1&&r.uroven===1?obj(r).trim():'',r.obrazovka?esc(r.obrazovka):''].filter(Boolean).join(' · ');
+      const zmeny=g.filter(x=>x.pred||x.po);
+      const pod=(r.vysledek!=='ok'?`<b class="warn">${esc(r.vysledek)}</b> `:'')+(r.zprava?esc(r.zprava)+' ':'')+(zmeny.length?`<details><summary>${zmeny.length>1?zmeny.length+' '+L('změn','changes'):L('před → po','before → after')}</summary>${zmeny.map(x=>`<div class="mala" style="white-space:pre-wrap;word-break:break-word"><b>${esc(logNazev(x))}${obj(x)}</b>\n${js(x.pred)||'–'}\n→ ${js(x.po)||'–'}</div>`).join('')}</details>`:'');
+      o+=`<tr><td style="white-space:nowrap">${kdy}</td><td>${r.uroven}</td><td>${esc(r.kdo||(r.zdroj==='sql'?L('databáze','database'):r.zdroj==='automat'?L('automat','automation'):'–'))}${r.kdo_role?` <span class="mala">(${esc(r.kdo_role)})</span>`:''}${r.zarizeni?` <span class="mala">${esc(r.zarizeni)}</span>`:''}</td><td class="lgA" title="${esc(uniq([r.volani].concat(g.map(x=>x.akce))).join(', '))}">${esc(logNazevSkupiny(g))}</td><td>${ceho}</td><td>${pod}</td></tr>`});
     o+=`</table>`;
     if(LG.dalsi)o+=`<p><button type="button" class="tl mal" data-akce="logDalsi">${LG.stav==='nacitam'?L('Načítám…','Loading…'):L('Načíst starší','Load older')}</button></p>`}
   return o+`</div>`;
 }
+// lidské názvy akcí v Historii (Keksa 7. 12. 2026): v = funkce, kterou web zavolal (sloupec volani), t = tabulka, a = akce z webu
+const LOGN={v:{app_tydny:['založení týdnů','weeks created'],app_uloz_kresla:['uložení křesel','chairs saved'],app_uloz_nastaveni:['uložení nastavení','settings saved'],
+  app_uloz_upravy_tydne:['ruční úprava týdne','manual week edit'],app_uloz_upravy:['ruční úprava plánu měsíce','manual month plan edit'],app_import_plateb:['import plateb','payments import'],
+  app_uloz_jazyk:['změna jazyka','language change'],app_prevezmi:['převzetí uvolněného křesla','released chair taken over'],app_vezmi_volnou:['vzetí volného křesla','free chair taken'],
+  app_prirad_platbu:['přiřazení platby','payment assigned'],app_smaz_platbu:['smazání platby','payment deleted'],app_zrus_uvolneni:['zrušení nabídky křesla','chair offer cancelled'],
+  app_vystav_predpisy:['vystavení předpisů nájmu','rent bills issued'],app_zrus_predpisy:['zrušení vystavení předpisů','rent bills issue cancelled'],app_banka_novy_klic:['nový klíč pro banku','new bank key'],
+  app_uloz_platebni_udaje:['uložení platebních údajů','payment details saved'],app_uloz_platbu:['zapsání platby','payment recorded'],app_uvolni:['uvolnění křesla','chair released'],
+  app_stav_tydne:['změna stavu týdne','week status change'],app_stav_rozpisu:['změna stavu rozpisu','schedule status change'],app_uloz_barvu:['změna barvy holiče','barber colour change'],
+  app_uloz_prednost:['změna přednosti holiče','barber priority change'],app_pripominka:['dotaz k aplikaci','app question'],app_log_volby:['nastavení logu','log settings'],app_platby_z_banky:['načtení plateb z banky','bank payments loaded']},
+ t:{smena:['směna','shift'],uvolneni:['uvolnění křesla','chair release'],tyden:['týden','week'],nastaveni:['nastavení','settings'],predpis:['předpis nájmu','rent bill'],platba:['platba','payment'],
+  platebni_udaje:['platební údaje','payment details'],role_jmeno:['jméno role','role name'],pripominka:['dotaz k aplikaci','app question'],log_volby:['nastavení logu','log settings'],holic:['holič','barber'],
+  opravneni:['oprávnění','permission'],kreslo:['křeslo','chair'],kreslo_rezim:['režim křesla','chair mode'],najem_rozhodnuti:['rozhodnutí o nájmu','rent decision'],fixni_blok:['pevný blok','fixed block'],dotaznik_hodiny:['dotazník hodin','hours survey']},
+ a:{otevreni:['otevření aplikace','app opened'],odhlaseni:['odhlášení','sign-out'],obrazovka:['prohlížení obrazovky','screen view'],chyba:['chyba','error']}};
+function logNazev(r){const p=String(r.akce||'').split('.');
+  if(p.length===2&&{pridat:1,zmenit:1,smazat:1}[p[1]]){const t=LOGN.t[p[0]];return (t?L(t[0],t[1]):p[0])+' – '+{pridat:L('přidání','added'),zmenit:L('změna','changed'),smazat:L('smazání','deleted')}[p[1]]}
+  const a=LOGN.a[r.akce];return a?L(a[0],a[1]):String(r.akce||'')}
+// řádky jedné události (stejná transakce) se v Historii spojí do jednoho
+function logSkupiny(radky){const o=[];radky.forEach(r=>{const p=o[o.length-1];if(r.transakce!=null&&p&&p[0].transakce===r.transakce)p.push(r);else o.push([r])});return o}
+function logNazevSkupiny(g){const r=g[0];if(!r.volani)return g.length>1?L('zásah v databázi','database edit'):logNazev(r);
+  const v=LOGN.v[r.volani];let n=v?L(v[0],v[1]):r.volani;
+  if(r.volani==='app_stav_tydne'){const s=g.find(x=>x.akce==='tyden.zmenit'&&x.po&&x.po.stav);if(s)n+=' → '+s.po.stav}
+  return n}
 function logFiltrCti(){const v=id=>{const e=$('#'+id);return e?e.value.trim():''};LG.f={uroven:v('logUroven'),holic:v('logHolic'),akce:v('logAkce'),od:v('logOd'),do:v('logDo')}}
-document.addEventListener('change',e=>{if(e.target.id!=='logProhl')return;const z=e.target.checked;SB.rpc('app_log_volby',{p_prohlizeni:z}).then(({error})=>{if(error){alert(error.message);e.target.checked=!z}else{JA.log_prohlizeni=z;if(LG.data)LG.data.prohlizeni=z}})});
+document.addEventListener('change',e=>{const id=e.target.id;if(id!=='logProhl'&&id!=='logZapis')return;const z=e.target.checked,zap=id==='logZapis';SB.rpc('app_log_volby',zap?{p_zapisovat:z}:{p_prohlizeni:z}).then(({error})=>{if(error){alert(error.message);e.target.checked=!z}else if(zap){JA.log_zapis=z;if(LG.data)LG.data.zapisovat=z;LOG.posl='';if(!z)LOG.q.length=0;vykresli()}else{JA.log_prohlizeni=z;if(LG.data)LG.data.prohlizeni=z}})});
 function dialog(html){$('#dlgObsah').innerHTML=html;if(!$('#dlg').open)$('#dlg').showModal()}
 /* --- Dotaz k aplikaci (dřív „Připomínka“, přejmenoval Keksa 7. 12. 2026; v kódu a databázi zůstává prip…): tlačítko na úvodní obrazovce každého uživatele (holič: Domů nebo Moje týdny,
    správa: úvodní stránka nebo Rozpis). Okno s polem na text a diktováním (rozpoznání řeči v prohlížeči, druhé kliknutí zastaví).
