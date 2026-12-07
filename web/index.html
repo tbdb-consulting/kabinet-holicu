@@ -30,6 +30,11 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
 .karta h2{margin:0 0 6px;font-size:16px;color:var(--text)}
 .karta h3{margin:10px 0 4px;font-size:14px}
 .mala{font-size:12.5px;color:var(--se)}
+.nap{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--zv);border:1px solid var(--li);border-left:5px solid var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.nap-t{flex:1;min-width:200px}.nap-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nap.maly{padding:3px 10px;font-size:12.5px;flex-wrap:nowrap}.nap.maly .nap-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nap.maly .nap-a{flex-wrap:nowrap}
+.nap.vyp{background:none;border:0;padding:0;justify-content:flex-end}
+details.vic{margin:6px 0}details.vic>summary{cursor:pointer;color:var(--se);font-size:12.5px;font-weight:600}details.vic>p{margin-top:4px}
 .tl{background:var(--tl);border:1px solid var(--tlb);color:var(--text);border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
 .tl.hl-tl{background:#1F4E78;border-color:#1F4E78;color:#fff}
 .tl:disabled{opacity:.5;cursor:default}
@@ -391,6 +396,43 @@ function vVstup(){
     <button type="button" class="tl" data-akce="jaPoslat"${JA.posilam?' disabled':''}>${L('Poslat odkaz','Send link')}</button></p>
     ${JA.zprava?`<p class="chyba">${esc(JA.zprava)}</p>`:''}${JA.ok?`<p class="ok">${esc(JA.ok)}</p>`:''}</div>`;
 }
+/* --- Nápovědy, krok 1 (Keksa 7. 12. 2026): pruh „Co teď“ na každé obrazovce (jedna věta a tlačítko, kudy dál) a dlouhé texty
+   schované pod „Víc informací“. Zatím jen pro Testovacího holiče (číslo 47). Pruh jde vypnout; po 5 návštěvách obrazovky se zmenší na řádek. */
+const napLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const NAP={zap:napLs('kh_nap')!=='0',n:(()=>{try{return JSON.parse(napLs('kh_nap_n')||'{}')||{}}catch(e){return {}}})(),posl:'',velky:{},otevr:{}};
+const napSmi=()=>JA.stav==='ok'&&+JA.holic_id===47;
+const NAP_TXT=()=>({
+  tydny:[L('Tohle jsou tvoje směny na nejbližší týdny. Nemůžeš přijít? Směnu uvolníš ve Volných směnách.','These are your shifts for the coming weeks. Can’t make it? Release the shift in Free shifts.'),'volne',L('Volné směny','Free shifts')],
+  prani:[L('Vyplň, kdy chceš stříhat. Podle přání se skládá rozpis.','Fill in when you want to work. The schedule is built from these wishes.'),'tydny',L('Moje týdny','My weeks')],
+  volne:[L('Vezmi si volnou hodinu na křesle nebo směnu po kolegovi. Tady taky uvolníš svou směnu.','Take a free hour on a chair or a colleague’s shift. You can also release your own shift here.'),'tydny',L('Moje týdny','My weeks')],
+  najemh:[L('Tady je tvůj nájem. Zaplatíš QR kódem v aplikaci své banky.','This is your rent. Pay with the QR code in your banking app.')],
+  rozpis:provozni()?[L('Rozpis týdne: kdo, kdy a na kterém křesle.','The weekly schedule: who, when and on which chair.'),'zadosti',L('Uvolněné směny','Released shifts')]
+    :[L('Zkontroluj rozpis týdne, pak ho schval a zveřejni holičům.','Check the weekly schedule, then approve it and publish it to the barbers.'),'zadosti',L('Uvolněné směny','Released shifts')],
+  zadosti:[L('Směny, které holiči uvolnili, a kdo je převzal.','Shifts the barbers released and who took them over.'),'rozpis',L('Rozpis','Schedule')],
+  predpisy:[L('Vystav předpisy nájmu za měsíc a sleduj, kdo zaplatil. Nespárovanou platbu přiřaď holiči.','Issue the monthly rent bills and watch who has paid. Assign an unmatched payment to a barber.')],
+  prednost:[L('Holič s vyšší předností se do rozpisu dostane dřív. Nastavuje se tu i jeho barva.','A barber with higher priority gets into the schedule first. Their colour is set here too.'),'rozpis',L('Rozpis','Schedule')],
+  nastaveni:[L('Pravidla, podle kterých se skládá rozpis.','The rules the schedule is built from.'),'rozpis',L('Rozpis','Schedule')],
+  najem:[L('Dohodnutý nájem každého holiče a ceny.','Each barber’s agreed rent and the prices.')],
+  simulace:[L('Zkouška, jak vyjdou směny podle přání a pravidel.','A trial of how shifts come out from wishes and rules.')],
+  holici:[L('Karty holičů a křesel: údaje, hodiny a nájem na jednom místě.','Barber and chair cards: details, hours and rent in one place.')],
+  zajem:[L('Kolik holičů stojí o kterou hodinu v týdnu.','How many barbers want each hour of the week.')]});
+function napPruh(){
+  if(!napSmi())return '';
+  if(!NAP.zap)return `<div class="nap vyp"><button type="button" class="tl mal" data-akce="napZap">💡 ${L('Zapnout nápovědy','Turn hints on')}</button></div>`;
+  const x=NAP_TXT()[tab];if(!x)return '';
+  if(NAP.posl!==tab){NAP.posl=tab;NAP.n[tab]=(NAP.n[tab]||0)+1;napLs('kh_nap_n',JSON.stringify(NAP.n))}
+  const maly=NAP.n[tab]>5&&!NAP.velky[tab];
+  return `<div class="nap${maly?' maly':''}" id="napPruh"><span class="nap-t">💡 ${esc(x[0])}</span><span class="nap-a">${x[1]&&!maly?`<button type="button" class="tl mal hl" data-tab="${x[1]}">${esc(x[2])} ›</button>`:''}${maly?`<button type="button" class="tl mal" data-akce="napVelky" title="${L('Zobrazit celou nápovědu','Show the whole hint')}">?</button>`:''}<button type="button" class="tl mal" data-akce="napVyp" title="${L('Skrýt nápovědy','Hide hints')}">${maly?'✕':L('Skrýt nápovědy','Hide hints')}</button></span></div>`;
+}
+// dlouhé vysvětlující odstavce (bez tlačítek a polí) se po vykreslení schovají pod „Víc informací“; rozbalení si obrazovka pamatuje
+function napVic(){
+  if(!napSmi())return;let i=0;
+  document.querySelectorAll('#obsah p.mala').forEach(p=>{
+    if(p.textContent.trim().length<=170||p.querySelector('button,input,select,textarea,a')||p.closest('details,.nap'))return;
+    const k=tab+':'+(i++),d=document.createElement('details'),s=document.createElement('summary');
+    d.className='vic';d.open=!!NAP.otevr[k];s.textContent=L('Víc informací','More info');
+    p.replaceWith(d);d.appendChild(s);d.appendChild(p);d.addEventListener('toggle',()=>{NAP.otevr[k]=d.open})});
+}
 function vykresli(){
   hlavicka();
   if(JA.stav!=='ok'||!JA.role){$('#obsah').innerHTML=vVstup();return}
@@ -401,7 +443,8 @@ function vykresli(){
   try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&(pohledHK==='kresla'||kartaJ)?'/'+encodeURIComponent(hkSuf()):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
-  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(role==='majitel'?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
+  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
+  napVic();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
 }
@@ -1242,6 +1285,8 @@ document.addEventListener('click',e=>{
     const h=t.getAttribute('href')||'';if(h&&h!=='#'&&!Object.keys(ds).some(k=>!/tip$/.test(k)))return;
     e.preventDefault();}
   if(ds.tab){tab=ds.tab;role=jeHolicTab(tab)?'holic':'majitel';return vykresli()}
+  if(ds.akce==='napVyp'||ds.akce==='napZap'){NAP.zap=ds.akce==='napZap';napLs('kh_nap',NAP.zap?'1':'0');return vykresli()}
+  if(ds.akce==='napVelky'){NAP.velky[tab]=true;return vykresli()}
   if(ds.vsberu){const [id,a0,b0,txt]=ds.vsberu.split('|'),[a,b]=vsRozsah('n'+id,+a0,+b0);if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
     if(confirm(L(`Vzít si směnu ${txt} ${a}–${b}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take the shift ${txt} ${a}–${b}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
       vsAkce('app_prevezmi',{p_uvolneni_id:+id,p_od:a,p_do:b},L('Směna je tvoje. Zapiš si ji do Reservanta.','The shift is yours. Enter it in Reservanto.'));return}

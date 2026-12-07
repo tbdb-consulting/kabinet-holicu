@@ -364,6 +364,29 @@ const pripady = [
     const x = await t.P.js("const r=await SB.rpc('app_platby_z_banky',{p_klic:'spatny-klic-spatny-klic-spatny-klic-0000',p_platby:[]});return r.error?'odmítnuto':'POVOLENO'");
     if (x !== 'odmítnuto') throw new Error('Zápis platby se špatným klíčem prošel.');
   } },
+  { id: 'X11', nazev: 'Nápovědy: pruh „Co teď“ a Víc informací', async kroky(t) {
+    const cisto = () => t.P.js("localStorage.removeItem('kh_nap');localStorage.removeItem('kh_nap_n');NAP.zap=true;NAP.n={};NAP.posl='';NAP.velky={};NAP.otevr={};return 1");
+    await cisto(); await tab(t, 'predpisy'); await t.P.cekejNa("PP.stav==='ok'&&!!document.querySelector('#napPruh')", 20000, 'pruh nápovědy v Předpisech');
+    await t.krok('Pruh „Co teď“ v Předpisech a platbách', () => t.nahoru());
+    await t.over("document.querySelectorAll('#obsah details.vic').length>0&&[...document.querySelectorAll('#obsah p.mala')].every(p=>p.closest('details')||p.textContent.trim().length<=170||p.querySelector('button,input,select,textarea,a'))", 'dlouhé texty jsou schované pod „Víc informací“');
+    await t.P.js("const d=document.querySelector('#obsah details.vic');d.open=true;d.dispatchEvent(new Event('toggle'));return 1"); await t.cekej(200);
+    await t.krok('Rozbalené „Víc informací“', () => t.ukaz('#obsah details.vic'));
+    await t.P.js("vykresli();return 1"); await t.over("document.querySelector('#obsah details.vic').open", 'rozbalení přežije překreslení obrazovky');
+    await tab(t, 'rozpis'); await t.P.cekejNa("!!document.querySelector('#napPruh [data-tab=\"zadosti\"]')", 20000, 'pruh v Rozpisu s tlačítkem dál');
+    await t.krok('Pruh v Rozpisu s tlačítkem „kam dál“', () => t.nahoru());
+    await t.P.klik('#napPruh [data-tab="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'&&!!document.querySelector('#napPruh')", 'tlačítko v pruhu přepne na Uvolněné směny');
+    for (const k of ['tydny', 'prani', 'volne', 'najemh', 'prednost', 'nastaveni', 'najem', 'simulace', 'holici', 'zajem']) { await tab(t, k); await t.cekej(300); await t.over("!!document.querySelector('#napPruh .nap-t')&&document.querySelector('#napPruh .nap-t').textContent.length>20", 'pruh je na obrazovce ' + k); }
+    await tab(t, 'tydny'); await t.krok('Pruh na obrazovce holiče Moje týdny', () => t.nahoru());
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka s pruhem nepřetéká do šířky');
+    await t.P.klik('[data-akce="napVyp"]'); await t.cekej(400);
+    await t.over("!document.querySelector('#napPruh')&&!!document.querySelector('[data-akce=\"napZap\"]')&&localStorage.getItem('kh_nap')==='0'", 'po vypnutí pruh zmizí a zůstane tlačítko na zapnutí');
+    await t.krok('Vypnuté nápovědy', () => t.nahoru());
+    await t.P.klik('[data-akce="napZap"]'); await t.cekej(400); await t.over("!!document.querySelector('#napPruh')", 'zapnutí pruh vrátí');
+    await t.P.js("NAP.n.tydny=9;NAP.posl='';vykresli();return 1"); await t.over("document.querySelector('#napPruh').classList.contains('maly')&&!!document.querySelector('[data-akce=\"napVelky\"]')", 'po víc než 5 návštěvách je pruh zmenšený na řádek');
+    await t.krok('Zmenšený pruh po opakovaných návštěvách', () => t.nahoru());
+    await t.P.klik('[data-akce="napVelky"]'); await t.cekej(400); await t.over("!document.querySelector('#napPruh').classList.contains('maly')", 'otazník vrátí celý pruh');
+    await cisto();
+  } },
   { id: 'X10', nazev: 'Pohled holiče jedním tlačítkem', async kroky(t) {
     await tab(t, 'rozpis'); await t.krok('Tlačítko Pohled holiče v záhlaví', () => t.nahoru());
     await t.P.klik('[data-akce="pohled"]'); await t.P.cekejNa("!!document.querySelector('#pohledHid')", 20000, 'seznam holičů');
@@ -447,5 +470,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20'], n: ['X11'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

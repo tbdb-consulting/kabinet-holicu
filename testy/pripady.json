@@ -1108,5 +1108,15 @@
   "nazev": "Pohled holiče jedním tlačítkem",
   "kroky": "V záhlaví kliknout na „Pohled holiče“, vybrat holiče, projít Moje týdny, Volné směny, Nájem a Přání, pak „Zpět do správy“.",
   "ocekavani": "Aplikace ukáže jen záložky holiče s jeho daty, nic nejde změnit; po návratu je správa zpět."
+ },
+ {
+  "id": "X11",
+  "oblast": "Společné",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Nápovědy: pruh „Co teď“ a Víc informací",
+  "kroky": "Projít všechny obrazovky, rozbalit „Víc informací“, kliknout na tlačítko v pruhu, nápovědy vypnout a zapnout, vyzkoušet zmenšený pruh.",
+  "ocekavani": "Pruh je na každé obrazovce, dlouhé texty jsou schované, vypnutí a zapnutí funguje, po víc než 5 návštěvách se pruh zmenší. Zatím jen pro Testovacího holiče."
  }
 ]
