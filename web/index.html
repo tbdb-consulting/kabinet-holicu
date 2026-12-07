@@ -382,7 +382,7 @@ function hlavicka(){
 }
 // stavový pruh správy: co je načteno z databáze a kdy se naposledy uložilo (K10: ukázková data s vymyšlenými holiči zrušena)
 const POTREBUJE_DATA=['rozpis','prednost','nastaveni','holici','zajem'];
-const stavDat=()=>`<div class="ukazka">${DB&&provozni()?L('Rozpis je pro tebe jen k nahlédnutí – měnit ho může majitel.','The schedule is view-only for you – the owner can change it.'):DB?L(`Změny se samy ukládají do databáze (role ${DB.role}).`,`Changes save to the database automatically (role ${DB.role}).`)+` <b id="dbUlozeno" class="mala">${esc(stavUloz)}</b>`:REAL?L('Nastavení se z databáze nepodařilo načíst – změny se neukládají.','Settings could not be loaded – changes are not saved.'):REAL_CHYBA?L('Data se nepodařilo načíst.','The data could not be loaded.'):L('Načítám data z databáze…','Loading data from the database…')}
+const stavDat=()=>`<div class="ukazka">${DB?L(`Změny se samy ukládají do databáze (role ${DB.role}).`,`Changes save to the database automatically (role ${DB.role}).`)+` <b id="dbUlozeno" class="mala">${esc(stavUloz)}</b>`:REAL?L('Nastavení se z databáze nepodařilo načíst – změny se neukládají.','Settings could not be loaded – changes are not saved.'):REAL_CHYBA?L('Data se nepodařilo načíst.','The data could not be loaded.'):L('Načítám data z databáze…','Loading data from the database…')}
  <button type="button" class="tl mal" data-akce="nactiDb">${L('Načíst data znovu','Reload data')}</button> <span id="dbStav" class="mala"></span></div>`;
 const nacitamData=()=>REAL_CHYBA?`<div class="karta"><p class="warn">${L('Data se z databáze nepodařilo načíst: ','The data could not be loaded: ')}${esc(REAL_CHYBA)}</p><p class="mala">${L('Zkus nahoře „Načíst data znovu“. Když to nepomůže, napiš správci aplikace.','Try “Reload data” above. If it does not help, contact the app administrator.')}</p></div>`:`<div class="karta"><p class="mala">${L('Načítám data z databáze… Kdyby se dlouho nic nedělo, klikni nahoře na „Načíst data znovu“.','Loading data from the database… If nothing happens for a while, click “Reload data” above.')}</p></div>`;
 
@@ -443,7 +443,7 @@ function vykresli(){
   try{history.replaceState(null,'','#'+role+'/'+tab+(tab==='holici'&&(pohledHK==='kresla'||kartaJ)?'/'+encodeURIComponent(hkSuf()):''))}catch(e){}
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
-  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
+  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
   napVic();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
