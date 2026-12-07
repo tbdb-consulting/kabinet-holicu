@@ -128,8 +128,8 @@ zpráva „NAJEM jméno MM/RRRR“). První předpis za leden 2027, splatnost 15
 (`app_uloz_platbu`), importem výpisu Air Bank (`app_import_plateb`, párování podle VS; podrobnosti formátu v kódu
 `ppImport`/`ppCsvPlatby`) nebo z oznámení banky. Účet, příjemce, splatnost: `aplikace.platebni_udaje`.
 **Nájem průběžně** (7. 12. 2026): `app_muj_najem` vrací `prubezne` – předběžný nájem za tento a příští měsíc stejným
-výpočtem jako předpis, jen za měsíce bez vystaveného předpisu. Na obrazovce Nájem karta `#nhPrub` bez QR platby; zatím ji
-vidí jen Testovací holič a správa v náhledu za holiče (`napSmi()||M.nahled`) – skuteční holiči až na pokyn Keksy.
+výpočtem jako předpis, jen za měsíce bez vystaveného předpisu. Na obrazovce Nájem karta `#nhPrub` bez QR platby; vidí ji
+všichni holiči a správa v náhledu za holiče (zapnuto všem na pokyn Keksy 7. 12. 2026).
 Testy X16 (`holic:x`) a X17 (`sprava:u`), nic nezapisují.
 **Platby z oznámení banky:** databáze hotová (`app_platby_z_banky` s tajným klíčem, `app_banka_stav`, `app_banka_novy_klic`
 jen admin), skript `nastroje/banka_oznameni.gs`. Chybí: schránka u Googlu, klíč ve skriptu, nastavení oznámení v bance

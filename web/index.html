@@ -748,8 +748,8 @@ function vNajemH(){
       setTimeout(kresliQr,0)}
     else o+=`<p class="mala">${L('Číslo účtu pro platbu sem doplní {majitel}. Tvůj variabilní symbol:','{Owner} will add the account number here. Your variable symbol:')} <b>${esc(M.vs)}</b></p>`}
   /* Nájem průběžně (Keksa 7. 12. 2026): předběžný nájem za tento a příští měsíc, dokud měsíc nemá vystavený předpis.
-     Počítá ho databáze stejně jako předpis (app_muj_najem → prubezne). Zatím jen Testovací holič a náhled správy za holiče. */
-  const PR=(napSmi()||M.nahled)?(M.prubezne||[]):[];
+     Počítá ho databáze stejně jako předpis (app_muj_najem → prubezne). Vidí ho všichni holiči (Keksa 7. 12. 2026). */
+  const PR=M.prubezne||[];
   if(PR.length){o+=`</div><div class="karta" id="nhPrub"><h2>${L('Nájem průběžně','Rent so far')}</h2><p class="mala">${L('Předběžně, kolik máš za měsíc zaplatit za nájem. Částka se může změnit, když si vezmeš nebo předáš křeslo.','A preliminary figure of what you will pay in rent for the month. It can change when you take or pass on a chair.')}</p>`;
     PR.forEach(q=>{o+=`<div class="smena"><div><b>${velke(mesT(q.mesic))}</b> <span class="mala">– ${L('předběžně','preliminary')}</span><div class="mala">${L('nájem','rent')} ${pKc(q.najem)}${+q.navic?` · ${L('křeslo navíc','extra chair')} ${+q.hodin_navic} h = ${pKc(q.navic)}`:''}${+q.sleva?` · ${L('předané křeslo','chair passed on')} ${+q.hodin_prevzatych} h = −${pKc(q.sleva)}`:''}</div></div><b>${pKc(q.celkem)}</b></div>`})}
   o+=`</div><div class="karta"><h2>${L('Předpisy','Bills')}</h2>`;
