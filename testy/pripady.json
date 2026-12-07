@@ -1188,5 +1188,25 @@
   "nazev": "Nájem průběžně v náhledu správy za holiče",
   "kroky": "Jako správa otevřít Nájem holiče a vybrat jiného holiče.",
   "ocekavani": "Správa vidí průběžný nájem vybraného holiče, jen za měsíce bez vystaveného předpisu."
+ },
+ {
+  "id": "X18",
+  "oblast": "Společné",
+  "role": "holič",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Dotaz k aplikaci – tlačítko a okno (bez odeslání)",
+  "kroky": "Na úvodní obrazovce kliknout na Dotaz k aplikaci, zkusit odeslat prázdnou, zavřít.",
+  "ocekavani": "Okno s polem na text, nápovědou a diktováním; prázdná se neodešle; test nic neodesílá."
+ },
+ {
+  "id": "X19",
+  "oblast": "Společné",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Dotaz k aplikaci – tlačítko a okno (bez odeslání)",
+  "kroky": "Na úvodní obrazovce kliknout na Dotaz k aplikaci, zkusit odeslat prázdnou, zavřít.",
+  "ocekavani": "Okno s polem na text, nápovědou a diktováním; prázdná se neodešle; test nic neodesílá."
  }
 ]

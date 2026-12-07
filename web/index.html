@@ -523,7 +523,7 @@ function vykresli(){
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   if(role==='majitel'&&(tab==='uvod'||tab==='sprava')&&!(domuSmi()&&!provozni()))tab='rozpis';
   const f={uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
-  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
+  $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f()+pripKarta());
   napVic();napPojmy();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
@@ -1432,7 +1432,46 @@ function vZajem(){
 }
 
 /* ===== Dialog ===== */
-function dialog(html){$('#dlgObsah').innerHTML=html;$('#dlg').showModal()}
+function dialog(html){$('#dlgObsah').innerHTML=html;if(!$('#dlg').open)$('#dlg').showModal()}
+/* --- Dotaz k aplikaci (dřív „Připomínka“, přejmenoval Keksa 7. 12. 2026; v kódu a databázi zůstává prip…): tlačítko na úvodní obrazovce každého uživatele (holič: Domů nebo Moje týdny,
+   správa: úvodní stránka nebo Rozpis). Okno s polem na text a diktováním (rozpoznání řeči v prohlížeči, druhé kliknutí zastaví).
+   Ukládá public.app_pripominka() do aplikace.pripominka; čte se zatím jen v databázi. V náhledu za holiče tlačítko není. */
+const PRIP={sr:null,hlas:false,odkud:'',posilam:false};
+const pripSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const pripKarta=()=>POHLED||tab!==(role==='holic'?holicStart():spravaStart())?'':`<div class="karta" id="pripKarta"><button type="button" class="tl" data-akce="pripOtevri">💬 ${L('Dotaz k aplikaci','Question about the app')}</button> <span class="mala">${L('Něco ti není jasné, chybí nebo vadí? Napiš to nebo řekni.','Something unclear, missing or annoying? Write it or say it.')}</span></div>`;
+function pripOtevri(){
+  PRIP.hlas=false;PRIP.odkud=role+'/'+tab;PRIP.posilam=false;
+  dialog(`<div id="pripOkno"><h3 style="margin-top:0">💬 ${L('Dotaz k aplikaci','Question about the app')}</h3>
+  <p class="mala" id="pripNap">${L('Piš nebo mluv tak, jak tě věci napadají. Nemusíš nic přesně formulovat.','Write or speak just as things come to mind. No need to phrase anything precisely.')}</p>
+  <textarea id="pripText" rows="6" maxlength="5000" style="width:100%;box-sizing:border-box;font:inherit" placeholder="${L('Co bys změnil, co nefunguje, co ti chybí…','What would you change, what doesn’t work, what is missing…')}"></textarea>
+  ${pripSR()?`<p class="radek"><button type="button" class="tl mal" id="pripMic" data-akce="pripMic">🎤 ${L('Diktovat','Dictate')}</button> <span class="mala">${L('Řeč převádí na text prohlížeč, potřebuje internet. Druhé kliknutí diktování zastaví.','Speech is turned into text by the browser and needs internet. Click again to stop.')}</span></p>`
+    :`<p class="mala" id="pripBezMic">${L('Diktování tenhle prohlížeč neumí. Na telefonu můžeš použít mikrofon na klávesnici.','This browser cannot dictate. On a phone you can use the microphone on the keyboard.')}</p>`}
+  <p class="mala chyba" id="pripStav" style="min-height:1em"></p>
+  <p class="radek"><button type="button" class="tl" data-akce="pripOdesli">${L('Odeslat','Send')}</button> <button type="button" class="tl mal" data-akce="pripZavri">${L('Zrušit','Cancel')}</button></p></div>`);
+  setTimeout(()=>{const t=$('#pripText');if(t)t.focus()},0);
+}
+function pripMicStop(){if(PRIP.sr){try{PRIP.sr.stop()}catch(e){}}}
+function pripMic(){
+  const SR=pripSR(),t=$('#pripText'),st=$('#pripStav');if(!SR||!t)return;
+  if(PRIP.sr)return pripMicStop();
+  const r=new SR();r.lang=jazyk==='en'?'en-US':'cs-CZ';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{const p=$('#pripText');if(!p)return;for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const x=String(e.results[i][0].transcript||'').trim();if(x){p.value+=(p.value&&!/\s$/.test(p.value)?' ':'')+x;PRIP.hlas=true}}};
+  r.onerror=e=>{const s=$('#pripStav');if(s)s.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?L('Prohlížeč nemá povolený mikrofon. Povol ho, nebo dotaz napiš.','The browser is not allowed to use the microphone. Allow it, or type instead.'):L('Diktování se nepovedlo. Zkus to znovu, nebo dotaz napiš.','Dictation failed. Try again, or type instead.')};
+  r.onend=()=>{PRIP.sr=null;const b=$('#pripMic');if(b){b.classList.remove('on');b.textContent='🎤 '+L('Diktovat','Dictate')}};
+  try{r.start();PRIP.sr=r;if(st)st.textContent='';const b=$('#pripMic');if(b){b.classList.add('on');b.textContent='⏹ '+L('Zastavit diktování','Stop dictating')}}catch(e){if(st)st.textContent=L('Diktování se nepovedlo spustit.','Dictation could not start.')}
+}
+function pripZavri(){pripMicStop();$('#dlg').close()}
+async function pripOdesli(){
+  const t=$('#pripText'),st=$('#pripStav'),x=t?t.value.trim():'';if(PRIP.posilam)return;
+  if(!x){if(st)st.textContent=L('Nejdřív něco napiš nebo nadiktuj.','Write or dictate something first.');return}
+  pripMicStop();PRIP.posilam=true;
+  try{const {error}=await SB.rpc('app_pripominka',{p_text:x,p_obrazovka:PRIP.odkud,p_jazyk:jazyk,p_zpusob:PRIP.hlas?'hlas':'text'});
+    if(error)throw error;
+    $('#dlgObsah').innerHTML=`<div id="pripDiky"><h3 style="margin-top:0">${L('Díky, dotaz je uložený.','Thanks, your question is saved.')}</h3><p class="radek"><button type="button" class="tl" data-akce="pripZavri">${L('Zavřít','Close')}</button> <button type="button" class="tl mal" data-akce="pripOtevri">${L('Napsat další','Write another')}</button></p></div>`;
+  }catch(e){if(st)st.textContent=L('Nepovedlo se odeslat','Sending failed')+': '+String(e.message||e)}
+  PRIP.posilam=false;
+}
+$('#dlg').addEventListener('close',pripMicStop);
 function zavri(){$('#dlg').close();vykresli()}
 const tlZavrit=()=>`<button type="button" class="tl" data-akce="zavri">${L('Zavřít','Close')}</button>`;
 
@@ -1449,6 +1488,10 @@ document.addEventListener('click',e=>{
   if(ds.tab){tab=ds.tab;role=jeHolicTab(tab)?'holic':'majitel';return vykresli()}
   if(ds.akce==='napVyp'||ds.akce==='napZap'){NAP.zap=ds.akce==='napZap';napLs('kh_nap',NAP.zap?'1':'0');return vykresli()}
   if(ds.poj)return napBub(t);
+  if(ds.akce==='pripOtevri')return pripOtevri();
+  if(ds.akce==='pripMic')return pripMic();
+  if(ds.akce==='pripZavri')return pripZavri();
+  if(ds.akce==='pripOdesli')return pripOdesli();
   if(ds.akce==='rezim'){if(ds.r==='holic'){role='holic';tab=holicStart()}else{role='majitel';tab=spravaStart()}vykresli();scrollTo(0,0);return}
   if(ds.akce==='domuDen'){DOMU.den=Math.max(0,DOMU.den+(+ds.k));return vykresli()}
   if(ds.akce==='domuJdi'){DOMU.den=Math.max(0,+ds.k||0);DOMU.tyden=false;return vykresli()}

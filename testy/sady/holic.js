@@ -156,6 +156,22 @@ const pripady = [
     await t.krok('Nájem průběžně (vzorová data jen v prohlížeči)', () => t.nahoru());
     await t.P.js("NH.stav='';NH.data=null;vykresli();return 1"); await t.P.cekejNa("NH.stav==='ok'", 20000, 'znovunačtení skutečného nájmu');
   } },
+  { id: 'X18', nazev: 'Dotaz k aplikaci – tlačítko a okno (bez odeslání)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(600);
+    await t.over("!!document.querySelector('#pripKarta [data-akce=\"pripOtevri\"]')", 'na úvodní obrazovce holiče je tlačítko Dotaz k aplikaci');
+    await t.P.klik('#pripKarta [data-akce="pripOtevri"]'); await t.cekej(400);
+    await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')&&/napadají|come to mind/.test(document.querySelector('#pripNap').textContent)", 'otevře se okno s polem na text a s nápovědou, že není třeba přesně formulovat');
+    await t.over("!!document.querySelector('#pripMic')===!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&(!!document.querySelector('#pripMic')||!!document.querySelector('#pripBezMic'))", 'je tlačítko diktování, nebo vysvětlení, že ho prohlížeč neumí');
+    await t.krok('Okno připomínky', () => t.nahoru());
+    await t.P.klik('#dlg [data-akce="pripOdesli"]'); await t.cekej(300);
+    await t.over("document.querySelector('#dlg').open&&document.querySelector('#pripStav').textContent.length>5", 'prázdnou připomínku okno neodešle a řekne proč');
+    await t.P.js("document.querySelector('#pripText').value='zkouška, neodesílá se';return 1");
+    await t.P.klik('#dlg [data-akce="pripZavri"]'); await t.cekej(300);
+    await t.over("!document.querySelector('#dlg').open", 'Zrušit okno zavře bez odeslání');
+    await t.P.js("tab=role==='holic'?(holicStart()==='domu'?'tydny':'volne'):'zadosti';vykresli();return 1"); await t.cekej(300);
+    await t.over("!document.querySelector('#pripKarta')", 'na dalších obrazovkách tlačítko není');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka nepřetéká do šířky');
+  } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
@@ -342,7 +358,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

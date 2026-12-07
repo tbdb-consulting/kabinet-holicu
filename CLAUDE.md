@@ -131,6 +131,11 @@ zpráva „NAJEM jméno MM/RRRR“). První předpis za leden 2027, splatnost 15
 výpočtem jako předpis, jen za měsíce bez vystaveného předpisu. Na obrazovce Nájem karta `#nhPrub` bez QR platby; vidí ji
 všichni holiči a správa v náhledu za holiče (zapnuto všem na pokyn Keksy 7. 12. 2026).
 Testy X16 (`holic:x`) a X17 (`sprava:u`), nic nezapisují.
+**Dotaz k aplikaci** (7. 12. 2026, pro všechny uživatele; původně „Připomínka“, názvy v kódu a databázi `prip…` zůstávají): tlačítko na úvodní obrazovce (holič Domů nebo Moje týdny, správa
+úvodní stránka nebo Rozpis; v náhledu za holiče ne) otevře okno s polem na text a diktováním (rozpoznání řeči v prohlížeči;
+`pripKarta`, `pripOtevri`, `pripMic`, `pripOdesli`). Ukládá `public.app_pripominka()` do `aplikace.pripominka` (kdo, role, obrazovka,
+způsob text/hlas, text, `vyrizeno`, `poznamka`; nejvýš 30 denně na uživatele). Čte se jen v databázi, obrazovka na čtení není.
+Testy X18 (`holic:x`) a X19 (`sprava:u`) nic neodesílají.
 **Platby z oznámení banky:** databáze hotová (`app_platby_z_banky` s tajným klíčem, `app_banka_stav`, `app_banka_novy_klic`
 jen admin), skript `nastroje/banka_oznameni.gs`. Chybí: schránka u Googlu, klíč ve skriptu, nastavení oznámení v bance
 (nastaví majitel účtu, od 1 Kč). Schránku založí admin, skript ji čte každých 5 minut; holič potvrzení e-mailem nedostává. Dvojí zápis hlídá shoda data ± 1 den, částky a symbolu (`par_id`); kód transakce
@@ -161,6 +166,9 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPO
 - **Holič:** jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
   přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne; dlaždice
   „Ostatní“ pro méně časté obrazovky.
+- **Log všeho, co se v aplikaci provedlo (Keksa 7. 12. 2026) – jen návrh, čeká na odpovědi:** formulář
+  `Otázky±207_KABINET_logy_navrh_pripominky.html` (jedna tabulka `aplikace.log` se sloupcem úroveň 1–3, plnění spouští
+  v databázi a dávkami z webu, odhad asi 38 MB ročně dnes a asi 113 MB ročně s fází 3, lhůty mazání). Nic nepostaveno.
 - **Zprávy:** jeden panel, na dlaždici počet nových a od koho; hned i zprávy mezi holiči; e-mail jen podle nastavení
   holiče, výchozí vypnuto.
 - **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,
