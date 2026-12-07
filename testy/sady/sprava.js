@@ -387,6 +387,29 @@ const pripady = [
     await t.P.klik('[data-akce="napVelky"]'); await t.cekej(400); await t.over("!document.querySelector('#napPruh').classList.contains('maly')", 'otazník vrátí celý pruh');
     await cisto();
   } },
+  { id: 'X12', nazev: 'Nápovědy: otazníky u pojmů a prázdné obrazovky', async kroky(t) {
+    const cisto = () => t.P.js("localStorage.removeItem('kh_nap');localStorage.removeItem('kh_nap_n');NAP.zap=true;NAP.n={};NAP.posl='';NAP.velky={};NAP.otevr={};return 1");
+    await cisto(); await tab(t, 'predpisy'); await t.P.cekejNa("PP.stav==='ok'&&document.querySelectorAll('#obsah .q').length>0", 20000, 'otazníky v Předpisech');
+    await t.over("(()=>{const q=[...document.querySelectorAll('#obsah .q')],k=q.map(x=>x.dataset.poj);return new Set(k).size===k.length&&q.every(x=>!x.parentElement.closest('button,a,label,select,summary,.nap'))})()", 'každý pojem má na obrazovce nejvýš jeden otazník a žádný není uvnitř tlačítka');
+    await t.P.klik('#obsah .q'); await t.cekej(300);
+    await t.over("(()=>{const d=document.querySelector('#napBub');if(!d)return false;const r=d.getBoundingClientRect();return d.textContent.length>25&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})()", 'ťuknutí na otazník ukáže větu vysvětlení, celou na obrazovce');
+    await t.krok('Otazník u pojmu s vysvětlením');
+    await t.P.js("document.querySelector('#obsah h2,#obsah h1,#obsah').click();return 1"); await t.cekej(200); await t.over("!document.querySelector('#napBub')", 'ťuknutí jinam vysvětlení zavře');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka s otazníky nepřetéká do šířky');
+    for (const k of ['rozpis', 'prednost', 'nastaveni', 'najemh', 'volne', 'prani']) { await tab(t, k); await t.cekej(400); await t.over("document.querySelectorAll('#obsah .q').length>0", 'otazníky jsou na obrazovce ' + k); const pr = await t.P.js("const q=[...document.querySelectorAll('#obsah .q')];const s0=document.documentElement.scrollWidth;q.forEach(x=>x.style.display='none');const s1=document.documentElement.scrollWidth;q.forEach(x=>x.style.display='');return s0-s1"); if (pr > 0) throw new Error('Otazníky rozšířily stránku ' + k + ' o ' + pr + ' px.'); }
+    await tab(t, 'zadosti'); await t.cekej(600);
+    const pz = await t.P.js("return document.querySelectorAll('#obsah .pz [data-tab=\"rozpis\"]').length");
+    if (pz) { await t.krok('Prázdná obrazovka s tlačítkem', () => t.ukaz('#obsah .pz')); await t.P.klik('#obsah .pz [data-tab="rozpis"]'); await t.cekej(600); await t.over("tab==='rozpis'", 'tlačítko na prázdné obrazovce přepne na Rozpis'); }
+    else t.poznamka('v Uvolněných směnách už jsou pohyby – prázdná obrazovka se neukázala');
+    await tab(t, 'tydny'); await t.cekej(600);
+    const pt = await t.P.js("return document.querySelectorAll('#obsah .pz [data-tab=\"prani\"]').length");
+    if (pt) { await t.krok('Prázdné Moje týdny s tlačítkem', () => t.nahoru()); await t.P.klik('#obsah .pz [data-tab="prani"]'); await t.cekej(600); await t.over("tab==='prani'", 'tlačítko v prázdných Mých týdnech přepne na Přání'); await tab(t, 'tydny'); await t.cekej(400); }
+    else t.poznamka('holič má zveřejněný týden – prázdné Moje týdny se neukázaly');
+    await t.P.klik('[data-akce="napVyp"]'); await t.cekej(400);
+    await t.over("!document.querySelector('#obsah .q')&&!document.querySelector('#obsah .pz')", 'po vypnutí nápověd zmizí otazníky i návod na prázdné obrazovce');
+    await t.P.klik('[data-akce="napZap"]'); await t.cekej(400); await t.over("!!document.querySelector('#napPruh')", 'zapnutí nápovědy vrátí');
+    await cisto();
+  } },
   { id: 'X10', nazev: 'Pohled holiče jedním tlačítkem', async kroky(t) {
     await tab(t, 'rozpis'); await t.krok('Tlačítko Pohled holiče v záhlaví', () => t.nahoru());
     await t.P.klik('[data-akce="pohled"]'); await t.P.cekejNa("!!document.querySelector('#pohledHid')", 20000, 'seznam holičů');
@@ -470,5 +493,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20'], n: ['X11'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20'], n: ['X11', 'X12'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

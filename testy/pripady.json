@@ -1118,5 +1118,15 @@
   "nazev": "Nápovědy: pruh „Co teď“ a Víc informací",
   "kroky": "Projít všechny obrazovky, rozbalit „Víc informací“, kliknout na tlačítko v pruhu, nápovědy vypnout a zapnout, vyzkoušet zmenšený pruh.",
   "ocekavani": "Pruh je na každé obrazovce, dlouhé texty jsou schované, vypnutí a zapnutí funguje, po víc než 5 návštěvách se pruh zmenší. Zatím jen pro Testovacího holiče."
+ },
+ {
+  "id": "X12",
+  "oblast": "Společné",
+  "role": "správa",
+  "typ": "web",
+  "meni": false,
+  "nazev": "Nápovědy: otazníky u pojmů a prázdné obrazovky",
+  "kroky": "Ťuknout na otazník u pojmu, zavřít ho ťuknutím jinam, projít obrazovky, na prázdné obrazovce kliknout na tlačítko, nápovědy vypnout a zapnout.",
+  "ocekavani": "U prvního výskytu pojmu je otazník s jednou větou vysvětlení, prázdná obrazovka říká proč a nabízí další krok, vypnutím nápověd obojí zmizí. Zatím jen pro Testovacího holiče."
  }
 ]

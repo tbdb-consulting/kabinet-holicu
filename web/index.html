@@ -34,6 +34,10 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
 .nap-t{flex:1;min-width:200px}.nap-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .nap.maly{padding:3px 10px;font-size:12.5px;flex-wrap:nowrap}.nap.maly .nap-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nap.maly .nap-a{flex-wrap:nowrap}
 .nap.vyp{background:none;border:0;padding:0;justify-content:flex-end}
+.pz{border:1px dashed var(--tlb);border-radius:8px;padding:14px;text-align:center}.pz p{margin:0 0 10px}
+.q{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;min-width:0;min-height:0;box-sizing:border-box;border-radius:50%;border:1px solid var(--tlb);background:var(--tl);color:var(--text);font-size:11px;font-weight:700;line-height:1;padding:0;margin:0 0 0 4px;cursor:pointer;vertical-align:middle;font-family:inherit}
+#napBub{position:fixed;z-index:60;box-sizing:border-box;background:var(--karta);color:var(--text);border:1px solid var(--tlb);border-left:5px solid var(--warn);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:13.5px;line-height:1.4}
+@media print{.q,#napBub{display:none}}
 details.vic{margin:6px 0}details.vic>summary{cursor:pointer;color:var(--se);font-size:12.5px;font-weight:600}details.vic>p{margin-top:4px}
 .tl{background:var(--tl);border:1px solid var(--tlb);color:var(--text);border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
 .tl.hl-tl{background:#1F4E78;border-color:#1F4E78;color:#fff}
@@ -433,7 +437,57 @@ function napVic(){
     d.className='vic';d.open=!!NAP.otevr[k];s.textContent=L('Víc informací','More info');
     p.replaceWith(d);d.appendChild(s);d.appendChild(p);d.addEventListener('toggle',()=>{NAP.otevr[k]=d.open})});
 }
+/* --- Nápovědy, krok 2 (Keksa 7. 12. 2026): prázdná obrazovka řekne, proč je prázdná, a nabídne tlačítko na další krok;
+   u odborných slov je otazník, který po ťuknutí ukáže jednu větu. Zatím jen pro Testovacího holiče; vypnutím nápověd zmizí obojí. */
+const napPrazdno=(txt,kam,pop,puv)=>napSmi()&&NAP.zap?`<div class="pz"><p>${esc(txt)}</p><button type="button" class="tl hl" data-tab="${kam}">${esc(pop)} ›</button></div>`:puv;
+const NAP_H='(?<![\\p{L}\\p{N}])(?:',NAP_K=')(?![\\p{L}\\p{N}])';
+const napRe=(x,i)=>new RegExp(NAP_H+x+NAP_K,i===false?'u':'iu');
+// [klíč, výraz česky, výraz anglicky, název, věta] – konkrétnější pojmy před obecnými
+const NAP_POJ=()=>[
+  ['uvolnena',napRe('uvolněn(?:á|é|ou|ých|ým|ými) směn\\p{L}*'),napRe('released shifts?'),L('Uvolněná směna','Released shift'),L('Směna, kterou kolega nemůže a nabízí ji ostatním. Dokud ji nikdo nevezme, platí ji dál on.','A shift a colleague cannot work and offers to others. Until someone takes it, they keep paying for it.')],
+  ['volna',napRe('voln(?:á|é|ou|ých|ým|ými) směn\\p{L}*'),napRe('free shifts?'),L('Volná směna','Free shift'),L('Hodina, kdy je křeslo volné. Můžeš si ji vzít navíc.','An hour when a chair is free. You can take it as an extra.')],
+  ['prevzit',napRe('převz(?:ít|al|ala|ali|etí|atá|até|atou)(?: směn\\p{L}*)?'),napRe('t(?:ake|ook|aken) over'),L('Převzít směnu','Take over a shift'),L('Vezmeš směnu po kolegovi. Zaplatíš ji ty a jemu se odečte.','You take a colleague’s shift. You pay for it and it is deducted from theirs.')],
+  ['smena',new RegExp('(?<![\\p{L}\\p{N}])(?<!(?:voln\\p{L}{1,3}|uvolněn\\p{L}{1,3}|převz\\p{L}{1,4})\\s)(?:směn(?:a|u|y|ě|ou|ách|ám|ami)?'+NAP_K,'iu'),new RegExp('(?<![\\p{L}\\p{N}])(?<!(?:free|released)\\s)(?:shifts?'+NAP_K,'iu'),L('Směna','Shift'),L('Hodiny na křesle, které máš v týdnu rezervované. Platíš je, i když zákazník nepřijde.','The hours on a chair you have booked in a week. You pay for them even if no customer comes.')],
+  ['fix',napRe('fixní\\p{L}* blok\\p{L}*|fix(?:u|em|y|ů)?'),napRe('fixed blocks?'),L('Fixní blok','Fixed block'),L('Stejné hodiny na stejném křesle každý týden. Křeslo je v tu dobu jen tvoje.','The same hours on the same chair every week. The chair is yours alone at that time.')],
+  ['pausal',napRe('paušál\\p{L}*'),napRe('flat (?:fee|rate)s?|lump sums?'),L('Paušál','Flat fee'),L('Pevná měsíční částka za fixní blok, stejná každý měsíc.','A fixed monthly amount for a fixed block, the same every month.')],
+  ['prani',napRe('přání'),napRe('wish(?:es)?'),L('Přání','Wishes'),L('Hodiny, kdy chceš stříhat. Podle přání se skládá rozpis.','The hours when you want to work. The schedule is built from the wishes.')],
+  ['rozpis',napRe('rozpis\\p{L}*'),napRe('schedules?'),L('Rozpis','Schedule'),L('Plán na týden: kdo, kdy a na kterém křesle.','The plan for a week: who, when and on which chair.')],
+  ['prednost',napRe('přednost\\p{L}*'),napRe('priorit(?:y|ies)'),L('Přednost','Priority'),L('Pořadí, ve kterém se holiči zařazují do rozpisu.','The order in which barbers are placed into the schedule.')],
+  ['stavy',napRe('schválen\\p{L}*|zveřejněn\\p{L}*|uzavřen\\p{L}*'),napRe('approved|published|closed'),L('Stavy týdne','Week states'),L('Návrh, schválený, zveřejněný, uzavřený týden – čtyři stavy rozpisu. Holiči vidí týden až od zveřejnění; uzavřený už nejde měnit.','Draft, approved, published, closed – the four states of a schedule. Barbers see a week only once it is published; a closed one can no longer be changed.')],
+  ['nespar',napRe('nespárovan\\p{L}*(?: platb\\p{L}*)?'),napRe('unmatched(?: payments?)?'),L('Nespárovaná platba','Unmatched payment'),L('Platba, u které se nepoznalo, od koho je. Majitel ji přiřadí ručně.','A payment whose sender could not be recognised. The owner assigns it by hand.')],
+  ['predpis',napRe('předpis\\p{L}*'),napRe('(?:rent )?bills?'),L('Předpis','Bill'),L('Kolik máš za měsíc zaplatit za nájem.','How much rent you are to pay for the month.')],
+  ['navic',napRe('navíc'),napRe('extra'),L('Navíc','Extra'),L('Hodiny, které sis vzal nad rámec svých směn. Připočtou se k nájmu.','Hours you took on top of your own shifts. They are added to the rent.')],
+  ['sleva',napRe('slev(?:a|u|y|ě|ou)'),napRe('discounts?'),L('Sleva','Discount'),L('Hodiny tvé směny, které po tobě někdo převzal. Odečtou se z nájmu.','Hours of your shift that someone took over from you. They are deducted from the rent.')],
+  ['splatnost',napRe('splatnost\\p{L}*'),napRe('due (?:date|day)'),L('Splatnost','Due date'),L('Den, do kdy má být nájem zaplacený.','The day by which the rent is to be paid.')],
+  ['vs',napRe('[Vv]ariabilní\\p{L}* symbol\\p{L}*|VS',false),napRe('[Vv]ariable symbol|VS',false),L('Variabilní symbol','Variable symbol'),L('Číslo, podle kterého se pozná, že platba je od tebe. V QR kódu už je vyplněné.','The number that shows a payment is from you. It is already filled in the QR code.')],
+  ['qr',napRe('QR(?: kód\\p{L}*| platb\\p{L}*)?',false),napRe('QR(?: codes?| payments?)?',false),L('QR platba','QR payment'),L('Čtvereček, který naskenuješ v aplikaci své banky. Účet, částka i symbol se vyplní samy.','The square you scan in your banking app. The account, amount and symbol fill in by themselves.')],
+  ['okraj',napRe('okrajov\\p{L}* (?:čas\\p{L}*|hodin\\p{L}*)'),napRe('(?:edge|off-peak|marginal) (?:hours|times)'),L('Okrajové časy','Edge hours'),L('Hodiny brzy ráno a pozdě večer (7–8 a 20–22).','The hours early in the morning and late in the evening (7–8 and 20–22).')],
+  ['provozovna',napRe('provozovn\\p{L}*'),napRe('(?:barber ?)?shops?|branch(?:es)?'),L('Provozovna','Shop'),L('Jedno ze dvou holičství Kabinetu.','One of the two Kabinet barber shops.')]];
+const NAP_VYNECH='button,a,select,option,textarea,label,summary,script,style,svg,.nap,.pz,[contenteditable],[data-jm],.q';
+// po vykreslení: u prvního výskytu každého pojmu na obrazovce přibude otazník
+function napPojmy(){
+  if(!napSmi()||!NAP.zap)return;
+  const uzly=[],w=document.createTreeWalker($('#obsah'),NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode()))if(n.nodeValue.trim().length>2&&n.parentElement&&!n.parentElement.closest(NAP_VYNECH))uzly.push(n);
+  NAP_POJ().forEach(p=>{const re=jazyk==='en'?p[2]:p[1];
+    for(let i=0;i<uzly.length;i++){const m=re.exec(uzly[i].nodeValue);if(!m)continue;
+      const zb=uzly[i].splitText(m.index+m[0].length),b=document.createElement('button');
+      b.type='button';b.className='q';b.dataset.poj=p[0];b.textContent='?';b.setAttribute('aria-label',L('Co znamená: ','What it means: ')+p[3]);
+      zb.parentNode.insertBefore(b,zb);uzly.splice(i+1,0,zb);break}});
+}
+function napBubZav(){const d=document.getElementById('napBub');if(d)d.remove();NAP.bub=null}
+function napBub(t){
+  const stejny=NAP.bub===t;napBubZav();if(stejny)return;
+  const p=NAP_POJ().find(x=>x[0]===t.dataset.poj);if(!p)return;
+  const d=document.createElement('div');d.id='napBub';d.setAttribute('role','tooltip');d.innerHTML=`<b>${esc(p[3])}</b> – ${esc(p[4])}`;document.body.appendChild(d);
+  const r=t.getBoundingClientRect(),sir=Math.min(300,innerWidth-16);d.style.width=sir+'px';d.style.left=Math.max(8,Math.min(r.left-20,innerWidth-sir-8))+'px';
+  const v=d.offsetHeight;d.style.top=(r.bottom+6+v>innerHeight?Math.max(8,r.top-v-6):r.bottom+6)+'px';NAP.bub=t;
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.q'))napBubZav()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')napBubZav()});
+addEventListener('scroll',()=>napBubZav(),true);
 function vykresli(){
+  napBubZav();
   hlavicka();
   if(JA.stav!=='ok'||!JA.role){$('#obsah').innerHTML=vVstup();return}
   if(!sprava()&&role!=='holic'){role='holic';tab='tydny'}
@@ -444,7 +498,7 @@ function vykresli(){
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   const f={tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():f());
-  napVic();
+  napVic();napPojmy();
   uloz();
   if(KOTVA){const e=document.getElementById(KOTVA);if(e){KOTVA='';setTimeout(()=>e.scrollIntoView({block:'start'}),0)}}
 }
@@ -471,7 +525,7 @@ function vMojeTydny(){
     <p class="mala">${L('Náhled pro majitele a admina: přesně to, co holič uvidí po přihlášení. Holič vidí jen zveřejněné týdny a jen své směny.','Preview for the owner and admin: exactly what the barber sees after login – published weeks and own shifts only.')}</p>`;
   o+=`<p class="mala">${L('Tady jsou tvoje směny v týdnech, které majitel zveřejnil. Každou směnu si zapiš do Reservanta jako dosud.','Your shifts in the weeks the owner has published. Enter each shift in Reservanto as usual.')} <button type="button" class="tl mal" data-akce="mojeZnovu">${L('Načíst znovu','Reload')}</button></p></div>`;
   if(!M.holic_id)return o;
-  if(!M.tydny.length)return o+`<div class="karta"><p>${L('Zatím není zveřejněný žádný týden. Jakmile ho majitel zveřejní, uvidíš tu své směny.','No week has been published yet. Your shifts appear here once the owner publishes one.')}</p></div>`;
+  if(!M.tydny.length)return o+`<div class="karta">${napPrazdno(L('Zatím není zveřejněný žádný týden, proto tu nejsou žádné směny. Objeví se, až majitel týden zveřejní. Mezitím můžeš vyplnit, kdy chceš stříhat.','No week has been published yet, so there are no shifts here. They appear once the owner publishes a week. Meanwhile you can fill in when you want to work.'),'prani',L('Vyplnit přání','Fill in wishes'),`<p>${L('Zatím není zveřejněný žádný týden. Jakmile ho majitel zveřejní, uvidíš tu své směny.','No week has been published yet. Your shifts appear here once the owner publishes one.')}</p>`)}</div>`;
   M.tydny.forEach(t=>{const hs=t.smeny.filter(s=>!s.fix).reduce((a,s)=>a+s.b-s.a,0),hf=t.smeny.filter(s=>s.fix).reduce((a,s)=>a+s.b-s.a,0);
     o+=`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)} <span class="mala">(${parText(t.od)})</span></h2>`;
     if(!t.smeny.length)o+=`<p>${L('Tenhle týden nemáš žádnou směnu.','You have no shifts this week.')}</p>`;
@@ -529,7 +583,7 @@ function vVolneReal(){
     `Take free chair time or a shift a colleague offers. First click wins. Each extra hour costs ${cenaSmeny()} CZK. Enter what you take in Reservanto.`)}
     <button type="button" class="tl mal" data-akce="vsZnovu">${L('Načíst znovu','Reload')}</button></p>${VS.zprava?`<p class="ok"><b>${esc(VS.zprava)}</b></p>`:''}</div>`;
   if(!M.holic_id)return o+`<div class="karta"><p>${L('Nejsi vedený jako holič – vyber nahoře, za koho se chceš podívat.','You’re not listed as a barber – choose above whose view to see.')}</p></div>`;
-  if(!M.tydny.length)return o+`<div class="karta"><p>${L('Zatím není zveřejněný žádný týden. Jakmile ho majitel zveřejní, uvidíš tu volné směny.','No week has been published yet. Free shifts appear here once the owner publishes one.')}</p></div>`;
+  if(!M.tydny.length)return o+`<div class="karta">${napPrazdno(L('Zatím není zveřejněný žádný týden, proto tu není co brát ani uvolňovat. Volné směny se objeví, až majitel týden zveřejní. Mezitím můžeš vyplnit, kdy chceš stříhat.','No week has been published yet, so there is nothing to take or release. Free shifts appear once the owner publishes a week. Meanwhile you can fill in when you want to work.'),'prani',L('Vyplnit přání','Fill in wishes'),`<p>${L('Zatím není zveřejněný žádný týden. Jakmile ho majitel zveřejní, uvidíš tu volné směny.','No week has been published yet. Free shifts appear here once the owner publishes one.')}</p>`)}</div>`;
   const jm={};(M.kolegove||[]).forEach(k=>jm[k.id]=k.jmeno);
   M.tydny.forEach((t,ti)=>{const den=s=>`${velke(DNY_C()[s.d])} ${datum(pridejDny(t.od,s.d))}`;
     o+=`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)}</h2><h3>${L('Moje směny','My shifts')}</h3>`;
@@ -594,7 +648,7 @@ function vNajemH(){
       setTimeout(kresliQr,0)}
     else o+=`<p class="mala">${L('Číslo účtu pro platbu sem doplní majitel. Tvůj variabilní symbol:','The owner will add the account number here. Your variable symbol:')} <b>${esc(M.vs)}</b></p>`}
   o+=`</div><div class="karta"><h2>${L('Předpisy','Bills')}</h2>`;
-  if(!M.predpisy.length)o+=`<p class="mala">${L('Zatím tu žádný předpis není. Objeví se, až ho majitel vystaví.','No bill yet. It appears once the owner issues it.')}</p>`;
+  if(!M.predpisy.length)o+=napPrazdno(L('Zatím tu žádný předpis není, takže teď nic neplatíš. Objeví se, až ho majitel za měsíc vystaví.','No bill yet, so you pay nothing now. It appears once the owner issues it for the month.'),'tydny',L('Moje týdny','My weeks'),`<p class="mala">${L('Zatím tu žádný předpis není. Objeví se, až ho majitel vystaví.','No bill yet. It appears once the owner issues it.')}</p>`);
   M.predpisy.forEach(q=>{o+=`<div class="smena"><div><b>${velke(mesT(q.mesic))}</b><div class="mala">${L('nájem','rent')} ${pKc(q.najem)}${+q.navic?` · ${L('hodiny navíc','extra hours')} ${+q.hodin_navic} h = ${pKc(q.navic)}`:''}${+q.sleva?` · ${L('převzaté po tobě','taken over from you')} ${+q.hodin_prevzatych} h = −${pKc(q.sleva)}`:''} · ${L('splatnost','due')} ${datum(q.splatnost)}</div></div><b>${pKc(q.celkem)}</b></div>`});
   o+=`</div><div class="karta"><h2>${L('Platby','Payments')}</h2>`;
   if(!M.platby.length)o+=`<p class="mala">${L('Zatím žádná platba.','No payment yet.')}</p>`;
@@ -711,7 +765,7 @@ function vPohybyReal(){
   if(!P.nabidky.length)o+=`<p>${L('Teď nikdo nic nenabízí.','Nobody is offering anything right now.')}</p>`;
   P.nabidky.forEach(x=>{o+=`<div class="smena"><div><b>${esc(x.kdo)}</b> · ${kdy(x)}${x.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}<div class="mala">${L('nabízí','offers to')} ${x.komu?esc(x.komu.join(', ')):L('všem','everyone')} · ${cas(x.kdy)}</div></div></div>`});
   o+=`</div><div class="karta"><h2>${L('Co se stalo','History')}</h2>`;
-  if(!P.pohyby.length)o+=`<p class="mala">${L('Zatím nic.','Nothing yet.')}</p>`;
+  if(!P.pohyby.length)o+=napPrazdno(L('Zatím nikdo žádnou směnu neuvolnil ani nepřevzal. Jakmile se to stane, uvidíš to tady.','Nobody has released or taken over a shift yet. Once it happens, you will see it here.'),'rozpis',L('Rozpis','Schedule'),`<p class="mala">${L('Zatím nic.','Nothing yet.')}</p>`);
   P.pohyby.forEach(x=>{o+=`<div class="smena"><div>${(CO[x.druh]||(()=>esc(x.druh)))(x)}<div class="mala">${kdy(x)}${x.fix?' · '+L('fixní blok','fixed block'):''}</div></div><span class="mala">${cas(x.kdy)}</span></div>`});
   return o+'</div>';
 }
@@ -1286,6 +1340,7 @@ document.addEventListener('click',e=>{
     e.preventDefault();}
   if(ds.tab){tab=ds.tab;role=jeHolicTab(tab)?'holic':'majitel';return vykresli()}
   if(ds.akce==='napVyp'||ds.akce==='napZap'){NAP.zap=ds.akce==='napZap';napLs('kh_nap',NAP.zap?'1':'0');return vykresli()}
+  if(ds.poj)return napBub(t);
   if(ds.akce==='napVelky'){NAP.velky[tab]=true;return vykresli()}
   if(ds.vsberu){const [id,a0,b0,txt]=ds.vsberu.split('|'),[a,b]=vsRozsah('n'+id,+a0,+b0);if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
     if(confirm(L(`Vzít si směnu ${txt} ${a}–${b}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take the shift ${txt} ${a}–${b}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
