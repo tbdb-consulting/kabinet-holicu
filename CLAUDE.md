@@ -200,8 +200,14 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
 - **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
   Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin. Návrh dalších kroků celé
   zakázky čeká na připomínky: `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`.
-- **Zprávy:** jeden panel, na dlaždici počet nových a od koho; hned i zprávy mezi holiči; e-mail jen podle nastavení
-  holiče, výchozí vypnuto.
+- **Zprávy – postaveno 8. 12. 2026 (první verze, na živý web čeká na souhlas):** záložka a dlaždice „Zprávy“ (`vZpravy`, `ZP`),
+  tabulky `aplikace.zprava` a `aplikace.zprava_cteni`, funkce `app_zpravy_nove`, `app_zpravy`, `app_zprava_posli`
+  (migrace `20261208090000_zpravy.sql`). Holič píše jednomu kolegovi nebo vedení; správa jednomu holiči, všem holičům nebo
+  vedení. Zprávu kolegovi vidí jen ti dva, zprávu vedení admin, majitel a provozní. Otevření panelu = přečteno. Nic se
+  nemaže, do logu se zprávy nezapisují, v náhledu za holiče se neukazují. Tohle rozdělení je návrh Claude – Keksa ho
+  ještě nepotvrdil. **Zbývá:** e-mail o nové zprávě (jen podle nastavení holiče, výchozí vypnuto). Testy X22 (holič) a
+  X23 (správa) zprávy neodesílají – odeslaná zpráva by šla skutečným lidem.
+- **Slova (Keksa 8. 12. 2026):** „rezervace křesla“ = holič si drží křeslo; „rezervace střihu“ = objednávka zákazníka.
 - **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,
   platbu a další termín; částka tlačítky (400, 500, 600, 700 a ±50, ±10, hodnoty si holič nastaví); vidí holič i majitel;
   platba jde na účet holiče.

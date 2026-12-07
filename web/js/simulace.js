@@ -1,7 +1,7 @@
 /* Majitel → Simulace rozpisu (Keksa 5. 12. 2026): z hodin, kdy holič chce a může, na konkrétní rezervace 3, 4 a 5 h.
    Vstupy se při každém otevření načtou živě z databáze (public.app_simulace_vstupy, jen admin a majitel):
    rozhodnutí o nájmu (hodiny týdně, křesla, fixní bloky), poslední odpověď z dotazníku po hodinách (2. verze),
-   a dokud ji holič nemá, údaje z 1. dotazníku (kdy nemůže, hodin v kuse) a rezervace z Reservanta jako přednost hodin.
+   a dokud ji holič nemá, údaje z 1. dotazníku (kdy nemůže, hodin v kuse) a rezervace střihu z Reservanta jako přednost hodin.
    Postup schválený 4. 12. 2026 (Otázky\261204_algoritmus_smeny_z_hodin_pripominky.html): fixní bloky napřed, pak kola po jedné
    rezervaci (první holič s vyšší osobní předností, pak ten, kdo má splněno nejméně), rezervace nesmí na křesle nechat mezeru kratší než 3 h, opravné kolo, návrhy řešení.
    Nic neukládá. Používá globální SB, SB_URL, SB_KEY, nactiSkript(), esc() z index.html. */
@@ -164,14 +164,14 @@ function smKresli(){
   const smT=c=>{let a=c.a;return c.sm.map(v=>{const t=`${a}–${a+v}`;a+=v;return t}).join(' + ')};
   const zd={v2:'nový dotazník',v1:'1. dotazník',nic:'bez dotazníku'},nV2=U.filter(x=>x.zdroj==='v2').length;
   let h=`<p><b>Stav k ${smCas(SM.V.kdy)}.</b> ${U.length} holičů s rezervacemi mimo fix, cíl ${R.cil} h týdně, přiděleno <b>${R.dost} h</b> (${R.cil?Math.round(R.dost/R.cil*100):0} %). Rezervací 3h: ${R.poc[3]}, 4h: ${R.poc[4]}, 5h: ${R.poc[5]}.
-   Nový dotazník po hodinách vyplnilo ${nV2} z ${U.length}; u ostatních se počítá z 1. dotazníku a z rezervací v Reservantu (${smDat(SM.V.rez_od)} – ${smDat(SM.V.rez_do)}).
+   Nový dotazník po hodinách vyplnilo ${nV2} z ${U.length}; u ostatních se počítá z 1. dotazníku a z rezervací střihu v Reservantu (${smDat(SM.V.rez_od)} – ${smDat(SM.V.rez_do)}).
    <button type="button" class="tl mal" data-sm="znovu">Načíst znovu z databáze</button>
    ${R.stridani?`<span style="white-space:nowrap">Týden: <button type="button" class="tl mal${SM.par==='S'?' on':''}" data-sm="S">sudý</button> <button type="button" class="tl mal${SM.par==='L'?' on':''}" data-sm="L">lichý</button></span>`:''}</p>
   <details><summary class="mala">Jak se počítá</summary><p class="mala">Hodiny týdně, křesla a fixní bloky jsou z rozhodnutí o nájmu. Fixní bloky se zapíšou na křesla jako první. Volné hodiny holiče = Po–Pá 8–20 bez hodin, kdy nemůže, a bez jeho fixu; den bez vyplněného počtu hodin v kuse = nestříhá.
    Kdo vyplnil nový dotazník, má přednost v hodinách „určitě chci“, pak „spíše chci“, a platí jeho pořadí křesel; u ostatních mají přednost hodiny, kdy podle Reservanta skutečně stříhal, a pořadí křesel je odvozené (vlastní křeslo, pak křesla s nejvíc volným místem).
    Holiči jdou po kolech po jedné rezervaci, první vždy holič s vyšší osobní předností (záložka Přednost), pak ten, kdo má splněno nejméně. Rezervace nesmí na křesle nechat mezeru kratší než 3 hodiny. Den se pak rozloží na rezervace 3, 4 a 5 hodin.</p></details>
   ${R.bezNm.length?`<div class="sm-w">V 1. dotazníku nevyplnil(a), kdy nemůže, a rezervace mimo fix dostává: <b>${R.bezNm.map(esc).join(', ')}</b>. Počítá se, že může kdykoli Po–Pá 8–20, dokud nevyplní nový dotazník.</div>`:''}
-  <h3>Holiči s rezervacemi</h3><div class="sc"><table><tr><th>Holič</th><th>Kde</th><th>Podle čeho</th><th class="r">Cíl h</th><th class="r">Přiděleno h</th><th>Rezervace</th><th class="r">3h</th><th class="r">4h</th><th class="r">5h</th><th>Pořadí křesel</th><th>Poznámka</th></tr>`;
+  <h3>Holiči s rezervací křesla</h3><div class="sc"><table><tr><th>Holič</th><th>Kde</th><th>Podle čeho</th><th class="r">Cíl h</th><th class="r">Přiděleno h</th><th>Rezervace křesla</th><th class="r">3h</th><th class="r">4h</th><th class="r">5h</th><th>Pořadí křesel</th><th>Poznámka</th></tr>`;
   U.slice().sort((a,b)=>a.j.localeCompare(b.j,'cs')).forEach(x=>{const c=t=>x.bl.reduce((q,b)=>q+b.sm.filter(v=>v===t).length,0);
     h+=`<tr class="${x.dost<x.cil?'sm-pl':''}"><td><b>${esc(x.j)}</b>${x.pr?` <span class="sm-z">přednost ${x.pr}</span>`:''}</td><td>${x.prov==='OBE'?'obě':x.prov==='OP'?'Old Place':'Zverimex'}</td><td><span class="sm-z ${x.zdroj}">${zd[x.zdroj]}</span>${x.kdy?` <span class="sm-o">${smDat(x.kdy)}</span>`:''}</td><td class="r">${x.cil}</td><td class="r">${x.dost}</td><td>${x.bl.map(b=>`${DN[b.d]} ${smT(b)} (${KR[b.ci].kod})`).join('<br>')||'–'}</td><td class="r">${c(3)}</td><td class="r">${c(4)}</td><td class="r">${c(5)}</td><td>${x.kres.map(ci=>KR[ci].kod).join(' › ')}${x.pref.length?' <span class="sm-o">(z dotazníku: '+x.pref.map(esc).join(', ')+')</span>':''}</td><td>${esc([x.chybi?`chybí ${x.chybi} h: ${x.duvod}`:'',...x.pozn].filter(Boolean).join('; '))}</td></tr>`});
   const nev=U.filter(x=>x.dost<x.cil);

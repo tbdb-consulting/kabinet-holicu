@@ -194,11 +194,25 @@ const pripady = [
     await t.over("await SB.rpc('app_log_cti').then(r=>!!r.error)", 'databáze holiči log nevydá');
     await t.over("await logOdesli().then(()=>LOG.q.length===0)", 'fronta se odešle do databáze a vyprázdní');
   } },
+  { id: 'X22', nazev: 'Zprávy: dlaždice, panel a kontrola před odesláním (bez odeslání)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'&&ZP.nove", 20000, 'přihlášení a počet nových zpráv'); await t.cekej(500);
+    await t.over("!!document.querySelector('#domuDl .dl[data-tab=\"zpravy\"]')&&/žádné nové|nothing new|nov|new/.test(document.querySelector('#domuDl .dl[data-tab=\"zpravy\"] small').textContent)", 'na úvodní stránce je dlaždice Zprávy s počtem nových');
+    await t.krok('Dlaždice Zprávy', () => t.nahoru());
+    await t.P.klik('#domuDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpKomu')", 20000, 'načtení zpráv');
+    await t.over("role==='holic'&&[...document.querySelectorAll('#zpKomu option')].some(o=>o.value==='sprava')&&![...document.querySelectorAll('#zpKomu option')].some(o=>o.value==='vsichni')&&[...document.querySelectorAll('#zpKomu option')].filter(o=>/^h[0-9]+$/.test(o.value)).length>5&&![...document.querySelectorAll('#zpKomu option')].some(o=>o.value==='h47')", 'holič může psát vedení a kolegům, ne všem najednou ani sobě');
+    await t.krok('Panel Zprávy');
+    await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
+    await t.over("!!document.querySelector('#zpChyba')&&/Vyber|Choose/.test(document.querySelector('#zpChyba').textContent)", 'bez adresáta se zpráva neodešle a panel řekne proč');
+    await t.P.js("const s=document.querySelector('#zpKomu');s.value='sprava';s.dispatchEvent(new Event('change',{bubbles:true}));return 1");
+    await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
+    await t.over("ZP.komu==='sprava'&&/napiš|Write/.test(document.querySelector('#zpChyba').textContent)&&document.querySelector('#zpKomu').value==='sprava'", 'prázdná zpráva se neodešle, vybraný adresát zůstane');
+    await t.over("document.querySelector('#nav #navDomu')!==null", 'z panelu vede tlačítko zpět Domů');
+  } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
     await t.P.js("DOMU.den=0;DOMU.tyden=false;tab='domu';role='holic';vykresli();return 1");
-    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===4", 20000, 'úvodní stránka se čtyřmi dlaždicemi');
+    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===5", 20000, 'úvodní stránka s pěti dlaždicemi');
     await t.krok('Úvodní stránka: Můj den a dlaždice', () => t.nahoru());
     await t.over("tab==='domu'&&document.querySelectorAll('#nav [data-tab]').length===0", 'na úvodní stránce nejsou záložky nahoře');
     await t.over("/Dnes|Today/.test(document.querySelector('#domuDen').textContent)", 'nahoře je dnešek');
@@ -380,7 +394,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
