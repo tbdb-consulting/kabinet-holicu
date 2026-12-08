@@ -216,6 +216,11 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
   Starý seznam po dnech (`details.vs-d`, `data-vsvolna`) je pryč.
   Ověřeno jen čtením (test V1: výběr a zrušení výběru); **skutečné vzetí přes matici se nezkoušelo** (zapisuje do ostré databáze, sada `holic:b`).
 - **Testy `sprava:a` U1 a F2 od zveřejnění T50 neprocházejí** – čekají prázdný přehled pohybů a prosinec bez rozhodnutí; je to daty, ne chybou.
+- **Úvodní stránka admina – postaveno 8. 12. 2026 (zatím jen Testovací holič s rolí admin, jako ostatní dlaždice):** `vUvodAdmin` – „Podívat se jako“
+  Holič (dosavadní Pohled holiče, jen náhled), Provozní a Majitel (`JAKO`, účinná role `rl()`, pruh `jakoPruh`, akce `jako` / `jakoKonec`;
+  admin v nich smí i měnit) a dlaždice Admin (`vAdmin`, záložka `admin`: Uživatelé a role → Přehledy, Oznámení z banky → Předpisy a platby,
+  Historie, karta Stav systému). Pruh o stavu databáze se na úvodu admina a na stránce Admin neukazuje. Test `sprava` X25; `doSpravy(t)` v testech
+  přejde na úvod správy i přes úvod admina. **Pohled Provozní je jen podoba obrazovek – data posílá databáze adminovi, ne provoznímu.**
 - **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
   Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin. Návrh dalších kroků celé
   zakázky čeká na připomínky: `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`.
