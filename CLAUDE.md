@@ -248,6 +248,12 @@ všechno z návrhu dalších kroků; push na živý web dál jen s výslovným s
   pátek 9–17 poskládané z volných úseků Old Place (`aplikace.smena` č. 783–789, založeno přes `app_vezmi_volnou`, pohyby
   `vzato_volne`; středa 13–14 volno nebylo). Zkušební střihy těch dnů do nich spadají. Další týdny jsou návrh – rezervace
   křesel v nich vzniknou až schválením rozpisu; tam dál platí dočasné pravidlo 9–17. Smazat s ostatními zkušebními daty.
+- **Zkušební střihy ostatních holičů:** od 8. 12. 2026 (pokyn Keksy „I dalším holičům“) má 18 aktivních holičů s rezervovaným
+  křeslem v T50 dohromady 170 zkušebních střihů (9.–11. 12., asi dvě třetiny hodin jejich křesel, `zkusebni = true`) a každý
+  jednoho zkušebního zákazníka „Keksa“ s adresou Keksy, navázaného na poslední střih dne (42 střihů). Skript
+  `testy/sql/92_zkusebni_strihy_ostatni.sql` (nic nemaže, opakovaně jen doplní). Tři aktivní holiči bez křesla v T50 nemají nic.
+  Holiči je uvidí v Můj den a v kalendáři v telefonu; Platba a ✕ u nich zůstávají vypnuté (přepínač `prijmy`/`zakaznici` = test).
+  Smazat s ostatními zkušebními daty.
 - **Doména pro odesílání e-mailů:** Keksa neví, jestli ji Kabinet má (8. 12. 2026) – zjistit u majitele.
 - **Správa – zbývá:** text pruhu „Změny se samy ukládají“ na Nastavení už neplatí.
 - **Log:** platí návrh Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin.
