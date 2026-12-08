@@ -139,7 +139,7 @@ function vSimulace(){
 .sm table{border-collapse:collapse;width:100%}.sm th,.sm td{border:1px solid var(--li);padding:3px 6px;text-align:left;vertical-align:top;font-size:12.5px}.sm th{background:var(--tl)}
 .sm .r{text-align:right}.sm h3{font-size:14.5px;margin:18px 0 6px}.sm .sc{overflow-x:auto}
 .sm .sm-w{background:#fff3cd;color:#3d3000;border-radius:6px;padding:8px 10px;margin:8px 0}.sm tr.sm-pl td,.sm td.sm-pl,.sm span.sm-pl{background:#fde0dc;color:#5c1410}.sm td.sm-ok,.sm span.sm-ok{background:#e3f2e6;color:#123d1c}
-.sm .sm-o{color:var(--se)}.sm .sm-n label{display:block;margin:4px 0;padding:6px 8px;border:1px solid var(--li);border-radius:6px;cursor:pointer}.sm .sm-n input{margin-right:6px}
+.sm .sm-o{color:var(--se)}.sm .sm-pl .sm-o,.sm .sm-ok .sm-o,.sm .sm-pl.sm-o,.sm .sm-ok.sm-o{color:inherit;opacity:.8}.sm .sm-n label{display:block;margin:4px 0;padding:6px 8px;border:1px solid var(--li);border-radius:6px;cursor:pointer}.sm .sm-n input{margin-right:6px}
 .sm .sm-z{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;background:var(--tl);border:1px solid var(--li)}.sm .sm-z.v2{background:#e3f2e6;color:#123d1c;border-color:#9cc8a6}
 .sm textarea{width:100%;min-height:70px;margin-top:6px;box-sizing:border-box;font:inherit}
 </style><h2>Simulace rozpisu <span class="mala">(jen ${typeof RJ==='function'?RJ('majitel'):'majitel'} a admin · počítá se živě z databáze, nic se neukládá)</span></h2><div id="smObsah"><p class="mala">Načítám…</p></div></div>`;

@@ -72,7 +72,15 @@ jako správa a jako Testovací holič. Holiči podle Keksy odkaz na aplikaci zat
 **Zápis do logu je od 7. 12. 2026 vypnutý** (Keksa: „Přestaň zapisovat. Až s ostrým startem.“). Zapnout až na jeho pokyn:
 admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace.log_volby.zapisovat`, migrace `20261207220000_log_vypinac.sql`).
 
-**Neověřeno:** přihlášení skutečného holiče, obnova ze záloh v `aplikace.zmena`, tmavý režim, skutečný telefon; vzetí křesla
+**Přihlašovací e-maily** (ověřeno v nastavení Supabase 8. 12. 2026): vlastní odesílač (SMTP) přes gmailovou schránku, jméno
+odesílatele „Kabinet holičů“, limit 30 e-mailů za hodinu, nový odkaz na stejnou adresu po 60 s. Skuteční holiči tedy odkaz
+dostanou; v `auth.users` jsou zatím jen 2 účty, žádný skutečný holič.
+
+**Tmavý režim** prošel 8. 12. 2026 automatickou kontrolou kontrastu na mobilní šířce: 11 obrazovek holiče bez nálezu,
+u správy opraveny `.nj-up`, `.nj-dn`, `.seg.spat` a `.sm-o` (verze `20261208u`); zbývá `.kr` v Holičích (3,2). Okna (dialogy)
+a průvodce kontrola neprochází.
+
+**Neověřeno:** přihlášení skutečného holiče, obnova ze záloh v `aplikace.zmena`, skutečný telefon; vzetí křesla
 přes matici Volných křesel; že Google kalendář odkaz přijme a obnovuje; skutečné odeslání zprávy; skutečný zápis platby v Příjmech z práce z webu a QR kód se skutečným účtem v bance; diktování se skutečným
 mikrofonem; „Vrátit do úprav“ a „Uzavřít týden“ na zveřejněném týdnu; zdroj „automat“ v logu u naplánovaných úloh.
 
@@ -191,6 +199,25 @@ v nezveřejněných týdnech **dočasně** pracovní dny 9–17, než fáze 3 ur
 **Odesílání e-mailů není připojené** – vše jen čeká ve frontě. Zkušební zákazník s e-mailem Keksy je navázaný na
 28 zkušebních střihů (poslední střih každého dne). Test `X28` (čtecí, v `holic:x`; pozor: testy potvrzují `confirm`
 samy, proto se v nich „Zrušit střih“ nikdy nekliká).
+
+**Simulace fáze 3 a nabídka uvolněného termínu** (Keksa 9. 12. 2026, připomínky `Otázky/261208_KABINET_simulace_faze3_pripominky.html`;
+migrace `20261209090000_faze3_simulace.sql` nasazena; web verze `20261209a` **zatím jen místně**, testy `X33` v `holic:x`, `X34` v `sprava:u`).
+- `aplikace.faze3_volby` (`ostra` = fáze 3 zapnutá pro skutečné zákazníky, výchozí ne; `posun_hodin` = posun času zkušebních dat).
+  `aplikace.ted(zkusebni)` vrací „teď“ – u zkušebních řádků posunuté; používají ho zrušení střihu, nabídky termínů a připomenutí.
+- **Pojistka:** trigger `a_pojistka` na `aplikace.email_zakaznik` odmítne e-mail skutečnému zákazníkovi, dokud `ostra` = false;
+  zkušební e-mail smí jít jen na adresu zkušebního zákazníka téhož holiče. Zapnutí `ostra` jen na výslovný pokyn Keksy.
+- **Zákazník odpadne na poslední chvíli:** `app_strih_zrus(…, p_dalsim)` – holič při zrušení zaškrtne nabídku dalším zákazníkům
+  (jen když do začátku zbývá nejvýš 24 hodin počítaných z Po–Pá 8–22, `aplikace.prac_hodin`, a víc než hodina). Jedna vlna všem
+  jeho zákazníkům s e-mailem, kteří mají nabízení zapnuté (nejvýš 30; zkušební termín jen zkušebním). Platí první, kdo potvrdí
+  (`strih_volny`, `strih_volny_prijmi`, stránka `web/termin/?u=`), nabídka končí hodinu před začátkem. Tabulky `strih_uvolneny`,
+  `strih_uvolneny_komu`, typ e-mailu `volny`. Zjednodušení proti zadání: není pořadí „nejdřív se souhlasem, pak označení holičem“
+  ve dvou vlnách a není kanál aplikace (zákazník účet nemá).
+- **Zkušební fáze 3** (obrazovka `faze3` pod dlaždicí Admin, `vFaze3`, `app_faze3`): zkušební pošta (fronta e-mailů zkušebním
+  zákazníkům i s odkazy), posun času po hodinách a dnech, ruční připomenutí (`pripomenuti_do_fronty(okno)`, v simulaci okno 60 min).
+- **Zkušební zákazníci:** `testy/sql/93_zkusebni_zakaznici.sql` – u 19 holičů Keksa + Petr, Tomáš, Lukáš, Martin (adresa Keksy
+  s rozlišením za plusem), Testovací holič navíc Viktor bez e-mailu (kvůli testu X28). Všechny budoucí zkušební střihy mají zákazníka.
+- Návrh dalších částí (objednání zákazníkem, další termín po střihu, zkušební holiči 2–4) čeká na připomínky:
+  `Otázky/261209_KABINET_objednani_a_dalsi_termin_pripominky.html`.
 
 **Šest doplňků z 8. 12. 2026** (pokyn Keksy „pusť se do bodu 1 až 6“, migrace `20261208230000_zakaznici_prehled_prijmu_dotazy.sql`; testy `X29` v `holic:x`, `X30` v `sprava:u`):
 - **Nabídka termínu u zákazníka:** karta Zákazníci na obrazovce E-maily zákazníkům (`stZak`, `app_zakaznik_nabizet`): podle mého nastavení / vždy nabízet / nenabízet.

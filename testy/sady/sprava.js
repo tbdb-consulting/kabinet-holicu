@@ -476,7 +476,7 @@ const pripady = [
     await t.krok('Podívat se jako Holič – výběr');
     await t.P.js("document.querySelector('#dlg').close();return 1"); await t.cekej(300);
     await t.P.klik('#adminDl .dl[data-tab="admin"]'); await t.cekej(400);
-    await t.over("tab==='admin'&&document.querySelectorAll('#adminStr .dl').length===4&&!!document.querySelector('#adminStav')&&!!document.querySelector('#navDomu')", 'Admin: uživatelé a role, oznámení z banky, historie, dotazy k aplikaci a stav systému');
+    await t.over("tab==='admin'&&document.querySelectorAll('#adminStr .dl').length===5&&!!document.querySelector('#adminStav')&&!!document.querySelector('#navDomu')", 'Admin: uživatelé a role, oznámení z banky, historie, dotazy k aplikaci a stav systému');
     await t.krok('Dlaždice Admin – nastavení systému', null, { cela: true });
     await t.P.klik('#adminStr .dl[data-tab="log"]'); await t.cekej(600);
     await t.over("tab==='log'&&document.querySelector('#navDomu').dataset.tab==='admin'", 'Historie se otevře a zpět vede na Admin');
@@ -588,6 +588,17 @@ const pripady = [
     await t.over(JSON.stringify(stav.every(x => !x.tl)), 'nikdo z nich nemá tlačítko Platba ani zrušení střihu');
     await t.P.js("DOMU.tyden=false;pohledNastav(null);return 1"); await t.cekej(400);
     await t.over("!POHLED", 'náhled skončil');
+  } },
+  { id: 'X34', nazev: 'Zkušební fáze 3: zkušební pošta, posun času a uvolněné termíny (jen čtení)', async kroky(t) {
+    await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
+    if (!(await t.P.js("return JA.role==='admin'"))) return;
+    await t.over("!!document.querySelector('#adminStr .dl[data-tab=\"faze3\"]')", 'admin má dlaždici Zkušební fáze 3');
+    await t.P.klik('#adminStr .dl[data-tab="faze3"]'); await t.P.cekejNa("tab==='faze3'&&F3.stav==='ok'&&!!document.querySelector('#f3Karta')", 20000, 'načtení zkušební fáze 3');
+    await t.over("document.querySelectorAll('#f3Posun button').length===5&&!!document.querySelector('[data-akce=\"f3Prip\"]')&&!!document.querySelector('#f3Ted b').textContent.trim()", 'je vidět zkušební čas, pět tlačítek posunu a spuštění připomenutí');
+    await t.over("F3.data.ostra===false&&!!document.querySelector('#f3Uvol')&&!!document.querySelector('#f3Posta')", 'fáze 3 je vypnutá; obrazovka má uvolněné termíny a zkušební poštu');
+    await t.over("document.querySelectorAll('#f3Posta details').length===F3.data.posta.length", 'každý e-mail ve zkušební poště jde rozbalit');
+    await t.krok('Zkušební fáze 3', () => t.nahoru(), { cela: true });
+    await t.over("!!document.querySelector('#navDomu')", 'zpět vede tlačítko na Admin');
   } },
   { id: 'X14', nazev: 'Úvodní stránka správy z dlaždic a přepínač Holič / Správa', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
@@ -758,5 +769,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26', 'X30', 'X31', 'X32'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26', 'X30', 'X31', 'X32', 'X34'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

@@ -17,12 +17,18 @@ h1{font-size:22px;margin:0 0 4px;color:#1F4E78}.mala{color:#5a6b7a;font-size:14p
 // Stránka pro zákazníka (Keksa 8. 12. 2026): výběr nového termínu po zrušení střihu holičem. Bez přihlášení, podle tajného odkazu z e-mailu
 // (?t=odkaz&z=termín). Volá public.strih_nabidka a public.strih_nabidka_prijmi. Termín se potvrzuje až tlačítkem, ne samotným otevřením odkazu.
 const SB_URL='https://bgnzfrxnvkifvpmrilgd.supabase.co',SB_KEY='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj';
-const Q=new URLSearchParams(location.search),TOKEN=Q.get('t')||'';
+const Q=new URLSearchParams(location.search),TOKEN=Q.get('t')||'',UT=Q.get('u')||'';   // ?u= je nabídka uvolněného termínu (public.strih_volny, strih_volny_prijmi)
 const S={data:null,vyber:Q.get('z')||'',posilam:false,chyba:'',hotovo:''};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(f,p){const r=await fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(p)});
   if(!r.ok)throw new Error('Nepovedlo se spojit s aplikací ('+r.status+').');return r.json()}
+function kresliU(D,e){const kdo='Holič: '+esc(D.holic);
+  if(S.hotovo||D.stav==='vas'){e.innerHTML='<p class="ok" id="hotovo"><b>Termín je váš: '+esc(D.termin)+'</b><br>'+kdo+'</p><p class="mala">Potvrzení vám přijde i e-mailem. Těšíme se na vás.</p>';return}
+  if(D.stav==='obsazeno'){e.innerHTML='<p class="chyba" id="obsazeno">Tenhle termín si už vzal někdo jiný.</p><p class="mala">'+esc(D.termin)+' · '+kdo+'</p>';return}
+  if(D.stav==='skoncilo'){e.innerHTML='<p class="chyba" id="skoncilo">Nabídka už skončila.</p><p class="mala">'+esc(D.termin)+' · '+kdo+'</p>';return}
+  e.innerHTML='<p>Uvolnil se termín <b>'+esc(D.termin)+'</b>.<br>'+kdo+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')+'<button type="button" id="potvrdU"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Potvrzuji…':'Chci tenhle termín')+'</button><p class="mala">Termín je váš až po potvrzení. Dostane ho ten, kdo ho potvrdí první.</p>'}
 function kresli(){const D=S.data,e=document.getElementById('obsah');
+  if(UT&&D&&D.stav!=='neplatna')return kresliU(D,e);
   if(!D||D.stav==='neplatna'){e.innerHTML='<p class="chyba" id="neplatna">Tenhle odkaz neplatí. Zkontrolujte prosím, že jste ho otevřeli celý, nebo se objednejte jako obvykle.</p>';return}
   if(S.hotovo||D.stav==='prijato'){e.innerHTML='<p class="ok" id="hotovo"><b>Termín je potvrzený: '+esc(S.hotovo||D.novy)+'</b><br>Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.sluzba):'')+'</p><p class="mala">Potvrzení vám přijde i e-mailem. Těšíme se na vás.</p>';return}
   const volne=D.terminy.filter(t=>t.volny);if(S.vyber&&!volne.some(t=>t.z===S.vyber))S.vyber='';
@@ -33,8 +39,13 @@ function kresli(){const D=S.data,e=document.getElementById('obsah');
   if(S.chyba)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
   if(volne.length)o+='<button type="button" id="potvrd"'+(S.vyber&&!S.posilam?'':' disabled')+'>'+(S.posilam?'Potvrzuji…':'Potvrdit vybraný termín')+'</button><p class="mala">Termín je váš až po potvrzení. Nabízené termíny nejsou blokované.</p>';
   e.innerHTML=o}
-async function nacti(){try{S.data=TOKEN?await rpc('strih_nabidka',{p_token:TOKEN}):{stav:'neplatna'}}catch(x){document.getElementById('obsah').innerHTML='<p class="chyba">'+esc(x.message)+'</p>';return}kresli()}
+async function nacti(){try{S.data=UT?await rpc('strih_volny',{p_token:UT}):TOKEN?await rpc('strih_nabidka',{p_token:TOKEN}):{stav:'neplatna'}}catch(x){document.getElementById('obsah').innerHTML='<p class="chyba">'+esc(x.message)+'</p>';return}kresli()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='potvrdU'&&!S.posilam){S.posilam=true;S.chyba='';kresli();
+    try{const r=await rpc('strih_volny_prijmi',{p_token:UT});
+      if(r.ok)S.hotovo=r.termin;else{S.data=await rpc('strih_volny',{p_token:UT});if(S.data.stav==='volny')S.chyba='Termín se nepovedlo potvrdit.'}
+    }catch(x){S.chyba=x.message}
+    S.posilam=false;return kresli()}
   if(b.dataset.z){S.vyber=b.dataset.z;S.chyba='';return kresli()}
   if(b.id==='potvrd'&&S.vyber&&!S.posilam){S.posilam=true;S.chyba='';kresli();
     try{const r=await rpc('strih_nabidka_prijmi',{p_token:TOKEN,p_z:S.vyber});

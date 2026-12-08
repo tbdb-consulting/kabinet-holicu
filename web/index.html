@@ -118,7 +118,7 @@ input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 8px
 input[type=number]{width:90px}
 textarea{width:100%}
 .par{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--li);padding:8px 0}
-.par-k{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.pruv{border-left:5px solid var(--warn)}.pruv-t{letter-spacing:2px;margin-left:6px}.pruv-z{margin:0 0 10px;text-align:right}.dt-v{opacity:.65}.vz-h{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0 10px;font-size:14px}#stZak .par{flex-wrap:wrap}#stZak .par select{max-width:100%}
+.par-k{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.pruv{border-left:5px solid var(--warn)}.pruv-t{letter-spacing:2px;margin-left:6px}.pruv-z{margin:0 0 10px;text-align:right}.dt-v{opacity:.65}.f3-e{border-top:1px solid var(--li);padding:8px 0}.f3-e summary{cursor:pointer}.f3-t{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--li);border-radius:6px;padding:8px 10px;margin-top:6px;font-size:14px}.vz-h{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0 10px;font-size:14px}#stZak .par{flex-wrap:wrap}#stZak .par select{max-width:100%}
 .par select{max-width:60%;min-width:0}.par>div:first-child{min-width:0}
 .par:first-of-type{border-top:0}.vyhr-obd{margin:2px 0;font-size:12.5px;min-width:150px}.vyhr-obd label{white-space:nowrap;display:inline-block;margin-right:4px}.vyhr-den{min-width:250px}.vyhr-obd input[type=date]{font:inherit;font-size:12.5px;max-width:140px}
 .var-st{display:inline-flex;gap:2px;margin-right:6px;vertical-align:1px}.var-st b{font-size:10.5px;line-height:1;padding:2px 4px;border-radius:3px;border:1px solid var(--li);color:var(--se);font-weight:bold}.var-st b.on{background:var(--b,#1F4E78);border-color:var(--b,#1F4E78);color:#fff}
@@ -144,7 +144,7 @@ label.nj-od{display:flex;align-items:center;justify-content:flex-end;gap:3px;mar
 input.nj-num{width:52px;font:12px Verdana,sans-serif;padding:2px 3px;border:1px solid var(--li);border-radius:3px;text-align:right;background:var(--karta);color:var(--text)}
 input.nj-txt{width:80px;font:12px Verdana,sans-serif;padding:2px 3px;border:1px solid var(--li);border-radius:3px;background:var(--karta);color:var(--text)}
 tr.nj-flt select{font-size:12px;max-width:100px}input.nj-num.akt,tr.nj-flt select.akt,input.nj-txt.akt{background:#fff3c4;color:#1a1a1a;border-color:#b5651d;font-weight:bold}
-.nj-up{color:#c62828}.nj-dn{color:#1a7f37}td.nj-st{background:#fff3c4;color:#1a1a1a}
+.nj-up{color:#c62828}.nj-dn{color:#1a7f37}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .nj-up{color:#ff8a80}}:root[data-theme="dark"] .nj-up{color:#ff8a80}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .nj-dn{color:#6fcf8a}}:root[data-theme="dark"] .nj-dn{color:#6fcf8a}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg.spat{color:#1a1a1a}}:root[data-theme="dark"] .seg.spat{color:#1a1a1a}td.nj-st{background:#fff3c4;color:#1a1a1a}
 #njPop{position:absolute;z-index:30;display:none;background:var(--karta);border:1px solid var(--b);border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.2);padding:5px;gap:3px;align-items:center;white-space:nowrap}
 #njPop button{font:12.5px Verdana,sans-serif;padding:3px 7px;min-width:42px;border:1px solid var(--li);border-radius:4px;background:var(--karta);cursor:pointer}#njPop .minus{color:#1a7f37}#njPop .plus{color:#c62828}#njPop .x{min-width:0;color:var(--se)}#njPop .tit{font-size:11px;color:var(--se);margin:0 4px}
 #njTip{white-space:pre-line;position:absolute;z-index:40;display:none;max-width:320px;background:#2b2118;color:#fff;font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.25);pointer-events:none}
@@ -178,9 +178,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261208t"></script>
-<script src="js/najem.js?v=20261208t"></script>
-<script src="js/simulace.js?v=20261208t"></script>
+<script src="js/vypocet.js?v=20261209a"></script>
+<script src="js/najem.js?v=20261209a"></script>
+<script src="js/simulace.js?v=20261209a"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -393,7 +393,7 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
 const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?(castH('prijmy')?[['love','Love'],['prijmy',L('Příjmy z práce','Income from work')]]:[]).concat([['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')]],castH('zakaznici')?[['emaily',L('E-maily zákazníkům','E-mails to customers')]]:[]):[]),
-  majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')],['prijmyp',L('Příjmy z práce','Income from work')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')]],rl()==='admin'?[['admin','Admin'],['dotazy',L('Dotazy k aplikaci','Questions about the app')]]:[])});
+  majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')],['prijmyp',L('Příjmy z práce','Income from work')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')]],rl()==='admin'?[['admin','Admin'],['dotazy',L('Dotazy k aplikaci','Questions about the app')],['faze3',L('Zkušební fáze 3','Phase 3 trial')]]:[])});
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
 let POHLED=null;
@@ -554,12 +554,12 @@ function vykresli(){
   if(tab==='admin'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if(role==='holic'&&!jeHolicTab(tab))tab=holicStart();
   if(tab==='log'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
-  if(tab==='dotazy'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
+  if((tab==='dotazy'||tab==='faze3')&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if(tab==='prijmyp'&&!(role==='majitel'&&domuSmi()&&!provozni()))tab=role==='holic'?holicStart():'rozpis';
   if(ZAMEK.nast&&!(role==='majitel'&&tab==='nastaveni')){if(zamekZmeny().length){role='majitel';tab='nastaveni';ZAMEK.nelze=true}else{ZAMEK.nast=false;ZAMEK.puv=null}}
   if(tab!=='prednost')ZAMEK.pred=false;if(tab!=='predpisy')ZAMEK.pp=false;
   logObr();
-  const f={admin:vAdmin,dotazy:vDotazy,prijmyp:vPrijmyP,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,prijmyp:vPrijmyP,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(JAKO&&JA.role==='admin'&&!POHLED?jakoPruh():'')+napPruh()+pruvKarta()+(role==='majitel'&&!(DB&&provozni())&&!(adminDl()&&(tab==='uvod'||tab==='admin'))?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&rl()==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();zamekPouzij();ZAMEK.nelze=false;
   uloz();
@@ -665,7 +665,7 @@ function navDlazdice(){
   if(provozni())return o+PROV_TABY.map(k=>tl(k,naz(k))).join('');
   if(tab==='uvod')return o;
   const sk=NAV_SKUP().find(s=>s.includes(tab)),pod=tab==='sprava'||tab==='rozpis'||tab==='zadosti'||tab==='zpravy'||tab==='admin';
-  if((tab==='log'||tab==='dotazy')&&adminDl())return o+tl('admin','‹ ⚙️ Admin','navDomu');
+  if((tab==='log'||tab==='dotazy'||tab==='faze3')&&adminDl())return o+tl('admin','‹ ⚙️ Admin','navDomu');
   o+=pod?tl('uvod','‹ 🏠 '+L('Domů','Home'),'navDomu'):tl('sprava','‹ 🗂 '+L('Správa','Admin'),'navDomu');
   if(sk)o+=sk.map(k=>tl(k,naz(k))).join('');
   return o;
@@ -726,7 +726,7 @@ function vUvodAdmin(){
 }
 function vAdmin(){const v=((document.querySelector('script[src*="?v="]')||{}).src||'').split('?v=')[1]||'?';
   return `<div class="karta"><h2>⚙️ Admin</h2><p class="mala">${L('Nastavení systému. Vidí jen admin.','System settings. Admin only.')}</p></div>
-  <div class="dlz" id="adminStr">${dlOdkaz('prehledy/','👥',L('Uživatelé a role','Users and roles'),L('kdo se smí přihlásit a v jaké roli · otevře Přehledy','who may log in and in what role · opens Overviews'))}${dlTl('predpisy','🏦',L('Oznámení z banky','Bank notices'),L('automatický příjem plateb · v Předpisech a platbách','automatic payment intake · in Billing'))}${dlTl('log','📜',L('Historie','History'),L('vše, co se v aplikaci provedlo','everything done in the app'))}${dlTl('dotazy','💬',L('Dotazy k aplikaci','Questions about the app'),L('co uživatelé napsali','what users wrote'))}</div>
+  <div class="dlz" id="adminStr">${dlOdkaz('prehledy/','👥',L('Uživatelé a role','Users and roles'),L('kdo se smí přihlásit a v jaké roli · otevře Přehledy','who may log in and in what role · opens Overviews'))}${dlTl('predpisy','🏦',L('Oznámení z banky','Bank notices'),L('automatický příjem plateb · v Předpisech a platbách','automatic payment intake · in Billing'))}${dlTl('log','📜',L('Historie','History'),L('vše, co se v aplikaci provedlo','everything done in the app'))}${dlTl('dotazy','💬',L('Dotazy k aplikaci','Questions about the app'),L('co uživatelé napsali','what users wrote'))}${dlTl('faze3','🧪',L('Zkušební fáze 3','Phase 3 trial'),L('zkušební pošta, posun času, připomenutí','trial mailbox, time shift, reminders'))}</div>
   ${JA.role==='admin'&&!JAKO?vzKarta():''}<div class="karta" id="adminStav"><h3 style="margin-top:0">${L('Stav systému','System status')}</h3>${stavDat()}<p class="mala">${L('Verze stránky','Page version')}: ${esc(v)}</p></div>`;
 }
 function vUvod(){
@@ -1074,7 +1074,7 @@ async function stUloz(){if(ST.posilam)return;ST.posilam=true;ST.hlaska='';ST.chy
   try{const {data,error}=await SB.rpc('app_strih_volby',{p_nabizet:$('#stNabizet').checked,p_pripominat:$('#stPripominat').checked,p_texty:tx});if(error)throw error;ST.data=data;ST.hlaska=L('Uloženo.','Saved.');MOJE.stav=''}catch(e){ST.chybaU=String(e.message||e)}
   ST.posilam=false;vykresli()}
 function stZrusOtevri(id){const x=(MOJE.strihy||[]).find(s=>+s.id===+id);if(!x)return;ST.hlDomu='';
-  ST.z={x,od:x.d,terminy:null,vyber:{},nabidnout:!!x.nabizet&&!!x.ma_email,chyba:'',posilam:false};stZrusDialog();if(ST.z.nabidnout)stTerminy()}
+  ST.z={x,od:x.d,terminy:null,vyber:{},nabidnout:!!x.nabizet&&!!x.ma_email,dalsim:false,chyba:'',posilam:false};stZrusDialog();if(ST.z.nabidnout)stTerminy()}
 async function stTerminy(){const Z=ST.z;if(!Z)return;Z.terminy=null;Z.chyba='';stZrusDialog();
   try{const {data,error}=await SB.rpc('app_strih_terminy',{p_od:Z.od,p_max:12});if(error)throw error;if(ST.z!==Z)return;Z.terminy=data||[];Z.vyber={};Z.terminy.slice(0,3).forEach(t=>Z.vyber[t.z]=true)}catch(e){if(ST.z===Z){Z.terminy=[];Z.chyba=String(e.message||e)}}
   if(ST.z===Z)stZrusDialog()}
@@ -1088,6 +1088,7 @@ function stZrusDialog(){const Z=ST.z,x=Z.x;
       else if(!Z.terminy.length)o+=`<p class="mala" id="stZadne">${L('Od tohoto data nemáš žádný volný termín.','You have no free time from this date.')}</p>`;
       else o+=`<div id="stTerminy">${Z.terminy.map(t=>`<label class="st-t"><input type="checkbox" class="stT" value="${esc(t.z)}"${Z.vyber[t.z]?' checked':''}> ${esc(t.t)}</label>`).join('')}</div>
         <p class="mala">${L('Kolik termínů zaškrtneš, tolik tlačítek zákazník dostane (nejvýš 10). Termíny se neblokují – platí, dokud si je nevezme někdo jiný.','The customer gets one button per ticked time (10 at most). Times are not held – they are valid until someone else takes them.')}</p>`}}
+  if(x.posledni)o+=`<p id="stDalsiP"><label><input type="checkbox" id="stDalsi"${Z.dalsim?' checked':''}> <b>${L('Nabídnout tenhle termín mým dalším zákazníkům','Offer this time to my other customers')}</b></label><br><span class="mala">${L('Dostanou e-mail s odkazem. Termín má ten, kdo ho potvrdí první. Nabídka končí hodinu před začátkem.','They get an e-mail with a link. The first to confirm gets the time. The offer ends one hour before the start.')}</span></p>`;
   if(Z.chyba)o+=`<p class="chyba" id="stZrusCh">${esc(Z.chyba)}</p>`;
   dialog(o+`<div class="radek"><button type="button" class="tl hl-tl" data-akce="stZrusOk"${Z.posilam?' disabled':''}>${L('Zrušit střih','Cancel haircut')}</button>${tlZavrit()}</div>`)}
 async function stZrusOk(){const Z=ST.z;if(!Z||Z.posilam)return;const x=Z.x,ter=Z.nabidnout&&x.ma_email?Object.keys(Z.vyber).filter(k=>Z.vyber[k]).sort():[];
@@ -1095,12 +1096,13 @@ async function stZrusOk(){const Z=ST.z;if(!Z||Z.posilam)return;const x=Z.x,ter=Z
   if(ter.length>10){Z.chyba=L('Nabídnout jde nejvýš 10 termínů.','You can offer 10 times at most.');return stZrusDialog()}
   if(!confirm(L(`Opravdu zrušit střih ${datum(x.d)} ${x.a}–${x.b} (${x.jmeno})? Zrušení nejde vrátit.`,`Really cancel the haircut ${datum(x.d)} ${x.a}–${x.b} (${x.jmeno})? This cannot be undone.`)))return;
   Z.posilam=true;Z.chyba='';stZrusDialog();
-  try{const {data,error}=await SB.rpc('app_strih_zrus',{p_strih_id:x.id,p_terminy:ter.length?ter:null});if(error)throw error;
-    ST.hlDomu=L('Střih je zrušený.','Haircut cancelled.')+' '+(data.email?(data.terminu?L(`E-mail s nabídkou ${data.terminu} termínů čeká ve frontě.`,`An e-mail offering ${data.terminu} times is queued.`):L('E-mail o zrušení čeká ve frontě.','The cancellation e-mail is queued.')):L('Zákazník nemá e-mail – dej mu vědět sám.','The customer has no e-mail – let them know yourself.'));
+  try{const {data,error}=await SB.rpc('app_strih_zrus',{p_strih_id:x.id,p_terminy:ter.length?ter:null,p_dalsim:!!(Z.dalsim&&x.posledni)});if(error)throw error;
+    ST.hlDomu=L('Střih je zrušený.','Haircut cancelled.')+' '+(data.email?(data.terminu?L(`E-mail s nabídkou ${data.terminu} termínů čeká ve frontě.`,`An e-mail offering ${data.terminu} times is queued.`):L('E-mail o zrušení čeká ve frontě.','The cancellation e-mail is queued.')):L('Zákazník nemá e-mail – dej mu vědět sám.','The customer has no e-mail – let them know yourself.'))+(data.dalsim?' '+L(`Termín jsem nabídl dalším zákazníkům (${data.dalsim}).`,`The time was offered to other customers (${data.dalsim}).`):'');
     ST.z=null;ST.stav='';MOJE.stav='';PJ.stav='';PJ.data=null;zavri();return vykresli()
   }catch(e){Z.chyba=String(e.message||e)}
   Z.posilam=false;stZrusDialog()}
 document.addEventListener('change',e=>{const t=e.target,Z=ST.z;if(!Z)return;
+  if(t.id==='stDalsi'){Z.dalsim=t.checked;return}
   if(t.id==='stNab'){Z.nabidnout=t.checked;if(t.checked&&!Z.terminy)return stTerminy();return stZrusDialog()}
   if(t.id==='stOd'&&t.value){Z.od=t.value;return stTerminy()}
   if(t.classList&&t.classList.contains('stT'))Z.vyber[t.value]=t.checked});
@@ -1889,7 +1891,7 @@ const LOGN={v:{app_tydny:['založení týdnů','weeks created'],app_uloz_kresla:
   app_uloz_platebni_udaje:['uložení platebních údajů','payment details saved'],app_uloz_platbu:['zapsání platby','payment recorded'],app_uvolni:['uvolnění křesla','chair released'],
   app_stav_tydne:['změna stavu týdne','week status change'],app_stav_rozpisu:['změna stavu rozpisu','schedule status change'],app_uloz_barvu:['změna barvy holiče','barber colour change'],
   app_uloz_prednost:['změna přednosti holiče','barber priority change'],app_pripominka:['dotaz k aplikaci','app question'],app_log_volby:['nastavení logu','log settings'],app_platby_z_banky:['načtení plateb z banky','bank payments loaded'],
-  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look']},
+  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
  t:{smena:['rezervované křeslo','reserved chair'],uvolneni:['uvolnění křesla','chair release'],tyden:['týden','week'],nastaveni:['nastavení','settings'],predpis:['předpis nájmu','rent bill'],platba:['platba','payment'],
   platebni_udaje:['platební údaje','payment details'],role_jmeno:['jméno role','role name'],pripominka:['dotaz k aplikaci','app question'],log_volby:['nastavení logu','log settings'],holic:['holič','barber'],
   opravneni:['oprávnění','permission'],kreslo:['křeslo','chair'],kreslo_rezim:['režim křesla','chair mode'],najem_rozhodnuti:['rozhodnutí o nájmu','rent decision'],fixni_blok:['pevný blok','fixed block'],dotaznik_hodiny:['dotazník hodin','hours survey'],prijem:['platba od zákazníka','customer payment'],prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],zakaznik:['zákazník','customer'],vzhled_volby:['kdo vidí nový vzhled','who sees the new look']},
@@ -2074,6 +2076,32 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!VZ.dat
   if(t.classList.contains('vzSel')){VZ.data[t.dataset.k].rezim=t.value;VZ.hlaska='';VZ.chyba='';return vykresli()}
   if(t.classList.contains('vzH')){const c=VZ.data[t.dataset.k],id=+t.value;c.holici=c.holici.filter(x=>x!==id);if(t.checked)c.holici.push(id);c.holici.sort((a,b)=>a-b);VZ.hlaska='';return vykresli()}});
 
+/* --- Zkušební fáze 3 (Keksa 9. 12. 2026): admin tu vidí e-maily, které by dostali zkušební zákazníci (nic se neodesílá), posouvá čas
+   zkušebních dat a ručně spouští připomenutí. Funkce app_faze3; skutečných zákazníků se nic z toho netýká. */
+const F3={stav:'',data:null,chyba:'',hlaska:''};
+async function f3Nacti(arg){if(F3.stav==='nacitam')return;F3.stav='nacitam';if(arg)vykresli();
+  try{const {data,error}=await SB.rpc('app_faze3',arg||{});if(error)throw error;F3.data=data;F3.chyba='';
+    if(arg&&arg.p_pripomenuti)F3.hlaska=L(`Do zkušební pošty přibylo připomenutí: ${data.pripomenuto||0}.`,`Reminders added to the trial mailbox: ${data.pripomenuto||0}.`)}
+  catch(e){F3.chyba=String(e.message||e)}
+  F3.stav=F3.data?'ok':'chyba';if(tab==='faze3')vykresli()}
+const f3Telo=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.length>64?u.slice(0,61)+'…':u}</a>`);
+function vFaze3(){
+  const h2='<h2>🧪 '+L('Zkušební fáze 3','Phase 3 trial')+'</h2>';
+  if(F3.stav==='')setTimeout(()=>f3Nacti(),0);
+  if(F3.stav==='chyba')return `<div class="karta">${h2}<p class="chyba">${L('Nepovedlo se načíst','Loading failed')}: ${esc(F3.chyba)}</p><button type="button" class="tl" data-akce="f3Znovu">${L('Zkusit znovu','Try again')}</button></div>`;
+  if(!F3.data)return `<div class="karta">${h2}<p class="mala">${L('Načítám…','Loading…')}</p></div>`;
+  const D=F3.data,dis=F3.stav==='nacitam'?' disabled':'',TYP={pripomenuti:L('připomenutí','reminder'),zruseni:L('zrušení','cancellation'),potvrzeni:L('potvrzení','confirmation'),volny:L('uvolněný termín','freed time')},
+    ST3={volny:L('čeká, kdo ho vezme','waiting for someone to take it'),obsazeno:L('obsazeno','taken'),skoncilo:L('nabídka skončila','offer ended')};
+  const kdy=k=>new Date(k).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  const pos=h=>`<button type="button" class="tl mal" data-akce="f3Posun" data-h="${h}"${dis}${D.posun_hodin+h<0?' disabled':''}>${h>0?'+':'−'}${Math.abs(h)} h</button>`;
+  return `<div class="karta" id="f3Karta">${h2}<p class="mala">${L('Tady se zkouší objednávky zákazníků na vymyšlených datech. E-maily se neodesílají – ukážou se dole tak, jak by je zákazník dostal. Skutečným zákazníkům se nic neřadí ani neposílá','Customer bookings are tried here on made-up data. E-mails are not sent – they show below as the customer would get them. Nothing is queued or sent to real customers')}${D.ostra?'':' ('+L('fáze 3 je vypnutá','phase 3 is off')+')'}.</p>
+    <h3>${L('Čas zkušebních dat','Time of the trial data')}</h3><p id="f3Ted">${L('Pro zkušební data je teď','For the trial data it is now')} <b>${esc(D.ted)}</b>${D.posun_hodin?` <span class="stitek">${L('posun','shift')} +${D.posun_hodin} h</span>`:''}</p>
+    <p class="radek" id="f3Posun">${pos(-24)}${pos(-1)}${pos(1)}${pos(24)}<button type="button" class="tl mal" data-akce="f3Posun" data-h="0"${dis}${D.posun_hodin?'':' disabled'}>${L('Zrušit posun','Reset shift')}</button></p>
+    <p class="radek"><button type="button" class="tl" data-akce="f3Prip"${dis}>${L('Spustit připomenutí','Run reminders')}</button><button type="button" class="tl mal" data-akce="f3Znovu"${dis}>${L('Načíst znovu','Reload')}</button> <span class="ok" id="f3Hl">${esc(F3.hlaska)}</span><span class="chyba" id="f3Ch">${esc(F3.chyba)}</span></p>
+    <p class="mala">${L('Připomenutí dostanou zkušební zákazníci, jejichž střih začíná za 23 až 24 hodin posunutého času.','Reminders go to trial customers whose haircut starts in 23 to 24 hours of the shifted time.')}</p></div>
+  <div class="karta" id="f3Uvol"><h3 style="margin-top:0">${L('Uvolněné termíny nabídnuté dalším zákazníkům','Freed times offered to other customers')}</h3>${D.uvolnene.length?D.uvolnene.map(u=>`<div class="smena"><div><b>${esc(u.termin)}</b> · ${esc(u.holic)}<div class="mala">${L('nabídnuto','offered to')}: ${u.nabidnuto} · ${ST3[u.stav]||esc(u.stav)}${u.vzal?' · '+L('vzal','taken by')+' '+esc(u.vzal):''}</div></div></div>`).join(''):`<p class="mala" id="f3UvolNic">${L('Zatím žádný. Vznikne, když holič při rušení střihu na poslední chvíli zaškrtne nabídku dalším zákazníkům.','None yet. One appears when a barber cancelling a haircut at the last minute ticks the offer to other customers.')}</p>`}</div>
+  <div class="karta" id="f3Posta"><h3 style="margin-top:0">${L('Zkušební pošta','Trial mailbox')} (${D.posta.length})</h3>${D.posta.length?D.posta.map(e=>`<details class="f3-e"><summary><b>${esc(e.predmet)}</b><br><span class="mala">${kdy(e.kdy)} · ${TYP[e.typ]||esc(e.typ)} · ${L('komu','to')}: ${esc(e.zakaznik||'')} (${esc(e.komu)}) · ${L('holič','barber')}: ${esc(e.holic)}</span></summary><div class="f3-t">${f3Telo(e.telo)}</div></details>`).join(''):`<p class="mala" id="f3PostaNic">${L('Zatím prázdná.','Empty so far.')}</p>`}</div>`;
+}
 /* ===== Události ===== */
 $('#jazyk').addEventListener('click',()=>{jazyk=jazyk==='en'?'cs':'en';try{localStorage.setItem('kh_jazyk',jazyk)}catch(e){}
   if(JA.stav==='ok'&&JA.holic_id&&SB){JA.jazyk=jazyk;SB.rpc('app_uloz_jazyk',{p_jazyk:jazyk}).then(({error})=>{if(error)console.warn('app_uloz_jazyk',error.message)})}   // jazyk patří k profilu holiče
@@ -2153,6 +2181,9 @@ document.addEventListener('click',e=>{
   if(a==='vzUloz')return vzUloz();
   if(a==='vzZahod'){VZ.data=null;VZ.hlaska='';VZ.chyba='';return vykresli()}
   if(a==='prpZnovu'){PRP.stav='';return vykresli()}
+  if(a==='f3Znovu'){F3.hlaska='';return f3Nacti({})}
+  if(a==='f3Prip'){F3.hlaska='';return f3Nacti({p_pripomenuti:true})}
+  if(a==='f3Posun'){F3.hlaska='';return f3Nacti({p_posun_hodin:+ds.h===0?0:Math.max(0,(F3.data?F3.data.posun_hodin:0)+(+ds.h))})}
   if(a==='dtZnovu'){DT.stav='';DT.data=null;return vykresli()}
   if(a==='dtVse'){DT.vse=!DT.vse;return vykresli()}
   if(a==='dtVyr')return dtNacti(+ds.id,ds.v==='1');

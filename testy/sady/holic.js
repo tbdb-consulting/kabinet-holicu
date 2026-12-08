@@ -266,6 +266,24 @@ const pripady = [
       await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
     }
   } },
+  { id: 'X33', nazev: 'Zrušení střihu na poslední chvíli: nabídka termínu dalším zákazníkům (jen okno, nic se neruší)', async kroky(t) {
+    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=r.data||[];return {n:d.length,p:d.find(x=>x.posledni&&x.ma_email)||null,d:d.find(x=>!x.posledni&&x.pujde_zrusit)||null}");
+    if (!s.p) t.preskoc('Testovací holič teď nemá žádný střih na poslední chvíli.');
+    await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=true;MOJE.stav='';vykresli();return 1");
+    await t.P.cekejNa("(MOJE.strihy||[]).some(x=>+x.id===" + s.p.id + ")", 20000, 'načtení střihů');
+    await t.P.js("stZrusOtevri(" + s.p.id + ");return 1"); await t.cekej(500);
+    await t.over("!!document.querySelector('#stDalsi')&&!document.querySelector('#stDalsi').checked", 'u střihu na poslední chvíli jde nabídnout termín dalším zákazníkům; předem zaškrtnuté to není');
+    await t.P.klik('#stDalsi'); await t.cekej(200);
+    await t.over("ST.z.dalsim===true", 'zaškrtnutí se zapamatuje');
+    await t.krok('Zrušení střihu: nabídka dalším zákazníkům', () => t.ukaz('#stDalsiP'));
+    await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
+    if (s.d) { await t.P.js("stZrusOtevri(" + s.d.id + ");return 1"); await t.cekej(500);
+      await t.over("!!document.querySelector('#stZrusCo')&&!document.querySelector('#stDalsi')", 'u střihu, který není na poslední chvíli, se nabídka dalším zákazníkům neukazuje');
+      await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300); }
+    await t.P.js("DOMU.tyden=false;return 1");
+    const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
+    await t.over(JSON.stringify(po === s.n), 'test žádný střih nezrušil');
+  } },
   { id: 'X29', nazev: 'Úvodní průvodce holiče, nabídka termínu u zákazníka a odhlášení jen tady (do databáze se nic neukládá)', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("try{localStorage.removeItem('kh_pruv_holic')}catch(e){};NAP.zap=true;PRUV.otevr=false;PRUV.k=0;role='holic';tab='domu';vykresli();return 1"); await t.cekej(300);
@@ -544,7 +562,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
