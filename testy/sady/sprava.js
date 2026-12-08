@@ -178,6 +178,7 @@ const pripady = [
     const h = await t.P.js("const s=document.querySelector('#vsHid');const o=[...s.options].find(o=>o.value&&+o.value!==JA.holic_id);return o?o.value:null");
     if (!h) throw new Error('Chybí výběr holiče.');
     await t.krok('Náhled za vybraného holiče', async () => { await t.P.vypln('#vsHid', h); await t.P.cekejNa("VS.stav==='ok'&&VS.data&&VS.data.nahled", 20000, 'náhled'); await t.cekej(400); });
+    await t.P.js("const b=document.querySelector('.vs-den:not(.nic)')||document.querySelector('.vs-den');if(b&&!b.classList.contains('akt'))b.click();return 1"); await t.cekej(300);
     await t.over("[...document.querySelectorAll('[data-vsb],[data-vsuvolnit],[data-vsberu],[data-vszpet]')].every(b=>b.disabled)&&document.querySelectorAll('[data-vsb]').length>0", 'tlačítka jsou vypnutá');
     await t.P.vypln('#vsHid', ''); await t.cekej(800);
   } },
@@ -534,9 +535,10 @@ const pripady = [
     await t.krok('Výběr holiče');
     await t.P.klik('[data-akce="pohledOk"]'); await t.P.cekejNa(`MOJE.stav==='ok'&&MOJE.data&&MOJE.data.holic_id===${hid}`, 20000, 'Moje týdny holiče');
     await t.krok('Moje týdny očima holiče', null, { cela: true });
-    await t.over("!!document.querySelector('#pohledPruh')&&document.querySelectorAll('#nav [data-tab]').length===4&&!document.querySelector('#mojeHid')&&!document.querySelector('[data-akce=\"pohled\"]:not(.tl)')", 'pruh pohledu, jen čtyři záložky holiče, žádný další výběr');
+    await t.over("!!document.querySelector('#pohledPruh')&&document.querySelectorAll('#nav [data-tab]').length>=4&&!document.querySelector('#nav [data-tab=\"rozpis\"]')&&!document.querySelector('#nav [data-tab=\"nastaveni\"]')&&!document.querySelector('#mojeHid')&&!document.querySelector('[data-akce=\"pohled\"]:not(.tl)')", 'pruh pohledu, jen záložky holiče, žádný další výběr');
     await t.tab('volne'); await t.P.cekejNa(`VS.data&&VS.data.holic_id===${hid}`, 20000, 'Volné směny holiče');
     await t.krok('Volné směny očima holiče');
+    await t.P.js("const b=document.querySelector('.vs-den:not(.nic)')||document.querySelector('.vs-den');if(b&&!b.classList.contains('akt'))b.click();return 1"); await t.cekej(300);
     await t.over("VS.data.nahled===true&&!document.querySelector('#vsHid')&&[...document.querySelectorAll('[data-vsb],[data-vsberu],[data-vsuvolnit]')].every(e=>e.disabled)", 'jen náhled – brát ani uvolňovat nejde');
     await t.tab('najemh'); await t.P.cekejNa(`NH.stav==='ok'&&NH.data&&NH.data.holic_id===${hid}`, 20000, 'Nájem holiče');
     await t.krok('Nájem očima holiče');

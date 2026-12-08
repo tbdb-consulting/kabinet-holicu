@@ -34,7 +34,7 @@ const poAkci = async (t, alertuPred) => { for (let i = 0; i < 80; i++) { await t
 const alertu = t => t.dialogy().filter(d => d.typ === 'alert').length;
 const vezmiVolno = async (t, v, popis) => {
   const D = await tyden(t);
-  await t.P.klik(`[data-vsden2="0|${v.x.d}"]`); await t.cekej(300);
+  await t.P.js(`const b=document.querySelector('[data-vsden2="0|${v.x.d}"]');if(b&&!b.classList.contains('akt'))b.click();return 1`); await t.cekej(300);
   await t.krok('Matice volných křesel vybraného dne', () => t.ukaz(`[data-vsb="${D.od}|${v.x.d}|${v.x.kreslo_id}|${v.a}"]`));
   for (let h = v.a; h < v.b; h++) { await t.P.klik(`[data-vsb="${D.od}|${v.x.d}|${v.x.kreslo_id}|${h}"]`); await t.cekej(150); }
   await t.krok(`Vybraný čas ${v.a}–${v.b} na křesle ${v.x.kod}`, () => t.ukaz('[data-akce="vsBeru"]'));
@@ -285,6 +285,12 @@ const pripady = [
     await volneNacti(t); await t.krok('Volné směny – začátek');
     await t.krok('Volné směny – celá stránka', null, { cela: true });
     await t.over('VS.data.tydny.length>=1', 'je vidět zveřejněný týden');
+    await t.over("document.querySelectorAll('[data-vstyd]').length===5", 'pod aktuálním týdnem je pět dlaždic dalších týdnů');
+    await t.over("document.querySelectorAll('.vs-den').length>0&&!document.querySelector('table.vs-m')", 'dny jsou dlaždice a rozvrh je schovaný, dokud se na den neklikne');
+    await t.over("(()=>{const b=document.querySelector('[data-vstyd]');b.click();const ok=!!document.querySelector('.vs-tk');document.querySelector('[data-vstyd].akt').click();return ok&&!document.querySelector('.vs-tk')})()", 'dlaždice dalšího týdne se kliknutím otevře a zavře');
+    await t.P.js("const b=document.querySelector('.vs-den:not(.nic)')||document.querySelector('.vs-den');b.click();return 1"); await t.cekej(300);
+    await t.krok('Rozvrh vybraného dne se jmény', null, { cela: true });
+    await t.over("[...document.querySelectorAll('table.vs-m i.vs-b.obs')].some(e=>e.textContent.trim().length>1)", 'u obsazené hodiny je jméno holiče');
     await t.over("document.querySelectorAll('table.vs-m').length>0&&document.querySelectorAll('table.vs-m button.vs-b').length>0", 'volná křesla jsou v matici');
     await t.over("[...document.querySelectorAll('table.vs-m')].every(m=>['OP','ZV'].includes(m.dataset.vsprov))", 'matice je zvlášť pro každou provozovnu');
     await t.over("(()=>{const b=document.querySelector('table.vs-m button.vs-b.vol');if(!b)return false;b.click();const ok=!!document.querySelector('table.vs-m button.vs-b.vyb')&&!!document.querySelector('[data-akce=\"vsBeru\"]');document.querySelector('[data-akce=\"vsZrus\"]').click();return ok&&!document.querySelector('table.vs-m button.vs-b.vyb')&&!document.querySelector('[data-akce=\"vsBeru\"]')})()", 'kliknutí hodinu vybere a ukáže Beru vybrané; Zrušit výběr ji vrátí (nic se neukládá)');

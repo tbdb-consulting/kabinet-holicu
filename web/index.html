@@ -157,10 +157,12 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 .zpZ{align-items:flex-start}.zpT{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}.zpN{border-left:4px solid var(--b);padding-left:8px}
 #zpText{width:100%;box-sizing:border-box;font:inherit}
 .domu-z{margin:6px 0 10px;padding-left:10px;border-left:3px solid var(--li)}.domu-z p{margin:0 0 2px}.smena.zak{padding:5px 0}
-.vs-m{border-collapse:collapse;margin:4px 0 10px;width:100%;max-width:640px;table-layout:fixed}.vs-m th{text-align:center}.vs-m th:first-child{width:50px;text-align:left}.vs-dny .hl-tl .mala{color:inherit;opacity:.85}.vs-m th{font-size:12.5px;font-weight:600;padding:2px 1px;white-space:nowrap;color:var(--se)}.vs-m tr:first-child th{color:var(--text);font-size:13.5px}.vs-m td{padding:2px}
+.vs-m{border-collapse:collapse;margin:4px 0 10px;width:100%;max-width:640px;table-layout:fixed}.vs-m th{text-align:center}.vs-m th:first-child{width:50px;text-align:left}.vs-m th{font-size:12.5px;font-weight:600;padding:2px 1px;white-space:nowrap;color:var(--se)}.vs-m tr:first-child th{color:var(--text);font-size:13.5px}.vs-m td{padding:2px}
 .vs-b{display:inline-block;box-sizing:border-box;width:100%;min-width:26px;height:32px;line-height:30px;text-align:center;border-radius:6px;border:1px solid var(--li);font:inherit;font-style:normal;font-size:15px;padding:0;vertical-align:middle}
-button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.vol{background:#e6f4ea;border-color:#7bbf8e;color:#1e6b35}.vs-b.vyb{background:#1e7a3c;border-color:#145a2b;color:#fff;font-weight:700}.vs-b.moje{background:#1F4E78;border-color:#1F4E78}.vs-b.obs{background:var(--s0);opacity:.55}
-.vs-leg .vs-b{width:22px;height:18px;line-height:16px;font-size:11px}.vs-p{margin:10px 0 2px}.vs-sum{position:sticky;bottom:0;background:var(--karta);border-top:2px solid var(--b);padding:8px 0;margin-top:6px}
+button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.vol{background:#e6f4ea;border-color:#7bbf8e;color:#1e6b35}.vs-b.vyb{background:#1e7a3c;border-color:#145a2b;color:#fff;font-weight:700}.vs-b.moje{background:#1F4E78;border-color:#1F4E78}.vs-b.obs{background:var(--s0);color:var(--se);font-size:10px;line-height:1.1;height:auto;min-height:32px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;padding:1px 2px;border-color:transparent}
+.vs-leg .vs-b{display:inline-block;width:22px;min-width:22px;height:18px;min-height:0;line-height:16px;font-size:11px;padding:0}.vs-leg .vs-b.obs{width:auto;padding:0 4px;font-size:10px}
+.vs-dny{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 10px}.vs-den{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;color:var(--text);background:var(--karta);border:1px solid var(--li);border-radius:10px;padding:9px 10px;cursor:pointer}.vs-den.akt{background:#1F4E78;border-color:#1F4E78;color:#fff}.vs-den.akt .mala{color:inherit;opacity:.85}.vs-den.nic{opacity:.7}
+.vs-tyd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--text);background:var(--karta);border:1px solid var(--li);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}.vs-tyd.akt{border-color:#1F4E78;border-width:2px;margin-bottom:0;border-radius:12px 12px 0 0}.vs-tyd b{flex:1 1 100%}.vs-tyd .vs-sip{margin-left:auto;color:var(--se)}.vs-tk{border-radius:0 0 12px 12px;border-top:0}.vs-p{margin:10px 0 2px}.vs-sum{position:sticky;bottom:0;background:var(--karta);border-top:2px solid var(--b);padding:8px 0;margin-top:6px}
 </style>
 </head>
 <body>
@@ -172,9 +174,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261208g"></script>
-<script src="js/najem.js?v=20261208g"></script>
-<script src="js/simulace.js?v=20261208g"></script>
+<script src="js/vypocet.js?v=20261208j"></script>
+<script src="js/najem.js?v=20261208j"></script>
+<script src="js/simulace.js?v=20261208j"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -752,7 +754,7 @@ function vPrani(){if(POHLED)return `<div class="karta"><h2>${L('Kdy chci stříh
 /* --- Holič: Volné rezervace ze skutečných dat (K8, Keksa 5. 12. 2026) ---
    public.app_volne_smeny: moje rezervace (dají se nabídnout kolegům), nabídky kolegů a volný čas křesel ve zveřejněných týdnech.
    Kdo dřív klikne, ten rezervaci má; převzít jde i část (celé hodiny). Správa má náhled za vybraného holiče, jednat za něj nejde. */
-const VS={stav:'',data:null,hid:null,chyba:'',zprava:'',otevr:{},den:{},vyber:{}},PH={stav:'',data:null,chyba:''};
+const VS={stav:'',data:null,hid:null,chyba:'',zprava:'',otevr:{},den:{},vyber:{},tyd:null},PH={stav:'',data:null,chyba:''};
 async function vsNacti(){
   if(VS.stav==='nacitam')return;VS.stav='nacitam';
   try{const {data,error}=await SB.rpc('app_volne_smeny',{p_holic_id:VS.hid||null});
@@ -782,46 +784,58 @@ function vVolneReal(){
   if(!M.holic_id)return o+`<div class="karta"><p>${L('Nejsi vedený jako holič – vyber nahoře, za koho se chceš podívat.','You’re not listed as a barber – choose above whose view to see.')}</p></div>`;
   if(!M.tydny.length)return o+`<div class="karta">${napPrazdno(L('Zatím není zveřejněný žádný týden, proto tu není co brát ani uvolňovat. Volná křesla se objeví, až {majitel} týden zveřejní. Mezitím můžeš vyplnit, kdy chceš stříhat.','No week has been published yet, so there is nothing to take or release. Free chairs appear once {owner} publishes a week. Meanwhile you can fill in when you want to work.'),'prani',L('Kdy chci stříhat','When I want to work'),`<p>${L('Zatím není zveřejněný žádný týden. Jakmile ho {majitel} zveřejní, uvidíš tu volná křesla.','No week has been published yet. Free chairs appear here once {owner} publishes one.')}</p>`)}</div>`;
   const jm={};(M.kolegove||[]).forEach(k=>jm[k.id]=k.jmeno);
-  M.tydny.forEach((t,ti)=>{const den=s=>`${velke(DNY_C()[s.d])} ${datum(pridejDny(t.od,s.d))}`;
-    o+=`<div class="karta"><h2>${L('Týden','Week')} ${tydenText(t)}</h2><h3>${L('Moje rezervovaná křesla','My reserved chairs')}</h3>`;
-    if(!t.moje.length)o+=`<p class="mala">${L('Tenhle týden nemáš žádné rezervované křeslo.','You have no reserved chair this week.')}</p>`;
+  // Na úvod aktuální týden, dalších pět týdnů jako dlaždice (Keksa 8. 12. 2026); obsah týdne se ukáže až po kliknutí na jeho dlaždici.
+  const dnes=new Date(),po=isoD(new Date(dnes.getFullYear(),dnes.getMonth(),dnes.getDate()-(dnes.getDay()+6)%7));
+  const telo=(t,ti)=>{const den=s=>velke(DNY_C()[s.d])+' '+datum(pridejDny(t.od,s.d));let o='<h3>'+L('Moje rezervovaná křesla','My reserved chairs')+'</h3>';
+    if(!t.moje.length)o+='<p class="mala">'+L('Tenhle týden nemáš žádné rezervované křeslo.','You have no reserved chair this week.')+'</p>';
     t.moje.forEach(s=>{const n=s.nab;
       o+=`<div class="smena"><div><b>${den(s)} · ${s.a}–${s.b}</b> <span class="mala">(${s.b-s.a} h)</span>${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}
         <div class="mala">${kr(s)}</div>${n?`<div class="warn">${L('Nabízíš','You offer')} ${n.a}–${n.b} · ${n.komu?esc(n.komu.map(i=>jm[i]||'?').join(', ')):L('všem','to everyone')}</div>`:''}</div>
         ${n?`<button type="button" class="tl mal" data-vszpet="${n.id}"${dis}>${L('Vzít zpět','Take back')}</button>`:`<button type="button" class="tl mal" data-vsuvolnit="${ti}|${s.id}"${dis}>${L('Uvolnit','Release')}</button>`}</div>`});
-    o+=`<h3>${L('Nabízí kolegové','Offered by colleagues')}</h3>`;
-    if(!t.nabidky.length)o+=`<p class="mala">${L('Teď nikdo nic nenabízí.','Nobody is offering anything right now.')}</p>`;
+    o+='<h3>'+L('Nabízí kolegové','Offered by colleagues')+'</h3>';
+    if(!t.nabidky.length)o+='<p class="mala">'+L('Teď nikdo nic nenabízí.','Nobody is offering anything right now.')+'</p>';
     t.nabidky.forEach(n=>{o+=`<div class="smena"><div><b>${den(n)} · ${n.a}–${n.b}</b> <span class="mala">(${n.b-n.a} h)</span><div class="mala">${kr(n)} · ${L('nabízí','from')} ${esc(n.od)}</div></div>
       <div class="vs-v">${vsVyber('n'+n.id,n.a,n.b)}<button type="button" class="tl mal" data-vsberu="${n.id}|${n.a}|${n.b}|${esc(den(n))}"${dis}>${L('Beru','I’ll take it')}</button></div></div>`});
-    o+=vsMatice(t,ti,dis);
-    o+='</div>'});
+    return o+vsMatice(t,ti,dis)};
+  const neni='<p class="mala">'+L('Tenhle týden zatím není zveřejněný.','This week has not been published yet.')+'</p>';
+  for(let i=0;i<6;i++){const od=pridejDny(po,7*i),ti=M.tydny.findIndex(t=>t.od===od),t=ti<0?null:M.tydny[ti];
+    if(i===0){o+='<div class="karta" data-vskarta="'+od+'"><h2>'+L('Tento týden','This week')+' · '+tydenText({od})+'</h2>'+(t?telo(t,ti):neni)+'</div>';continue}
+    const otev=VS.tyd===od,vol=t?t.volne.reduce((n,x)=>n+x.b-x.a,0):0,moje=t?t.moje.reduce((n,x)=>n+x.b-x.a,0):0;
+    o+='<button type="button" class="vs-tyd'+(otev?' akt':'')+'" data-vstyd="'+od+'" aria-expanded="'+otev+'"><b>'+L('Týden','Week')+' '+tydenText({od})+'</b><span class="mala">'
+      +(t?vol+' '+L('volných hodin','free hours')+(moje?' · '+L('moje křesla','my chairs')+' '+moje+' h':''):L('zatím nezveřejněno','not published yet'))+'</span><span class="vs-sip">'+(otev?'▲':'▼')+'</span></button>';
+    if(otev)o+='<div class="karta vs-tk" data-vskarta="'+od+'">'+(t?telo(t,ti):neni)+'</div>'}
   return o;
 }
-/* Volná křesla jako matice (Keksa 8. 12. 2026): zvlášť Old Place a Zverimex, sloupce = křesla, řádky = hodiny. Den se vybírá tlačítkem,
-   volná hodina se vybere kliknutím (i víc najednou), dole se potvrdí „Beru vybrané“. Modře jsou moje rezervovaná křesla, šedě obsazeno. */
+/* Volná křesla jako matice (Keksa 8. 12. 2026): každý den má dlaždici, rozvrh je až pod vybraným dnem. Zvlášť Old Place a Zverimex,
+   sloupce = křesla, řádky = hodiny. Volná hodina se vybere kliknutím (i víc najednou), dole se potvrdí „Beru vybrané“.
+   Modře jsou moje rezervovaná křesla, u obsazených hodin je jméno holiče (pole obsazene z app_volne_smeny). */
 function vsMatice(t,ti,dis){
-  const PROV={OP:'Old Place',ZV:'Zverimex'},dny=[0,1,2,3,4,5,6].filter(d=>t.volne.some(x=>x.d===d));
+  const PROV={OP:'Old Place',ZV:'Zverimex'},KONEC={OP:22,ZV:20},dnes=isoD(new Date()),obs=t.obsazene||[],dny=[0,1,2,3,4,5,6].filter(d=>pridejDny(t.od,d)>=dnes);
   let o='<h3>'+L('Volná křesla','Free chairs')+'</h3>';
-  if(!t.volne.length)return o+'<p class="mala">'+L('Všechna křesla jsou obsazená.','All chairs are taken.')+'</p>';
-  let den=VS.den[t.od];if(!dny.includes(den)){const dnes=isoD(new Date());den=dny.find(d=>pridejDny(t.od,d)>=dnes);if(den==null)den=dny[0];VS.den[t.od]=den}
-  o+='<p class="radek vs-dny" data-vstyden="'+ti+'">'+dny.map(d=>'<button type="button" class="tl mal'+(d===den?' hl-tl':'')+'" data-vsden2="'+ti+'|'+d+'">'+velke(DNY_C()[d]).slice(0,2)+' '+datum(pridejDny(t.od,d))+' <span class="mala">('+t.volne.filter(x=>x.d===d).reduce((n,x)=>n+x.b-x.a,0)+' h)</span></button>').join('')+'</p>';
-  o+='<p class="mala">'+L('Klikni na volnou hodinu na křesle. Můžeš jich vybrat víc a pak je vzít najednou.','Tap a free hour on a chair. You can pick several and take them at once.')+' <span class="vs-leg"><i class="vs-b vol">＋</i> '+L('volno','free')+' <i class="vs-b vyb">✓</i> '+L('vybráno','picked')+' <i class="vs-b moje"></i> '+L('moje','mine')+' <i class="vs-b obs"></i> '+L('obsazeno','taken')+'</span></p>';
-  ['OP','ZV'].concat([...new Set(t.volne.map(x=>x.prov))].filter(p=>p!=='OP'&&p!=='ZV')).forEach(pr=>{
-    const vv=t.volne.filter(x=>x.prov===pr);if(!vv.length)return;
-    const kr=[];vv.forEach(x=>{if(!kr.some(k=>k.id===x.kreslo_id))kr.push({id:x.kreslo_id,kod:x.kod,nazev:x.nazev})});kr.sort((x,y)=>String(x.kod).localeCompare(String(y.kod),'cs',{numeric:true}));
-    const h0=Math.min(...vv.map(x=>x.a)),h1=Math.max(...vv.map(x=>x.b));
-    o+='<h4 class="vs-p">'+esc(PROV[pr]||pr)+'</h4><div class="sc"><table class="vs-m" data-vsprov="'+esc(pr)+'"><tr><th></th>'+kr.map(k=>'<th title="'+esc(k.nazev||'')+'">'+esc(k.kod)+'</th>').join('')+'</tr>';
+  if(!dny.length)return o+'<p class="mala">'+L('Tenhle týden už skončil.','This week is over.')+'</p>';
+  const den=dny.includes(VS.den[t.od])?VS.den[t.od]:null;
+  o+='<div class="vs-dny" data-vstyden="'+ti+'">'+dny.map(d=>{const h=t.volne.filter(x=>x.d===d).reduce((n,x)=>n+x.b-x.a,0);
+    return '<button type="button" class="vs-den'+(d===den?' akt':'')+(h?'':' nic')+'" data-vsden2="'+ti+'|'+d+'" aria-expanded="'+(d===den)+'"><b>'+velke(DNY_C()[d])+'</b><span>'+datum(pridejDny(t.od,d))+'</span><span class="mala">'+(h?h+' h '+L('volných','free'):L('plno','full'))+'</span></button>'}).join('')+'</div>';
+  if(den==null)return o+'<p class="mala">'+L('Klikni na den a ukáže se rozvrh křesel.','Tap a day to see the chair schedule.')+'</p>'+vsSouhrn(t,ti,dis);
+  o+='<p class="mala"><b>'+velke(DNY_C()[den])+' '+datum(pridejDny(t.od,den))+'</b> – '+L('Klikni na volnou hodinu na křesle. Můžeš jich vybrat víc a pak je vzít najednou.','Tap a free hour on a chair. You can pick several and take them at once.')+' <span class="vs-leg"><i class="vs-b vol">＋</i> '+L('volno','free')+' <i class="vs-b vyb">✓</i> '+L('vybráno','picked')+' <i class="vs-b moje"></i> '+L('moje','mine')+' <i class="vs-b obs">'+L('jméno','name')+'</i> '+L('obsazeno','taken')+'</span></p>';
+  const vse=t.volne.concat(obs,t.moje);
+  ['OP','ZV'].concat([...new Set(vse.map(x=>x.prov))].filter(p=>p!=='OP'&&p!=='ZV')).forEach(pr=>{
+    const kr=[];vse.filter(x=>x.prov===pr).forEach(x=>{if(!kr.some(k=>k.kod===x.kod))kr.push({kod:x.kod})});if(!kr.length)return;
+    kr.sort((x,y)=>String(x.kod).localeCompare(String(y.kod),'cs',{numeric:true}));
+    const vp=vse.filter(x=>x.prov===pr),h0=Math.min(7,...vp.map(x=>x.a)),h1=Math.max(KONEC[pr]||0,...vp.map(x=>x.b));
+    o+='<h4 class="vs-p">'+esc(PROV[pr]||pr)+'</h4><div class="sc"><table class="vs-m" data-vsprov="'+esc(pr)+'"><tr><th></th>'+kr.map(k=>'<th>'+esc(k.kod)+'</th>').join('')+'</tr>';
     for(let h=h0;h<h1;h++){o+='<tr><th>'+h+'–'+(h+1)+'</th>';
-      kr.forEach(k=>{const vol=vv.some(x=>x.d===den&&x.kreslo_id===k.id&&x.a<=h&&h<x.b),moje=t.moje.some(x=>x.d===den&&x.kod===k.kod&&x.a<=h&&h<x.b),kl=t.od+'|'+den+'|'+k.id+'|'+h;
-        o+=vol?'<td><button type="button" class="vs-b '+(VS.vyber[kl]?'vyb':'vol')+'" data-vsb="'+kl+'" aria-label="'+esc(k.kod)+' '+h+'–'+(h+1)+'"'+dis+'>'+(VS.vyber[kl]?'✓':'＋')+'</button></td>':'<td><i class="vs-b '+(moje?'moje':'obs')+'"></i></td>'});
+      kr.forEach(k=>{const ma=x=>x.d===den&&x.kod===k.kod&&x.a<=h&&h<x.b,vol=t.volne.find(ma),ob=obs.find(ma);
+        if(vol){const kl=t.od+'|'+den+'|'+vol.kreslo_id+'|'+h;o+='<td><button type="button" class="vs-b '+(VS.vyber[kl]?'vyb':'vol')+'" data-vsb="'+kl+'" aria-label="'+esc(k.kod)+' '+h+'–'+(h+1)+'"'+dis+'>'+(VS.vyber[kl]?'✓':'＋')+'</button></td>'}
+        else if(t.moje.some(ma))o+='<td><i class="vs-b moje" title="'+L('moje křeslo','my chair')+'"></i></td>';
+        else o+='<td><i class="vs-b obs"'+(ob?' title="'+esc(ob.jmeno)+'"':'')+'>'+(ob?esc(ob.jmeno):'')+'</i></td>'});
       o+='</tr>'}
     o+='</table></div>'});
-  const vyb=vsVybrane(t);
-  if(vyb.length){const hod=vyb.reduce((n,x)=>n+x.b-x.a,0);
-    o+='<div class="vs-sum" id="vsSum-'+ti+'"><b>'+L('Vybráno','Picked')+':</b> '+vyb.map(x=>velke(DNY_C()[x.d]).slice(0,2)+' '+x.a+'–'+x.b+' '+esc(x.kod)).join(', ')+' · '+hod+' h · '+hod*cenaSmeny()+' '+L('Kč navíc','CZK extra')
-      +' <button type="button" class="tl hl-tl" data-akce="vsBeru" data-ti="'+ti+'"'+dis+'>'+L('Beru vybrané','Take the picked')+'</button> <button type="button" class="tl mal" data-akce="vsZrus" data-ti="'+ti+'">'+L('Zrušit výběr','Clear')+'</button></div>'}
-  return o;
+  return o+vsSouhrn(t,ti,dis);
 }
+function vsSouhrn(t,ti,dis){const vyb=vsVybrane(t);if(!vyb.length)return '';const hod=vyb.reduce((n,x)=>n+x.b-x.a,0);
+  return '<div class="vs-sum" id="vsSum-'+ti+'"><b>'+L('Vybráno','Picked')+':</b> '+vyb.map(x=>velke(DNY_C()[x.d]).slice(0,2)+' '+x.a+'–'+x.b+' '+esc(x.kod)).join(', ')+' · '+hod+' h · '+hod*cenaSmeny()+' '+L('Kč navíc','CZK extra')
+    +' <button type="button" class="tl hl-tl" data-akce="vsBeru" data-ti="'+ti+'"'+dis+'>'+L('Beru vybrané','Take the picked')+'</button> <button type="button" class="tl mal" data-akce="vsZrus" data-ti="'+ti+'">'+L('Zrušit výběr','Clear')+'</button></div>'}
 // vybrané hodiny týdne spojené do souvislých úseků na křesle a dni
 function vsVybrane(t){const m={};Object.keys(VS.vyber).forEach(k=>{const [od,d,kid,h]=k.split('|');if(od!==t.od)return;(m[d+'|'+kid]=m[d+'|'+kid]||[]).push(+h)});
   const o=[];Object.keys(m).forEach(k=>{const [d,kid]=k.split('|').map(Number),hs=m[k].sort((x,y)=>x-y),kr=t.volne.find(x=>x.kreslo_id===kid)||{};let a=hs[0],p=hs[0];
@@ -1720,7 +1734,8 @@ document.addEventListener('click',e=>{
   if(ds.vsberu){const [id,a0,b0,txt]=ds.vsberu.split('|'),[a,b]=vsRozsah('n'+id,+a0,+b0);if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
     if(confirm(L(`Vzít si křeslo ${txt} ${a}–${b}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take the chair ${txt} ${a}–${b}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
       vsAkce('app_prevezmi',{p_uvolneni_id:+id,p_od:a,p_do:b},L('Křeslo je tvoje. Zapiš si ho do Reservanta.','The chair is yours. Enter it in Reservanto.'));return}
-  if(ds.vsden2){const [ti,d]=ds.vsden2.split('|').map(Number),t=VS.data.tydny[ti];if(t)VS.den[t.od]=d;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
+  if(ds.vstyd){VS.tyd=VS.tyd===ds.vstyd?null:ds.vstyd;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
+  if(ds.vsden2){const [ti,d]=ds.vsden2.split('|').map(Number),t=VS.data.tydny[ti];if(t)VS.den[t.od]=VS.den[t.od]===d?null:d;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
   if(ds.vsb){if(VS.vyber[ds.vsb])delete VS.vyber[ds.vsb];else VS.vyber[ds.vsb]=true;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
   if(ds.akce==='vsBeru'){vsBeruVybrane(+ds.ti);return}
   if(ds.akce==='vsZrus'){const t=VS.data.tydny[+ds.ti];if(t)Object.keys(VS.vyber).forEach(k=>{if(k.startsWith(t.od+'|'))delete VS.vyber[k]});const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}

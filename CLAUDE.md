@@ -209,7 +209,11 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
 - **Volná křesla jako matice – postaveno 8. 12. 2026 (pokyn Keksy):** `vsMatice(t,ti,dis)` – tlačítka dnů (`data-vsden2`), pro vybraný den
   tabulka `table.vs-m` zvlášť Old Place a Zverimex, sloupce = křesla, řádky = hodiny; volná hodina je tlačítko `data-vsb="od|den|kreslo_id|hodina"`,
   kliknutí ji označí (`VS.vyber`), „Beru vybrané“ (`vsBeruVybrane`) spojí sousední hodiny na křesle a pro každý úsek volá `app_vezmi_volnou`.
-  Sloupce jsou jen křesla, která mají v týdnu aspoň jednu volnou hodinu. Starý seznam po dnech (`details.vs-d`, `data-vsvolna`) je pryč.
+  **Úprava téhož dne (druhý pokyn Keksy):** na úvod karta „Tento týden“, pod ní pět dlaždic dalších týdnů (`button.vs-tyd`, `data-vstyd`,
+  `VS.tyd`; nezveřejněný týden má popisek „zatím nezveřejněno“), obsah týdne se ukáže po kliknutí. Dny jsou dlaždice (`button.vs-den`),
+  rozvrh je schovaný, dokud se na den neklikne (`VS.den[od]`, druhé kliknutí zavře). U obsazené hodiny je jméno holiče – pole `obsazene`
+  v `app_volne_smeny` (migrace `20261208150000_volna_obsazene.sql`). Sloupce jsou všechna křesla, která se v týdnu vyskytují.
+  Starý seznam po dnech (`details.vs-d`, `data-vsvolna`) je pryč.
   Ověřeno jen čtením (test V1: výběr a zrušení výběru); **skutečné vzetí přes matici se nezkoušelo** (zapisuje do ostré databáze, sada `holic:b`).
 - **Testy `sprava:a` U1 a F2 od zveřejnění T50 neprocházejí** – čekají prázdný přehled pohybů a prosinec bez rozhodnutí; je to daty, ne chybou.
 - **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
