@@ -78,10 +78,13 @@ mikrofonem; „Vrátit do úprav“ a „Uzavřít týden“ na zveřejněném t
 
 **Keksa má potvrdit:**
 - otevírací dobu o víkendu (Claude zvolil stejnou jako ve všední dny);
-- jestli se ve výpisu Air Bank objeví variabilní symbol a zpráva (vzorek z 5. 12. je neměl);
 - pravidla Zpráv (kdo komu píše a kdo co vidí – návrh Claude);
-- přesun „Chci stříhat“ pod dlaždici Ostatní (návrh Claude);
 - výklad „křesla po provozovnách“ (původní znění se nedohledalo; rozdělena tabulka křesel v Nastavení).
+
+**Rozhodnuto 8. 12. 2026 (Keksa):** „Chci stříhat“ zůstává pod dlaždicí Ostatní. Variabilní symbol (VS) ve výpisu Air Bank:
+zkoušeno vymyšleným výpisem – čtení souboru na webu (`ppCsvPlatby`) i `app_import_plateb` spárují VS holiče i s úvodními
+nulami a mezerou, platba bez VS nebo s neznámým VS zůstane nepřiřazená, druhé nahrání nic nezdvojí. Skutečný výpis
+s vyplněným VS nikdo neviděl – ověřit s první skutečnou platbou nájmu.
 
 ## Jak to funguje
 
@@ -236,7 +239,7 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
 všechno z návrhu dalších kroků; push na živý web dál jen s výslovným souhlasem.
 
 - **Příjmy z práce – zbývá:** další termín, detail zakázky nad rámec času,
-  jména a služby; rozšíření na všechny holiče. Nejasné: „vyfoť mě“.
+  jména a služby; rozšíření na všechny holiče. „Vyfoť mě“ se nedělá (Keksa 8. 12. 2026: neví, co tím myslel).
 - **Kanál podle témat** (Keksa 8. 12. 2026): chat pro celý tým po tématech. Doporučení Claude: rozšířit Zprávy o témata,
   která zakládá správa, a zároveň postavit e-mail o nové zprávě. Keksa zatím nerozhodl.
 - **Odesílač e-mailů – zbývá** (pro e-maily zákazníkům i pro upozornění na novou zprávu): Keksa má vybrat službu a doménu
