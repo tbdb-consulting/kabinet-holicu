@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Kabinet holičů – nový termín</title>
+<style>
+body{font:17px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#1c2733;background:#f3f6f9;margin:0;padding:16px}
+main{max-width:520px;margin:0 auto;background:#fff;border:1px solid #d5dfe8;border-radius:12px;padding:20px}
+h1{font-size:22px;margin:0 0 4px;color:#1F4E78}.mala{color:#5a6b7a;font-size:14px}
+.t{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;font:inherit;font-weight:600;text-align:left;background:#e8f1f8;border:2px solid #c3d6e6;border-radius:10px;cursor:pointer;color:#1c2733}
+.t.vyb{background:#1F4E78;border-color:#1F4E78;color:#fff}.t:disabled{background:#eee;border-color:#ddd;color:#888;cursor:default;font-weight:400}
+.ok{background:#e6f4ea;border:1px solid #7bbf8e;border-radius:10px;padding:12px;color:#1e6b35}.chyba{background:#fde2e2;border:1px solid #e0a0a0;border-radius:10px;padding:12px;color:#8a1c1c}
+#potvrd{display:block;width:100%;margin-top:14px;padding:14px;font:inherit;font-weight:700;background:#1e7a3c;border:0;border-radius:10px;color:#fff;cursor:pointer}#potvrd:disabled{opacity:.5;cursor:default}
+</style></head><body><main>
+<h1>Kabinet holičů</h1>
+<div id="obsah"><p class="mala">Načítám…</p></div>
+</main>
+<script>
+// Stránka pro zákazníka (Keksa 8. 12. 2026): výběr nového termínu po zrušení střihu holičem. Bez přihlášení, podle tajného odkazu z e-mailu
+// (?t=odkaz&z=termín). Volá public.strih_nabidka a public.strih_nabidka_prijmi. Termín se potvrzuje až tlačítkem, ne samotným otevřením odkazu.
+const SB_URL='https://bgnzfrxnvkifvpmrilgd.supabase.co',SB_KEY='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj';
+const Q=new URLSearchParams(location.search),TOKEN=Q.get('t')||'';
+const S={data:null,vyber:Q.get('z')||'',posilam:false,chyba:'',hotovo:''};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(f,p){const r=await fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(p)});
+  if(!r.ok)throw new Error('Nepovedlo se spojit s aplikací ('+r.status+').');return r.json()}
+function kresli(){const D=S.data,e=document.getElementById('obsah');
+  if(!D||D.stav==='neplatna'){e.innerHTML='<p class="chyba" id="neplatna">Tenhle odkaz neplatí. Zkontrolujte prosím, že jste ho otevřeli celý, nebo se objednejte jako obvykle.</p>';return}
+  if(S.hotovo||D.stav==='prijato'){e.innerHTML='<p class="ok" id="hotovo"><b>Termín je potvrzený: '+esc(S.hotovo||D.novy)+'</b><br>Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.sluzba):'')+'</p><p class="mala">Potvrzení vám přijde i e-mailem. Těšíme se na vás.</p>';return}
+  const volne=D.terminy.filter(t=>t.volny);if(S.vyber&&!volne.some(t=>t.z===S.vyber))S.vyber='';
+  let o='<p>Váš termín <b>'+esc(D.puvodni)+'</b> u holiče <b>'+esc(D.holic)+'</b> byl zrušen.</p>';
+  if(!volne.length)o+='<p class="chyba" id="zadne">Nabízené termíny už jsou bohužel obsazené. Objednejte se prosím jako obvykle.</p>';
+  else o+='<p>Vyberte si nový termín:</p>';
+  o+='<div id="terminy">'+D.terminy.map(t=>'<button type="button" class="t'+(t.z===S.vyber?' vyb':'')+'" data-z="'+esc(t.z)+'"'+(t.volny?'':' disabled')+'>'+esc(t.t)+(t.volny?'':' – už obsazeno')+'</button>').join('')+'</div>';
+  if(S.chyba)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
+  if(volne.length)o+='<button type="button" id="potvrd"'+(S.vyber&&!S.posilam?'':' disabled')+'>'+(S.posilam?'Potvrzuji…':'Potvrdit vybraný termín')+'</button><p class="mala">Termín je váš až po potvrzení. Nabízené termíny nejsou blokované.</p>';
+  e.innerHTML=o}
+async function nacti(){try{S.data=TOKEN?await rpc('strih_nabidka',{p_token:TOKEN}):{stav:'neplatna'}}catch(x){document.getElementById('obsah').innerHTML='<p class="chyba">'+esc(x.message)+'</p>';return}kresli()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.z){S.vyber=b.dataset.z;S.chyba='';return kresli()}
+  if(b.id==='potvrd'&&S.vyber&&!S.posilam){S.posilam=true;S.chyba='';kresli();
+    try{const r=await rpc('strih_nabidka_prijmi',{p_token:TOKEN,p_z:S.vyber});
+      if(r.ok)S.hotovo=r.termin;else{S.chyba=r.duvod==='obsazeno'?'Tenhle termín si mezitím vzal někdo jiný. Vyberte prosím jiný.':r.duvod==='prijato'?'Termín už máte potvrzený.':'Termín se nepovedlo potvrdit.';S.vyber='';S.data=await rpc('strih_nabidka',{p_token:TOKEN})}
+    }catch(x){S.chyba=x.message}
+    S.posilam=false;kresli()}});
+nacti();
+</script></body></html>

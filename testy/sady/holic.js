@@ -207,6 +207,11 @@ const pripady = [
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
     await t.over("ZP.komu==='sprava'&&/napiš|Write/.test(document.querySelector('#zpChyba').textContent)&&document.querySelector('#zpKomu').value==='sprava'", 'prázdná zpráva se neodešle, vybraný adresát zůstane');
     await t.over("document.querySelector('#nav #navDomu')!==null", 'z panelu vede tlačítko zpět Domů');
+    // e-mail o nové zprávě zapíná autor zprávy; zaškrtávátko je schované, dokud není připojené odesílání – tady se jen ukáže
+    await t.over("!document.querySelector('#zpPosliEmail')", 'zaškrtávátko e-mailu o nové zprávě zatím není vidět');
+    await t.P.js("ZP_EMAIL=true;vykresli();return 1"); await t.cekej(300);
+    await t.over("!!document.querySelector('#zpPosliEmail')&&!document.querySelector('#zpPosliEmail').checked", 'autor zprávy může zaškrtnout e-mail adresátovi; výchozí je nezaškrtnuto');
+    await t.krok('Zprávy: e-mail adresátovi zapíná autor (jen ukázka)', () => t.ukaz('#zpNova'));
   } },
   { id: 'X24', nazev: 'Kalendář v telefonu: tajný odkaz a obsah kalendáře', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
@@ -260,6 +265,45 @@ const pripady = [
       await t.P.klik('#domuDen [data-akce="pjOtevri"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'", 20000, 'přechod na příjmy');
       await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
     }
+  } },
+  { id: 'X28', nazev: 'E-maily zákazníkům: texty holiče, zrušení střihu s nabídkou termínů a stránka pro zákazníka (nic se neruší ani neukládá)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
+    await t.P.klik('#ostatniDl .dl[data-tab="emaily"]'); await t.P.cekejNa("tab==='emaily'&&ST.stav==='ok'&&!!document.querySelector('#stVolby')", 20000, 'načtení nastavení e-mailů');
+    await t.over("!!document.querySelector('#stPripominat')&&!!document.querySelector('#stNabizet')&&['pripomenuti','zruseni','potvrzeni'].every(k=>document.querySelector('#stT_'+k).placeholder.length>20)", 'holič má přepínače a tři vlastní texty s výchozím zněním');
+    await t.over("/fronty|queued/.test(document.querySelector('#stVolby').textContent)", 'obrazovka říká, že odesílání zatím není připojené');
+    await t.krok('E-maily zákazníkům: nastavení a texty', () => t.nahoru(), { cela: true });
+    const pred = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return {n:r.data.length,s:(r.data.find(x=>x.ma_email&&x.pujde_zrusit)||{}),b:(r.data.find(x=>!x.ma_email&&x.pujde_zrusit)||{})}");
+    await t.over(JSON.stringify(!!pred.s.id && !!pred.b.id), 've zkušebních datech je střih zákazníka s e-mailem i bez e-mailu');
+    await t.P.js("MOJE.stav='';DOMU.den=0;DOMU.tyden=false;tab='domu';vykresli();return 1"); await t.P.cekejNa("MOJE.stav==='ok'&&MOJE.strihy.length>0", 20000, 'Můj den');
+    const dni = await t.P.js("const a=new Date(),b=new Date('" + pred.s.d + "T12:00:00');return Math.round((b-new Date(a.getFullYear(),a.getMonth(),a.getDate(),12))/864e5)");
+    await t.P.js("DOMU.den=" + dni + ";vykresli();return 1"); await t.cekej(300);
+    await t.over("!!document.querySelector('#domuDen [data-akce=\"stZrus\"][data-id=\"" + pred.s.id + "\"]')", 'u budoucího zákazníka je v Můj den tlačítko na zrušení střihu');
+    await t.P.klik('#domuDen [data-akce="stZrus"][data-id="' + pred.s.id + '"]');
+    await t.P.cekejNa("!!document.querySelector('#stTerminy .stT')", 20000, 'nabídka volných termínů');
+    await t.over("document.querySelector('#stNab').checked&&document.querySelectorAll('#stTerminy .stT').length>=3&&document.querySelectorAll('#stTerminy .stT:checked').length===3", 'nabídka nového termínu je zapnutá a první tři termíny jsou zaškrtnuté');
+    await t.over("[...document.querySelectorAll('#stTerminy .stT')].every(e=>e.value.slice(0,10)>='" + pred.s.d + "')", 'termíny se nabízejí od dne zrušeného střihu');
+    await t.krok('Zrušení střihu: nabídka termínů', () => t.ukaz('#dlgObsah'));
+    const od = await t.P.js("const d=new Date('" + pred.s.d + "T12:00:00');d.setDate(d.getDate()+7);const s=isoD(d),e=document.querySelector('#stOd');e.value=s;e.dispatchEvent(new Event('change',{bubbles:true}));return s");
+    await t.P.cekejNa("ST.z&&ST.z.od==='" + od + "'&&!!ST.z.terminy&&!!document.querySelector('#stTerminy .stT')", 20000, 'termíny od nového data');
+    await t.over("[...document.querySelectorAll('#stTerminy .stT')].every(e=>e.value.slice(0,10)>='" + od + "')", 'po změně data se nabízejí termíny až od data, které zvolil holič');
+    await t.P.js("const e=document.querySelector('#stNab');e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}));return 1"); await t.cekej(300);
+    await t.over("!document.querySelector('#stTerminy')&&!!document.querySelector('[data-akce=\"stZrusOk\"]')", 'nabídku jde vypnout, zrušení pak odejde bez termínů');
+    await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
+    await t.P.js("stZrusOtevri(" + pred.b.id + ");return 1"); await t.cekej(300);
+    await t.over("!!document.querySelector('#stBezEmailu')&&!document.querySelector('#stNab')", 'u zákazníka bez e-mailu aplikace řekne, že se o zrušení sám nedozví');
+    await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
+    const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
+    await t.over(JSON.stringify(po === pred.n), 'test žádný střih nezrušil');
+    // stránka pro zákazníka: neplatný odkaz, a vykreslení nabídky z dat vložených jen do prohlížeče
+    await t.P.jdi(t.WEB.replace(/index[.]html.*$/, '') + 'termin/?t=' + 'a'.repeat(64)); await t.P.cekejNa("!!document.querySelector('#neplatna')", 20000, 'stránka pro zákazníka s neplatným odkazem');
+    await t.over("!document.querySelector('#potvrd')", 'neplatný odkaz nic nenabídne');
+    await t.P.js("S.data={stav:'nabidka',holic:'Testovací holič',sluzba:'Střih',puvodni:'středa 9. 12. 2026 v 15:00',terminy:[{z:'2026-12-10T14:00',t:'čtvrtek 10. 12. 2026 v 14:00',volny:true},{z:'2026-12-11T10:00',t:'pátek 11. 12. 2026 v 10:00',volny:false},{z:'2026-12-14T16:00',t:'pondělí 14. 12. 2026 v 16:00',volny:true}]};kresli();return 1");
+    await t.over("document.querySelectorAll('#terminy .t').length===3&&document.querySelectorAll('#terminy .t:disabled').length===1&&document.querySelector('#potvrd').disabled", 'zákazník vidí tolik tlačítek, kolik termínů holič nabídl; obsazený nejde vybrat a bez výběru nejde potvrdit');
+    await t.P.klik('#terminy .t:not(:disabled)'); await t.cekej(200);
+    await t.over("S.vyber==='2026-12-10T14:00'&&!document.querySelector('#potvrd').disabled", 'po výběru termínu jde potvrdit (test nepotvrzuje)');
+    await t.krok('Stránka pro zákazníka: výběr termínu (vzorová data jen v prohlížeči)', () => t.nahoru(), { cela: true });
+    await t.nacti('');
   } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
@@ -475,7 +519,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

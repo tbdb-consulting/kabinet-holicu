@@ -163,13 +163,31 @@ rezervovaná křesla ve zveřejněných týdnech bez uvolněných hodin a rezerv
 
 **Příjmy z práce** (část C, vzhled; 8. 12. 2026, migrace `20261208170000_prijmy_z_prace.sql`). Zatím jen tam, kde je úvodní
 stránka z dlaždic (Testovací holič): obrazovka `prijmy` (`vPrijmy`, stav `PJ`) pod dlaždicí **Love** (`love`, `vLove`: Nájem a Příjmy z práce; Keksa 8. 12. 2026). Holič vidí dnešní zákazníky,
-u každého tlačítko Platba (i v Můj den); v platbě částka tlačítky (jeho hodnoty, výchozí 400–700) a ±50, ±10, výchozí QR
+u každého tlačítko Platba (i v Můj den – zkratka zůstává, Keksa 8. 12. 2026); v platbě částka tlačítky (jeho hodnoty, výchozí 400–700) a ±50, ±10, výchozí QR
 kód (formát SPD, jen účet, částka a zpráva STRIH), ručně hotovost, „Zaplaceno – zapsat“. Účet (český IBAN) a částky si
 holič nastaví sám v „Nastavení plateb“ (`aplikace.prijem_volby`); platby jsou v `aplikace.prijem` (nemažou se, jen
 `zruseno`; ke střihu jedna; zrušit jde jen týž den). Funkce `app_prijmy`, `app_prijem_zapis`, `app_prijem_zrus`,
 `app_prijem_volby`. Aplikace nepozná, zda QR platba dorazila – holič to potvrzuje sám. Admin a majitel vidí jen náhled
 v Pohledu holiče (bez čísla účtu); provozní nic. „Další termín“ je zatím vypnuté tlačítko (čeká na objednávání
 v aplikaci). Test `X27` (čtecí, v `holic:x`).
+**E-maily zákazníkům** (fáze 3, zatím jen zkušebně u Testovacího holiče; 8. 12. 2026, migrace `20261208210000_emaily_zakaznikum.sql`,
+připomínky Keksy v `Otázky/261208_KABINET_emaily_zakaznikum_pripominky.html`). Rozhodnuto: připomenutí 24 hodin předem bez odkazu
+„Nemůžu přijít“; holič ruší střih sám; nový termín se nabízí podle nastavení holiče a zákazníka, od data, které holič zvolí
+před odesláním, a tolik termínů, kolik zaškrtne (nejvýš 10); termíny se neblokují; obecný text připomenutí, zrušení
+a potvrzení si píše holič sám; zpráva po návštěvě teď ne. Pořadí: nejdřív fáze 1 a 2 spustit v provozovně, pak připravenou
+fázi 3 včetně zrušení Reservanta (objednávky z webu Kabinetu půjdou rovnou do aplikace). Do té doby připomenutí posílá
+Reservanto (z gmailové schránky Kabinetu, vyká se).
+Postaveno: `aplikace.zakaznik` (jméno, e-mail, `nabizet_termin`), u `rezervace_strihu` sloupce `zakaznik_id`, `zruseno`,
+`nahrazuje`, `pripomenuto`; `aplikace.strih_volby` (nastavení a texty holiče), `strih_nabidka` (tajný odkaz, nabídnuté
+termíny), `email_zakaznik` (fronta s předmětem a textem). Funkce `app_strih_volby`, `app_strih_terminy`, `app_strih_zrus`,
+pro zákazníka bez přihlášení `strih_nabidka` a `strih_nabidka_prijmi`, připomenutí `aplikace.pripomenuti_do_fronty()`
+(naplánované spouštění zatím není). Web: ✕ u budoucího zákazníka v Můj den (`stZrus…`), obrazovka `emaily` pod Ostatní
+(`vEmaily`, stav `ST`), stránka pro zákazníka `web/termin/` (termín se potvrzuje tlačítkem, ne otevřením odkazu).
+Volné termíny (`aplikace.strih_volne`): ve zveřejněných týdnech jen rezervovaná křesla holiče bez uvolněných hodin;
+v nezveřejněných týdnech **dočasně** pracovní dny 9–17, než fáze 3 určí, kdy holič přijímá objednávky.
+**Odesílání e-mailů není připojené** – vše jen čeká ve frontě. Zkušební zákazník s e-mailem Keksy je navázaný na
+28 zkušebních střihů (poslední střih každého dne). Test `X28` (čtecí, v `holic:x`; pozor: testy potvrzují `confirm`
+samy, proto se v nich „Zrušit střih“ nikdy nekliká).
 
 **Vzhled z dlaždic (zatím jen Testovací holič).** Nápovědy `NAP_TXT`, `NAP_POJ`, `napPrazdno`. Holič: „Můj den“ a dlaždice
 (`vDomu`), méně časté obrazovky pod Ostatní (`vOstatni`). Správa: kdo sám stříhá, začíná jako holič a přepíná se nahoře
@@ -210,7 +228,14 @@ všechno z návrhu dalších kroků; push na živý web dál jen s výslovným s
   jména a služby; rozšíření na všechny holiče. Nejasné: „vyfoť mě“.
 - **Kanál podle témat** (Keksa 8. 12. 2026): chat pro celý tým po tématech. Doporučení Claude: rozšířit Zprávy o témata,
   která zakládá správa, a zároveň postavit e-mail o nové zprávě. Keksa zatím nerozhodl.
-- **Zprávy – zbývá:** e-mail o nové zprávě (jen podle nastavení holiče, výchozí vypnuto).
+- **Odesílač e-mailů – zbývá** (pro e-maily zákazníkům i pro upozornění na novou zprávu): Keksa má vybrat službu a doménu
+  odesílatele. Upozornění na novou zprávu zapíná **autor zprávy** (Keksa 8. 12. 2026; `aplikace.zprava.email`,
+  `app_zprava_posli(…, p_email)`, fronta `aplikace.zprava_email`, `aplikace.email_davka()` a `email_vysledek()`; migrace
+  `20261208190000` a `20261208200000`); zaškrtávátko je ve webu schované (`ZP_EMAIL=false`). Nastavení u příjemce
+  (`aplikace.zprava_volby`, `app_zpravy_email`) v databázi zůstalo, ale nepoužívá se.
+- **Zkušební data a křesla:** žádný zkušební střih Testovacího holiče nespadá do jeho rezervovaných křesel (má jednu
+  hodinu). Keksa chce zkušební střihy „relevantní“ vůči rezervacím křesel – čeká na rozhodnutí, zda mu smím založit
+  zkušební rezervace křesel (zasáhne do skutečného rozpisu).
 - **Správa – zbývá:** ceny a paušály tlačítky; krok 5 nápověd (úvodní průvodce pro tři role, česky i anglicky); nápovědy
   zapnout a vypnout; čtení „Dotazů k aplikaci“ pro admina v aplikaci; odhlášení jen na tomto zařízení; text pruhu „Změny se
   samy ukládají“ na Nastavení už neplatí.
