@@ -15,6 +15,10 @@ const vyberTyden = async (t, od) => { const i = await t.P.js(`return D.tydny.fin
   await t.P.klik(`.tydny [data-tyden="${i}"]`); await t.cekej(900); };
 const stavTydne = t => t.P.js('return (tydenDb()||{}).stav||null');
 const alertu = t => t.dialogy().filter(d => d.typ === 'alert').length;
+// zámek důležitých nastavení: odemknout tlačítkem Upravit; Nastavení se ukládá až tlačítkem Uložit změny s přehledem bylo → bude
+const odemkni = async t => { if (await t.P.js("return !!document.querySelector('[data-akce=\"zamekOdemkni\"]')")) { await t.P.klik('[data-akce="zamekOdemkni"]'); await t.cekej(300); } };
+const ulozNast = async t => { await t.cekej(400); await t.P.klik('[data-akce="zamekUloz"]'); await t.P.cekejNa("!!document.querySelector('#zamekPrehled')", 10000, 'přehled bylo → bude');
+  await t.P.klik('[data-akce="zamekUlozOk"]'); await t.P.cekejNa('!ZAMEK.nast', 20000, 'uložení nastavení'); await t.cekej(300); };
 const ulozeno = async t => { await t.cekej(3500); };          // samočinné uložení ručních úprav
 const pp = async (t, mesic) => { await tab(t, 'predpisy'); await t.P.cekejNa("PP.stav==='ok'&&PP.data", 20000, 'načtení předpisů');
   for (let i = 0; i < 30 && mesic; i++) { const m = await t.P.js('return PP.mesic'); if (m === mesic) break;
@@ -204,7 +208,7 @@ const pripady = [
   } },
   { id: 'F9', nazev: 'Chybný IBAN', async kroky(t) {
     await pp(t, MESIC); const p0 = await t.P.js('return (PP.data.udaje||{}).iban||""');
-    await t.P.vypln('#ppIban', 'CZ00 0800 0000 1920 0014 5399');
+    await odemkni(t); await t.P.vypln('#ppIban', 'CZ00 0800 0000 1920 0014 5399');
     await t.krok('IBAN se špatnou kontrolní číslicí', () => t.ukaz('#ppIban'));
     let r; await t.krok('Uložit', async () => { r = await ppAkce(t, () => t.P.klik('[data-akce="ppUdaje"]')); });
     if (!r.chyba) throw new Error('Chybný IBAN se uložil.'); t.poznamka('chybová hláška: ' + r.chyba);
@@ -212,7 +216,7 @@ const pripady = [
   } },
   { id: 'F8', nazev: 'Účet pro platby', async kroky(t) {
     await pp(t, MESIC);
-    await t.P.vypln('#ppIban', IBAN); await t.P.vypln('#ppPrij', 'Zkušební příjemce'); await t.P.vypln('#ppSpl', 15);
+    await odemkni(t); await t.P.vypln('#ppIban', IBAN); await t.P.vypln('#ppPrij', 'Zkušební příjemce'); await t.P.vypln('#ppSpl', 15);
     await t.krok('Vyplněný účet', () => t.ukaz('#ppIban'));
     let r; await t.krok('Uloženo', async () => { r = await ppAkce(t, () => t.P.klik('[data-akce="ppUdaje"]')); await t.ukaz('#ppIban'); });
     if (r.chyba) throw new Error(r.chyba);
@@ -298,6 +302,8 @@ const pripady = [
     const sel = `select[data-tom][data-hid="${hid}"]`, v0 = +(await t.P.js(`return document.querySelector('${sel}').value`)), v1 = (v0 + 1) % 5, n = alertu(t);
     const zvol = v => t.P.js(`const e=document.querySelector('${sel}');e.value='${v}';e.dispatchEvent(new Event('change',{bubbles:true}));return 1`);
     await t.over(`document.querySelectorAll('${sel} option').length===5&&/Zlatá|Gold/.test(document.querySelector('${sel}').textContent)`, 'přednost má pět pojmenovaných úrovní');
+    await t.over(`document.querySelector('${sel}').disabled`, 'přednost je zamčená, dokud se neklikne na Upravit');
+    await odemkni(t);
     await t.krok(`Změna přednosti ${v0} → ${v1}`, async () => { await zvol(v1); await t.cekej(2000); await t.ukaz(sel); });
     await t.over(`+REAL.simV.holici.find(x=>x.holic_id===${hid}).prednost===${v1}`, 'změna se uložila hned');
     await t.krok('Vráceno zpět', async () => { await zvol(v0); await t.cekej(2000); await t.ukaz(sel); });
@@ -315,28 +321,30 @@ const pripady = [
     await tab(t, 'nastaveni'); await t.krok('Nastavení'); await t.krok('Celá stránka', null, { cela: true });
     await t.over("!!document.querySelector('[data-parc=\"platiOd\"]')&&!!document.querySelector('[data-par=\"blokPevna\"]')&&!!document.querySelector('[data-par=\"prijem\"]')", 'verze, cena hodiny a cíl příjmu');
     await t.over("document.querySelectorAll('[data-krn]').length>=10", 'seznam křesel');
+    await t.over("[...document.querySelectorAll('#kresla tr.sek[data-krprov]')].map(e=>e.dataset.krprov).join()==='OP,ZV'", 'křesla jsou rozdělená po provozovnách');
   } },
   { id: 'A4', nazev: 'Změna ceny a uložení', async kroky(t) {
     await tab(t, 'nastaveni'); const p0 = await t.P.js('return D.blokPevna');
+    await t.over("document.querySelector('[data-par=\"blokPevna\"]').disabled", 'cena je zamčená, dokud se neklikne na Upravit');
     await t.krok('Cena hodiny před změnou', async () => { await t.ukaz('[data-par="blokPevna"]'); });
-    await t.krok('Cena o korunu vyšší, uloží se sama', async () => { await t.P.vypln('[data-par="blokPevna"]', p0 + 1); await ulozeno(t); await t.ukaz('[data-par="blokPevna"]'); });
+    await t.krok('Cena o korunu vyšší, uloží se tlačítkem', async () => { await odemkni(t); await t.P.vypln('[data-par="blokPevna"]', p0 + 1); await ulozNast(t); await t.ukaz('[data-par="blokPevna"]'); });
     await t.over(`D.blokPevna===${p0 + 1}&&/Uloženo/.test(document.querySelector('#dbUlozeno').textContent)`, 'nová cena je uložená do databáze');
     await t.nacti('#majitel/nastaveni'); await data(t);
     await t.krok('Po novém načtení stránky cena drží', async () => { await t.ukaz('[data-par="blokPevna"]'); });
     await t.over(`D.blokPevna===${p0 + 1}`, 'cena přežila nové načtení');
-    await t.krok('Vrácení původní ceny', async () => { await t.P.vypln('[data-par="blokPevna"]', p0); await ulozeno(t); await t.ukaz('[data-par="blokPevna"]'); });
+    await t.krok('Vrácení původní ceny', async () => { await odemkni(t); await t.P.vypln('[data-par="blokPevna"]', p0); await ulozNast(t); await t.ukaz('[data-par="blokPevna"]'); });
     await t.nacti('#majitel/nastaveni'); await data(t);
     await t.over(`D.blokPevna===${p0}`, 'původní cena je zpět');
   } },
   { id: 'A5', nazev: 'Název křesla', async kroky(t) {
     await tab(t, 'nastaveni'); const i = await t.P.js('return D.kresla.length-1'), n0 = await t.P.js(`return D.kresla[${i}].nazev`), kod = await t.P.js(`return D.kresla[${i}].kod`);
     await t.krok('Křeslo ' + kod + ' před změnou', async () => { await t.ukaz(`[data-krn="${i}"]`); });
-    await t.krok('Nový název, uloží se sám', async () => { await t.P.vypln(`[data-krn="${i}"]`, n0 + ' (zkouška)'); await ulozeno(t); await t.ukaz(`[data-krn="${i}"]`); });
+    await t.krok('Nový název, uloží se tlačítkem', async () => { await odemkni(t); await t.P.vypln(`[data-krn="${i}"]`, n0 + ' (zkouška)'); await ulozNast(t); await t.ukaz(`[data-krn="${i}"]`); });
     await t.nacti('#majitel/nastaveni'); await data(t);
     await t.over(`D.kresla[${i}].nazev===${JSON.stringify(n0 + ' (zkouška)')}`, 'název přežil nové načtení');
     await tab(t, 'rozpis'); await t.krok('Nový název je vidět v rozpisu', async () => { await t.P.js(`[...document.querySelectorAll('table.rozpis-r td b')].find(b=>b.textContent===${JSON.stringify(kod)}).scrollIntoView({block:'center'});return 1`); });
     await tab(t, 'nastaveni');
-    await t.krok('Vrácení původního názvu', async () => { await t.P.vypln(`[data-krn="${i}"]`, n0); await ulozeno(t); await t.ukaz(`[data-krn="${i}"]`); });
+    await t.krok('Vrácení původního názvu', async () => { await odemkni(t); await t.P.vypln(`[data-krn="${i}"]`, n0); await ulozNast(t); await t.ukaz(`[data-krn="${i}"]`); });
     await t.nacti('#majitel/nastaveni'); await data(t);
     await t.over(`D.kresla[${i}].nazev===${JSON.stringify(n0)}`, 'původní název je zpět');
     t.poznamka('režim křesla se nemění – změna by založila novou verzi režimu pro skutečný provoz');
@@ -377,6 +385,8 @@ const pripady = [
     await pp(t, MESIC);
     const hod = id => t.P.js(`return document.querySelector('#${id}').value`), nastav = (id, v) => t.P.js(`document.querySelector('#${id}').value='${v}';return 1`);
     const klik = async (cil, k, n = 1) => { for (let i = 0; i < n; i++) { await t.P.klik(`[data-akce="krok"][data-cil="${cil}"][data-k="${k}"]`); await t.cekej(120); } };
+    await t.over("document.querySelector('#ppSpl').disabled", 'účet pro platby je zamčený, dokud se neklikne na Upravit');
+    await odemkni(t);
     const s0 = await hod('ppSpl');
     await nastav('ppSpl', 15); await klik('ppSpl', 1); await t.over("document.querySelector('#ppSpl').value==='16'", 'tlačítko +1 posune den splatnosti z 15 na 16');
     await klik('ppSpl', -1, 2); await t.over("document.querySelector('#ppSpl').value==='14'", 'tlačítko −1 posune den splatnosti zpět');
@@ -472,6 +482,28 @@ const pripady = [
     await t.over("tab==='log'&&document.querySelector('#navDomu').dataset.tab==='admin'", 'Historie se otevře a zpět vede na Admin');
     await t.P.klik('#navDomu'); await t.cekej(300); await t.P.klik('#navDomu'); await t.cekej(300);
     await t.over("tab==='uvod'&&!!document.querySelector('#adminJako')", 'Domů vrátí na úvod admina');
+  } },
+  { id: 'X26', nazev: 'Zámek nastavení: Upravit, přehled bylo → bude, Zahodit (bez uložení)', async kroky(t) {
+    await tab(t, 'nastaveni'); const p0 = await t.P.js('return D.blokPevna'), u0 = await t.P.js('return DB.ulozeno.nast');
+    await t.over("!!document.querySelector('#zamekPruh [data-akce=\"zamekOdemkni\"]')&&[...document.querySelectorAll('#obsah [data-par],#obsah [data-krn],#obsah [data-krr],#obsah [data-parc]')].every(e=>e.disabled)", 'Nastavení je zamčené, pole jsou jen ke čtení');
+    await t.krok('Zamčené nastavení', () => t.nahoru());
+    await t.krok('Křesla po provozovnách', () => t.ukaz('#kresla tr.sek'));
+    await odemkni(t);
+    await t.over("ZAMEK.nast&&!document.querySelector('[data-par=\"blokPevna\"]').disabled&&!!document.querySelector('[data-akce=\"zamekUloz\"]')", 'po Upravit jdou pole měnit');
+    await t.P.vypln('[data-par="blokPevna"]', p0 + 1); await t.cekej(1500);
+    await t.over(`D.blokPevna===${p0 + 1}&&DB.ulozeno.nast===${JSON.stringify(u0)}&&/: 1/.test(document.querySelector('#zamekPocet').textContent)`, 'změna čeká, do databáze se sama neuložila');
+    await t.krok('Odemčeno, jedna neuložená změna', () => t.nahoru());
+    await t.P.js("role='majitel';tab='rozpis';vykresli();return 1"); await t.cekej(400);
+    await t.over("tab==='nastaveni'&&ZAMEK.nast", 's neuloženou změnou nejde odejít jinam');
+    await t.P.klik('[data-akce="zamekUloz"]'); await t.P.cekejNa("!!document.querySelector('#zamekPrehled')", 10000, 'přehled bylo → bude');
+    await t.over(`document.querySelectorAll('#zamekPrehled tr').length===2&&document.querySelector('#zamekPrehled').textContent.includes('${p0}')&&document.querySelector('#zamekPrehled').textContent.includes('${p0 + 1}')&&document.querySelector('#zamekPrehled').textContent.includes('→')`, 'přehled ukazuje bylo → bude');
+    await t.krok('Přehled bylo → bude před uložením');
+    await t.P.klik('#dlg [data-akce="zavri"]'); await t.cekej(300);
+    await t.P.klik('[data-akce="zamekZahod"]'); await t.cekej(500);
+    await t.over(`D.blokPevna===${p0}&&!ZAMEK.nast&&DB.ulozeno.nast===${JSON.stringify(u0)}&&document.querySelector('[data-par="blokPevna"]').disabled`, 'Zahodit vrátí původní cenu a znovu zamkne; nic se neuložilo');
+    await tab(t, 'prednost');
+    await t.over("!!document.querySelector('#zamekPruh')&&[...document.querySelectorAll('select[data-tom]')].every(e=>e.disabled)", 'Přednost je zamčená');
+    await t.krok('Zamčená přednost', () => t.nahoru());
   } },
   { id: 'X14', nazev: 'Úvodní stránka správy z dlaždic a přepínač Holič / Správa', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
@@ -642,5 +674,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

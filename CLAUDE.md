@@ -221,6 +221,14 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
   admin v nich smí i měnit) a dlaždice Admin (`vAdmin`, záložka `admin`: Uživatelé a role → Přehledy, Oznámení z banky → Předpisy a platby,
   Historie, karta Stav systému). Pruh o stavu databáze se na úvodu admina a na stránce Admin neukazuje. Test `sprava` X25; `doSpravy(t)` v testech
   přejde na úvod správy i přes úvod admina. **Pohled Provozní je jen podoba obrazovek – data posílá databáze adminovi, ne provoznímu.**
+- **Křesla po provozovnách a zamykání nastavení – postaveno 8. 12. 2026 (platí pro všechny adminy a majitele, ne jen Testovacího holiče):**
+  v Nastavení má tabulka křesel řádky Old Place / Zverimex (`tr.sek[data-krprov]`), výběr křesla na kartách má skupiny. Původní znění
+  požadavku „křesla po provozovnách“ se nedohledalo – je to výklad Claude. Zámek (`ZAMEK`, `zamekPruh`, `zamekPouzij`, `zamekSmi()` = jen
+  s databází a rolí admin/majitel): **Nastavení** (ceny, paušály, plánování, křesla, verze) je jen ke čtení, „Upravit“ odemkne, pak se nic
+  neukládá samo (`ulozDb` přeskočí nastavení a křesla), „Uložit změny…“ ukáže přehled bylo → bude (`zamekZmeny`, `#zamekPrehled`) a uloží,
+  „Zahodit“ vrátí stav z odemčení; s neuloženou změnou nejde přejít jinam. **Přednost** a **Účet pro platby**: „Upravit“ odemkne, každá změna se
+  potvrzuje oknem s bylo → bude; odchodem ze záložky se zamknou. Rozpis, schválení, zveřejnění a platby zámek nemají. Otevírací doba se
+  v aplikaci nenastavuje, zámek tedy nemá. Testy: `sprava` X26 (čtecí), A1, A4, A5, F8, F9, F21 upraveny (`odemkni`, `ulozNast`).
 - **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
   Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin. Návrh dalších kroků celé
   zakázky čeká na připomínky: `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`.
