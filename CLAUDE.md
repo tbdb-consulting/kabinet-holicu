@@ -31,7 +31,7 @@ verze připomínek ke vzhledu v1–v4, podrobnosti importu výpisu).*
   pravidla podávat jako domluvu. „Klikni“ (ne „ťukni“), anglicky „click“. Varování typu „měnit smí majitel“ nepsat.
 - **Individuální přání holiče → parametr pro všechny**, ne výjimka pro jednoho.
 - **Parametry ze vstupního mailu neplatí:** 50 Kč/h, uzávěrka 15., pravidlo 25 % před a po 14:00, zveřejnění kolem 20.
-- **Nové prvky vzhledu** (dlaždice, nápovědy) vidí nejdřív jen Testovací holič (`napSmi()`, `domuSmi()`); texty vidí všichni.
+- **Kdo vidí nový vzhled a nové části**, určuje přepínač v databázi (`aplikace.vzhled_volby`, viz „Přepínač vzhledu“), ne kód. Nová část se nejdřív zapíná jen Testovacímu holiči; texty vidí všichni.
 
 ## Slova v aplikaci (od 7. 12. 2026)
 
@@ -197,7 +197,10 @@ samy, proto se v nich „Zrušit střih“ nikdy nekliká).
 - **Úvodní průvodce (krok 5 nápověd):** karta na úvodní obrazovce (`pruvKarta`, `PRUV_KROKY`) pro holiče (4 kroky), majitele (4) a provozního (3), česky i anglicky; nic neblokuje, jde přeskočit a znovu spustit; co kdo viděl, si pamatuje prohlížeč (`kh_pruv_<role>`). Jen tam, kde jsou nápovědy.
 - **Odhlášení:** tlačítko Odhlásit otevře okno – výchozí je jen toto zařízení (`signOut({scope:'local'})`), druhé tlačítko odhlásí všude.
 
-**Vzhled z dlaždic (zatím jen Testovací holič).** Nápovědy `NAP_TXT`, `NAP_POJ`, `napPrazdno`. Holič: „Můj den“ a dlaždice
+**Přepínač vzhledu** (Keksa 8. 12. 2026, připomínky v `Otázky/261208_KABINET_rozsireni_na_vsechny_pripominky.html`; migrace `20261208233000_vzhled_volby.sql`). Tři části, každá s režimem `test` (jen Testovací holič), `vybrani` (seznam holičů) nebo `vsichni`: `vzhled` (dlaždice, Můj den, nápovědy, průvodce, kalendář v telefonu, správa z dlaždic, přehled příjmů pro majitele), `prijmy` (Příjmy z práce) a `zakaznici` (E-maily zákazníkům, zrušení střihu); `prijmy` a `zakaznici` platí jen tam, kde je zapnutý `vzhled`. Web dostává nastavení v `app_ja()` (`JA.casti`) a rozhoduje `cast(k, holic_id)`, `napSmi()`, `domuSmi()`, `castH(k)`. Mění jen admin kartou na obrazovce Admin (`vzKarta`, `app_vzhled_volby`); Admin a Dotazy k aplikaci má admin i ve starém vzhledu. Bez Příjmů vede dlaždice Love rovnou na Nájem.
+Rozhodnutí Keksy 8. 12. 2026: nový vzhled **všem** (`vzhled = vsichni`); Příjmy z práce všem až později; majitel přehled příjmů holičů vidět smí a holičům se to nepíše; E-maily zákazníkům a zákazníci v Můj den zůstávají jen u Testovacího holiče do fáze 3. Test `X31` (`sprava:u`) projde náhled všech holičů s novým vzhledem.
+
+**Vzhled z dlaždic.** Nápovědy `NAP_TXT`, `NAP_POJ`, `napPrazdno`. Holič: „Můj den“ a dlaždice
 (`vDomu`), méně časté obrazovky pod Ostatní (`vOstatni`). Správa: kdo sám stříhá, začíná jako holič a přepíná se nahoře
 (`#navRezim`); majitel má `uvod` (Rozpis, Správa, Zprávy) a `sprava`; provozní jde rovnou na Rozpis. Admin má vlastní úvod
 (`vUvodAdmin`): „Podívat se jako“ Holič (jen náhled), Provozní a Majitel (`JAKO`, `rl()`; smí i měnit) a dlaždici Admin
