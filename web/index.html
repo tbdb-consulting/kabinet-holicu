@@ -157,6 +157,10 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 .zpZ{align-items:flex-start}.zpT{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}.zpN{border-left:4px solid var(--b);padding-left:8px}
 #zpText{width:100%;box-sizing:border-box;font:inherit}
 .domu-z{margin:6px 0 10px;padding-left:10px;border-left:3px solid var(--li)}.domu-z p{margin:0 0 2px}.smena.zak{padding:5px 0}
+.vs-m{border-collapse:collapse;margin:4px 0 10px;width:100%;max-width:640px;table-layout:fixed}.vs-m th{text-align:center}.vs-m th:first-child{width:50px;text-align:left}.vs-dny .hl-tl .mala{color:inherit;opacity:.85}.vs-m th{font-size:12.5px;font-weight:600;padding:2px 1px;white-space:nowrap;color:var(--se)}.vs-m tr:first-child th{color:var(--text);font-size:13.5px}.vs-m td{padding:2px}
+.vs-b{display:inline-block;box-sizing:border-box;width:100%;min-width:26px;height:32px;line-height:30px;text-align:center;border-radius:6px;border:1px solid var(--li);font:inherit;font-style:normal;font-size:15px;padding:0;vertical-align:middle}
+button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.vol{background:#e6f4ea;border-color:#7bbf8e;color:#1e6b35}.vs-b.vyb{background:#1e7a3c;border-color:#145a2b;color:#fff;font-weight:700}.vs-b.moje{background:#1F4E78;border-color:#1F4E78}.vs-b.obs{background:var(--s0);opacity:.55}
+.vs-leg .vs-b{width:22px;height:18px;line-height:16px;font-size:11px}.vs-p{margin:10px 0 2px}.vs-sum{position:sticky;bottom:0;background:var(--karta);border-top:2px solid var(--b);padding:8px 0;margin-top:6px}
 </style>
 </head>
 <body>
@@ -168,9 +172,9 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261208c"></script>
-<script src="js/najem.js?v=20261208c"></script>
-<script src="js/simulace.js?v=20261208c"></script>
+<script src="js/vypocet.js?v=20261208g"></script>
+<script src="js/najem.js?v=20261208g"></script>
+<script src="js/simulace.js?v=20261208g"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -379,7 +383,7 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
-const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?[['ostatni',L('Ostatní','More')]]:[]),
+const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?[['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')]]:[]),
   majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')]])});
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
@@ -443,6 +447,7 @@ const NAP_TXT=()=>({
   najemh:[L('Tady je tvůj nájem. Zaplatíš QR kódem v aplikaci své banky.','This is your rent. Pay with the QR code in your banking app.')],
   rozpis:provozni()?[L('Rozpis týdne: kdo, kdy a na kterém křesle.','The weekly schedule: who, when and on which chair.'),'zadosti',L('Uvolněná křesla','Released chairs')]
     :[L('Zkontroluj rozpis týdne, pak ho schval a zveřejni holičům.','Check the weekly schedule, then approve it and publish it to the barbers.'),'zadosti',L('Uvolněná křesla','Released chairs')],
+  kalendar:[L('Přidej si svá křesla a zákazníky do kalendáře v telefonu.','Add your chairs and customers to the calendar on your phone.')],
   ostatni:[L('Věci, které neděláš každý den.','Things you don’t do every day.')],
   zpravy:[L('Napiš kolegovi nebo vedení. Nové zprávy jsou nahoře.','Write to a colleague or to management. New messages are at the top.')],
   zadosti:[L('Křesla, která holiči uvolnili, a kdo je převzal.','Chairs the barbers released and who took them over.'),'rozpis',L('Rozpis','Schedule')],
@@ -533,7 +538,7 @@ function vykresli(){
   if(role==='majitel'&&(tab==='uvod'||tab==='sprava')&&!(domuSmi()&&!provozni()))tab='rozpis';
   if(tab==='log'&&JA.role!=='admin')tab=role==='holic'?holicStart():'rozpis';
   logObr();
-  const f={zpravy:vZpravy,ostatni:vOstatni,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&JA.role==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();
   uloz();
@@ -585,7 +590,7 @@ const domuDlazdice=()=>[['tydny','📅',L('Moje rezervovaná křesla','My reserv
   ['volne','🔄',L('Volná křesla','Free chairs'),L('vzít nebo uvolnit křeslo','take or release a chair')],
   ['najemh','❤️','Love',L('nájem a platby','rent and payments')],
   ['zpravy','💬',zpNaz(),zpPod()],
-  ['ostatni','➕',L('Ostatní','More'),L('kdy chceš stříhat, dotaz k aplikaci','when you want to work, question about the app')]];
+  ['ostatni','➕',L('Ostatní','More'),L('kdy chceš stříhat, kalendář, dotaz k aplikaci','when you want to work, calendar, question about the app')]];
 function vDomu(){
   if(MOJE.stav==='bez'||MOJE.stav==='chyba')return vTydny();
   if(MOJE.stav==='')setTimeout(mojeNacti,0);
@@ -644,10 +649,39 @@ function navDlazdice(){
 }
 const dlTl=(k,ik,n,p)=>`<button type="button" class="dl" data-tab="${k}"><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></button>`;
 const dlOdkaz=(h,ik,n,p)=>`<a class="dl" href="${h}" style="text-decoration:none"><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></a>`;
+/* --- Kalendář v telefonu (část C, Keksa 7. 12. 2026): odběr přes tajný odkaz (Google kalendář i jiné). Na 6 týdnů dopředu: rezervovaná křesla
+   ve zveřejněných týdnech (bez hodin, které holič uvolnil a nikdo nepřevzal) a rezervace střihu jen s časem a křestním jménem.
+   Odkaz dává public.app_kalendar_odkaz, kalendář vrací adresa KAL_URL (funkce kalendar → public.kalendar_ics). Jen tam, kde je úvodní stránka z dlaždic. */
+const KAL={stav:'',data:null,chyba:'',hlaska:''},KAL_URL=SB_URL.replace(/\/$/,'')+'/functions/v1/kalendar?t=';
+async function kalNacti(novy){if(KAL.stav==='nacitam')return;KAL.stav='nacitam';
+  try{const {data,error}=await SB.rpc('app_kalendar_odkaz',{p_novy:!!novy});if(error)throw error;KAL.data=data;KAL.stav='ok';KAL.hlaska=novy?L('Nový odkaz je hotový. Starý už neplatí.','The new link is ready. The old one no longer works.'):''}catch(e){KAL.stav='chyba';KAL.chyba=String(e.message||e)}
+  if(tab==='kalendar')vykresli()}
+function vKalendar(){
+  const h2='<h2>📆 '+L('Kalendář v telefonu','Calendar on your phone')+'</h2>';
+  if(POHLED)return '<div class="karta">'+h2+'<p>'+L('Odkaz na kalendář je soukromý, v náhledu za holiče se neukazuje.','The calendar link is private and is not shown in the barber preview.')+'</p></div>';
+  if(KAL.stav==='')setTimeout(()=>kalNacti(false),0);
+  if(KAL.stav==='chyba')return '<div class="karta">'+h2+'<p class="chyba">'+L('Nepovedlo se načíst odkaz','The link could not be loaded')+': '+esc(KAL.chyba)+'</p><button type="button" class="tl" data-akce="kalZnovu">'+L('Zkusit znovu','Try again')+'</button></div>';
+  if(!KAL.data)return '<div class="karta">'+h2+'<p class="mala">'+L('Připravuji odkaz…','Preparing the link…')+'</p></div>';
+  const u=KAL_URL+KAL.data.token,w=u.replace(/^https:/,'webcal:'),g='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(w);
+  const kdy=k=>new Date(k).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  return '<div class="karta" id="kalKarta">'+h2
+    +'<p>'+L('Tvoje rezervovaná křesla a zákazníci se ti budou samy ukazovat v kalendáři v telefonu, na 6 týdnů dopředu.','Your reserved chairs and customers will show up in the calendar on your phone, 6 weeks ahead.')+'</p>'
+    +'<p class="radek"><a class="tl hl-tl" id="kalGoogle" href="'+esc(g)+'" target="_blank" rel="noopener" style="text-decoration:none">'+L('Přidat do Google kalendáře','Add to Google Calendar')+'</a> <a class="tl" id="kalJiny" href="'+esc(w)+'" style="text-decoration:none">'+L('iPhone nebo jiný kalendář','iPhone or another calendar')+'</a></p>'
+    +'<p class="mala">'+L('Nejde to tlačítkem? Zkopíruj odkaz a v kalendáři zvol „Přidat kalendář z adresy URL“.','Buttons not working? Copy the link and choose “Add calendar from URL” in your calendar.')+'</p>'
+    +'<p><input id="kalUrl" readonly value="'+esc(u)+'" style="width:100%;box-sizing:border-box;font:inherit"></p>'
+    +'<p class="radek"><button type="button" class="tl" data-akce="kalKopie">'+L('Zkopírovat odkaz','Copy link')+'</button> <span class="ok" id="kalHl">'+esc(KAL.hlaska)+'</span></p></div>'
+    +'<div class="karta"><h3 style="margin-top:0">'+L('Co je dobré vědět','Good to know')+'</h3><ul class="mala" style="margin:0;padding-left:18px">'
+    +'<li>'+L('V kalendáři je u křesla jeho kód a provozovna, u zákazníka jen čas a křestní jméno.','A chair shows its code and location, a customer only the time and first name.')+'</li>'
+    +'<li>'+L('Křeslo, které jsi uvolnil a nikdo ho ještě nepřevzal, v kalendáři není.','A chair you released that nobody has taken yet is not in the calendar.')+'</li>'
+    +'<li>'+L('Kalendář si změny stahuje sám, ale ne hned – u Googlu to může trvat i několik hodin. Aktuální stav je vždy tady v aplikaci.','The calendar fetches changes by itself, but not at once – with Google it can take several hours. The app always shows the current state.')+'</li>'
+    +'<li>'+L('Odkaz nikomu neposílej. Kdo ho má, vidí tvůj kalendář bez přihlášení.','Do not share the link. Whoever has it can see your calendar without logging in.')+'</li></ul>'
+    +'<p class="mala">'+(KAL.data.cteno?L('Kalendář si odkaz naposledy načetl ','The calendar last fetched the link ')+kdy(KAL.data.cteno)+'.':L('Odkaz si zatím žádný kalendář nenačetl.','No calendar has fetched the link yet.'))+'</p>'
+    +'<p class="radek"><button type="button" class="tl mal" data-akce="kalNovy">'+L('Vytvořit nový odkaz (starý přestane platit)','Create a new link (the old one stops working)')+'</button></p></div>';
+}
 /* Dlaždice Ostatní u holiče (část C, Keksa 7. 12. 2026): méně časté obrazovky – Chci stříhat a Dotaz k aplikaci. Jen tam, kde je úvodní stránka z dlaždic. */
 function vOstatni(){
   return `<div class="karta"><h2>${L('Ostatní','More')}</h2><p class="mala">${L('Věci, které neděláš každý den.','Things you don’t do every day.')}</p></div>
-  <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}</div>`;
+  <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${dlTl('kalendar','📆',L('Kalendář v telefonu','Calendar on your phone'),L('křesla a zákazníci v tvém kalendáři','chairs and customers in your calendar'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}</div>`;
 }
 function vUvod(){
   return `<div class="karta"><h2>${L('Správa','Admin')}</h2><p class="mala">${L('Rozpis týdne a uvolněná křesla najdeš pod Rozpisem. Všechno ostatní je pod Správou.','The weekly schedule and released chairs are under Schedule. Everything else is under Admin.')}</p></div>
@@ -718,7 +752,7 @@ function vPrani(){if(POHLED)return `<div class="karta"><h2>${L('Kdy chci stříh
 /* --- Holič: Volné rezervace ze skutečných dat (K8, Keksa 5. 12. 2026) ---
    public.app_volne_smeny: moje rezervace (dají se nabídnout kolegům), nabídky kolegů a volný čas křesel ve zveřejněných týdnech.
    Kdo dřív klikne, ten rezervaci má; převzít jde i část (celé hodiny). Správa má náhled za vybraného holiče, jednat za něj nejde. */
-const VS={stav:'',data:null,hid:null,chyba:'',zprava:'',otevr:{}},PH={stav:'',data:null,chyba:''};
+const VS={stav:'',data:null,hid:null,chyba:'',zprava:'',otevr:{},den:{},vyber:{}},PH={stav:'',data:null,chyba:''};
 async function vsNacti(){
   if(VS.stav==='nacitam')return;VS.stav='nacitam';
   try{const {data,error}=await SB.rpc('app_volne_smeny',{p_holic_id:VS.hid||null});
@@ -759,16 +793,49 @@ function vVolneReal(){
     if(!t.nabidky.length)o+=`<p class="mala">${L('Teď nikdo nic nenabízí.','Nobody is offering anything right now.')}</p>`;
     t.nabidky.forEach(n=>{o+=`<div class="smena"><div><b>${den(n)} · ${n.a}–${n.b}</b> <span class="mala">(${n.b-n.a} h)</span><div class="mala">${kr(n)} · ${L('nabízí','from')} ${esc(n.od)}</div></div>
       <div class="vs-v">${vsVyber('n'+n.id,n.a,n.b)}<button type="button" class="tl mal" data-vsberu="${n.id}|${n.a}|${n.b}|${esc(den(n))}"${dis}>${L('Beru','I’ll take it')}</button></div></div>`});
-    o+=`<h3>${L('Volná křesla','Free chairs')}</h3>`;
-    if(!t.volne.length)o+=`<p class="mala">${L('Všechna křesla jsou obsazená.','All chairs are taken.')}</p>`;
-    [0,1,2,3,4,5,6].forEach(d=>{const v=t.volne.map((x,i)=>[x,i]).filter(([x])=>x.d===d);if(!v.length)return;const kl=t.od+'|'+d;
-      o+=`<details class="vs-d" data-vsden="${kl}"${VS.otevr[kl]?' open':''}><summary>${den({d})} <span class="mala">– ${L('volných hodin','free hours')}: ${v.reduce((a,[x])=>a+x.b-x.a,0)}</span></summary>`;
-      v.forEach(([x,i])=>{o+=`<div class="smena"><div><b>${x.a}–${x.b}</b> <span class="mala">(${x.b-x.a} h)</span><div class="mala">${kr(x)}</div></div>
-        <div class="vs-v">${vsVyber('v'+ti+'-'+i,x.a,x.b)}<button type="button" class="tl mal" data-vsvolna="${ti}|${i}"${dis}>${L('Beru','I’ll take it')}</button></div></div>`});
-      o+='</details>'});
+    o+=vsMatice(t,ti,dis);
     o+='</div>'});
   return o;
 }
+/* Volná křesla jako matice (Keksa 8. 12. 2026): zvlášť Old Place a Zverimex, sloupce = křesla, řádky = hodiny. Den se vybírá tlačítkem,
+   volná hodina se vybere kliknutím (i víc najednou), dole se potvrdí „Beru vybrané“. Modře jsou moje rezervovaná křesla, šedě obsazeno. */
+function vsMatice(t,ti,dis){
+  const PROV={OP:'Old Place',ZV:'Zverimex'},dny=[0,1,2,3,4,5,6].filter(d=>t.volne.some(x=>x.d===d));
+  let o='<h3>'+L('Volná křesla','Free chairs')+'</h3>';
+  if(!t.volne.length)return o+'<p class="mala">'+L('Všechna křesla jsou obsazená.','All chairs are taken.')+'</p>';
+  let den=VS.den[t.od];if(!dny.includes(den)){const dnes=isoD(new Date());den=dny.find(d=>pridejDny(t.od,d)>=dnes);if(den==null)den=dny[0];VS.den[t.od]=den}
+  o+='<p class="radek vs-dny" data-vstyden="'+ti+'">'+dny.map(d=>'<button type="button" class="tl mal'+(d===den?' hl-tl':'')+'" data-vsden2="'+ti+'|'+d+'">'+velke(DNY_C()[d]).slice(0,2)+' '+datum(pridejDny(t.od,d))+' <span class="mala">('+t.volne.filter(x=>x.d===d).reduce((n,x)=>n+x.b-x.a,0)+' h)</span></button>').join('')+'</p>';
+  o+='<p class="mala">'+L('Klikni na volnou hodinu na křesle. Můžeš jich vybrat víc a pak je vzít najednou.','Tap a free hour on a chair. You can pick several and take them at once.')+' <span class="vs-leg"><i class="vs-b vol">＋</i> '+L('volno','free')+' <i class="vs-b vyb">✓</i> '+L('vybráno','picked')+' <i class="vs-b moje"></i> '+L('moje','mine')+' <i class="vs-b obs"></i> '+L('obsazeno','taken')+'</span></p>';
+  ['OP','ZV'].concat([...new Set(t.volne.map(x=>x.prov))].filter(p=>p!=='OP'&&p!=='ZV')).forEach(pr=>{
+    const vv=t.volne.filter(x=>x.prov===pr);if(!vv.length)return;
+    const kr=[];vv.forEach(x=>{if(!kr.some(k=>k.id===x.kreslo_id))kr.push({id:x.kreslo_id,kod:x.kod,nazev:x.nazev})});kr.sort((x,y)=>String(x.kod).localeCompare(String(y.kod),'cs',{numeric:true}));
+    const h0=Math.min(...vv.map(x=>x.a)),h1=Math.max(...vv.map(x=>x.b));
+    o+='<h4 class="vs-p">'+esc(PROV[pr]||pr)+'</h4><div class="sc"><table class="vs-m" data-vsprov="'+esc(pr)+'"><tr><th></th>'+kr.map(k=>'<th title="'+esc(k.nazev||'')+'">'+esc(k.kod)+'</th>').join('')+'</tr>';
+    for(let h=h0;h<h1;h++){o+='<tr><th>'+h+'–'+(h+1)+'</th>';
+      kr.forEach(k=>{const vol=vv.some(x=>x.d===den&&x.kreslo_id===k.id&&x.a<=h&&h<x.b),moje=t.moje.some(x=>x.d===den&&x.kod===k.kod&&x.a<=h&&h<x.b),kl=t.od+'|'+den+'|'+k.id+'|'+h;
+        o+=vol?'<td><button type="button" class="vs-b '+(VS.vyber[kl]?'vyb':'vol')+'" data-vsb="'+kl+'" aria-label="'+esc(k.kod)+' '+h+'–'+(h+1)+'"'+dis+'>'+(VS.vyber[kl]?'✓':'＋')+'</button></td>':'<td><i class="vs-b '+(moje?'moje':'obs')+'"></i></td>'});
+      o+='</tr>'}
+    o+='</table></div>'});
+  const vyb=vsVybrane(t);
+  if(vyb.length){const hod=vyb.reduce((n,x)=>n+x.b-x.a,0);
+    o+='<div class="vs-sum" id="vsSum-'+ti+'"><b>'+L('Vybráno','Picked')+':</b> '+vyb.map(x=>velke(DNY_C()[x.d]).slice(0,2)+' '+x.a+'–'+x.b+' '+esc(x.kod)).join(', ')+' · '+hod+' h · '+hod*cenaSmeny()+' '+L('Kč navíc','CZK extra')
+      +' <button type="button" class="tl hl-tl" data-akce="vsBeru" data-ti="'+ti+'"'+dis+'>'+L('Beru vybrané','Take the picked')+'</button> <button type="button" class="tl mal" data-akce="vsZrus" data-ti="'+ti+'">'+L('Zrušit výběr','Clear')+'</button></div>'}
+  return o;
+}
+// vybrané hodiny týdne spojené do souvislých úseků na křesle a dni
+function vsVybrane(t){const m={};Object.keys(VS.vyber).forEach(k=>{const [od,d,kid,h]=k.split('|');if(od!==t.od)return;(m[d+'|'+kid]=m[d+'|'+kid]||[]).push(+h)});
+  const o=[];Object.keys(m).forEach(k=>{const [d,kid]=k.split('|').map(Number),hs=m[k].sort((x,y)=>x-y),kr=t.volne.find(x=>x.kreslo_id===kid)||{};let a=hs[0],p=hs[0];
+    for(let i=1;i<=hs.length;i++){if(hs[i]===p+1){p=hs[i];continue}o.push({d,kreslo_id:kid,kod:kr.kod||'?',a,b:p+1});a=p=hs[i]}});
+  return o.sort((x,y)=>x.d-y.d||String(x.kod).localeCompare(String(y.kod))||x.a-y.a)}
+async function vsBeruVybrane(ti){const t=VS.data.tydny[ti];if(!t)return;const vyb=vsVybrane(t);if(!vyb.length)return;const hod=vyb.reduce((n,x)=>n+x.b-x.a,0);
+  const txt=vyb.map(x=>velke(DNY_C()[x.d])+' '+datum(pridejDny(t.od,x.d))+' '+x.a+'–'+x.b+' '+L('na křesle','on chair')+' '+x.kod).join('\n');
+  if(!confirm(L('Vzít si:','Take:')+'\n'+txt+'\n\n'+L('Platíš '+hod*cenaSmeny()+' Kč navíc.','You pay '+hod*cenaSmeny()+' CZK extra.')))return;
+  VS.zprava='';const sc=window.scrollY,chyby=[];let ok=0;
+  for(const x of vyb){try{const {error}=await SB.rpc('app_vezmi_volnou',{p_tyden:t.od,p_kreslo_id:x.kreslo_id,p_den:x.d,p_od:x.a,p_do:x.b});if(error)chyby.push(x.kod+' '+x.a+'–'+x.b+': '+error.message);else ok++}catch(e){chyby.push(x.kod+' '+x.a+'–'+x.b+': '+String(e.message||e))}}
+  Object.keys(VS.vyber).forEach(k=>{if(k.startsWith(t.od+'|'))delete VS.vyber[k]});
+  if(ok)VS.zprava=L('Čas na křesle je tvůj. Zapiš si ho do Reservanta.','The chair time is yours. Enter it in Reservanto.');
+  if(chyby.length)alert(L('Tohle se nepovedlo vzít:','These could not be taken:')+'\n'+chyby.join('\n'));
+  MOJE.stav='';PH.stav='';await vsNacti();window.scrollTo(0,sc)}
 function vsDialogUvolnit(ti,sid){
   const M=VS.data,t=M.tydny[ti],s=t&&t.moje.find(x=>x.id===sid);if(!s)return;
   const m=(id,od,doo,v)=>`<select id="${id}">${Array.from({length:doo-od+1},(_,i)=>od+i).map(h=>`<option${h===v?' selected':''}>${h}</option>`).join('')}</select>`;
@@ -1653,10 +1720,10 @@ document.addEventListener('click',e=>{
   if(ds.vsberu){const [id,a0,b0,txt]=ds.vsberu.split('|'),[a,b]=vsRozsah('n'+id,+a0,+b0);if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
     if(confirm(L(`Vzít si křeslo ${txt} ${a}–${b}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take the chair ${txt} ${a}–${b}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
       vsAkce('app_prevezmi',{p_uvolneni_id:+id,p_od:a,p_do:b},L('Křeslo je tvoje. Zapiš si ho do Reservanta.','The chair is yours. Enter it in Reservanto.'));return}
-  if(ds.vsvolna){const [ti,i]=ds.vsvolna.split('|').map(Number),t=VS.data.tydny[ti],x=t&&t.volne[i];if(!x)return;const [a,b]=vsRozsah('v'+ti+'-'+i,x.a,x.b);
-    if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
-    if(confirm(L(`Vzít si ${velke(DNY_C()[x.d])} ${datum(pridejDny(t.od,x.d))} ${a}–${b} na křesle ${x.kod}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take ${velke(DNY_C()[x.d])} ${datum(pridejDny(t.od,x.d))} ${a}–${b} on chair ${x.kod}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
-      vsAkce('app_vezmi_volnou',{p_tyden:t.od,p_kreslo_id:x.kreslo_id,p_den:x.d,p_od:a,p_do:b},L('Čas na křesle je tvůj. Zapiš si ho do Reservanta.','The chair time is yours. Enter it in Reservanto.'));return}
+  if(ds.vsden2){const [ti,d]=ds.vsden2.split('|').map(Number),t=VS.data.tydny[ti];if(t)VS.den[t.od]=d;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
+  if(ds.vsb){if(VS.vyber[ds.vsb])delete VS.vyber[ds.vsb];else VS.vyber[ds.vsb]=true;const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
+  if(ds.akce==='vsBeru'){vsBeruVybrane(+ds.ti);return}
+  if(ds.akce==='vsZrus'){const t=VS.data.tydny[+ds.ti];if(t)Object.keys(VS.vyber).forEach(k=>{if(k.startsWith(t.od+'|'))delete VS.vyber[k]});const sc=window.scrollY;vykresli();window.scrollTo(0,sc);return}
   if(ds.vsuvolnit){const [ti,sid]=ds.vsuvolnit.split('|').map(Number);return vsDialogUvolnit(ti,sid)}
   if(ds.pppr){const v=+($('#ppPr-'+ds.pppr)||{}).value;if(!v)return alert(L('Vyber holiče.','Choose a barber.'));ppAkce('app_prirad_platbu',{p_id:+ds.pppr,p_holic_id:v},L('Platba je přiřazená.','Payment assigned.'));return}
   if(ds.ppsmaz){if(confirm(L('Smazat tuhle platbu?','Delete this payment?')))ppAkce('app_smaz_platbu',{p_id:+ds.ppsmaz},L('Platba je smazaná.','Payment deleted.'));return}
@@ -1680,6 +1747,9 @@ document.addEventListener('click',e=>{
   if(a==='pohled'){if(pohledSmi()&&SB)pohledDialog();return}
   if(a==='pohledOk'){const e=$('#pohledHid');if(!e)return;const p={id:+e.value,jmeno:e.options[e.selectedIndex].text};$('#dlg').close();return pohledNastav(p)}
   if(a==='pohledKonec')return pohledNastav(null);
+  if(a==='kalZnovu'){KAL.stav='';KAL.hlaska='';return vykresli()}
+  if(a==='kalKopie'){const p=$('#kalUrl');let ok=false;if(p){p.focus();p.select();try{ok=document.execCommand('copy')}catch(e){}}KAL.hlaska=ok?L('Odkaz je zkopírovaný.','Link copied.'):L('Nepovedlo se zkopírovat – označ odkaz a zkopíruj ho ručně.','Copy failed – select the link and copy it by hand.');const h=$('#kalHl');if(h)h.textContent=KAL.hlaska;return}
+  if(a==='kalNovy'){if(confirm(L('Vytvořit nový odkaz? Starý přestane platit a kalendář v telefonu si budeš muset přidat znovu.','Create a new link? The old one stops working and you will have to add the calendar again.')))kalNacti(true);return}
   if(a==='zpZnovu'){ZP.stav='';ZP.data=null;return vykresli()}
   if(a==='zpOdesli')return zpOdesli();
   if(a==='zpOdpoved'){ZP.komu=ds.k;ZP.chybaO='';ZP.hlaska='';vykresli();const x=$('#zpText');if(x){x.scrollIntoView({block:'center'});x.focus()}return}

@@ -202,6 +202,16 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
   jmen) – přijdou s živým přísunem z Reservanta nebo s objednáváním v aplikaci (fáze 3). Kalendář do Google kalendáře
   odběrem přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne. Dlaždice „Ostatní“ postavena 8. 12. 2026 (`vOstatni`: Chci stříhat a Dotaz
   k aplikaci; výběr obrazovek je návrh Claude, čeká na souhlas s nasazením).
+- **Kalendář v telefonu – postaveno 8. 12. 2026:** dlaždice pod Ostatní (`vKalendar`, `KAL`, jen Testovací holič přes `domuSmi()`),
+  tabulka `aplikace.kalendar_odkaz`, funkce `app_kalendar_odkaz(p_novy)` a `kalendar_ics(p_token)` (migrace `20261208130000_kalendar.sql`),
+  Edge Function (funkce na okraji sítě Supabase) `kalendar` (`supabase/functions/kalendar/index.ts`, bez přihlášení, přístup jen tajným
+  odkazem `…/functions/v1/kalendar?t=<64 znaků>`). Test `holic` X24. **Neověřeno: že Google kalendář odkaz přijme a obnovuje.**
+- **Volná křesla jako matice – postaveno 8. 12. 2026 (pokyn Keksy):** `vsMatice(t,ti,dis)` – tlačítka dnů (`data-vsden2`), pro vybraný den
+  tabulka `table.vs-m` zvlášť Old Place a Zverimex, sloupce = křesla, řádky = hodiny; volná hodina je tlačítko `data-vsb="od|den|kreslo_id|hodina"`,
+  kliknutí ji označí (`VS.vyber`), „Beru vybrané“ (`vsBeruVybrane`) spojí sousední hodiny na křesle a pro každý úsek volá `app_vezmi_volnou`.
+  Sloupce jsou jen křesla, která mají v týdnu aspoň jednu volnou hodinu. Starý seznam po dnech (`details.vs-d`, `data-vsvolna`) je pryč.
+  Ověřeno jen čtením (test V1: výběr a zrušení výběru); **skutečné vzetí přes matici se nezkoušelo** (zapisuje do ostré databáze, sada `holic:b`).
+- **Testy `sprava:a` U1 a F2 od zveřejnění T50 neprocházejí** – čekají prázdný přehled pohybů a prosinec bez rozhodnutí; je to daty, ne chybou.
 - **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
   Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin. Návrh dalších kroků celé
   zakázky čeká na připomínky: `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`.

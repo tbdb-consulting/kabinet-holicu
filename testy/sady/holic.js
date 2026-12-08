@@ -34,12 +34,12 @@ const poAkci = async (t, alertuPred) => { for (let i = 0; i < 80; i++) { await t
 const alertu = t => t.dialogy().filter(d => d.typ === 'alert').length;
 const vezmiVolno = async (t, v, popis) => {
   const D = await tyden(t);
-  await t.P.js(`const e=document.querySelector('details[data-vsden="${D.od}|${v.x.d}"]');e.open=true;return 1`); await t.cekej(300);
-  await t.krok('Rozbalený den s volnými křesly', () => t.ukaz(`[data-vsvolna="0|${v.i}"]`));
-  if (v.x.b - v.x.a > 1) { await t.P.vypln(`#vsod-v0-${v.i}`, v.a); await t.P.vypln(`#vsdo-v0-${v.i}`, v.b); }
-  await t.krok(`Vybraný čas ${v.a}–${v.b} na křesle ${v.x.kod}`, () => t.ukaz(`[data-vsvolna="0|${v.i}"]`));
+  await t.P.klik(`[data-vsden2="0|${v.x.d}"]`); await t.cekej(300);
+  await t.krok('Matice volných křesel vybraného dne', () => t.ukaz(`[data-vsb="${D.od}|${v.x.d}|${v.x.kreslo_id}|${v.a}"]`));
+  for (let h = v.a; h < v.b; h++) { await t.P.klik(`[data-vsb="${D.od}|${v.x.d}|${v.x.kreslo_id}|${h}"]`); await t.cekej(150); }
+  await t.krok(`Vybraný čas ${v.a}–${v.b} na křesle ${v.x.kod}`, () => t.ukaz('[data-akce="vsBeru"]'));
   const n = alertu(t); let r;
-  await t.krok(popis, async () => { await t.P.klik(`[data-vsvolna="0|${v.i}"]`); r = await poAkci(t, n); await t.nahoru(); });
+  await t.krok(popis, async () => { await t.P.klik('[data-akce="vsBeru"]'); r = await poAkci(t, n); await t.nahoru(); });
   return r;
 };
 const uvolni = async (t, s, { od, doo, komu } = {}) => {
@@ -208,6 +208,21 @@ const pripady = [
     await t.over("ZP.komu==='sprava'&&/napiš|Write/.test(document.querySelector('#zpChyba').textContent)&&document.querySelector('#zpKomu').value==='sprava'", 'prázdná zpráva se neodešle, vybraný adresát zůstane');
     await t.over("document.querySelector('#nav #navDomu')!==null", 'z panelu vede tlačítko zpět Domů');
   } },
+  { id: 'X24', nazev: 'Kalendář v telefonu: tajný odkaz a obsah kalendáře', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
+    await t.P.klik('#ostatniDl .dl[data-tab="kalendar"]'); await t.P.cekejNa("tab==='kalendar'&&KAL.stav==='ok'&&!!document.querySelector('#kalUrl')", 20000, 'načtení odkazu');
+    await t.over("(u=>u.startsWith(SB_URL+'/functions/v1/kalendar?t=')&&u.split('?t=')[1].length===64)(document.querySelector('#kalUrl').value)", 'obrazovka ukáže tajný odkaz na kalendář');
+    await t.over("document.querySelector('#kalGoogle').href.startsWith('https://calendar.google.com/calendar/r?cid=webcal')&&document.querySelector('#kalJiny').href.startsWith('webcal://')", 'jsou tu tlačítka pro Google kalendář a pro jiný kalendář');
+    await t.krok('Kalendář v telefonu', () => t.nahoru(), { cela: true });
+    const k = await t.P.js("const r=await fetch(document.querySelector('#kalUrl').value),x=await r.text(),ra=x.split(String.fromCharCode(10)).map(y=>y.trim()),su=ra.filter(y=>y.startsWith('SUMMARY:')&&!y.startsWith('SUMMARY:Křeslo'));return {stav:r.status,typ:r.headers.get('content-type')||'',zacatek:x.slice(0,15),udalosti:ra.filter(y=>y==='BEGIN:VEVENT').length,jmena:su.length,viceslov:su.filter(y=>y.includes(' ')).length,zavinac:ra.some(y=>y.includes('@')&&!y.includes('@kabinet-holicu'))}");
+    await t.over(JSON.stringify(k.stav === 200 && k.typ.includes('text/calendar') && k.zacatek === 'BEGIN:VCALENDAR' && k.udalosti >= 20 && k.jmena >= 20), 'adresa vrací kalendář se zkušebními zákazníky Testovacího holiče');
+    await t.over(JSON.stringify(k.viceslov === 0 && !k.zavinac), 'u zákazníka je jen křestní jméno, žádný e-mail');
+    await t.P.klik('[data-akce="kalKopie"]'); await t.cekej(300);
+    await t.over("document.querySelector('#kalHl').textContent.length>5", 'tlačítko Zkopírovat odkaz řekne, jak to dopadlo');
+    const z = await t.P.js("try{const r=await fetch(KAL_URL+'c'.repeat(64));return r.status}catch(e){return 0}");
+    await t.over(JSON.stringify(z !== 200), 'neplatný odkaz kalendář nevrátí');
+  } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
@@ -270,7 +285,9 @@ const pripady = [
     await volneNacti(t); await t.krok('Volné směny – začátek');
     await t.krok('Volné směny – celá stránka', null, { cela: true });
     await t.over('VS.data.tydny.length>=1', 'je vidět zveřejněný týden');
-    await t.over("document.querySelectorAll('details.vs-d').length>0", 'volná křesla jsou po dnech');
+    await t.over("document.querySelectorAll('table.vs-m').length>0&&document.querySelectorAll('table.vs-m button.vs-b').length>0", 'volná křesla jsou v matici');
+    await t.over("[...document.querySelectorAll('table.vs-m')].every(m=>['OP','ZV'].includes(m.dataset.vsprov))", 'matice je zvlášť pro každou provozovnu');
+    await t.over("(()=>{const b=document.querySelector('table.vs-m button.vs-b.vol');if(!b)return false;b.click();const ok=!!document.querySelector('table.vs-m button.vs-b.vyb')&&!!document.querySelector('[data-akce=\"vsBeru\"]');document.querySelector('[data-akce=\"vsZrus\"]').click();return ok&&!document.querySelector('table.vs-m button.vs-b.vyb')&&!document.querySelector('[data-akce=\"vsBeru\"]')})()", 'kliknutí hodinu vybere a ukáže Beru vybrané; Zrušit výběr ji vrátí (nic se neukládá)');
   } },
   { id: 'V8', nazev: 'Vzít volný čas křesla ve všední den', async kroky(t) {
     await volneNacti(t); const D = await tyden(t);
@@ -409,7 +426,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
