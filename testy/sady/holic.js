@@ -223,11 +223,48 @@ const pripady = [
     const z = await t.P.js("try{const r=await fetch(KAL_URL+'c'.repeat(64));return r.status}catch(e){return 0}");
     await t.over(JSON.stringify(z !== 200), 'neplatný odkaz kalendář nevrátí');
   } },
+  { id: 'X27', nazev: 'Příjmy z práce: platba od zákazníka (jen čtení, nic se nezapisuje)', async kroky(t) {
+    const IBAN = 'CZ6508000000192000145399';   // veřejně známý vzorový IBAN, jen do stavu v prohlížeči, neukládá se
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("DOMU.den=0;DOMU.tyden=false;role='holic';tab='domu';vykresli();return 1");
+    await t.P.cekejNa("MOJE.stav==='ok'&&!!document.querySelector('#domuDl .dl[data-tab=\"prijmy\"]')", 20000, 'dlaždice Příjmy z práce na úvodní stránce');
+    await t.P.klik('#domuDl .dl[data-tab="prijmy"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!!document.querySelector('#pjDnes')", 20000, 'načtení příjmů');
+    const pred = await t.P.js("return {plateb:PJ.data.platby.length,zak:PJ.data.zakaznici.length,nezapl:PJ.data.zakaznici.filter(x=>!x.platba).length,ucet:PJ.data.volby.ma_ucet,castky:PJ.data.volby.castky}");
+    await t.over("!PJ.data.nahled&&document.querySelectorAll('#pjZak .smena.zak').length>=PJ.data.zakaznici.length", 'jsou vidět dnešní zákazníci');
+    await t.over("document.querySelectorAll('#pjZak [data-akce=\"pjPlat\"]').length===" + pred.nezapl, 'u každého nezaplaceného zákazníka je tlačítko Platba');
+    await t.over("/Kč|CZK/.test(document.querySelector('#pjSoucet').textContent)", 'nahoře je dnešní součet');
+    await t.krok('Příjmy z práce: dnešní zákazníci', () => t.nahoru(), { cela: true });
+    await t.P.klik(pred.nezapl ? '#pjZak [data-akce="pjPlat"]' : '#pjDnes [data-akce="pjPlat"]'); await t.cekej(300);
+    await t.over("!!document.querySelector('#pjPlatba')&&PJ.zpusob==='qr'&&PJ.castka===0", 'otevře se platba, výchozí je QR a částka je prázdná');
+    await t.over("document.querySelector('[data-akce=\"pjZapis\"]').disabled&&document.querySelector('#pjTermin').disabled", 'bez částky nejde zapsat; Další termín zatím nejde');
+    await t.over("document.querySelectorAll('#pjPredvolby button').length===" + pred.castky.length, 'tlačítka s částkami podle nastavení holiče');
+    await t.P.klik('#pjPredvolby button'); await t.cekej(200); await t.P.klik('#pjKroky [data-k="50"]'); await t.cekej(200); await t.P.klik('#pjKroky [data-k="-10"]'); await t.cekej(200);
+    await t.over("PJ.castka===" + (pred.castky[0] + 40) + "&&document.querySelector('#pjCastka').textContent.replace(/[^0-9]/g,'')==='" + (pred.castky[0] + 40) + "'", 'částka jde nastavit tlačítkem a upravit o 50 a 10');
+    if (!pred.ucet) await t.over("!!document.querySelector('#pjBezUctu')&&document.querySelector('[data-akce=\"pjZapis\"]').disabled", 'bez nastaveného účtu QR platba zapsat nejde a aplikace řekne proč');
+    await t.P.js("PJ.data.volby.iban='" + IBAN + "';vykresli();return 1");
+    await t.P.cekejNa("!!document.querySelector('#pjQr svg')", 20000, 'vykreslení QR kódu');
+    await t.over("(s=>s.startsWith('SPD*1.0*ACC:" + IBAN + "*AM:" + (pred.castky[0] + 40) + ".00*CC:CZK'))(document.querySelector('#pjQr').dataset.spd)", 'QR kód nese účet holiče a zvolenou částku');
+    await t.krok('Platba QR kódem', () => t.ukaz('#pjPlatba'));
+    await t.P.klik('#pjZpusob [data-z="hotove"]'); await t.cekej(200);
+    await t.over("PJ.zpusob==='hotove'&&!document.querySelector('#pjQr')&&!document.querySelector('[data-akce=\"pjZapis\"]').disabled", 'po přepnutí na hotovost QR zmizí a platbu jde zapsat');
+    await t.krok('Platba v hotovosti', () => t.ukaz('#pjPlatba'));
+    await t.P.klik('[data-akce="pjZavri"]'); await t.cekej(200); await t.over("!document.querySelector('#pjPlatba')", 'Zpět platbu zavře bez zápisu');
+    await t.P.js("document.querySelector('#pjNast').open=true;document.querySelector('#pjIban').value='CZ123';return 1"); await t.P.klik('[data-akce="pjVolby"]'); await t.cekej(300);
+    await t.over("document.querySelector('#pjNastCh').textContent.length>5", 'chybný IBAN aplikace odmítne ještě před uložením');
+    await t.krok('Nastavení plateb', () => t.ukaz('#pjNast'));
+    const po = await t.P.js("const r=await SB.rpc('app_prijmy',{p_holic_id:null});return {plateb:r.data.platby.length,ucet:r.data.volby.ma_ucet,castky:r.data.volby.castky.join()}");
+    await t.over(JSON.stringify(po.plateb === pred.plateb && po.ucet === pred.ucet && po.castky === pred.castky.join()), 'test nic nezapsal: platby i nastavení jsou stejné jako před ním');
+    if (pred.nezapl) {
+      await t.P.js("PJ.stav='';PJ.data=null;DOMU.den=0;DOMU.tyden=false;tab='domu';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#domuDen [data-akce=\"pjOtevri\"]')", 20000, 'tlačítko Platba u dnešního zákazníka v Můj den');
+      await t.P.klik('#domuDen [data-akce="pjOtevri"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'", 20000, 'přechod na příjmy');
+      await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
+    }
+  } },
   { id: 'X13', nazev: 'Úvodní stránka holiče z dlaždic', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
     await t.P.js("DOMU.den=0;DOMU.tyden=false;tab='domu';role='holic';vykresli();return 1");
-    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===5", 20000, 'úvodní stránka s pěti dlaždicemi');
+    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===6", 20000, 'úvodní stránka se šesti dlaždicemi');
     await t.krok('Úvodní stránka: Můj den a dlaždice', () => t.nahoru());
     await t.over("tab==='domu'&&document.querySelectorAll('#nav [data-tab]').length===0", 'na úvodní stránce nejsou záložky nahoře');
     await t.over("/Dnes|Today/.test(document.querySelector('#domuDen').textContent)", 'nahoře je dnešek');
@@ -432,7 +469,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

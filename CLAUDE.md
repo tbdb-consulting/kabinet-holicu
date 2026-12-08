@@ -73,7 +73,7 @@ jako správa a jako Testovací holič. Holiči podle Keksy odkaz na aplikaci zat
 admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace.log_volby.zapisovat`, migrace `20261207220000_log_vypinac.sql`).
 
 **Neověřeno:** přihlášení skutečného holiče, obnova ze záloh v `aplikace.zmena`, tmavý režim, skutečný telefon; vzetí křesla
-přes matici Volných křesel; že Google kalendář odkaz přijme a obnovuje; skutečné odeslání zprávy; diktování se skutečným
+přes matici Volných křesel; že Google kalendář odkaz přijme a obnovuje; skutečné odeslání zprávy; skutečný zápis platby v Příjmech z práce z webu a QR kód se skutečným účtem v bance; diktování se skutečným
 mikrofonem; „Vrátit do úprav“ a „Uzavřít týden“ na zveřejněném týdnu; zdroj „automat“ v logu u naplánovaných úloh.
 
 **Keksa má potvrdit:**
@@ -161,6 +161,16 @@ jednorázový export do 26. 11. 2026). Kalendář v telefonu: odběr přes tajn�
 `app_kalendar_odkaz`, `kalendar_ics`, Edge Function (funkce na okraji sítě Supabase) `kalendar` bez přihlášení); obsahuje
 rezervovaná křesla ve zveřejněných týdnech bez uvolněných hodin a rezervace střihu s křestním jménem.
 
+**Příjmy z práce** (část C, vzhled; 8. 12. 2026, migrace `20261208170000_prijmy_z_prace.sql`). Zatím jen tam, kde je úvodní
+stránka z dlaždic (Testovací holič): dlaždice a obrazovka `prijmy` (`vPrijmy`, stav `PJ`). Holič vidí dnešní zákazníky,
+u každého tlačítko Platba (i v Můj den); v platbě částka tlačítky (jeho hodnoty, výchozí 400–700) a ±50, ±10, výchozí QR
+kód (formát SPD, jen účet, částka a zpráva STRIH), ručně hotovost, „Zaplaceno – zapsat“. Účet (český IBAN) a částky si
+holič nastaví sám v „Nastavení plateb“ (`aplikace.prijem_volby`); platby jsou v `aplikace.prijem` (nemažou se, jen
+`zruseno`; ke střihu jedna; zrušit jde jen týž den). Funkce `app_prijmy`, `app_prijem_zapis`, `app_prijem_zrus`,
+`app_prijem_volby`. Aplikace nepozná, zda QR platba dorazila – holič to potvrzuje sám. Admin a majitel vidí jen náhled
+v Pohledu holiče (bez čísla účtu); provozní nic. „Další termín“ je zatím vypnuté tlačítko (čeká na objednávání
+v aplikaci). Test `X27` (čtecí, v `holic:x`).
+
 **Vzhled z dlaždic (zatím jen Testovací holič).** Nápovědy `NAP_TXT`, `NAP_POJ`, `napPrazdno`. Holič: „Můj den“ a dlaždice
 (`vDomu`), méně časté obrazovky pod Ostatní (`vOstatni`). Správa: kdo sám stříhá, začíná jako holič a přepíná se nahoře
 (`#navRezim`); majitel má `uvod` (Rozpis, Správa, Zprávy) a `sprava`; provozní jde rovnou na Rozpis. Admin má vlastní úvod
@@ -194,11 +204,10 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
 ## Dohodnuto, nepostaveno
 
 **Pokyn Keksy 7. 12. 2026** (odpovědi k `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`): Claude může stavět samostatně
-všechno z návrhu dalších kroků; push na živý web dál jen s výslovným souhlasem. Z části C zbývá **Příjmy z práce (vzhled)**.
+všechno z návrhu dalších kroků; push na živý web dál jen s výslovným souhlasem.
 
-- **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,
-  platbu a další termín; částka tlačítky (400, 500, 600, 700 a ±50, ±10, hodnoty si holič nastaví); vidí holič i majitel;
-  platba jde na účet holiče. Nejasné: „vyfoť mě“.
+- **Příjmy z práce – zbývá:** přehled příjmů pro majitele mimo Pohled holiče, další termín, detail zakázky nad rámec času,
+  jména a služby; rozšíření na všechny holiče. Nejasné: „vyfoť mě“.
 - **Kanál podle témat** (Keksa 8. 12. 2026): chat pro celý tým po tématech. Doporučení Claude: rozšířit Zprávy o témata,
   která zakládá správa, a zároveň postavit e-mail o nové zprávě. Keksa zatím nerozhodl.
 - **Zprávy – zbývá:** e-mail o nové zprávě (jen podle nastavení holiče, výchozí vypnuto).
