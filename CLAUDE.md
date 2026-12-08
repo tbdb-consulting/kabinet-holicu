@@ -194,9 +194,14 @@ nastavení → Příjmy z práce (vzhled). Zkušební data zatím zůstávají. 
 s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace.log_volby.zapisovat`, migrace
 `20261207220000_log_vypinac.sql`). Při vypnutém zápisu nezapisuje spoušť ani web; zkušební záznamy do č. 281 v logu zůstaly.
 
-- **Holič:** jméno zákazníka v „Můj den“; kalendář do Google kalendáře odběrem
-  přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne; dlaždice
-  „Ostatní“ pro méně časté obrazovky.
+- **Holič:** jméno zákazníka v „Můj den“ – postaveno 8. 12. 2026 **na zkušebních datech** (pokyn Keksy: „Jména
+  zákazníků si vymysli, potřebujeme zkušební data.“): tabulka `aplikace.rezervace_strihu` (sloupec `zkusebni`), funkce
+  `app_moje_strihy` (jen křestní jméno, 6 týdnů dopředu; migrace `20261208110000`), v Můj den blok „Zákazníci“ se štítkem
+  „zkušební data“. Zkušební řádky má jen Testovací holič (id 47), plní je `testy/sql/91_zkusebni_strihy.sql`.
+  Skutečné rezervace střihu aplikace nemá (`analytika.rezervace_hist` je jednorázový export do 26. 11. 2026 s kódy místo
+  jmen) – přijdou s živým přísunem z Reservanta nebo s objednáváním v aplikaci (fáze 3). Kalendář do Google kalendáře
+  odběrem přes tajný odkaz, rozsah až 6 týdnů, v události jen den, čas a křestní jméno, uvolněné nepřevzaté křeslo ne. Dlaždice „Ostatní“ postavena 8. 12. 2026 (`vOstatni`: Chci stříhat a Dotaz
+  k aplikaci; výběr obrazovek je návrh Claude, čeká na souhlas s nasazením).
 - **Log – zbývá:** zdroj „automat“ u naplánovaných úloh není ověřený; čtení dotazů k aplikaci v aplikaci. Platí návrh
   Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin. Návrh dalších kroků celé
   zakázky čeká na připomínky: `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`.
@@ -207,6 +212,14 @@ s ostrým startem: admin v Historii zaškrtne „Zapisovat do logu“ (`aplikace
   nemaže, do logu se zprávy nezapisují, v náhledu za holiče se neukazují. Tohle rozdělení je návrh Claude – Keksa ho
   ještě nepotvrdil. **Zbývá:** e-mail o nové zprávě (jen podle nastavení holiče, výchozí vypnuto). Testy X22 (holič) a
   X23 (správa) zprávy neodesílají – odeslaná zpráva by šla skutečným lidem.
+- **Zkušební přání po hodinách (Keksa 8. 12. 2026, příprava na zkoušku schválení rozpisu):** v `public.dotaznik_hodiny`
+  je 21 řádků s `email = 'zkusebni-data'` a `data.zkusebni = true` – pro každého aktivního holiče kromě Testovacího to,
+  co mu formulář „Chci stříhat“ sám předvyplní (rozhodnutí o nájmu, 1. dotazník, Reservanto). Holič, který formulář
+  otevře, uvidí tato přání jako „naposledy uložená“. Skutečná přání pozná podle skutečného e-mailu ve sloupci `email`.
+  Smazání na pokyn: `delete from public.dotaznik_hodiny where email = 'zkusebni-data'`.
+- **Zkouška schválení a zveřejnění (8. 12. 2026, na pokyn Keksy „Ano, schval“ a „Ano, zveřejni“):** týden T50
+  (7.–13. 12. 2026) je ve stavu `zverejneno`, v `aplikace.smena` má 81 rezervací křesla sestavených ze zkušebních přání.
+  Je to zkušební rozpis, ne dohodnutý provoz. Holiči podle Keksy odkaz na aplikaci zatím neznají. Další týdny jsou návrh.
 - **Slova (Keksa 8. 12. 2026):** „rezervace křesla“ = holič si drží křeslo; „rezervace střihu“ = objednávka zákazníka.
 - **Příjmy z práce (fáze 3, vzhled dřív):** QR kód výchozí, hotovost ručním přepnutím; z času zakázky snadno na detail,
   platbu a další termín; částka tlačítky (400, 500, 600, 700 a ±50, ±10, hodnoty si holič nastaví); vidí holič i majitel;

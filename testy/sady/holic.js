@@ -225,19 +225,34 @@ const pripady = [
     await t.over("document.querySelectorAll('#domuDen .domu-d').length===7", 'Celý týden ukáže sedm dní');
     await t.krok('Můj den – celý týden', () => t.nahoru());
     await t.P.klik('#domuDen [data-akce="domuTyden"]'); await t.cekej(300); await t.over("document.querySelectorAll('#domuDen .domu-d').length===1", 'Jen den vrátí jeden den');
-    for (const k of ['tydny', 'prani', 'volne', 'najemh']) {
+    // zákazníci v Můj den: zkušební rezervace střihu Testovacího holiče (testy/sql/91_zkusebni_strihy.sql), jen se čtou
+    await t.P.js("DOMU.den=7;DOMU.tyden=true;vykresli();return 1"); await t.cekej(300);
+    await t.over("MOJE.strihy.length>0&&document.querySelectorAll('#domuDen .domu-z').length>=3&&document.querySelectorAll('#domuDen .domu-z .smena.zak').length>=9&&/^\\d{1,2}:\\d\\d–\\d{1,2}:\\d\\d · \\S+/.test(document.querySelector('#domuDen .domu-z .smena.zak').textContent.trim())", 'příští týden ukazuje u pracovních dnů zákazníky: čas, křestní jméno a službu');
+    await t.over("[...document.querySelectorAll('#domuDen .domu-z .smena.zak')].every(e=>!/\\s\\S+\\s\\S+ ·/.test(e.textContent.split('·')[1]||''))&&!/Kč|CZK|@/.test(document.querySelector('#domuDen').textContent)", 'u zákazníka je jen křestní jméno, žádný kontakt ani částka');
+    await t.krok('Můj den – týden se zákazníky', () => t.nahoru(), { cela: true });
+    await t.P.js("DOMU.den=0;DOMU.tyden=false;vykresli();return 1"); await t.cekej(300);
+    for (const k of ['tydny', 'volne', 'najemh', 'zpravy', 'ostatni']) {
       await t.P.klik(`#domuDl .dl[data-tab="${k}"]`); await t.cekej(500);
       await t.over(`tab==='${k}'&&!!document.querySelector('#navDomu')`, 'dlaždice otevře obrazovku ' + k + ' a nahoře je tlačítko Domů');
       await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='domu'", 'tlačítko Domů vrátí na úvodní stránku');
     }
+    await t.P.klik('#domuDl .dl[data-tab="ostatni"]'); await t.cekej(400);
+    await t.over("tab==='ostatni'&&!!document.querySelector('#ostatniDl .dl[data-tab=\"prani\"]')&&!!document.querySelector('#ostatniDl [data-akce=\"pripOtevri\"]')&&!document.querySelector('#domuDl')", 'pod Ostatní je Chci stříhat a Dotaz k aplikaci');
+    await t.krok('Ostatní', () => t.nahoru());
+    await t.P.klik('#ostatniDl [data-akce="pripOtevri"]'); await t.cekej(400);
+    await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')", 'dlaždice Dotaz k aplikaci otevře okno dotazu');
+    await t.P.klik('#dlg [data-akce="pripZavri"]'); await t.cekej(300);
+    await t.P.klik('#ostatniDl .dl[data-tab="prani"]'); await t.cekej(500);
+    await t.over("tab==='prani'&&!!document.querySelector('#navDomu')", 'Chci stříhat se otevře z Ostatní');
+    await t.P.klik('#navDomu'); await t.cekej(400);
     // den se směnou: vzorová data jen v paměti prohlížeče (do databáze se nic nezapisuje), po kontrole se načtou skutečná
     await t.P.js("const d=isoD(new Date()),[y,m,dd]=d.split('-').map(Number),w=(new Date(y,m-1,dd).getDay()+6)%7,po=pridejDny(d,-w);MOJE.data=Object.assign({},MOJE.data,{tydny:[{od:po,smeny:[{d:w,a:9,b:13,kod:'OP1',nazev:'Velký',prov:'OP',fix:false}]},{od:pridejDny(po,7),smeny:[{d:2,a:14,b:18,kod:'ZV2',nazev:'',prov:'ZV',fix:true}]}]});DOMU.den=0;DOMU.tyden=false;vykresli();return 1");
-    await t.over("/9–13/.test(document.querySelector('#domuDen .smena').textContent)&&/OP1/.test(document.querySelector('#domuDen .smena').textContent)&&/Old Place/.test(document.querySelector('#domuDen .smena').textContent)", 'dnešní směna ukazuje čas od–do, křeslo a provozovnu');
+    await t.over("/9–13/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&/OP1/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&/Old Place/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)", 'dnešní směna ukazuje čas od–do, křeslo a provozovnu');
     await t.krok('Můj den se směnou (vzorová data jen v prohlížeči)', () => t.nahoru());
     await t.P.klik('#domuDen [data-akce="domuDen"][data-k="1"]'); await t.cekej(300);
-    await t.over("!document.querySelector('#domuDen .smena')&&/14–18/.test(document.querySelector('#domuDalsi').textContent)", 'den bez směny ukáže nejbližší další směnu');
+    await t.over("!document.querySelector('#domuDen .smena:not(.zak)')&&/14–18/.test(document.querySelector('#domuDalsi').textContent)", 'den bez směny ukáže nejbližší další směnu');
     await t.P.klik('#domuDalsi [data-akce="domuJdi"]'); await t.cekej(300);
-    await t.over("/14–18/.test(document.querySelector('#domuDen .smena').textContent)&&/ZV2/.test(document.querySelector('#domuDen .smena').textContent)", 'tlačítko Ukázat přejde na den nejbližší směny');
+    await t.over("/14–18/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&/ZV2/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)", 'tlačítko Ukázat přejde na den nejbližší směny');
     await t.over("!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'ani u směn nejsou částky');
     await t.P.js("DOMU.den=0;MOJE.stav='';MOJE.data=null;vykresli();return 1"); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'znovunačtení skutečných směn');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'úvodní stránka nepřetéká do šířky');
