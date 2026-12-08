@@ -266,6 +266,31 @@ const pripady = [
       await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
     }
   } },
+  { id: 'X29', nazev: 'Úvodní průvodce holiče, nabídka termínu u zákazníka a odhlášení jen tady (do databáze se nic neukládá)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("try{localStorage.removeItem('kh_pruv_holic')}catch(e){};NAP.zap=true;PRUV.otevr=false;PRUV.k=0;role='holic';tab='domu';vykresli();return 1"); await t.cekej(300);
+    await t.over("!!document.querySelector('#pruvKarta')&&document.querySelector('#pruvKarta .pruv-t').textContent.split('●').length===2&&document.querySelector('#pruvKarta .pruv-t').textContent.split('○').length===4", 'kdo průvodce ještě neviděl, má ho na úvodní stránce: první krok ze čtyř');
+    await t.over("!!document.querySelector('#domuDl .dl')&&!document.querySelector('#dlg').open", 'průvodce nic nezakrývá, dlaždice jsou pod ním dál k použití');
+    await t.krok('Úvodní průvodce holiče, první krok', () => t.nahoru());
+    for (let i = 1; i < 4; i++) { await t.P.klik('#pruvKarta [data-akce="pruvKrok"][data-k="1"]'); await t.cekej(200);
+      await t.over("PRUV.k===" + i + "&&!!document.querySelector('#pruvKarta [data-tab]')", 'krok ' + (i + 1) + ' má tlačítko Ukázat'); }
+    await t.over("!!document.querySelector('#pruvKarta [data-akce=\"pruvKonec\"]')&&!document.querySelector('#pruvKarta [data-akce=\"pruvKrok\"][data-k=\"1\"]')", 'poslední krok končí tlačítkem Hotovo');
+    await t.krok('Úvodní průvodce holiče, poslední krok', () => t.nahoru());
+    await t.P.klik('#pruvKarta [data-akce="pruvKonec"]'); await t.cekej(200);
+    await t.over("!document.querySelector('#pruvKarta')&&!!document.querySelector('#pruvStart')&&localStorage.getItem('kh_pruv_holic')==='1'", 'po dokončení průvodce zmizí a zůstane tlačítko Spustit průvodce');
+    await t.P.klik('#pruvStart'); await t.cekej(200);
+    await t.over("!!document.querySelector('#pruvKarta')&&PRUV.k===0", 'průvodce jde spustit znovu');
+    await t.P.klik('#pruvKarta [data-akce="pruvKonec"]'); await t.cekej(200);
+    await t.P.js("role='holic';tab='emaily';ST.stav='';vykresli();return 1"); await t.P.cekejNa("ST.stav==='ok'&&!!document.querySelector('#stZak')", 20000, 'zákazníci u e-mailů');
+    await t.over("document.querySelectorAll('#stZak .stZakSel').length>=1&&[...document.querySelectorAll('#stZak .stZakSel')].every(e=>e.options.length===3)", 'u každého zákazníka jde zvolit: podle mého nastavení, vždy nabízet, nenabízet');
+    await t.over("!document.querySelector('#stZak').textContent.includes('@')", 'e-mail zákazníka se v seznamu neukazuje');
+    await t.krok('E-maily zákazníkům: nabídka termínu u zákazníka', () => t.ukaz('#stZak'));
+    await t.P.klik('#kdoJsem [data-akce="jaOdhlasit"]'); await t.cekej(300);
+    await t.over("!!document.querySelector('#odhlOkno')&&document.querySelectorAll('#odhlOkno [data-akce=\"jaOdhlasitOk\"]').length===2&&document.querySelector('#odhlOkno [data-akce=\"jaOdhlasitOk\"]').dataset.r==='tady'", 'Odhlásit nabídne nejdřív odhlášení jen na tomto zařízení a zvlášť na všech');
+    await t.krok('Odhlášení: jen tady, nebo všude', () => t.ukaz('#odhlOkno'));
+    await t.P.klik('#odhlOkno [data-akce="zavri"]'); await t.cekej(300);
+    await t.over("JA.stav==='ok'&&!document.querySelector('#dlg').open", 'test se neodhlásil');
+  } },
   { id: 'X28', nazev: 'E-maily zákazníkům: texty holiče, zrušení střihu s nabídkou termínů a stránka pro zákazníka (nic se neruší ani neukládá)', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
@@ -519,7 +544,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

@@ -189,6 +189,14 @@ v nezveřejněných týdnech **dočasně** pracovní dny 9–17, než fáze 3 ur
 28 zkušebních střihů (poslední střih každého dne). Test `X28` (čtecí, v `holic:x`; pozor: testy potvrzují `confirm`
 samy, proto se v nich „Zrušit střih“ nikdy nekliká).
 
+**Šest doplňků z 8. 12. 2026** (pokyn Keksy „pusť se do bodu 1 až 6“, migrace `20261208230000_zakaznici_prehled_prijmu_dotazy.sql`; testy `X29` v `holic:x`, `X30` v `sprava:u`):
+- **Nabídka termínu u zákazníka:** karta Zákazníci na obrazovce E-maily zákazníkům (`stZak`, `app_zakaznik_nabizet`): podle mého nastavení / vždy nabízet / nenabízet.
+- **Přehled příjmů z práce pro majitele a admina:** obrazovka `prijmyp` (`vPrijmyP`, `app_prijmy_prehled`) pod Správou – součty po holičích za měsíc, bez jednotlivých plateb a čísel účtů; provozní ji nemá.
+- **Dotazy k aplikaci pro admina:** obrazovka `dotazy` (`vDotazy`, `app_pripominky`) pod dlaždicí Admin; jdou označit jako vyřízené a vrátit; e-mail pisatele se neposílá.
+- **Ceny tlačítky:** v Nastavení u ceny hodiny (±1, ±5) a paušálu výhradního křesla (±100, ±1000), akce `parKrok`; platí pro ně zámek nastavení.
+- **Úvodní průvodce (krok 5 nápověd):** karta na úvodní obrazovce (`pruvKarta`, `PRUV_KROKY`) pro holiče (4 kroky), majitele (4) a provozního (3), česky i anglicky; nic neblokuje, jde přeskočit a znovu spustit; co kdo viděl, si pamatuje prohlížeč (`kh_pruv_<role>`). Jen tam, kde jsou nápovědy.
+- **Odhlášení:** tlačítko Odhlásit otevře okno – výchozí je jen toto zařízení (`signOut({scope:'local'})`), druhé tlačítko odhlásí všude.
+
 **Vzhled z dlaždic (zatím jen Testovací holič).** Nápovědy `NAP_TXT`, `NAP_POJ`, `napPrazdno`. Holič: „Můj den“ a dlaždice
 (`vDomu`), méně časté obrazovky pod Ostatní (`vOstatni`). Správa: kdo sám stříhá, začíná jako holič a přepíná se nahoře
 (`#navRezim`); majitel má `uvod` (Rozpis, Správa, Zprávy) a `sprava`; provozní jde rovnou na Rozpis. Admin má vlastní úvod
@@ -224,7 +232,7 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
 **Pokyn Keksy 7. 12. 2026** (odpovědi k `Otázky/261207_KABINET_dalsi_kroky_pripominky.html`): Claude může stavět samostatně
 všechno z návrhu dalších kroků; push na živý web dál jen s výslovným souhlasem.
 
-- **Příjmy z práce – zbývá:** přehled příjmů pro majitele mimo Pohled holiče, další termín, detail zakázky nad rámec času,
+- **Příjmy z práce – zbývá:** další termín, detail zakázky nad rámec času,
   jména a služby; rozšíření na všechny holiče. Nejasné: „vyfoť mě“.
 - **Kanál podle témat** (Keksa 8. 12. 2026): chat pro celý tým po tématech. Doporučení Claude: rozšířit Zprávy o témata,
   která zakládá správa, a zároveň postavit e-mail o nové zprávě. Keksa zatím nerozhodl.
@@ -233,12 +241,12 @@ všechno z návrhu dalších kroků; push na živý web dál jen s výslovným s
   `app_zprava_posli(…, p_email)`, fronta `aplikace.zprava_email`, `aplikace.email_davka()` a `email_vysledek()`; migrace
   `20261208190000` a `20261208200000`); zaškrtávátko je ve webu schované (`ZP_EMAIL=false`). Nastavení u příjemce
   (`aplikace.zprava_volby`, `app_zpravy_email`) v databázi zůstalo, ale nepoužívá se.
-- **Zkušební data a křesla:** žádný zkušební střih Testovacího holiče nespadá do jeho rezervovaných křesel (má jednu
-  hodinu). Keksa chce zkušební střihy „relevantní“ vůči rezervacím křesel – čeká na rozhodnutí, zda mu smím založit
-  zkušební rezervace křesel (zasáhne do skutečného rozpisu).
-- **Správa – zbývá:** ceny a paušály tlačítky; krok 5 nápověd (úvodní průvodce pro tři role, česky i anglicky); nápovědy
-  zapnout a vypnout; čtení „Dotazů k aplikaci“ pro admina v aplikaci; odhlášení jen na tomto zařízení; text pruhu „Změny se
-  samy ukládají“ na Nastavení už neplatí.
+- **Zkušební data a křesla:** Testovací holič má od 8. 12. 2026 (souhlas Keksy) zkušební rezervace křesel v T50, středa až
+  pátek 9–17 poskládané z volných úseků Old Place (`aplikace.smena` č. 783–789, založeno přes `app_vezmi_volnou`, pohyby
+  `vzato_volne`; středa 13–14 volno nebylo). Zkušební střihy těch dnů do nich spadají. Další týdny jsou návrh – rezervace
+  křesel v nich vzniknou až schválením rozpisu; tam dál platí dočasné pravidlo 9–17. Smazat s ostatními zkušebními daty.
+- **Doména pro odesílání e-mailů:** Keksa neví, jestli ji Kabinet má (8. 12. 2026) – zjistit u majitele.
+- **Správa – zbývá:** text pruhu „Změny se samy ukládají“ na Nastavení už neplatí.
 - **Log:** platí návrh Claude, dokud Keksa neřekne jinak: jedna tabulka, IP adresa se neukládá, čte jen admin.
 - **Oslovení podobných provozoven** připravit až po dokončení aplikace (seznam ve složce zakázky, `Podobné provozovny`).
 - **Klíčová funkce pro holiče (fáze 3, má přednost):** když zákazník odpadne na poslední chvíli (24 h před střihem, čas se
