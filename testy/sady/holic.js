@@ -227,8 +227,9 @@ const pripady = [
     const IBAN = 'CZ6508000000192000145399';   // veřejně známý vzorový IBAN, jen do stavu v prohlížeči, neukládá se
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("DOMU.den=0;DOMU.tyden=false;role='holic';tab='domu';vykresli();return 1");
-    await t.P.cekejNa("MOJE.stav==='ok'&&!!document.querySelector('#domuDl .dl[data-tab=\"prijmy\"]')", 20000, 'dlaždice Příjmy z práce na úvodní stránce');
-    await t.P.klik('#domuDl .dl[data-tab="prijmy"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!!document.querySelector('#pjDnes')", 20000, 'načtení příjmů');
+    await t.P.cekejNa("MOJE.stav==='ok'&&!!document.querySelector('#domuDl .dl[data-tab=\"love\"]')", 20000, 'dlaždice Love na úvodní stránce');
+    await t.P.klik('#domuDl .dl[data-tab="love"]'); await t.cekej(300); await t.over("!!document.querySelector('#loveDl .dl[data-tab=\"prijmy\"]')", 'Příjmy z práce jsou pod dlaždicí Love');
+    await t.P.klik('#loveDl .dl[data-tab="prijmy"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!!document.querySelector('#pjDnes')", 20000, 'načtení příjmů');
     const pred = await t.P.js("return {plateb:PJ.data.platby.length,zak:PJ.data.zakaznici.length,nezapl:PJ.data.zakaznici.filter(x=>!x.platba).length,ucet:PJ.data.volby.ma_ucet,castky:PJ.data.volby.castky}");
     await t.over("!PJ.data.nahled&&document.querySelectorAll('#pjZak .smena.zak').length>=PJ.data.zakaznici.length", 'jsou vidět dnešní zákazníci');
     await t.over("document.querySelectorAll('#pjZak [data-akce=\"pjPlat\"]').length===" + pred.nezapl, 'u každého nezaplaceného zákazníka je tlačítko Platba');
@@ -264,7 +265,7 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
     await t.P.js("DOMU.den=0;DOMU.tyden=false;tab='domu';role='holic';vykresli();return 1");
-    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===6", 20000, 'úvodní stránka se šesti dlaždicemi');
+    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===5", 20000, 'úvodní stránka s pěti dlaždicemi');
     await t.krok('Úvodní stránka: Můj den a dlaždice', () => t.nahoru());
     await t.over("tab==='domu'&&document.querySelectorAll('#nav [data-tab]').length===0", 'na úvodní stránce nejsou záložky nahoře');
     await t.over("/Dnes|Today/.test(document.querySelector('#domuDen').textContent)", 'nahoře je dnešek');
@@ -283,7 +284,12 @@ const pripady = [
     await t.over("[...document.querySelectorAll('#domuDen .domu-z .smena.zak')].every(e=>!/\\s\\S+\\s\\S+ ·/.test(e.textContent.split('·')[1]||''))&&!/Kč|CZK|@/.test(document.querySelector('#domuDen').textContent)", 'u zákazníka je jen křestní jméno, žádný kontakt ani částka');
     await t.krok('Můj den – týden se zákazníky', () => t.nahoru(), { cela: true });
     await t.P.js("DOMU.den=0;DOMU.tyden=false;vykresli();return 1"); await t.cekej(300);
-    for (const k of ['tydny', 'volne', 'najemh', 'zpravy', 'ostatni']) {
+    await t.P.klik('#domuDl .dl[data-tab="love"]'); await t.cekej(400);
+    await t.over("tab==='love'&&!!document.querySelector('#loveDl .dl[data-tab=\"najemh\"]')&&!!document.querySelector('#loveDl .dl[data-tab=\"prijmy\"]')&&!document.querySelector('#domuDl .dl[data-tab=\"prijmy\"]')", 'pod Love je Nájem a Příjmy z práce');
+    await t.krok('Love', () => t.nahoru());
+    await t.P.klik('#loveDl .dl[data-tab="najemh"]'); await t.cekej(500); await t.over("tab==='najemh'&&!!document.querySelector('#navLove')", 'z Nájmu vede tlačítko zpět na Love');
+    await t.P.klik('#navLove'); await t.cekej(300); await t.over("tab==='love'", 'tlačítko Love vrátí na Love'); await t.P.klik('#navDomu'); await t.cekej(400);
+    for (const k of ['tydny', 'volne', 'love', 'zpravy', 'ostatni']) {
       await t.P.klik(`#domuDl .dl[data-tab="${k}"]`); await t.cekej(500);
       await t.over(`tab==='${k}'&&!!document.querySelector('#navDomu')`, 'dlaždice otevře obrazovku ' + k + ' a nahoře je tlačítko Domů');
       await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='domu'", 'tlačítko Domů vrátí na úvodní stránku');

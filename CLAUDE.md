@@ -156,13 +156,13 @@ kolegovi nebo vedení; správa jednomu holiči, všem holičům nebo vedení. Zp
 admin, majitel a provozní. Otevření panelu = přečteno. Nic se nemaže, do logu se nezapisují, v náhledu za holiče nejsou.
 
 **Zákazníci a kalendář.** Rezervace střihu: `aplikace.rezervace_strihu`, `app_moje_strihy` (jen křestní jméno, 6 týdnů) –
-zatím jen zkušební data; skutečná přijdou z Reservanta nebo s objednáváním v aplikaci (`analytika.rezervace_hist` je
+zatím jen zkušební data (vždy celá hodina od celé hodiny, jako skutečné rezervace; původní časy v `aplikace.zmena`); skutečná přijdou z Reservanta nebo s objednáváním v aplikaci (`analytika.rezervace_hist` je
 jednorázový export do 26. 11. 2026). Kalendář v telefonu: odběr přes tajný odkaz (`aplikace.kalendar_odkaz`,
 `app_kalendar_odkaz`, `kalendar_ics`, Edge Function (funkce na okraji sítě Supabase) `kalendar` bez přihlášení); obsahuje
 rezervovaná křesla ve zveřejněných týdnech bez uvolněných hodin a rezervace střihu s křestním jménem.
 
 **Příjmy z práce** (část C, vzhled; 8. 12. 2026, migrace `20261208170000_prijmy_z_prace.sql`). Zatím jen tam, kde je úvodní
-stránka z dlaždic (Testovací holič): dlaždice a obrazovka `prijmy` (`vPrijmy`, stav `PJ`). Holič vidí dnešní zákazníky,
+stránka z dlaždic (Testovací holič): obrazovka `prijmy` (`vPrijmy`, stav `PJ`) pod dlaždicí **Love** (`love`, `vLove`: Nájem a Příjmy z práce; Keksa 8. 12. 2026). Holič vidí dnešní zákazníky,
 u každého tlačítko Platba (i v Můj den); v platbě částka tlačítky (jeho hodnoty, výchozí 400–700) a ±50, ±10, výchozí QR
 kód (formát SPD, jen účet, částka a zpráva STRIH), ručně hotovost, „Zaplaceno – zapsat“. Účet (český IBAN) a částky si
 holič nastaví sám v „Nastavení plateb“ (`aplikace.prijem_volby`); platby jsou v `aplikace.prijem` (nemažou se, jen

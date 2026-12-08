@@ -177,9 +177,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261208o"></script>
-<script src="js/najem.js?v=20261208o"></script>
-<script src="js/simulace.js?v=20261208o"></script>
+<script src="js/vypocet.js?v=20261208p"></script>
+<script src="js/najem.js?v=20261208p"></script>
+<script src="js/simulace.js?v=20261208p"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -391,7 +391,7 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
-const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?[['prijmy',L('Příjmy z práce','Income from work')],['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')]]:[]),
+const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?[['love','Love'],['prijmy',L('Příjmy z práce','Income from work')],['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')]]:[]),
   majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')]],adminDl()?[['admin','Admin']]:[])});
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
@@ -457,6 +457,7 @@ const NAP_TXT=()=>({
     :[L('Zkontroluj rozpis týdne, pak ho schval a zveřejni holičům.','Check the weekly schedule, then approve it and publish it to the barbers.'),'zadosti',L('Uvolněná křesla','Released chairs')],
   prijmy:[L('Zapiš platbu od zákazníka: vyber částku a ukaž mu QR kód, nebo přepni na hotovost.','Record a customer’s payment: choose the amount and show the QR code, or switch to cash.')],
   kalendar:[L('Přidej si svá křesla a zákazníky do kalendáře v telefonu.','Add your chairs and customers to the calendar on your phone.')],
+  love:[L('Tady jsou peníze: tvůj nájem a platby od zákazníků.','Money lives here: your rent and payments from customers.')],
   ostatni:[L('Věci, které neděláš každý den.','Things you don’t do every day.')],
   zpravy:[L('Napiš kolegovi nebo vedení. Nové zprávy jsou nahoře.','Write to a colleague or to management. New messages are at the top.')],
   zadosti:[L('Křesla, která holiči uvolnili, a kdo je převzal.','Chairs the barbers released and who took them over.'),'rozpis',L('Rozpis','Schedule')],
@@ -550,7 +551,7 @@ function vykresli(){
   if(ZAMEK.nast&&!(role==='majitel'&&tab==='nastaveni')){if(zamekZmeny().length){role='majitel';tab='nastaveni';ZAMEK.nelze=true}else{ZAMEK.nast=false;ZAMEK.puv=null}}
   if(tab!=='prednost')ZAMEK.pred=false;if(tab!=='predpisy')ZAMEK.pp=false;
   logObr();
-  const f={admin:vAdmin,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={admin:vAdmin,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(JAKO&&JA.role==='admin'&&!POHLED?jakoPruh():'')+napPruh()+(role==='majitel'&&!(DB&&provozni())&&!(adminDl()&&(tab==='uvod'||tab==='admin'))?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&rl()==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();zamekPouzij();ZAMEK.nelze=false;
   uloz();
@@ -591,6 +592,7 @@ function vMojeTydny(){
     o+='</div>'});
   return o;
 }
+/* Příjmy z práce a Nájem jsou pod dlaždicí Love (Keksa 8. 12. 2026). */
 /* --- Úvodní stránka holiče z dlaždic (krok 4a, Keksa 7. 12. 2026). Zatím jen pro Testovacího holiče (číslo 47).
    Nahoře „Můj den“: dnešní rezervace (čas od–do, křeslo, provozovna), jde posunout po dnech nebo ukázat celý týden; bez rezervace se
    ukáže nejbližší další. Pod tím dlaždice na obrazovky holiče. Žádné částky – peníze jsou až pod dlaždicí Love.
@@ -600,8 +602,7 @@ const domuSmi=()=>napSmi()&&(!POHLED||+POHLED.id===47);   // v náhledu jiného 
 const holicStart=()=>domuSmi()?'domu':'tydny';
 const domuDlazdice=()=>[['tydny','📅',L('Moje rezervovaná křesla','My reserved chairs'),L('po týdnech','week by week')],
   ['volne','🔄',L('Volná křesla','Free chairs'),L('vzít nebo uvolnit křeslo','take or release a chair')],
-  ['prijmy','✂️',L('Příjmy z práce','Income from work'),L('platby od zákazníků','payments from customers')],
-  ['najemh','❤️','Love',L('nájem a platby','rent and payments')],
+  ['love','❤️','Love',L('nájem a příjmy z práce','rent and income from work')],
   ['zpravy','💬',zpNaz(),zpPod()],
   ['ostatni','➕',L('Ostatní','More'),L('kdy chceš stříhat, kalendář, dotaz k aplikaci','when you want to work, calendar, question about the app')]];
 function vDomu(){
@@ -652,7 +653,7 @@ function navDlazdice(){
   const T=TABY(),naz=k=>(T.majitel.concat(T.holic).find(x=>x[0]===k)||[k,k])[1],tl=(k,t,id)=>`<button type="button" data-tab="${k}"${id?` id="${id}"`:''} class="${k===tab?'on':''}">${t}</button>`;
   let o='';
   if(sprava()&&JA.holic_id)o+=`<span class="rezim" id="navRezim"><button type="button" data-akce="rezim" data-r="holic" class="${role==='holic'?'on':''}">✂️ ${L('Holič','Barber')}</button><button type="button" data-akce="rezim" data-r="majitel" class="${role==='majitel'?'on':''}">🗂 ${provozni()?L('Provozní','Manager'):L('Správa','Admin')}</button></span>`;
-  if(role==='holic'){if(tab!=='domu')o+=tl('domu','‹ 🏠 '+L('Domů','Home'),'navDomu');return o}
+  if(role==='holic'){if(tab!=='domu')o+=tl('domu','‹ 🏠 '+L('Domů','Home'),'navDomu');if(tab==='najemh'||tab==='prijmy')o+=tl('love','‹ ❤️ Love','navLove');return o}
   if(provozni())return o+PROV_TABY.map(k=>tl(k,naz(k))).join('');
   if(tab==='uvod')return o;
   const sk=NAV_SKUP().find(s=>s.includes(tab)),pod=tab==='sprava'||tab==='rozpis'||tab==='zadosti'||tab==='zpravy'||tab==='admin';
@@ -693,6 +694,11 @@ function vKalendar(){
     +'<p class="radek"><button type="button" class="tl mal" data-akce="kalNovy">'+L('Vytvořit nový odkaz (starý přestane platit)','Create a new link (the old one stops working)')+'</button></p></div>';
 }
 /* Dlaždice Ostatní u holiče (část C, Keksa 7. 12. 2026): méně časté obrazovky – Chci stříhat a Dotaz k aplikaci. Jen tam, kde je úvodní stránka z dlaždic. */
+/* Dlaždice Love u holiče (Keksa 8. 12. 2026): peníze – Nájem a Příjmy z práce. Jen tam, kde je úvodní stránka z dlaždic. */
+function vLove(){
+  return `<div class="karta"><h2>❤️ Love</h2><p class="mala">${L('Peníze: co platíš za křeslo a co ti zaplatili zákazníci.','Money: what you pay for the chair and what customers paid you.')}</p></div>
+  <div class="dlz" id="loveDl">${dlTl('najemh','🏠',L('Nájem','Rent'),L('nájem a platby','rent and payments'))}${dlTl('prijmy','✂️',L('Příjmy z práce','Income from work'),L('platby od zákazníků','payments from customers'))}</div>`;
+}
 function vOstatni(){
   return `<div class="karta"><h2>${L('Ostatní','More')}</h2><p class="mala">${L('Věci, které neděláš každý den.','Things you don’t do every day.')}</p></div>
   <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${dlTl('kalendar','📆',L('Kalendář v telefonu','Calendar on your phone'),L('křesla a zákazníci v tvém kalendáři','chairs and customers in your calendar'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}</div>`;
