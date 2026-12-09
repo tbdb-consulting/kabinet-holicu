@@ -55,7 +55,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261209d`** (nasazeno 9. 12. 2026).
+**Naživo je web `20261209e`** (nasazeno 9. 12. 2026).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -154,9 +154,17 @@ slovníku `LOGN` ve webu.**
 
 ### Fáze 3 – zákazníci (jen zkušebně)
 
-- **Pojistka:** `aplikace.faze3_volby.ostra` = false. Trigger na `email_zakaznik` odmítne e-mail skutečnému zákazníkovi
-  a objednání neukáže skutečné holiče. **Zapnout jen na výslovný pokyn Keksy.** Odesílání e-mailů zákazníkům není připojené,
-  vše čeká ve frontě.
+- **Fáze 3 se spustí až po připojení dvou franšíz** (Keksa 9. 12. 2026). Vypínač je po firmách: `aplikace.faze3_firma.stav` =
+  `vypnuto` / `zkusebne` (jen zkušební holiči, `analytika.holic.zkusebni`) / `ostre`. Teď: Kabinet holičů zkušebně, Masna a Naproti
+  vypnuto. Mění admin na obrazovce Zkušební fáze 3 (`app_faze3_nastav`); „ostře“ jde až po zaškrtnutí kontrolního seznamu
+  (franšízy založené, odesílání e-mailů, převod z Reservanta, automatické připomenutí) a když firma má holiče i křesla.
+  **Zapnout ostře jen na výslovný pokyn Keksy.** Stav řídí: část `zakaznici` ve webu (`aplikace.vzhled_data`, přepínač vzhledu ji
+  už nenabízí), pojistku na `email_zakaznik` a to, které holiče ukáže objednání. `faze3_volby.ostra` se už nepoužívá.
+  Odesílání e-mailů zákazníkům není připojené, vše čeká ve frontě.
+- **Holič bez fáze 3** vidí v Ostatní zmínku „Připravujeme“, žádné zákazníky ani E-maily zákazníkům. Příjmy z práce patří do
+  fáze 2: platba se váže jen na holiče (tlačítko Nová platba), na zákazníka až ve fázi 3. Zapnutí Příjmů řídí dál přepínač vzhledu.
+- **Zkušební holič** (`holic.zkusebni`): nevystavuje se mu předpis nájmu, mezi adresáty zpráv ho vidí jen admin a zkušební holiči
+  a nejde mu hromadný e-mail „všem“. **V rozpisu, seznamech holičů a volných křeslech skrytý není** – zmizí až smazáním zkušebních dat.
 - **Čas zkušebních dat:** `aplikace.ted(zkusebni)` – u zkušebních řádků posunutý o `faze3_volby.posun_hodin`.
 - **Zkušební fáze 3** (obrazovka pod dlaždicí Admin): zkušební pošta, posun času, ruční připomenutí, odkaz na zkušební objednání.
 - **Stránka pro zákazníka `web/termin/`** (bez přihlášení, jeden soubor, aby řádek s klíčem zůstal na místě): bez odkazu
@@ -205,8 +213,10 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
 - **Příjmy z práce všem holičům** – později. „Vyfoť mě“ se nedělá.
 - **Kanál podle témat:** chat pro tým po tématech; Keksa nerozhodl.
 - **Správa:** text pruhu „Změny se samy ukládají“ na Nastavení už neplatí.
-- **Více firem:** firma → provozovna → holič → zákazník, data oddělená řádkovým zabezpečením; franšízy „Naproti“
-  a „Masna“; zakládá admin. Účet zákazníka je cíl, vše musí jít i bez něj. EET se dělat nebude. Web pro zákazníky až fáze 4.
+- **Více firem (Keksa 9. 12. 2026: „začni“):** firma → provozovna → holič → zákazník, data oddělená podle firmy. Firmy v databázi:
+  Kabinet holičů (Old Place, Zverimex), Kabinet holičů Masna, Kabinet holičů Naproti; adresy provozoven z webu kabinetholicu.cz
+  (migrace `20261209220000_faze3_firmy.sql`). Aplikace zatím počítá s jednou firmou: rozpis, křesla, nastavení, ceny, předpisy,
+  role i zprávy firmu nerozlišují. Návrh postupu čeká na schválení Keksy. Zakládá admin. Účet zákazníka je cíl, vše musí jít i bez něj. EET se dělat nebude. Web pro zákazníky až fáze 4.
 - **Data pro rozhodování majitele:** vytíženost, příjem z nájmu, vývoj, predikce; lepší ukazatel poptávky je plnění.
 - **Nerozhodnuto:** dobrovolný příspěvek na dobročinnost při platbě QR.
 - **Oslovení podobných provozoven** až po dokončení aplikace.

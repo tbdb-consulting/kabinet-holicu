@@ -242,7 +242,7 @@ const pripady = [
     await t.krok('Příjmy z práce: dnešní zákazníci', () => t.nahoru(), { cela: true });
     await t.P.klik(pred.nezapl ? '#pjZak [data-akce="pjPlat"]' : '#pjDnes [data-akce="pjPlat"]'); await t.cekej(300);
     await t.over("!!document.querySelector('#pjPlatba')&&PJ.zpusob==='qr'&&PJ.castka===0", 'otevře se platba, výchozí je QR a částka je prázdná');
-    await t.over("document.querySelector('[data-akce=\"pjZapis\"]').disabled&&document.querySelector('#pjTermin').disabled", 'bez částky nejde zapsat; Další termín zatím nejde');
+    await t.over("document.querySelector('[data-akce=\"pjZapis\"]').disabled&&!document.querySelector('#pjTermin')", 'bez částky nejde zapsat; vypnutá atrapa Další termín v platbě už není');
     await t.over("document.querySelectorAll('#pjPredvolby button').length===" + pred.castky.length, 'tlačítka s částkami podle nastavení holiče');
     await t.P.klik('#pjPredvolby button'); await t.cekej(200); await t.P.klik('#pjKroky [data-k="50"]'); await t.cekej(200); await t.P.klik('#pjKroky [data-k="-10"]'); await t.cekej(200);
     await t.over("PJ.castka===" + (pred.castky[0] + 40) + "&&document.querySelector('#pjCastka').textContent.replace(/[^0-9]/g,'')==='" + (pred.castky[0] + 40) + "'", 'částka jde nastavit tlačítkem a upravit o 50 a 10');
@@ -309,6 +309,14 @@ const pripady = [
     await t.P.js("DOMU.tyden=false;return 1");
     const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
     await t.over(JSON.stringify(po === s.n), 'test žádný střih nezaložil');
+    // holič bez fáze 3 (jen v prohlížeči): zmínka Připravujeme, žádní zákazníci v Můj den
+    await t.P.js("window.__c=JSON.stringify(JA.casti);JA.casti.zakaznici={rezim:'vybrani',holici:[]};tab='ostatni';vykresli();return 1"); await t.cekej(300);
+    await t.over("!!document.querySelector('#f3Zminka')&&!document.querySelector('#ostatniDl [data-tab=emaily]')", 'bez fáze 3 je v Ostatní zmínka Připravujeme a dlaždice E-maily zákazníkům chybí');
+    await t.krok('Ostatní bez fáze 3: zmínka Připravujeme', () => t.ukaz('#f3Zminka'));
+    await t.P.js("tab='domu';vykresli();return 1"); await t.cekej(300);
+    await t.over("!document.querySelector('#obsah [data-akce=stDalsi]')&&!document.querySelector('#obsah [data-akce=stZrus]')", 'bez fáze 3 nejsou v Můj den tlačítka Další ani zrušení střihu');
+    await t.P.js("JA.casti=JSON.parse(window.__c);tab='domu';vykresli();return 1"); await t.cekej(200);
+    await t.over("castH('zakaznici')", 'po zkoušce je nastavení zpět');
   } },
   { id: 'X29', nazev: 'Úvodní průvodce holiče, nabídka termínu u zákazníka a odhlášení jen tady (do databáze se nic neukládá)', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);

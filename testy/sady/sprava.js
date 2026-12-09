@@ -536,7 +536,7 @@ const pripady = [
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';VZ.data=null;vykresli();return 1"); await t.cekej(300);
     if (!(await t.P.js("return JA.role==='admin'"))) return;
     const puv = await t.P.js("return JSON.stringify(JA.casti)");
-    await t.over("!!document.querySelector('#vzKarta')&&document.querySelectorAll('#vzKarta .vzSel').length===3&&document.querySelector('#vzKarta [data-akce=\"vzUloz\"]').disabled", 'admin má kartu se třemi částmi; bez změny nejde uložit');
+    await t.over("!!document.querySelector('#vzKarta')&&document.querySelectorAll('#vzKarta .vzSel').length===2&&document.querySelector('#vzKarta [data-akce=\"vzUloz\"]').disabled", 'admin má kartu se dvěma částmi (zákazníky řídí vypínač fáze 3); bez změny nejde uložit');
     await t.krok('Admin: kdo vidí nový vzhled', () => t.ukaz('#vzKarta'));
     await t.P.js("const e=document.querySelector('.vzSel[data-k=\"vzhled\"]');e.value='vybrani';e.dispatchEvent(new Event('change',{bubbles:true}));return 1");
     await t.P.cekejNa("!!VZ.holici&&document.querySelectorAll('.vz-h[data-k=\"vzhled\"] .vzH').length>1", 20000, 'seznam holičů k výběru');
@@ -596,7 +596,9 @@ const pripady = [
     await t.over("!!document.querySelector('#adminStr .dl[data-tab=\"faze3\"]')", 'admin má dlaždici Zkušební fáze 3');
     await t.P.klik('#adminStr .dl[data-tab="faze3"]'); await t.P.cekejNa("tab==='faze3'&&F3.stav==='ok'&&!!document.querySelector('#f3Karta')", 20000, 'načtení zkušební fáze 3');
     await t.over("document.querySelectorAll('#f3Posun button').length===5&&!!document.querySelector('[data-akce=\"f3Prip\"]')&&!!document.querySelector('#f3Ted b').textContent.trim()", 'je vidět zkušební čas, pět tlačítek posunu a spuštění připomenutí');
-    await t.over("F3.data.ostra===false&&!!document.querySelector('#f3Uvol')&&!!document.querySelector('#f3Posta')", 'fáze 3 je vypnutá; obrazovka má uvolněné termíny a zkušební poštu');
+    await t.over("F3.data.ostra===false&&!!document.querySelector('#f3Uvol')&&!!document.querySelector('#f3Posta')", 'žádná firma nemá fázi 3 ostře; obrazovka má uvolněné termíny a zkušební poštu');
+    await t.over("F3.data.firmy.length===3&&document.querySelectorAll('#f3Firmy [data-akce=\"f3Stav\"]').length===9&&document.querySelectorAll('#f3Firmy .f3K').length===4&&F3.data.firmy[0].stav==='zkusebne'&&F3.data.firmy.slice(1).every(f=>f.stav==='vypnuto')", 'fáze 3 po firmách: tři firmy se třemi stavy (první zkušebně, franšízy vypnuto) a kontrolní seznam o čtyřech bodech (test nic nepřepíná)');
+    await t.over("!VZ_CASTI().some(c=>c[0]==='zakaznici')", 'přepínač vzhledu už část zákazníků nenabízí');
     await t.over("document.querySelectorAll('#f3Posta details').length===F3.data.posta.length", 'každý e-mail ve zkušební poště jde rozbalit');
     await t.krok('Zkušební fáze 3', () => t.nahoru(), { cela: true });
     await t.over("!!document.querySelector('#navDomu')", 'zpět vede tlačítko na Admin');
