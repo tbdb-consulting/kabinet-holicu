@@ -201,7 +201,7 @@ v nezveřejněných týdnech **dočasně** pracovní dny 9–17, než fáze 3 ur
 samy, proto se v nich „Zrušit střih“ nikdy nekliká).
 
 **Simulace fáze 3 a nabídka uvolněného termínu** (Keksa 9. 12. 2026, připomínky `Otázky/261208_KABINET_simulace_faze3_pripominky.html`;
-migrace `20261209090000_faze3_simulace.sql` nasazena; web verze `20261209a` **zatím jen místně**, testy `X33` v `holic:x`, `X34` v `sprava:u`).
+migrace `20261209090000_faze3_simulace.sql` nasazena; web verze `20261209a` naživo od 9. 12. 2026, testy `X33` v `holic:x`, `X34` v `sprava:u`).
 - `aplikace.faze3_volby` (`ostra` = fáze 3 zapnutá pro skutečné zákazníky, výchozí ne; `posun_hodin` = posun času zkušebních dat).
   `aplikace.ted(zkusebni)` vrací „teď“ – u zkušebních řádků posunuté; používají ho zrušení střihu, nabídky termínů a připomenutí.
 - **Pojistka:** trigger `a_pojistka` na `aplikace.email_zakaznik` odmítne e-mail skutečnému zákazníkovi, dokud `ostra` = false;
@@ -218,6 +218,35 @@ migrace `20261209090000_faze3_simulace.sql` nasazena; web verze `20261209a` **za
   s rozlišením za plusem), Testovací holič navíc Viktor bez e-mailu (kvůli testu X28). Všechny budoucí zkušební střihy mají zákazníka.
 - Návrh dalších částí (objednání zákazníkem, další termín po střihu, zkušební holiči 2–4) čeká na připomínky:
   `Otázky/261209_KABINET_objednani_a_dalsi_termin_pripominky.html`.
+
+**Rozhodnutí Keksy 9. 12. 2026** (připomínky `Otázky/261209_KABINET_objednani_a_dalsi_termin_pripominky.html`):
+- Objednání zákazníkem: rezervace platí **hned** (bez potvrzovacího odkazu); zákazník smí svůj termín **sám zrušit** odkazem z potvrzení.
+- Objednávat jde **jen do zveřejněných týdnů** (možnost A) – dočasné pravidlo 9–17 v `aplikace.strih_volne` při stavbě zrušit.
+- Další termín po střihu: tlačítka za 3 až 6 týdnů, vlastní datum ne.
+- **Objednání zákazníkem a další termín postaveny 9. 12. 2026** (pokyn „Ano, postav“; migrace `20261209150000_faze3_objednani_dalsi_termin.sql`
+  nasazena; web `20261209c` **zatím jen místně**; test `X35` v `holic:x`).
+  - Stránka `web/termin/` má čtyři režimy: `?t=` nový termín po zrušení, `?u=` uvolněný termín, `?s=` můj termín a jeho zrušení,
+    bez odkazu objednání (`?zk=1` zkušební režim, odkaz na něj je ve Zkušební fázi 3). Vše v jednom souboru, aby řádek s klíčem
+    zůstal na místě. Funkce pro nepřihlášené: `strih_objednani`, `strih_objednej`, `strih_muj`, `strih_muj_zrus`.
+  - Skuteční holiči se v objednání ukážou jen při `faze3_volby.ostra`; zkušební holiči (`faze3_volby.zkusebni_holici`) jen ve zkušebním
+    režimu a jen na adresu zkušebního zákazníka téhož holiče (dovětek za plusem smí být jiný). Nejvýš 3 budoucí vlastní objednávky na e-mail.
+  - Zrušení zákazníkem: odkaz je v potvrzení i připomenutí (`rezervace_strihu.token`), jde do začátku termínu; holič dostane zprávu
+    v aplikaci od „Zákazník“ a podle své volby i e-mail (fronta `zprava_email`). Termín zrušený na poslední chvíli se sám nabídne
+    dalším zákazníkům holiče (`aplikace.strih_nabidni_dalsim`; stejná smyčka je zatím i v `app_strih_zrus` – při úpravě měnit obě).
+    Obě volby má holič v nastavení E-mailů zákazníkům (`strih_volby.zruseni_emailem`, `zruseni_nabidnout`, výchozí zapnuto; ukládá
+    `app_strih_volby_zruseni`). Pokyn Keksy 9. 12. 2026, migrace `20261209170000_faze3_zruseni_zakaznikem_volby.sql` nasazena.
+  - Další termín: tlačítko „Další“ u střihu v Můj den a „Další termín“ po zapsání platby; `app_strih_dalsi` (bez `p_z` nabídne nejvýš
+    8 volných termínů do týdne kolem cílového data, s `p_z` rezervuje). `rezervace_strihu.puvod` = `zakaznik` / `dalsi`.
+  - `aplikace.strih_volne` má 4. parametr `p_ted` a dočasné pravidlo 9–17 je zrušené: volno je jen ve zveřejněných týdnech.
+  - Neověřeno: skutečná objednávka, zrušení a rezervace dalšího termínu kliknutím na webu (v databázi ověřeno s vrácením změn);
+    v ostrém režimu není omezení na holiče se zapnutou částí E-maily zákazníkům.
+- **Zkušební holiči 2, 3, 4** založeni (`analytika.holic` č. 53, 52, 54; holič 3 má angličtinu; přihlášení adresou Keksy s plusem,
+  účet v `auth.users` vznikne až prvním přihlášením). Technicky se od skutečného holiče neliší – poznají se jen jménem a poznámkou.
+  Příjmy z práce a E-maily zákazníkům jsou zapnuté pro holiče 47, 52, 53, 54 (`vzhled_volby`: režim `vybrani`).
+- **Zveřejněny týdny T51–T53** (14. 12. – 3. 1.) úřední funkcí `app_stav_tydne`: kopie zkušebního rozpisu T50 (89 křesel) + 5 křesel
+  zkušebních holičů 2–4 (OP2 Po 12–17, OP3 Pá 9–13; OP4 Po a Út 12–17; OP5 Po 9–15). Planovač webu se k tomu nepouštěl.
+- **Zkušební střihy u skutečných holičů skryty** (170 řádků má `zruseno`, nic se nemazalo; jejich zkušební zákazníci v databázi
+  zůstali, holiči je nevidí). Zkušební střihy teď mají jen holiči 47, 52, 53, 54. Test `X32` to hlídá.
 
 **Šest doplňků z 8. 12. 2026** (pokyn Keksy „pusť se do bodu 1 až 6“, migrace `20261208230000_zakaznici_prehled_prijmu_dotazy.sql`; testy `X29` v `holic:x`, `X30` v `sprava:u`):
 - **Nabídka termínu u zákazníka:** karta Zákazníci na obrazovce E-maily zákazníkům (`stZak`, `app_zakaznik_nabizet`): podle mého nastavení / vždy nabízet / nenabízet.

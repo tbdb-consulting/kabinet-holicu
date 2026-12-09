@@ -284,6 +284,32 @@ const pripady = [
     const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
     await t.over(JSON.stringify(po === s.n), 'test žádný střih nezrušil');
   } },
+  { id: 'X35', nazev: 'Další termín po střihu: tlačítko v Můj den, volba týdnů a volné termíny (jen okno, nic se nerezervuje)', async kroky(t) {
+    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=r.data||[];return {n:d.length,x:d[0]||null}");
+    if (!s.x) t.preskoc('Testovací holič teď nemá žádný střih.');
+    await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=true;MOJE.stav='';vykresli();return 1");
+    await t.P.cekejNa("(MOJE.strihy||[]).some(x=>+x.id===" + s.x.id + ")", 20000, 'načtení střihů');
+    await t.cekej(300);
+    await t.over("document.querySelectorAll('#obsah [data-akce=\"stDalsi\"]').length>0", 'u střihů v Můj den je tlačítko Další termín');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'tlačítko nerozšiřuje stránku do strany');
+    await t.krok('Můj den s tlačítkem Další termín', () => t.ukaz('#obsah [data-akce="stDalsi"]'));
+    await t.P.klik('#obsah [data-akce="stDalsi"][data-id="' + s.x.id + '"]'); await t.cekej(400);
+    await t.over("document.querySelectorAll('#stDalsiTydny button').length===4&&!document.querySelector('#dlgObsah [data-akce=\"stDalsiOk\"]')", 'okno nabízí 3 až 6 týdnů; bez vybraného termínu není co rezervovat');
+    await t.P.klik('#stDalsiTydny [data-n="3"]'); await t.P.cekejNa("ST.d&&ST.d.data", 15000, 'volné termíny');
+    const d = await t.P.js("return {n:ST.d.data.terminy.length,zv:ST.d.data.zverejneno}");
+    if (d.n) { await t.over("document.querySelectorAll('#stDalsiTerminy button').length===" + d.n, 'za 3 týdny: ' + d.n + ' volných termínů kolem cílového data');
+      await t.P.klik('#stDalsiTerminy button'); await t.cekej(200);
+      await t.over("!!ST.d.z&&!!document.querySelector('#dlgObsah [data-akce=\"stDalsiOk\"]')", 'po výběru termínu se objeví tlačítko Zarezervovat (test na něj neklepne)'); }
+    else await t.over("!!document.querySelector('#stDalsiZadne')", 'za 3 týdny není volno – okno to říká');
+    await t.krok('Další termín: volné termíny za 3 týdny', () => t.ukaz('#stDalsiTydny'));
+    await t.P.klik('#stDalsiTydny [data-n="6"]'); await t.P.cekejNa("ST.d&&ST.d.tydnu===6&&ST.d.data", 15000, 'termíny za 6 týdnů');
+    const d6 = await t.P.js("return {n:ST.d.data.terminy.length,zv:ST.d.data.zverejneno}");
+    await t.over(JSON.stringify(d6.zv ? true : d6.n === 0), 'do nezveřejněného týdne se žádný termín nenabízí');
+    await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
+    await t.P.js("DOMU.tyden=false;return 1");
+    const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
+    await t.over(JSON.stringify(po === s.n), 'test žádný střih nezaložil');
+  } },
   { id: 'X29', nazev: 'Úvodní průvodce holiče, nabídka termínu u zákazníka a odhlášení jen tady (do databáze se nic neukládá)', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("try{localStorage.removeItem('kh_pruv_holic')}catch(e){};NAP.zap=true;PRUV.otevr=false;PRUV.k=0;role='holic';tab='domu';vykresli();return 1"); await t.cekej(300);
@@ -314,6 +340,7 @@ const pripady = [
     await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
     await t.P.klik('#ostatniDl .dl[data-tab="emaily"]'); await t.P.cekejNa("tab==='emaily'&&ST.stav==='ok'&&!!document.querySelector('#stVolby')", 20000, 'načtení nastavení e-mailů');
     await t.over("!!document.querySelector('#stPripominat')&&!!document.querySelector('#stNabizet')&&['pripomenuti','zruseni','potvrzeni'].every(k=>document.querySelector('#stT_'+k).placeholder.length>20)", 'holič má přepínače a tři vlastní texty s výchozím zněním');
+    await t.over("!!document.querySelector('#stZrEmail')&&document.querySelector('#stZrEmail').checked===(ST.data.zruseni_emailem!==false)&&!!document.querySelector('#stZrNab')&&document.querySelector('#stZrNab').checked===(ST.data.zruseni_nabidnout!==false)", 'nastavení má i dvě volby pro zrušení zákazníkem: e-mail holiči a nabídka dalším zákazníkům');
     await t.over("/fronty|queued/.test(document.querySelector('#stVolby').textContent)", 'obrazovka říká, že odesílání zatím není připojené');
     await t.krok('E-maily zákazníkům: nastavení a texty', () => t.nahoru(), { cela: true });
     const pred = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return {n:r.data.length,s:(r.data.find(x=>x.ma_email&&x.pujde_zrusit)||{}),b:(r.data.find(x=>!x.ma_email&&x.pujde_zrusit)||{})}");
@@ -562,7 +589,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
