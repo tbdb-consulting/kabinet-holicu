@@ -179,9 +179,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261209c"></script>
-<script src="js/najem.js?v=20261209c"></script>
-<script src="js/simulace.js?v=20261209c"></script>
+<script src="js/vypocet.js?v=20261209d"></script>
+<script src="js/najem.js?v=20261209d"></script>
+<script src="js/simulace.js?v=20261209d"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -1064,6 +1064,7 @@ function vEmaily(){
     <p><label><input type="checkbox" id="stNabizet"${D.nabizet?' checked':''}> <b>${L('Při zrušení nabízet nový termín','Offer a new appointment when cancelling')}</b></label><br><span class="mala">${L('Je to jen výchozí volba – u každého zrušení ji můžeš změnit.','This is only the default – you can change it for each cancellation.')}</span></p>
     <p><label><input type="checkbox" id="stZrEmail"${D.zruseni_emailem!==false?' checked':''}> <b>${L('Když zákazník sám zruší termín, poslat mi i e-mail','When a customer cancels, also send me an e-mail')}</b></label><br><span class="mala">${L('Zpráva v aplikaci přijde vždy.','You always get a message in the app.')}</span></p>
     <p><label><input type="checkbox" id="stZrNab"${D.zruseni_nabidnout!==false?' checked':''}> <b>${L('Termín, který zákazník zruší na poslední chvíli, nabídnout mým dalším zákazníkům','Offer a time cancelled by a customer at the last minute to my other customers')}</b></label><br><span class="mala">${L('Platí pro zrušení nejvýš 24 pracovních hodin a nejpozději hodinu před začátkem. Termín má ten, kdo ho potvrdí první.','Applies to cancellations at most 24 working hours and at least one hour before the start. The first to confirm gets the time.')}</span></p>
+    <p id="stNabKomu"><b>${L('Komu se uvolněný termín nabízí','Who gets the offer of a freed time')}</b><br><label>${L('Zákazníkům bez budoucí rezervace, kteří u mě byli naposledy před aspoň','Customers with no future booking whose last haircut was at least')} <input type="number" id="stNabDni" min="0" max="365" step="1" inputmode="numeric" value="${D.nabidka_dni==null?25:+D.nabidka_dni}" style="font:inherit;padding:6px;width:5em"> ${L('dny','days ago')}</label><br><span class="mala">${L('Počítá se ke dni uvolněného termínu. Výchozí je 25 dní, 0 = všem bez budoucí rezervace. Kdo u tebe ještě nebyl, nabídku dostane taky. Platí, i když střih zrušíš ty a nabídku zaškrtneš.','Counted to the day of the freed time. The default is 25 days, 0 = everyone with no future booking. Customers who have not been to you yet get the offer too. Also applies when you cancel a haircut and tick the offer.')}</span></p>
     <h3>${L('Tvoje texty','Your texts')}</h3><p class="mala">${L('Napiš úvod e-mailu svými slovy. Aplikace k němu sama přidá shrnutí (služba, termín, holič) a u zrušení nabízené termíny. Prázdné pole = výchozí text.','Write the opening of the e-mail in your own words. The app adds the summary (service, time, barber) and, for a cancellation, the offered times. Empty = default text.')}</p>
     ${Object.keys(T).map(k=>`<p><label><b>${T[k]}</b><br><textarea id="stT_${k}" rows="3" maxlength="1500" placeholder="${esc(D.vychozi[k])}" style="width:100%;box-sizing:border-box;font:inherit;padding:8px">${esc(D.texty[k]||'')}</textarea></label></p>`).join('')}
     <p class="radek"><button type="button" class="tl hl-tl" data-akce="stUloz"${ST.posilam?' disabled':''}>${L('Uložit','Save')}</button> <span class="ok" id="stHl">${esc(ST.hlaska)}</span><span class="chyba">${esc(ST.chybaU)}</span></p></div>
@@ -1074,7 +1075,7 @@ function vEmaily(){
 }
 async function stUloz(){if(ST.posilam)return;ST.posilam=true;ST.hlaska='';ST.chybaU='';
   const tx={};Object.keys(ST_TYP()).forEach(k=>tx[k]=($('#stT_'+k)||{}).value||'');
-  try{{const {error}=await SB.rpc('app_strih_volby_zruseni',{p_emailem:$('#stZrEmail').checked,p_nabidnout:$('#stZrNab').checked});if(error)throw error}
+  try{{const {error}=await SB.rpc('app_strih_volby_zruseni',{p_emailem:$('#stZrEmail').checked,p_nabidnout:$('#stZrNab').checked,p_dni:Math.max(0,Math.min(365,Math.round(+$('#stNabDni').value||0)))});if(error)throw error}
     const {data,error}=await SB.rpc('app_strih_volby',{p_nabizet:$('#stNabizet').checked,p_pripominat:$('#stPripominat').checked,p_texty:tx});if(error)throw error;ST.data=data;ST.hlaska=L('Uloženo.','Saved.');MOJE.stav=''}catch(e){ST.chybaU=String(e.message||e)}
   ST.posilam=false;vykresli()}
 // Další termín po střihu (Keksa 9. 12. 2026): holič zvolí za 3 až 6 týdnů, aplikace nabídne volné termíny kolem toho data
@@ -1114,7 +1115,7 @@ function stZrusDialog(){const Z=ST.z,x=Z.x;
       else if(!Z.terminy.length)o+=`<p class="mala" id="stZadne">${L('Od tohoto data nemáš žádný volný termín.','You have no free time from this date.')}</p>`;
       else o+=`<div id="stTerminy">${Z.terminy.map(t=>`<label class="st-t"><input type="checkbox" class="stT" value="${esc(t.z)}"${Z.vyber[t.z]?' checked':''}> ${esc(t.t)}</label>`).join('')}</div>
         <p class="mala">${L('Kolik termínů zaškrtneš, tolik tlačítek zákazník dostane (nejvýš 10). Termíny se neblokují – platí, dokud si je nevezme někdo jiný.','The customer gets one button per ticked time (10 at most). Times are not held – they are valid until someone else takes them.')}</p>`}}
-  if(x.posledni)o+=`<p id="stDalsiP"><label><input type="checkbox" id="stDalsi"${Z.dalsim?' checked':''}> <b>${L('Nabídnout tenhle termín mým dalším zákazníkům','Offer this time to my other customers')}</b></label><br><span class="mala">${L('Dostanou e-mail s odkazem. Termín má ten, kdo ho potvrdí první. Nabídka končí hodinu před začátkem.','They get an e-mail with a link. The first to confirm gets the time. The offer ends one hour before the start.')}</span></p>`;
+  if(x.posledni)o+=`<p id="stDalsiP"><label><input type="checkbox" id="stDalsi"${Z.dalsim?' checked':''}> <b>${L('Nabídnout tenhle termín mým dalším zákazníkům','Offer this time to my other customers')}</b></label><br><span class="mala">${L('Dostanou ho zákazníci bez budoucí rezervace podle tvého nastavení. Přijde jim e-mail s odkazem. Termín má ten, kdo ho potvrdí první. Nabídka končí hodinu před začátkem.','It goes to customers with no future booking, as set in your settings. They get an e-mail with a link. The first to confirm gets the time. The offer ends one hour before the start.')}</span></p>`;
   if(Z.chyba)o+=`<p class="chyba" id="stZrusCh">${esc(Z.chyba)}</p>`;
   dialog(o+`<div class="radek"><button type="button" class="tl hl-tl" data-akce="stZrusOk"${Z.posilam?' disabled':''}>${L('Zrušit střih','Cancel haircut')}</button>${tlZavrit()}</div>`)}
 async function stZrusOk(){const Z=ST.z;if(!Z||Z.posilam)return;const x=Z.x,ter=Z.nabidnout&&x.ma_email?Object.keys(Z.vyber).filter(k=>Z.vyber[k]).sort():[];
