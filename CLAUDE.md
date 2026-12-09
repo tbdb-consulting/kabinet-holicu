@@ -55,7 +55,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261209e`** (nasazeno 9. 12. 2026).
+**Naživo je web `20261210d` (přepínač firmy, zpráva všem firmám, další firma holiče, provozovny z databáze).**
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -216,7 +216,46 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
 - **Více firem (Keksa 9. 12. 2026: „začni“):** firma → provozovna → holič → zákazník, data oddělená podle firmy. Firmy v databázi:
   Kabinet holičů (Old Place, Zverimex), Kabinet holičů Masna, Kabinet holičů Naproti; adresy provozoven z webu kabinetholicu.cz
   (migrace `20261209220000_faze3_firmy.sql`). Aplikace zatím počítá s jednou firmou: rozpis, křesla, nastavení, ceny, předpisy,
-  role i zprávy firmu nerozlišují. Návrh postupu čeká na schválení Keksy. Zakládá admin. Účet zákazníka je cíl, vše musí jít i bez něj. EET se dělat nebude. Web pro zákazníky až fáze 4.
+  role i zprávy firmu nerozlišují. Zakládá admin.
+  Postup v pěti krocích: `Otázky±209_KABINET_oddeleni_firem.html` (složka zakázky na Disku). **Krok 1 hotový** (migrace
+  `20261209230000_firmy_krok1_uzivatel_patri_k_firme.sql`): majitel a provozní mají v oprávnění firmu 1, admin žádnou (= všechny);
+  `analytika.moje_firma()`; `app_ja` vrací `firma` (název je v záhlaví) a adminovi `firmy`. Čtení ani zápis se podle firmy zatím neomezují.
+  **Krok 2 hotový** (migrace `20261209233000_firmy_krok2_nastaveni_a_ceny_po_firmach.sql`): `aplikace.nastaveni` má `firma_id`
+  (klíč firma + platí od), franšízy mají kopii nastavení Kabinetu; `analytika.cenik(den, firma)`, předpis nájmu a pohled
+  `v_najem_rozhodnuti` berou cenu podle firmy holiče; `aplikace.firma_ted()` = firma přihlášeného, admin bez firmy = 1 (dokud není
+  přepínač firmy, nastavení franšízy admin z aplikace neupraví). `plan_param` čte vždy firmu 1 (plánování je všude stejné).
+  Společné zůstává: platební údaje, přepínač vzhledu, volby logu.
+  **Krok 3 hotový** (migrace `20261210000000_firmy_krok3_tydny_a_rozpis_po_firmach.sql`): `aplikace.tyden` má klíč (firma, od);
+  `smena` a `smena_pohyb` mají `firma_id`, doplňuje ho trigger `a_firma` podle křesla (`aplikace.firma_kresla`); funkce nad týdny
+  berou týden firmy (správa `firma_ted()`, holič firmu holiče, směna firmu křesla); `doplnit_tydny` zakládá týdny jen firmám
+  s aktivním křeslem. **Před první franšízou zbývá v rozpisu:** natvrdo zapsané provozovny 1 a 2, zkratky OP/ZV a otevírací hodiny
+  22/20 (`smeny_tydne`, `app_volne_smeny`, `app_moje_tydny` a web) a to, že `app_nacti` vrací křesla a holiče všech firem.
+  **Krok 4a hotový** (migrace `20261210010000_firmy_krok4a_prepinac_firmy_a_seznamy.sql`): `holic.dalsi_firmy` (holič smí pracovat
+  i v další firmě; jeden holič vedený u Naproti má směny v Kabinetu) a `aplikace.firma_holice(hid)` = firma, v jejímž rozpisu holič je;
+  přepínač firmy: `aplikace.firma_volba`, `app_firma_vyber`, v záhlaví `#firmaSel` (admin všechny firmy, majitel Kabinetu franšízy
+  s `firma.kabinet_vidi`, které zapíná admin na obrazovce Zkušební fáze 3 – `app_firma_sdileni`); `aplikace.vidim_holice(hid)`;
+  správa vidí jen svou firmu v: holičích, křeslech, rozhodnutích o nájmu, předpisech, přehledu příjmů, pohybech směn a zápis
+  přednosti, barvy a platby cizímu holiči odmítne.
+  **Krok 4b hotový** (migrace `20261210020000_firmy_krok4b_zpravy_platby_opravneni.sql`): `zprava.firma_id` (null = všem firmám),
+  zprávy jen uvnitř firmy, všem firmám smí psát admin a majitel Kabinetu (`p_vsem_firmam`); `role_jmeno` má klíč (firma, role);
+  předpisy, platby, střihy a příjmy jen za holiče firmy; nepřiřazené platby, import výpisu, banka a platební údaje jen Kabinet
+  (`aplikace.jen_kabinet()`); starší přehledy `prehled_*`, které volají `over_pristup()` bez rolí, jsou jen pro Kabinet; `zmena.firma_id`;
+  oprávnění po firmách. Zkouška v databázi: majitel pokusné franšízy neviděl nic z Kabinetu a 15 pokusů o zásah bylo odmítnuto.
+  **Další firma holiče** (migrace `20261210030000_firmy_holic_dalsi_firma_v_profilu.sql`): správa → Osobní přednost, sloupec „Stříhá i ve firmě“
+  (`.hDF`, `app_holic_dalsi_firmy`); mění jen admin, protože zápis pouští holiče ke křeslům a kolegům jiné firmy.
+  **Provozovna z databáze** (migrace `20261210040000_firmy_provozovna_zkratka_a_oteviraci_doba.sql`): `provozovna.zkratka`, `otevreno_od`,
+  `otevreno_do` (OP 7–22, ZV 7–20, Masna MA 8–20, Naproti NA 7–20 – rozhodl Keksa 10. 12. podle termínů na webu; zkratky MA a NA jsou pracovní); funkce čtou `aplikace.prov_zkratka/prov_od/prov_do`, web `PROVS()`,
+  `PROVY()`, `provN()`, `provDo()` z `JA.provozovny`. **Schválně zůstalo jen pro Kabinet:** pravidlo „Zverimex po 20 h za ceny Old Place“
+  a okrajové hodiny v plánovači, texty „Zverimex má zavřeno“, dotazník (`odeslat_dotaznik`, `web/prehledy/dotaznik`, zkratka OBE),
+  starší přehledy z Reservanta (`prehled_plneni`, `v_obsazenost_hodiny`).
+  **Před první franšízou ještě zbývá:** dotazník a přihlášení holiče (`doplneni_*`, `hodiny_*`); web franšíze ukáže chybu na obrazovkách
+  jen pro Kabinet (přehledy, banka) místo skrytí; stálý automatický test „firma A nevidí firmu B“ (zatím jen ruční zkouška v databázi);
+  úprava zkratky a otevírací doby z aplikace (dnes jen v databázi). Pak krok 5 založení franšízy.
+  Rozhodnuto (Keksa 9. 12. 2026): franšízy mají vlastního majitele a provozního; jestli majitel Kabinetu vidí data franšízy, zapíná
+  admin; franšíza smí mít vlastní ceny a pravidla nájmu, logika rezervace a pouštění křesel je všude stejná; nájem všichni platí na
+  stejný účet; franšíza začíná s kopií nastavení Kabinetu; jestli holič smí stříhat ve více firmách, se nastavuje v jeho profilu;
+  zprávy jen uvnitř firmy, majitel Kabinetu smí oslovit všechny; franšízy používají i fázi 1 a 2; do aplikace mají přijít v lednu 2027,
+  počty křesel Masny a Naproti budou doplněny. Účet zákazníka je cíl, vše musí jít i bez něj. EET se dělat nebude. Web pro zákazníky až fáze 4.
 - **Data pro rozhodování majitele:** vytíženost, příjem z nájmu, vývoj, predikce; lepší ukazatel poptávky je plnění.
 - **Nerozhodnuto:** dobrovolný příspěvek na dobročinnost při platbě QR.
 - **Oslovení podobných provozoven** až po dokončení aplikace.

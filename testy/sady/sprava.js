@@ -599,9 +599,15 @@ const pripady = [
     await t.over("F3.data.ostra===false&&!!document.querySelector('#f3Uvol')&&!!document.querySelector('#f3Posta')", 'žádná firma nemá fázi 3 ostře; obrazovka má uvolněné termíny a zkušební poštu');
     await t.over("F3.data.firmy.length===3&&document.querySelectorAll('#f3Firmy [data-akce=\"f3Stav\"]').length===9&&document.querySelectorAll('#f3Firmy .f3K').length===4&&F3.data.firmy[0].stav==='zkusebne'&&F3.data.firmy.slice(1).every(f=>f.stav==='vypnuto')", 'fáze 3 po firmách: tři firmy se třemi stavy (první zkušebně, franšízy vypnuto) a kontrolní seznam o čtyřech bodech (test nic nepřepíná)');
     await t.over("!VZ_CASTI().some(c=>c[0]==='zakaznici')", 'přepínač vzhledu už část zákazníků nenabízí');
+    await t.over("JA.firmy.length===3&&document.querySelectorAll('#firmaSel option').length===3&&+document.querySelector('#firmaSel').value===JA.firma.id&&JA.firma.id===1", 'admin má v záhlaví přepínač tří firem, vybraný je Kabinet holičů (test nepřepíná)');
+    await t.over("document.querySelectorAll('#f3Firmy .f3S').length===2&&[...document.querySelectorAll('#f3Firmy .f3S')].every(c=>!c.checked)", 'u obou franšíz je vypnuté zaškrtnutí, že majitel Kabinetu smí vidět jejich data');
     await t.over("document.querySelectorAll('#f3Posta details').length===F3.data.posta.length", 'každý e-mail ve zkušební poště jde rozbalit');
     await t.krok('Zkušební fáze 3', () => t.nahoru(), { cela: true });
     await t.over("!!document.querySelector('#navDomu')", 'zpět vede tlačítko na Admin');
+    // profil holiče: další firma (jen čtení, nic se nezaškrtává)
+    await t.P.js("tab='prednost';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('select[data-tom]')", 20000, 'tabulka Osobní přednost');
+    await t.over("!!document.querySelector('#thFirmy')&&document.querySelectorAll('.hDF').length===2*document.querySelectorAll('select[data-tom]').length&&document.querySelectorAll('.hDF:checked').length===1&&[...document.querySelectorAll('.hDF')].every(c=>!c.disabled)", 'u každého holiče jsou zaškrtávátka dvou dalších firem, zaškrtnuté je jedno (holič Naproti stříhá i v Kabinetu) a admin je smí měnit');
+    await t.krok('Osobní přednost se sloupcem Stříhá i ve firmě', () => t.ukaz('#thFirmy'));
   } },
   { id: 'X14', nazev: 'Úvodní stránka správy z dlaždic a přepínač Holič / Správa', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);

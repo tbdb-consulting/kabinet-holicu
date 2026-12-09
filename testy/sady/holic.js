@@ -317,6 +317,8 @@ const pripady = [
     await t.over("!document.querySelector('#obsah [data-akce=stDalsi]')&&!document.querySelector('#obsah [data-akce=stZrus]')", 'bez fáze 3 nejsou v Můj den tlačítka Další ani zrušení střihu');
     await t.P.js("JA.casti=JSON.parse(window.__c);tab='domu';vykresli();return 1"); await t.cekej(200);
     await t.over("castH('zakaznici')", 'po zkoušce je nastavení zpět');
+    await t.over("!!JA.firma&&JA.firma.id===1&&document.querySelector('#kdoFirma').textContent.includes(JA.firma.nazev)&&!JA.firmy&&!document.querySelector('#firmaSel')", 'holič patří k firmě, její název je v záhlaví; seznam všech firem dostává jen admin');
+    await t.krok('Záhlaví s názvem firmy', () => t.nahoru());
   } },
   { id: 'X29', nazev: 'Úvodní průvodce holiče, nabídka termínu u zákazníka a odhlášení jen tady (do databáze se nic neukládá)', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
