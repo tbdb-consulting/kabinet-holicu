@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210v`** (nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
+**Naživo je web `20261210w`** (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -350,6 +350,8 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   po zapsání karta „Střih dokončen“ (`PJ.hotovo`, `#pjHotovo`) s návratem na Můj den; Zpět z platby vrací na Můj den. Předvolba má volbu „Jiná…“ s políčkem (`predvVal`; na `termin/` `#predvJ`, `O.predvJ`).
   **Odkazy ve větách nápověd** (Keksa 10. 12., web `20261210s`): v textu nápovědy se píše `[text](obrazovka)`, vykreslí `napOdk` jako tlačítko `.nap-o` s `data-tab` (přepnutí uvnitř aplikace, přihlášení zůstává);
   odkaz se ukáže jen tomu, kdo na obrazovku smí (`napSmiTab`), jinak prostý text. Platí pro pruh nápovědy, slovníček, průvodce a prázdné obrazovky. **Nová znění nápověd** (výběr Keksy 10. 12. ze tří variant, web `20261210v` – zatím jen místně): 145 ze 152 textů přepsáno přátelštěji, anglicky upraveno 24 textů se změněným obsahem, ostatní anglické zůstaly. Výběr a varianty: `Otázky\261210_KABINET_revize_napoved_varianty.html` (+ `…_zdroj.js`, snímky `261210_napovedy_snimky`).
+  **Web `20261210w`:** odstraněny tři texty, které se nikdy neukázaly (Dopad změny, Holiči, Zájem o křeslo bez načtených dat – místo nich je vždy hláška „Načítám data z databáze…“),
+  a ve dvou hláškách plánovače opraven název tlačítka na „Načíst data znovu“. Nápověd je tedy 149, snímek má každá.
   **Při odchodu z Reservanta** odstranit zmínky o zapisování do Reservanta (Moje týdny, Volná křesla); **po připojení odesílání e-mailů** odstranit u zrušení střihu větu, že e-mail jen čeká ve frontě.
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.

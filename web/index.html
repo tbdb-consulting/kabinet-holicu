@@ -180,9 +180,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261210v"></script>
-<script src="js/najem.js?v=20261210v"></script>
-<script src="js/simulace.js?v=20261210v"></script>
+<script src="js/vypocet.js?v=20261210w"></script>
+<script src="js/najem.js?v=20261210w"></script>
+<script src="js/simulace.js?v=20261210w"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -1295,7 +1295,7 @@ function vRozpisReal0(){
   <div class="karta"><h2>${L('Rozpis ze skutečných dat','Schedule from real data')}</h2><p class="mala">${L(`Jeden týden Po–Pá. Rezervace počítá stejný výpočet jako záložka Simulace rozpisu: z rozhodnutí o nájmu (hodiny týdně, fixní bloky), z dotazníku po hodinách a z křesel; fixní bloky se zapíšou první a holič s vyšší osobní předností (záložka Přednost) jde v každém kole na řadu dřív.${provozni()?'':' Klikni na rezervaci nebo na volno a změň holiče – ruční úprava se pamatuje a přepočítá i Dopad.'}
   Oranžově = holič v té době podle 1. dotazníku nechce nebo nemůže.`,
   `One Mon–Fri week. Shifts come from the same calculation as the Shift simulation tab: rent decisions (weekly hours, fixed blocks), the hourly questionnaire and chairs; fixed blocks go first and a barber with a higher personal priority goes earlier in each round.${provozni()?'':' Click a shift or a free slot to change the barber – the manual change is kept and the Impact recalculates.'}
-  Orange = per the first questionnaire the barber doesn’t want or can’t at that time.`)}</p>${X.SIM?'':`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst – v rozpisu jsou jen fixní bloky a ruční úpravy. Zkus „Načíst data z dotazníku“ znovu.','Planner inputs could not be loaded – only fixed blocks and manual changes are shown.')}</p>`}
+  Orange = per the first questionnaire the barber doesn’t want or can’t at that time.`)}</p>${X.SIM?'':`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst – v rozpisu jsou jen fixní bloky a ruční úpravy. Zkus nahoře „Načíst data znovu“.','Planner inputs could not be loaded – only fixed blocks and manual changes are shown.')}</p>`}
   ${svTydne(TYD()).length?`<p class="warn">${L('V tomhle týdnu je státní svátek','This week has a public holiday')}: <b>${svTydne(TYD()).map(d=>DNY_C()[d]+' '+datum(denData(TYD(),d))).join(', ')}</b>. ${L('Rezervace se plánují i na svátek – co nechceš, dej ručně na volno.','Shifts are planned on holidays too – free the ones you don’t want.')}</p>`:''}
   <p>${L('Ručních úprav','Manual changes')}: <b>${(D.upravy||[]).length}</b> ${(D.upravy||[]).length&&!zamceno&&!provozni()?`<button type="button" class="tl mal" data-akce="upravyZrus">${L('Zrušit ruční úpravy','Discard manual changes')}</button>`:''}</p>
   ${tw&&(DB.role==='admin'||DB.role==='majitel')?`<p><b>${L('Stav týdne','Week state')} ${tydenText(tw)}:</b> ${({schvaleno:L('schválený','approved'),zverejneno:L('zveřejněný holičům','published to barbers'),vyuctovano:L('uzavřený (vyúčtovaný)','closed (billed)')})[tw.stav]||L('návrh ke kontrole','draft to check')}
@@ -1468,8 +1468,7 @@ function spoctiDopad(){
 }
 function vDopad(){
   if(provozni())return '';   // dopad na nájem jednotlivých holičů provozní nevidí
-  if(!REAL)return `<div class="karta"><h2>${L('Dopad změny','Impact of the change')}</h2><p class="mala">${L('Tenhle panel vidí jen {majitel} a admin. Klikni nahoře na „Načíst data z dotazníku“ a ukáže se, kolik {majitel} vybere a co každý holič platí dnes a co by platil nově.',
-    'Only {owner} and the admin see this: after “Load questionnaire data” (top, with login) you’ll see what {owner} collects and what each barber pays today and with these settings.')}</p></div>`;
+  if(!REAL)return '';   // bez načtených dat ukáže vykresli() hlášku nacitamData()
   const X=spoctiDopad(),c=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString(L('cs','en'));
   const roz=(a,b)=>a==null||b==null?'':Math.abs(a-b)<1?'<span class="mala">±0</span>':`<span class="${a>b?'warn':'ok'}">${a>b?'+':'−'}${c(Math.abs(a-b))}</span>`;
   const vic=X.radky.filter(x=>!x.v&&x.h.dnesDot!=null&&x.novN>x.h.dnesDot+50).length,min=X.radky.filter(x=>!x.v&&x.h.dnesDot!=null&&x.novN<x.h.dnesDot-50).length;
@@ -1591,8 +1590,7 @@ function rozvrhHolice(h,X){
   return {t,roz,leg,hD,cil,proti,miss3:miss[3]};
 }
 function vHolici(){
-  if(!REAL)return `<div class="karta"><h2>${L('Holiči','Barbers')}</h2><p class="mala">${L('Karty holičů ze skutečných dat vidí jen {majitel} a admin. Klikni nahoře na „Načíst data z dotazníku“.',
-    'Barber cards with real data are for {owner} and the admin only – click “Load questionnaire data” at the top (with login).')}</p></div>`;
+  if(!REAL)return '';   // bez načtených dat ukáže vykresli() hlášku nacitamData()
   const H=REAL.holici.slice().sort((a,b)=>a.j.localeCompare(b.j,'cs'));
   if(pohledHK==='kresla')return vKresla(H);
   const vyb=y=>`<select id="kartaJ" style="font-size:15px"><option value="*"${kartaJ==='*'?' selected':''}>— ${L('všichni holiči','all barbers')} —</option>${H.map(z=>`<option${z.j===y?' selected':''}>${esc(z.j)}</option>`).join('')}</select>`;
@@ -1682,7 +1680,7 @@ function vPrednost(){
   let o=zamekPruh('pred')+`<div class="karta"><h2>${L('Osobní přednost','Personal priority')}</h2><p class="mala">${L(`Vidí a mění jen {majitel}, holiči o ní nevědí. Vidí ji jen majitel, provozní ne. Je pět úrovní: zlatá, stříbrná, bronzová, bramborová a žádná. Při plánování rezervací jde v každém kole na řadu nejdřív holič s vyšší předností, mezi holiči se stejnou předností ten, kdo má splněno nejméně. Výchozí je žádná.
   Fixní bloky se sem nezadávají – jsou v rozhodnutí o nájmu a přidělují se vždy jako první. Změna se hned uloží k holiči do databáze a zaznamená se (kdo, kdy).`,
   `Only the owner sees and changes this. Neither barbers nor managers see it. There are five levels: gold, silver, bronze, potato and none. In every planning round the barber with the higher priority goes first; among equals the one with the least granted. The default is none. Fixed blocks are part of the rent decision and are always placed first.`)}</p>
-  ${!REAL.simV?`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst. Zkus „Načíst data z dotazníku“ znovu.','Planner inputs could not be loaded.')}</p>`:''}
+  ${!REAL.simV?`<p class="warn">${L('Vstupy plánovače se z databáze nepodařilo načíst. Zkus nahoře „Načíst data znovu“.','Planner inputs could not be loaded.')}</p>`:''}
   <div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L('Holič','Barber')}</th><th>${L('Osobní přednost','Personal priority')}</th><th>${L('Barva v rozpisu','Colour in the schedule')}</th>${sFirmy?`<th id="thFirmy">${L('Stříhá i ve firmě','Also works at')}</th>`:''}</tr>`;
   radky.forEach((x,ix)=>{o+=`<tr><td class="r mala">${ix+1}</td><td style="white-space:nowrap">${esc(x.j)}</td>
     <td><select data-tom="${esc(x.j)}" data-hid="${x.id}"${muze?'':' disabled'}>${PRED().map(([v,n])=>`<option value="${v}"${v===x.p?' selected':''}>${n}</option>`).join('')}</select></td>
@@ -1863,8 +1861,7 @@ window.addEventListener('beforeunload',e=>{if(ZAMEK.nast&&zamekZmeny().length){e
 
 /* --- Majitel: Zájem o hodiny --- */
 function vZajem(){
-  if(!REAL)return `<div class="karta"><h2>${L('Zájem o křeslo','Demand for chairs')}</h2><p class="mala">${L('Přání ze skutečných dat vidí jen {majitel} a admin. Klikni nahoře na „Načíst data z dotazníku“.',
-    'Real wishes are for {owner} and the admin only – click “Load questionnaire data” at the top (with login).')}</p></div>`;
+  if(!REAL)return '';   // bez načtených dat ukáže vykresli() hlášku nacitamData()
   const H=REAL.holici.filter(h=>(!FPROV||h.prov===FPROV)&&h.u&&h.u.L).sort((a,b)=>a.j.localeCompare(b.j,'cs'));
   const jm=a=>a.length?a.join(', '):'–';let mx=1;
   // okrajové časy 7–8 a 20–22 dotazník nehodnotí (Keksa 3. 12. 2026: „ať ukazují skutečný zájem“) → skutečnost z Reservanta:
