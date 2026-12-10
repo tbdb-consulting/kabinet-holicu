@@ -55,7 +55,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210f` (Firmy a provozovny, založení franšízy, počet křesel).**
+**Naživo je web `20261210f` (Firmy a provozovny, založení franšízy, počet křesel) a `20261210g` (termín bez výběru holiče, zkušebně).**
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -270,6 +270,20 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   stejný účet; franšíza začíná s kopií nastavení Kabinetu; jestli holič smí stříhat ve více firmách, se nastavuje v jeho profilu;
   zprávy jen uvnitř firmy, majitel Kabinetu smí oslovit všechny; franšízy používají i fázi 1 a 2; do aplikace mají přijít v lednu 2027,
   počty křesel Masny a Naproti budou doplněny. Účet zákazníka je cíl, vše musí jít i bez něj. EET se dělat nebude. Web pro zákazníky až fáze 4.
+- **Objednání z pohledu zákazníka (Keksa 10. 12. 2026, připomínky ve složce `Otázky`, soubory `261210_KABINET_pohled_zakaznika` a `…_termin_bez_holice`):**
+  web Kabinetu zůstává, jak je; časem se na něm jen přepnou tlačítka vedoucí na Reservanto (předělání webu není součást projektu).
+  Dvě cesty: konkrétní holič, nebo provozovna → termín bez výběru holiče. **Zkušebně postaveno** (migrace `20261210100000_faze3_termin_bez_holice.sql`,
+  web `20261210g`): `holic.bez_preference` (jeden přepínač, výchozí vypnuto) a `holic.o_mne` (do 400 znaků; holič v E-maily zákazníkům,
+  `app_strih_profil`); `strih_objednani(zk, firma)` vrací provozovny a u volných hodin provozovnu (`aplikace.strih_kde`); `strih_objednej(…, p_prov)`
+  bez holiče přidělí holiče sama a vrátí jméno, provozovnu, adresu a „O mně“; `rezervace_strihu.bez_preference`. Stránka `web/termin/?f=<odkaz firmy>`
+  (`firma.odkaz`: kabinet, masna, naproti; bez `f` Kabinet). Počet týdnů dopředu `firma.objednani_tydnu` (výchozí 7, `app_objednani_tydnu`, obrazovku
+  k úpravě zatím nemá; dál platí jen zveřejněné týdny).
+  **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
+  **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
+  Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice
+  zapisuje holič; vše po hodině. **Nepostaveno:** převzetí zákazníka jiným holičem, když přidělený zruší (zákazník se to dozví, jen když ho do určité
+  doby nikdo nepřevezme – dobu určí schůzka); obrazovka „Kdo je teď volný“ a zápis zákazníka z ulice; podoba odkazu franšízy (Keksa chce vidět možnosti).
+  Zkušební data: holiči 47, 52, 53 mají příjem bez výběru zapnutý a zkušební „O mně“, 54 vypnutý; jedna zkušební objednávka bez výběru (15. 12. 7:00).
 - **Data pro rozhodování majitele:** vytíženost, příjem z nájmu, vývoj, predikce; lepší ukazatel poptávky je plnění.
 - **Nerozhodnuto:** dobrovolný příspěvek na dobročinnost při platbě QR.
 - **Oslovení podobných provozoven** až po dokončení aplikace.

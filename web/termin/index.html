@@ -17,7 +17,7 @@ h2{font-size:18px;margin:14px 0 4px}.r{display:flex;flex-wrap:wrap;gap:8px}.c{pa
 // Stránka pro zákazníka (Keksa 8. 12. 2026): výběr nového termínu po zrušení střihu holičem. Bez přihlášení, podle tajného odkazu z e-mailu
 // (?t=odkaz&z=termín). Volá public.strih_nabidka a public.strih_nabidka_prijmi. Termín se potvrzuje až tlačítkem, ne samotným otevřením odkazu.
 const SB_URL='https://bgnzfrxnvkifvpmrilgd.supabase.co',SB_KEY='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj';
-const Q=new URLSearchParams(location.search),TOKEN=Q.get('t')||'',UT=Q.get('u')||'',MUJ=Q.get('s')||'',ZK=Q.get('zk')==='1';   // ?u= je nabídka uvolněného termínu (public.strih_volny, strih_volny_prijmi)
+const Q=new URLSearchParams(location.search),TOKEN=Q.get('t')||'',UT=Q.get('u')||'',MUJ=Q.get('s')||'',ZK=Q.get('zk')==='1',FIRMA=Q.get('f')||null;   // ?f= je odkaz firmy (kabinet, masna, naproti); bez něj Kabinet holičů   // ?u= je nabídka uvolněného termínu (public.strih_volny, strih_volny_prijmi)
 const S={data:null,vyber:Q.get('z')||'',posilam:false,chyba:'',hotovo:''};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(f,p){const r=await fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(p)});
@@ -28,40 +28,48 @@ function kresliU(D,e){const kdo='Holič: '+esc(D.holic);
   if(D.stav==='skoncilo'){e.innerHTML='<p class="chyba" id="skoncilo">Nabídka už skončila.</p><p class="mala">'+esc(D.termin)+' · '+kdo+'</p>';return}
   e.innerHTML='<p>Uvolnil se termín <b>'+esc(D.termin)+'</b>.<br>'+kdo+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')+'<button type="button" id="potvrdU"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Potvrzuji…':'Chci tenhle termín')+'</button><p class="mala">Termín je váš až po potvrzení. Dostane ho ten, kdo ho potvrdí první.</p>'}
 // ?s= je odkaz z potvrzení: zákazník si svůj termín prohlédne a smí ho zrušit (public.strih_muj, strih_muj_zrus).
-function kresliS(D,e){const kdo='Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.sluzba):'');
+const kdeT=x=>x&&x.provozovna?'<br>'+esc(x.provozovna)+(x.adresa?', '+esc(x.adresa):''):'',omneT=x=>x&&x.o_mne?'<p id="omne"><b>'+esc(x.holic)+':</b> '+esc(x.o_mne)+'</p>':'';
+function kresliS(D,e){const kdo='Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.sluzba):'')+kdeT(D);
   if(S.hotovo||D.stav==='zruseno'){e.innerHTML='<p class="ok" id="zrusenoS"><b>Termín je zrušený: '+esc(D.termin)+'</b><br>'+kdo+'</p>';return}
   if(D.stav==='probehlo'){e.innerHTML='<p class="chyba" id="probehloS">Tenhle termín už proběhl.</p><p class="mala">'+esc(D.termin)+' · '+kdo+'</p>';return}
-  e.innerHTML='<p>Váš termín: <b>'+esc(D.termin)+'</b><br>'+kdo+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')+'<button type="button" id="zrusS"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Ruším…':'Zrušit termín')+'</button><p class="mala">Zrušení nejde vrátit. Holič se o něm dozví.</p>'}
-// Bez odkazu (nebo ?zk=1 pro zkušební režim) je to objednání: zákazník vybírá podle holiče, nebo podle termínu (public.strih_objednani, strih_objednej).
-const O={rezim:'',hid:0,den:'',z:'',sluzba:'',jmeno:'',email:''},DNY=['ne','po','út','st','čt','pá','so'];
+  e.innerHTML='<p>Váš termín: <b>'+esc(D.termin)+'</b><br>'+kdo+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')+omneT(D)+'<button type="button" id="zrusS"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Ruším…':'Zrušit termín')+'</button><p class="mala">Zrušení nejde vrátit. Holič se o něm dozví.</p>'}
+// Bez odkazu (nebo ?zk=1 pro zkušební režim) je to objednání: konkrétní holič, nebo provozovna a termín bez výběru holiče (Keksa 10. 12. 2026;
+// holiče přidělí strih_objednej podle pracovního pravidla). public.strih_objednani, strih_objednej.
+const O={rezim:'',hid:0,pid:0,den:'',z:'',sluzba:'',jmeno:'',email:''},DNY=['ne','po','út','st','čt','pá','so'];
 const denT=d=>{const x=new Date(d+'T12:00');return DNY[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'};
 const tl=(k,v,t,vyb)=>'<button type="button" class="c'+(vyb?' vyb':'')+'" data-'+k+'="'+esc(v)+'">'+esc(t)+'</button>';
 function kresliO(D,e){
   if(D.stav!=='ok'){e.innerHTML='<p class="chyba" id="vypnuto">Objednávání přes web zatím není spuštěné. Objednejte se prosím jako obvykle.</p>';return}
-  if(S.hotovo){e.innerHTML='<p class="ok" id="hotovo"><b>Máte objednáno: '+esc(S.hotovo.termin)+'</b><br>Holič: '+esc(S.hotovo.holic)+'</p><p class="mala">Potvrzení vám přijde e-mailem. Je v něm i odkaz, kterým můžete termín zrušit.</p>';return}
-  const H=D.holici,h=H.find(x=>x.id===O.hid);
+  if(S.hotovo){e.innerHTML='<p class="ok" id="hotovo"><b>Máte objednáno: '+esc(S.hotovo.termin)+'</b><br>'+(S.hotovo.bez?'Stříhat vás bude: ':'Holič: ')+esc(S.hotovo.holic)+kdeT(S.hotovo)+'</p>'+omneT(S.hotovo)+'<p class="mala">Potvrzení vám přijde e-mailem. Je v něm i odkaz, kterým můžete termín zrušit.</p>';return}
+  const H=D.holici,h=H.find(x=>x.id===O.hid),P=D.provozovny||[],pN=id=>{const p=P.find(x=>x.id===id);return p?p.nazev:''};
+  if(D.firma){const n=document.querySelector('h1');if(n)n.textContent=D.firma}
+  if(O.rezim==='termin'&&!O.pid&&P.length===1)O.pid=P[0].id;
+  const kdeH=z=>{const i=h?h.volne.indexOf(z):-1;return i<0||!h.prov?0:h.prov[i]};
   let o=(D.zkusebni?'<p class="mala" id="zk"><b>Zkušební režim</b> – objednávka se uloží jen jako zkušební.</p>':'')+'<h2>Objednání</h2>';
   if(!H.length){e.innerHTML=o+'<p class="chyba" id="zadne">Teď není volný žádný termín.</p>';return}
-  o+='<p>Podle čeho chcete vybírat?</p><div class="r" id="rezim">'+tl('rezim','holic','Podle holiče',O.rezim==='holic')+tl('rezim','termin','Podle termínu',O.rezim==='termin')+'</div>';
+  o+='<p>Podle čeho chcete vybírat?</p><div class="r" id="rezim">'+tl('rezim','holic','Chci konkrétního holiče',O.rezim==='holic')+tl('rezim','termin','Chci termín, holič je mi jedno',O.rezim==='termin')+'</div>';
   if(O.rezim==='holic')o+='<h2>Holič</h2><div class="r" id="holici">'+H.map(x=>tl('hid',x.id,x.jmeno,x.id===O.hid)).join('')+'</div>';
-  const volne=O.rezim==='holic'?(h?h.volne:null):O.rezim==='termin'?[...new Set(H.flatMap(x=>x.volne))].sort():null;
-  if(volne){const dny=[...new Set(volne.map(z=>z.slice(0,10)))];
+  if(O.rezim==='termin')o+='<h2>Provozovna</h2><div class="r" id="provozovny">'+P.map(p=>tl('pid',p.id,p.nazev+(p.adresa?' – '+p.adresa:''),p.id===O.pid)).join('')+'</div>';
+  const volne=O.rezim==='holic'?(h?h.volne:null):O.rezim==='termin'&&O.pid?[...new Set(H.filter(x=>x.bez&&x.prov).flatMap(x=>x.volne.filter((z,i)=>x.prov[i]===O.pid)))].sort():null;
+  if(volne&&!volne.length)o+='<p class="chyba" id="zadneBez">V této provozovně teď není volný termín bez výběru holiče. Zkuste jinou provozovnu nebo konkrétního holiče.</p>';
+  if(volne&&volne.length){const dny=[...new Set(volne.map(z=>z.slice(0,10)))];
     o+='<h2>Den</h2><div class="r" id="dny">'+dny.map(d=>tl('den',d,denT(d),d===O.den)).join('')+'</div>';
     if(O.den)o+='<h2>Čas</h2><div class="r" id="casy">'+volne.filter(z=>z.slice(0,10)===O.den).map(z=>tl('cas',z,z.slice(11),z===O.z)).join('')+'</div>';
-    if(O.z&&O.rezim==='termin')o+='<h2>Holič</h2><div class="r" id="holici">'+H.filter(x=>x.volne.includes(O.z)).map(x=>tl('hid',x.id,x.jmeno,x.id===O.hid)).join('')+'</div>'}
-  if(O.z&&h&&h.volne.includes(O.z)){o+='<h2>Služba</h2><div class="r" id="sluzby">'+D.sluzby.map(x=>tl('sl',x,x,x===O.sluzba)).join('')+'</div>';
+  }
+  const bezH=O.rezim==='termin'&&O.pid&&O.z;
+  if(bezH||(O.rezim==='holic'&&O.z&&h&&h.volne.includes(O.z))){o+='<h2>Služba</h2><div class="r" id="sluzby">'+D.sluzby.map(x=>tl('sl',x,x,x===O.sluzba)).join('')+'</div>';
     if(O.sluzba)o+='<h2>Vaše údaje</h2><label>Křestní jméno<input class="p" id="jmeno" maxlength="40" autocomplete="given-name" value="'+esc(O.jmeno)+'"></label><label>E-mail<input class="p" id="email" type="email" maxlength="120" autocomplete="email" value="'+esc(O.email)+'"></label>'
-      +'<p id="souhrn"><b>'+esc(denT(O.den))+' v '+esc(O.z.slice(11))+'</b> · '+esc(h.jmeno)+' · '+esc(O.sluzba)+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')
+      +'<p id="souhrn"><b>'+esc(denT(O.den))+' v '+esc(O.z.slice(11))+'</b> · '+(bezH?'holiče vám přidělíme':esc(h.jmeno))+' · '+esc(pN(bezH?O.pid:kdeH(O.z)))+' · '+esc(O.sluzba)+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')
       +'<button type="button" id="objednej"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Objednávám…':'Objednat')+'</button><p class="mala">Rezervace platí hned. Potvrzení s odkazem na zrušení vám přijde e-mailem.</p>'}
   if(S.chyba&&!O.z)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
   e.innerHTML=o}
 async function objednej(){if(S.posilam)return;const j=O.jmeno.trim(),m=O.email.trim();
   if(!j||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){S.chyba='Vyplňte prosím křestní jméno a platný e-mail.';return kresli()}
   S.posilam=true;S.chyba='';kresli();
-  try{const r=await rpc('strih_objednej',{p_hid:O.hid,p_z:O.z,p_sluzba:O.sluzba,p_jmeno:j,p_email:m,p_zk:ZK});
-    if(r.ok)S.hotovo={termin:r.termin,holic:r.holic};
+  try{const r=await rpc('strih_objednej',{p_hid:O.rezim==='termin'?null:O.hid,p_z:O.z,p_sluzba:O.sluzba,p_jmeno:j,p_email:m,p_zk:ZK,p_prov:O.rezim==='termin'?O.pid:null});
+    if(r.ok)S.hotovo=r;
     else{S.chyba=r.duvod==='obsazeno'?'Tenhle termín si mezitím vzal někdo jiný. Vyberte prosím jiný.':r.duvod==='limit'?'Na tento e-mail už máte tři budoucí objednávky.':r.duvod==='zkusebni_email'?'Ve zkušebním režimu jde objednat jen na adresu zkušebního zákazníka.':r.duvod==='vypnuto'?'Objednávání přes web zatím není spuštěné.':'Zkontrolujte prosím jméno a e-mail.';
-      if(r.duvod==='obsazeno'){O.z='';S.data=await rpc('strih_objednani',{p_zk:ZK})}}
+      if(r.duvod==='obsazeno'){O.z='';S.data=await rpc('strih_objednani',{p_zk:ZK,p_firma:FIRMA})}}
   }catch(x){S.chyba=x.message}
   S.posilam=false;kresli()}
 function kresli(){const D=S.data,e=document.getElementById('obsah');
@@ -78,7 +86,7 @@ function kresli(){const D=S.data,e=document.getElementById('obsah');
   if(S.chyba)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
   if(volne.length)o+='<button type="button" id="potvrd"'+(S.vyber&&!S.posilam?'':' disabled')+'>'+(S.posilam?'Potvrzuji…':'Potvrdit vybraný termín')+'</button><p class="mala">Termín je váš až po potvrzení. Nabízené termíny nejsou blokované.</p>';
   e.innerHTML=o}
-async function nacti(){try{S.data=UT?await rpc('strih_volny',{p_token:UT}):MUJ?await rpc('strih_muj',{p_token:MUJ}):TOKEN?await rpc('strih_nabidka',{p_token:TOKEN}):await rpc('strih_objednani',{p_zk:ZK})}catch(x){document.getElementById('obsah').innerHTML='<p class="chyba">'+esc(x.message)+'</p>';return}kresli()}
+async function nacti(){try{S.data=UT?await rpc('strih_volny',{p_token:UT}):MUJ?await rpc('strih_muj',{p_token:MUJ}):TOKEN?await rpc('strih_nabidka',{p_token:TOKEN}):await rpc('strih_objednani',{p_zk:ZK,p_firma:FIRMA})}catch(x){document.getElementById('obsah').innerHTML='<p class="chyba">'+esc(x.message)+'</p>';return}kresli()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='potvrdU'&&!S.posilam){S.posilam=true;S.chyba='';kresli();
     try{const r=await rpc('strih_volny_prijmi',{p_token:UT});
@@ -86,7 +94,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     }catch(x){S.chyba=x.message}
     S.posilam=false;return kresli()}
   const d=b.dataset;
-  if(d.rezim){O.rezim=d.rezim;O.hid=0;O.den='';O.z='';S.chyba='';return kresli()}
+  if(d.rezim){O.rezim=d.rezim;O.hid=0;O.pid=0;O.den='';O.z='';S.chyba='';return kresli()}
+  if(d.pid){O.pid=+d.pid;O.den='';O.z='';S.chyba='';return kresli()}
   if(d.hid){O.hid=+d.hid;if(O.rezim==='holic'){O.den='';O.z=''}S.chyba='';return kresli()}
   if(d.den){O.den=d.den;O.z='';if(O.rezim==='termin')O.hid=0;S.chyba='';return kresli()}
   if(d.cas){O.z=d.cas;if(O.rezim==='termin')O.hid=0;S.chyba='';return kresli()}
