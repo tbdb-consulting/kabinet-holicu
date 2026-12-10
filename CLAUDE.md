@@ -323,6 +323,10 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   jen s částí `zakaznici`. Dvě části: zákazníci objednaní přes aplikaci se jménem (`aplikace.zakaznik_stat`: návštěvy, poprvé, naposled, odstup, další termín, zrušeno) a historie Reservanta
   jen pod anonymním kódem (páruje se `holic.jmeno` = `holic_zdroj`; bez útraty). Holič vidí jen sebe, admin a majitel přes Pohled holiče. V Můj den má každý střih řádek 💡 se statistikou
   zákazníka (`zakS`, klíč `stat` v `app_moje_strihy`). **Anonymní kód z historie nejde spojit se zákazníkem v aplikaci** – statistika u střihu se proto počítá jen z rezervací v aplikaci. Test `holic:x` X38.
+  **Postup před platbou** (Keksa 10. 12., migrace `20261210190000_faze3_pred_platbou_kontakt_a_dalsi_termin.sql`, web `20261210n`): tlačítko Platba u dnešního střihu v Můj den otevře okno
+  „Než přejdeš k platbě“ (`predPDialog`, `PPL`): 1. kontakt – řekne, co chybí (e-mail, telefon), a dá pole na doplnění (`app_zakaznik_kontakt(střih, e-mail, telefon)`, jen doplňuje prázdné,
+  nepřepisuje); 2. další termín (okno Další termín, po rezervaci tlačítko Pokračovat k platbě); 3. Pokračovat k platbě – jde vždy, kroky nejsou povinné. Řádek 💡 v Můj den ukazuje i chybějící kontakt.
+  Souhlas zákazníka se u kontaktu doplněného holičem nezapisuje (`souhlas_kdy` zůstává prázdné) – nerozhodnuto.
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice

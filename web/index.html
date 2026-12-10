@@ -179,9 +179,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261210m"></script>
-<script src="js/najem.js?v=20261210m"></script>
-<script src="js/simulace.js?v=20261210m"></script>
+<script src="js/vypocet.js?v=20261210n"></script>
+<script src="js/najem.js?v=20261210n"></script>
+<script src="js/simulace.js?v=20261210n"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -633,7 +633,7 @@ function vDomu(){
     const radek=s=>`<div class="smena"><div><b>${s.a}–${s.b}</b> · ${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''}${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}<div class="mala">${PROV[s.prov]||esc(s.prov)}</div></div></div>`;
     // zákazníci dne: rezervace střihu (čas, křestní jméno, služba)
     const zakD=x=>{const a=[x.druh==='damsky'?L('dámský střih','women\'s cut'):'',x.bez?L('bez výběru holiče','no barber chosen'):'',x.telefon?esc(x.telefon):''].filter(Boolean).join(' · ');return (a?`<div class="mala zak-d">${a}</div>`:'')+(x.poznamka?`<div class="mala zak-p">„${esc(x.poznamka)}“</div>`:'')};
-    const zak=d=>{const z=(MOJE.strihy||[]).filter(x=>x.d===d);return z.length?`<div class="domu-z"><p class="mala"><b>${L('Zákazníci','Customers')} (${z.length})</b>${z.some(x=>x.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</p>${z.map(x=>`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}${zakD(x)}${zakS(x)}</div><span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="pjOtevri" data-id="${x.id}">${L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Další termín','Next appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit střih','Cancel haircut')}">✕</button>`:''}</span></div>`).join('')}</div>`:''};
+    const zak=d=>{const z=(MOJE.strihy||[]).filter(x=>x.d===d);return z.length?`<div class="domu-z"><p class="mala"><b>${L('Zákazníci','Customers')} (${z.length})</b>${z.some(x=>x.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</p>${z.map(x=>`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}${zakD(x)}${zakS(x)}</div><span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="${castH('zakaznici')&&x.stat?'predP':'pjOtevri'}" data-id="${x.id}">${L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Další termín','Next appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit střih','Cancel haircut')}">✕</button>`:''}</span></div>`).join('')}</div>`:''};
     if(DOMU.tyden){const po=pridejDny(den,-dow(den));
       for(let i=0;i<7;i++){const d=pridejDny(po,i),ds=vse.filter(s=>s.dat===d);
         o+=`<p class="domu-d"><b>${denT(d)}</b>${ds.length?'':` <span class="mala">– ${L('bez rezervovaného křesla','no reserved chair')}</span>`}</p>${ds.map(radek).join('')}${zak(d)}`}
@@ -1097,7 +1097,7 @@ async function stDalsiTydnu(n){const D=ST.d;if(!D||D.posilam)return;n=+n;D.tydnu
   stDalsiDialog()}
 function stDalsiDialog(){const D=ST.d,x=D.x;
   let o=`<h3 style="margin-top:0">${L('Další termín','Next appointment')}</h3>${x.jmeno?`<p id="stDalsiKdo"><b>${esc(x.jmeno)}</b>${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}</p>`:''}`;
-  if(D.hotovo)return dialog(o+`<p class="ok" id="stDalsiHotovo"><b>${esc(D.hotovo)}</b></p><div class="radek">${tlZavrit()}</div>`);
+  if(D.hotovo)return dialog(o+`<p class="ok" id="stDalsiHotovo"><b>${esc(D.hotovo)}</b></p><div class="radek">${D.kPlatbe?`<button type="button" class="tl hl-tl" data-akce="pjOtevri" data-id="${D.x.id}" id="stDalsiPlatba">${L('Pokračovat k platbě','Continue to payment')} ›</button>`:''}${tlZavrit()}</div>`);
   o+=`<div class="radek" id="stDalsiTydny">${[3,4,5,6].map(n=>`<button type="button" class="tl${D.tydnu===n?' hl-tl':''}" data-akce="stDalsiT" data-n="${n}">${L('za '+n+(n<5?' týdny':' týdnů'),'in '+n+' weeks')}</button>`).join('')}</div>`;
   if(D.tydnu){
     if(!D.data)o+=`<p class="mala">${L('Hledám volné termíny…','Looking for free times…')}</p>`;
@@ -1948,7 +1948,7 @@ const LOGN={v:{app_tydny:['založení týdnů','weeks created'],app_uloz_kresla:
   app_uloz_platebni_udaje:['uložení platebních údajů','payment details saved'],app_uloz_platbu:['zapsání platby','payment recorded'],app_uvolni:['uvolnění křesla','chair released'],
   app_stav_tydne:['změna stavu týdne','week status change'],app_stav_rozpisu:['změna stavu rozpisu','schedule status change'],app_uloz_barvu:['změna barvy holiče','barber colour change'],
   app_uloz_prednost:['změna přednosti holiče','barber priority change'],app_pripominka:['dotaz k aplikaci','app question'],app_log_volby:['nastavení logu','log settings'],app_platby_z_banky:['načtení plateb z banky','bank payments loaded'],
-  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_profil:['pánský a dámský střih, zákazníci bez výběru holiče a text O mně','men\'s and women\'s cut, no-preference customers and About me'],app_objednani_tydnu:['počet týdnů pro objednání','booking weeks ahead'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_fransiza_zaloz:['založení franšízy','franchise created'],app_provozovna_uloz:['úprava provozovny','branch edited'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
+  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_zakaznik_kontakt:['doplnění kontaktu zákazníka','customer contact added'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_profil:['pánský a dámský střih, zákazníci bez výběru holiče a text O mně','men\'s and women\'s cut, no-preference customers and About me'],app_objednani_tydnu:['počet týdnů pro objednání','booking weeks ahead'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_fransiza_zaloz:['založení franšízy','franchise created'],app_provozovna_uloz:['úprava provozovny','branch edited'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
  t:{smena:['rezervované křeslo','reserved chair'],uvolneni:['uvolnění křesla','chair release'],tyden:['týden','week'],nastaveni:['nastavení','settings'],predpis:['předpis nájmu','rent bill'],platba:['platba','payment'],
   platebni_udaje:['platební údaje','payment details'],role_jmeno:['jméno role','role name'],pripominka:['dotaz k aplikaci','app question'],log_volby:['nastavení logu','log settings'],holic:['holič','barber'],
   opravneni:['oprávnění','permission'],kreslo:['křeslo','chair'],kreslo_rezim:['režim křesla','chair mode'],najem_rozhodnuti:['rozhodnutí o nájmu','rent decision'],fixni_blok:['pevný blok','fixed block'],dotaznik_hodiny:['dotazník hodin','hours survey'],prijem:['platba od zákazníka','customer payment'],prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],zakaznik:['zákazník','customer'],vzhled_volby:['kdo vidí nový vzhled','who sees the new look']},
@@ -2027,16 +2027,42 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.classList||!
   if(tab==='emaily')vykresli()});
 
 // Návratnost zákazníků (app_navratnost): jen admin a majitel Kabinetu; součty z anonymizované historie Reservanta, žádní jednotliví zákazníci.
+// Než přejdeš k platbě (holič, fáze 3): chybějící kontakt → další termín → platba.
+const PPL={x:null,hl:'',ch:'',posilam:false};
+const zakChybi=x=>!x.stat?'':!x.ma_email&&!x.ma_telefon?L('chybí e-mail i telefon','e-mail and phone missing'):!x.ma_email?L('chybí e-mail','e-mail missing'):!x.ma_telefon?L('chybí telefon','phone missing'):'';
+function predPOtevri(id){const x=(MOJE.strihy||[]).find(s=>+s.id===+id);if(!x)return;PPL.x=x;PPL.hl='';PPL.ch='';PPL.posilam=false;predPDialog()}
+function predPDialog(){const x=PPL.x,pole='font:inherit;padding:8px;width:100%;box-sizing:border-box;margin:4px 0';
+  const kOk=!x.stat||(x.ma_email&&x.ma_telefon),tOk=!!x.dalsi;
+  let o=`<h3 style="margin-top:0">${L('Než přejdeš k platbě','Before you take the payment')}</h3><p id="predKdo"><b>${esc(x.jmeno)}</b>${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}</p>${zakS(x,true)}`;
+  o+=`<p style="margin-bottom:4px"><b>1. ${L('Kontakt','Contact')}</b></p>`;
+  if(kOk)o+=`<p class="ok" id="predKontaktOk">✓ ${x.stat?L('E-mail i telefon máš.','You have both e-mail and phone.'):L('Tenhle střih nemá zákazníka v seznamu.','This cut has no customer on the list.')}</p>`;
+  else o+=`<div id="predKontakt"><p class="mala" style="margin:0"><b id="predChybi">${velke(zakChybi(x))}.</b> ${!x.ma_email?L('Požádej o něj. Na e-mail mu přijde potvrzení a připomenutí termínu'+(x.ma_telefon?'.':', na telefon se mu ozveš, když se termín změní.'),'Ask for it. The confirmation and reminder go to the e-mail'+(x.ma_telefon?'.':', and you can call if the time changes.')):L('Požádej o něj, ať se mu můžeš ozvat, když se termín změní.','Ask for it so you can reach them if the time changes.')}</p>
+    ${x.ma_email?'':`<input type="email" id="predEmail" autocomplete="off" placeholder="${L('e-mail zákazníka','customer e-mail')}" style="${pole}">`}${x.ma_telefon?'':`<input type="tel" id="predTel" autocomplete="off" placeholder="${L('telefon zákazníka','customer phone')}" style="${pole}">`}
+    <p class="radek" style="margin:4px 0"><button type="button" class="tl" data-akce="predPUloz"${PPL.posilam?' disabled':''}>${L('Uložit kontakt','Save contact')}</button> <span class="ok" id="predHl">${esc(PPL.hl)}</span><span class="chyba" id="predCh">${esc(PPL.ch)}</span></p></div>`;
+  if(kOk&&PPL.hl)o+=`<p class="ok" id="predHl">${esc(PPL.hl)}</p>`;
+  o+=`<p style="margin-bottom:4px"><b>2. ${L('Další termín','Next appointment')}</b></p>`;
+  o+=tOk?`<p class="ok" id="predTerminOk">✓ ${L('Další termín už má','Next appointment is booked')}: ${datum(x.dalsi,true)}</p>`
+    :`<p class="mala" style="margin:0">${L('Zeptej se, kdy chce přijít příště, a zamluvte termín hned spolu.','Ask when they want to come next and book it together right away.')}</p><p class="radek" style="margin:4px 0"><button type="button" class="tl hl-tl" data-akce="stDalsi" data-id="${x.id}" data-platba="1" id="predTermin">${L('Vybrat další termín','Pick next appointment')}</button></p>`;
+  o+=`<p style="margin-bottom:4px"><b>3. ${L('Platba','Payment')}</b></p><div class="radek"><button type="button" class="tl${kOk&&tOk?' hl-tl':''}" data-akce="pjOtevri" data-id="${x.id}" id="predPlatba">${L('Pokračovat k platbě','Continue to payment')} ›</button>${tlZavrit()}</div>`;
+  dialog(o)}
+async function predPUloz(){const x=PPL.x;if(!x||PPL.posilam)return;const e=($('#predEmail')||{}).value||'',t=($('#predTel')||{}).value||'';PPL.hl='';PPL.ch='';
+  if(!e.trim()&&!t.trim()){PPL.ch=L('Vyplň e-mail nebo telefon.','Fill in the e-mail or phone.');return predPDialog()}
+  PPL.posilam=true;
+  try{const {data,error}=await SB.rpc('app_zakaznik_kontakt',{p_strih_id:x.id,p_email:e.trim()||null,p_telefon:t.trim()||null});if(error)throw error;
+    x.ma_email=data.ma_email;x.ma_telefon=data.ma_telefon;if(t.trim()&&data.ma_telefon)x.telefon=t.trim();PPL.hl=L('Uloženo.','Saved.');MOJE.stav='';ST.stav=''
+  }catch(err){PPL.ch=String(err.message||err)}
+  PPL.posilam=false;if(PPL.x===x&&$('#dlg').open)predPDialog()}
 // Moji zákazníci (holič): zákazníci z aplikace se jménem a anonymní historie z Reservanta.
 const MZ={stav:'',data:null,chyba:'',rok:0,hid:null};
 async function mzNacti(){if(MZ.stav==='nacitam')return;MZ.stav='nacitam';
   try{const {data,error}=await SB.rpc('app_moji_zakaznici',{p_holic_id:MZ.hid||null,p_rok:MZ.rok||null});if(error)throw error;MZ.data=data;MZ.rok=data.rok||0;MZ.stav='ok'}catch(e){MZ.stav='chyba';MZ.chyba=String(e.message||e)}
   if(tab==='mojiz')vykresli()}
 // Statistika zákazníka u střihu v Můj den (z rezervací v aplikaci)
-function zakS(x){const s=x.stat;if(!s)return '';const n=+s.navstev||0;
+function zakS(x,bezK){const s=x.stat;if(!s)return '';const n=+s.navstev||0;
   const a=n?[L(`byl u tebe ${n}×`,`${n} visit${n>1?'s':''} with you`),s.naposled?L('naposled','last')+' '+datum(s.naposled):'',s.odstup?(s.odstup>=14?L(`chodí asi po ${Math.round(s.odstup/7)} týdnech`,`comes about every ${Math.round(s.odstup/7)} weeks`):L(`chodí po ${s.odstup} ${+s.odstup===1?'dni':'dnech'}`,`comes every ${s.odstup} day${+s.odstup===1?'':'s'}`)):'']:[L('u tebe poprvé','first time with you')];
   if(+s.zruseno)a.push(L(`zrušeno ${s.zruseno}×`,`cancelled ${s.zruseno}×`));
-  return `<div class="mala zak-s">💡 ${a.filter(Boolean).join(' · ')}</div>`}
+  const ch=bezK?'':zakChybi(x);
+  return `<div class="mala zak-s">💡 ${a.filter(Boolean).join(' · ')}${ch?` · <b class="zak-ch">${ch}</b>`:''}</div>`}
 function vMojiZ(){
   const h2='<h2>👥 '+L('Moji zákazníci','My customers')+'</h2>';
   if(MZ.stav==='')setTimeout(mzNacti,0);
@@ -2372,7 +2398,9 @@ document.addEventListener('click',e=>{
   if(a==='zpOdpoved'){ZP.komu=ds.k;ZP.chybaO='';ZP.hlaska='';vykresli();const x=$('#zpText');if(x){x.scrollIntoView({block:'center'});x.focus()}return}
   if(a==='mojeZnovu'){MOJE.stav='';return vykresli()}
   if(a==='pjZnovu'){PJ.stav='';PJ.data=null;PJ.hlaska='';return vykresli()}
-  if(a==='pjOtevri'){tab='prijmy';PJ.chci=+ds.id;PJ.plat=null;PJ.stav='';PJ.data=null;vykresli();return scrollTo(0,0)}
+  if(a==='predP')return predPOtevri(ds.id);
+  if(a==='predPUloz')return predPUloz();
+  if(a==='pjOtevri'){if($('#dlg').open)$('#dlg').close();tab='prijmy';PJ.chci=+ds.id;PJ.plat=null;PJ.stav='';PJ.data=null;vykresli();return scrollTo(0,0)}
   if(a==='pjPlat'){const z=ds.id?(PJ.data.zakaznici||[]).find(x=>+x.id===+ds.id):null;if(ds.id&&!z)return;pjOtevri(z);vykresli();const e=$('#pjPlatba');if(e)e.scrollIntoView({block:'start'});return}
   if(a==='pjCastka'){PJ.castka=+ds.c;return vykresli()}
   if(a==='pjKrok'){PJ.castka=Math.min(100000,Math.max(0,PJ.castka+ +ds.k));return vykresli()}
@@ -2401,7 +2429,7 @@ document.addEventListener('click',e=>{
   if(a==='pruvKrok'){PRUV.k=Math.max(0,PRUV.k+(+ds.k));return vykresli()}
   if(a==='pruvKonec'){napLs('kh_pruv_'+pruvKdo(),'1');PRUV.otevr=false;PRUV.k=0;return vykresli()}
   if(a==='stZrus')return stZrusOtevri(ds.id);
-  if(a==='stDalsi')return stDalsiOtevri(ds.id);
+  if(a==='stDalsi'){stDalsiOtevri(ds.id);if(ST.d)ST.d.kPlatbe=ds.platba==='1';return}
   if(a==='stDalsiT')return stDalsiTydnu(ds.n);
   if(a==='stDalsiZ'){if(ST.d&&!ST.d.posilam){ST.d.z=ds.z;ST.d.chyba='';stDalsiDialog()}return}
   if(a==='stDalsiOk')return stDalsiOk();

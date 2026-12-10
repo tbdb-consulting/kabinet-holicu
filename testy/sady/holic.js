@@ -273,8 +273,11 @@ const pripady = [
     const po = await t.P.js("const r=await SB.rpc('app_prijmy',{p_holic_id:null});return {plateb:r.data.platby.length,ucet:r.data.volby.ma_ucet,castky:r.data.volby.castky.join()}");
     await t.over(JSON.stringify(po.plateb === pred.plateb && po.ucet === pred.ucet && po.castky === pred.castky.join()), 'test nic nezapsal: platby i nastavení jsou stejné jako před ním');
     if (pred.nezapl) {
-      await t.P.js("PJ.stav='';PJ.data=null;DOMU.den=0;DOMU.tyden=false;tab='domu';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#domuDen [data-akce=\"pjOtevri\"]')", 20000, 'tlačítko Platba u dnešního zákazníka v Můj den');
-      await t.P.klik('#domuDen [data-akce="pjOtevri"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'", 20000, 'přechod na příjmy');
+      await t.P.js("PJ.stav='';PJ.data=null;DOMU.den=0;DOMU.tyden=false;tab='domu';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#domuDen [data-akce=\"predP\"]')", 20000, 'tlačítko Platba u dnešního zákazníka v Můj den');
+      await t.P.klik('#domuDen [data-akce="predP"]'); await t.P.cekejNa("document.querySelector('#dlg').open&&!!document.querySelector('#predPlatba')", 5000, 'okno Než přejdeš k platbě');
+      await t.over("!!document.querySelector('#predKdo')&&(!!document.querySelector('#predKontakt')||!!document.querySelector('#predKontaktOk'))&&(!!document.querySelector('#predTermin')||!!document.querySelector('#predTerminOk'))&&(!document.querySelector('#predKontakt')||(document.querySelector('#predChybi').textContent.length>5&&(!!document.querySelector('#predEmail')||!!document.querySelector('#predTel'))))", 'okno ukáže kontakt (co chybí, s polem na doplnění), další termín a pokračování k platbě');
+      await t.krok('Než přejdeš k platbě', () => t.cekej(200));
+      await t.P.klik('#predPlatba'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!document.querySelector('#dlg').open", 20000, 'přechod na příjmy');
       await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
     }
   } },
