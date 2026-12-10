@@ -284,6 +284,22 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   `?f=<firma>&h=<číslo holiče>` (rovnou rozvrh holiče) a `?f=<firma>&bez=1` (rovnou rozvrh firmy bez výběru holiče; bez `f` se zeptá na firmu);
   tlačítko „Vybrat jinak“ výběr odemkne. **Chybí proti webu:** dámský střih a training (aplikace má Střih, Střih a vousy, Vousy), výběr firmy
   u „Bez preference“ na webu (tři tlačítka místo jednoho, nebo se ptá aplikace).
+  Podrobná analýza kroků webu a Reservanta proti aplikaci: `Otázky\261210_KABINET_objednavka_web_vs_aplikace` (čeká na připomínky). Hlavní rozdíly:
+  web se vždy ptá na pánský / dámský střih (dámský má jen 9 z 32 holičů; aplikace to nerozlišuje a přidělila by ho komukoli), druh je před
+  kalendářem; Reservanto chce jméno a příjmení, e-mail, telefon a souhlas se zpracováním údajů, aplikace jen křestní jméno a e-mail;
+  u „Bez preference“ ukazuje Reservanto jeden kalendář všech provozoven a holiče ani místo před dokončením neřekne.
+  **Reservanto dnes (správa přečtena 10. 12., nic nezměněno; znalostní soubor `Podklady\261210_KABINET_Reservanto_logika_a_nastaveni.md`
+  ve složce zakázky):** tři provozovny, ale všech 39 zdrojů je pod jedinou „KABINET HOLIČŮ“ – firmy Reservanto nezná; „Je mi to jedno“ je
+  zapnuté a holiče vybírá **náhodně** ze všech volných napříč firmami; holič je volný celou pracovní dobu (8–22, 9 zdrojů má vlastní) a volno
+  blokuje v kalendáři; zaměření Pánský / Dámský / Training / Masáže; schvalování, účty ani platba předem nejsou; souhlas se zpracováním údajů
+  se vyžaduje. Masna je v Reservantu na Tučkově 15. Při převodu bude nutné doplnit firmu ke každému zdroji ručně.
+  **Druh střihu, telefon, vzkaz, osobní údaje (Keksa 10. 12., migrace `20261210120000_faze3_druh_strihu_telefon_souhlas.sql`, web `20261210h` – zatím
+  jen místně):** `holic.strih_pansky` (výchozí ano) a `strih_damsky` (výchozí ne), holič mění v E-maily zákazníkům (`#stPan`, `#stDam`, `app_strih_profil`);
+  stránka `termin/` se nejdřív ptá na pánský / dámský střih (`?d=pansky|damsky` z webu) a nabízí jen odpovídající holiče; u termínu bez holiče volba
+  „Je mi to jedno“ = `p_firma='vse'` (všechny firmy); `strih_objednej(…, p_druh, p_telefon, p_poznamka, p_souhlas)` – telefon a potvrzení povinné,
+  příjmení se nechce; `zakaznik.telefon`, `souhlas_kdy`, `rezervace_strihu.druh`, `poznamka`; holič je vidí v Můj den. Výběr na webu zůstává, jak je.
+  Training: patří do aplikace jako vlastnost zákazníka – jen návrh (`Otázky\261210_KABINET_objednani_co_je_postaveno_a_navrhy`), nestavět před odpovědí.
+  Text k osobním údajům je pracovní (chybí správce, kontakt, doba uchování). Storno poplatek: v Reservantu nenastaven, web ho jen zmiňuje.
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice
