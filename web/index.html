@@ -179,9 +179,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261210d"></script>
-<script src="js/najem.js?v=20261210d"></script>
-<script src="js/simulace.js?v=20261210d"></script>
+<script src="js/vypocet.js?v=20261210e"></script>
+<script src="js/najem.js?v=20261210e"></script>
+<script src="js/simulace.js?v=20261210e"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -273,7 +273,7 @@ async function nactiZDatabaze(ticho){
     if(mDot.length){const a=mDot[0].split('-'),b=mDot[mDot.length-1].split('-');od=new Date(+a[0],+a[1]-1,1);doo=new Date(+b[0],+b[1],0)}
     const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const rpc=async(f,a)=>{const r=await sb.rpc(f,a);if(r.error)throw r.error;return r.data||[]};
-    const [hm,doh,hh]=provozni()?[[],[],[]]:await Promise.all([rpc('prehled_holici_mesic',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_dohody').catch(()=>[]),
+    const [hm,doh,hh]=provozni()||!KAB()?[[],[],[]]:await Promise.all([rpc('prehled_holici_mesic',{p_od:iso(od),p_do:iso(doo)}),rpc('prehled_dohody').catch(()=>[]),
       rpc('prehled_holic_hodiny',{p_od:iso(od),p_do:iso(doo)}).catch(()=>[])]);
     // rozhodnutí o nájmu (schůzka s Tomem 4. 12. 2026) = zdroj hodin a způsobu nájmu holiče; dotazník jen když rozhodnutí chybí (Keksa 4. 12. 2026)
     const rozhV=await rpc('app_najem_rozhodnuti').catch(e=>{console.warn('app_najem_rozhodnuti',e);return []}),rozhVse=Array.isArray(rozhV)?rozhV:[],rozhL=rozhVse.filter(r=>r.posledni!==false),rozh={};rozhL.forEach(r=>rozh[normJ(r.jmeno)]=r);   // rozhVse = i starší rozhodnutí (platnost po týdnech)
@@ -292,7 +292,7 @@ async function nactiZDatabaze(ticho){
       pas[k]=(pas[k]||0)+((+x.najem_min||0)+(+(x.najem_max??x.najem_min)||0))/2;if(pr){provH[k]=provH[k]||{};provH[k][pr]=(provH[k][pr]||0)+(+x.hodin||0)}});
     const dohoda={};doh.forEach(d=>{if((!d.plati_do||d.plati_do>=iso(od))&&d.plati_od<=iso(doo))dohoda[normJ(d.holic)]=+d.castka});
     const nM=Math.max(1,(doo.getFullYear()-od.getFullYear())*12+doo.getMonth()-od.getMonth()+1);   // počet měsíců období (Halis zadal nájem za 9–11, ostatní 8–10)
-    const holiciR=(odp||[]).filter(o=>o.bloky&&['OP','ZV','OBE'].includes(o.provozovna)).map(o=>{const k=kR(o.jmeno);
+    const holiciR=(odp||[]).filter(o=>o.bloky&&[...PROVY(),'OBE'].includes(o.provozovna)).map(o=>{const k=kR(o.jmeno);
       let prov=o.provozovna;if(prov==='OBE'){const p=provH[k]||{};prov=(p.ZV||0)>(p.OP||0)?'ZV':'OP'}
       const m=o.najem?.mesice||{},mv=Object.values(m).filter(v=>v!=null);
       // měsíce vše 0, ale uvedený průměr > 0 → průměr (Jack: 3 měsíce neplatil, průměr 6 000 – Keksa 1. 12. 2026)
@@ -727,7 +727,7 @@ function vUvodAdmin(){
 }
 function vAdmin(){const v=((document.querySelector('script[src*="?v="]')||{}).src||'').split('?v=')[1]||'?';
   return `<div class="karta"><h2>⚙️ Admin</h2><p class="mala">${L('Nastavení systému. Vidí jen admin.','System settings. Admin only.')}</p></div>
-  <div class="dlz" id="adminStr">${dlOdkaz('prehledy/','👥',L('Uživatelé a role','Users and roles'),L('kdo se smí přihlásit a v jaké roli · otevře Přehledy','who may log in and in what role · opens Overviews'))}${dlTl('predpisy','🏦',L('Oznámení z banky','Bank notices'),L('automatický příjem plateb · v Předpisech a platbách','automatic payment intake · in Billing'))}${dlTl('log','📜',L('Historie','History'),L('vše, co se v aplikaci provedlo','everything done in the app'))}${dlTl('dotazy','💬',L('Dotazy k aplikaci','Questions about the app'),L('co uživatelé napsali','what users wrote'))}${dlTl('faze3','🧪',L('Zkušební fáze 3','Phase 3 trial'),L('zkušební pošta, posun času, připomenutí','trial mailbox, time shift, reminders'))}</div>
+  <div class="dlz" id="adminStr">${KAB()?dlOdkaz('prehledy/','👥',L('Uživatelé a role','Users and roles'),L('kdo se smí přihlásit a v jaké roli · otevře Přehledy','who may log in and in what role · opens Overviews'))+dlTl('predpisy','🏦',L('Oznámení z banky','Bank notices'),L('automatický příjem plateb · v Předpisech a platbách','automatic payment intake · in Billing')):''}${dlTl('log','📜',L('Historie','History'),L('vše, co se v aplikaci provedlo','everything done in the app'))}${dlTl('dotazy','💬',L('Dotazy k aplikaci','Questions about the app'),L('co uživatelé napsali','what users wrote'))}${dlTl('faze3','🧪',L('Zkušební fáze 3','Phase 3 trial'),L('zkušební pošta, posun času, připomenutí','trial mailbox, time shift, reminders'))}</div>
   ${JA.role==='admin'&&!JAKO?vzKarta():''}<div class="karta" id="adminStav"><h3 style="margin-top:0">${L('Stav systému','System status')}</h3>${stavDat()}<p class="mala">${L('Verze stránky','Page version')}: ${esc(v)}</p></div>`;
 }
 function vUvod(){
@@ -1165,13 +1165,13 @@ function vPredpisy(){
     o+=`<tr><th colspan="5">${L('Celkem za měsíc','Month total')}</th><th>${pKc(sum)}</th><th></th></tr></table></div>`}
   o+=`<p class="radek"><button type="button" class="tl hl" data-akce="ppVystav">${P.vystaveno?L('Přepočítat a vystavit znovu','Recalculate and reissue'):L('Vystavit předpisy','Issue bills')}</button>${P.vystaveno?`<button type="button" class="tl" data-akce="ppZrus">${L('Zrušit vystavení','Cancel issue')}</button>`:''}</p>
     <p class="mala">${L('Holič vidí předpis až po vystavení, v záložce Nájem i s QR platbou.','A barber sees the bill only after it is issued, in the Rent tab with a QR payment.')}</p></div>
-  <div class="karta" id="ppUcet"><h2>${L('Účet pro platby','Payment account')}</h2>${zamekPruh('pp')}
+  ${KAB()?`<div class="karta" id="ppUcet"><h2>${L('Účet pro platby','Payment account')}</h2>${zamekPruh('pp')}
     <p class="radek"><label>IBAN <input id="ppIban" value="${esc(ibanT(U.iban))}" placeholder="CZ.. .... .... .... .... ...." style="width:270px;max-width:100%;font:inherit;padding:5px"></label>
     <label>${L('Příjemce','Payee')} <input id="ppPrij" value="${esc(U.prijemce||'')}" style="width:180px;font:inherit;padding:5px"></label>
     <label>${L('Den splatnosti','Due day')} <input id="ppSpl" type="number" min="1" max="28" value="${U.splat_den||15}" style="width:60px;font:inherit;padding:5px"></label>
     <span class="kroky">${krokTl('ppSpl',-1,1,28,L('O den dřív','One day earlier'))}${krokTl('ppSpl',1,1,28,L('O den později','One day later'))}</span>
     <button type="button" class="tl" data-akce="ppUdaje">${L('Uložit','Save')}</button></p>
-    ${U.iban?'':`<p class="warn">${L('Bez čísla účtu holič neuvidí QR platbu.','Without an account number the barber won’t see the QR payment.')}</p>`}</div>
+    ${U.iban?'':`<p class="warn">${L('Bez čísla účtu holič neuvidí QR platbu.','Without an account number the barber won’t see the QR payment.')}</p>`}</div>`:`<div class="karta" id="ppUcetSpol"><p class="mala">${L('Platí se na společný účet Kabinetu holičů. Účet, import výpisu a oznámení z banky spravuje Kabinet.','Payments go to the shared Kabinet holičů account, which manages the account, statement import and bank notices.')}</p></div>`}
   <div class="karta"><h2>${L('Platby','Payments')}</h2>
     <p class="radek"><select id="ppHol"><option value="">— ${L('holič','barber')} —</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select>
     <input id="ppDat" type="date" value="${dnes}" style="font:inherit;padding:4px"><input id="ppCas" type="number" placeholder="${L('částka Kč','amount CZK')}" style="width:110px;font:inherit;padding:5px">
@@ -1179,7 +1179,7 @@ function vPredpisy(){
     <p class="radek kroky" id="ppCasKroky"><span class="mala">${L('Částka','Amount')}:</span> ${[1000,100,10,1].map(k=>krokTl('ppCas',k,0,9999999,L('Přičíst k částce','Add to the amount'))).join('')} <span class="mala">·</span> ${[-1000,-100,-10,-1].map(k=>krokTl('ppCas',k,0,9999999,L('Odečíst z částky','Subtract from the amount'))).join('')}</p>
     <p><button type="button" class="tl" data-akce="ppPlatba">${L('Zapsat platbu','Add payment')}</button></p>`;
   o+=ppBanka();
-  o+=`<p class="radek"><label>${L('Nahrát výpis z Air Bank (CSV)','Upload Air Bank statement (CSV)')}: <input type="file" id="ppCsv" accept=".csv,text/csv"></label></p><p class="mala">${L('Internetové bankovnictví Air Bank → Historie plateb → export do CSV (ikona vlevo dole). Soubor neotvírej v Excelu, nahraj ho tak, jak se stáhl. Nahrají se jen příchozí platby v Kč (bez vratek na kartu), spárují se podle variabilního symbolu; platba nahraná dřív se podruhé nezapíše. Soubor se čte v prohlížeči, nikam jinam se neposílá.','Air Bank internet banking → Payment history → CSV export. Only incoming CZK payments are loaded and matched by variable symbol; duplicates are skipped.')}</p>`;
+  if(KAB())o+=`<p class="radek"><label>${L('Nahrát výpis z Air Bank (CSV)','Upload Air Bank statement (CSV)')}: <input type="file" id="ppCsv" accept=".csv,text/csv"></label></p><p class="mala">${L('Internetové bankovnictví Air Bank → Historie plateb → export do CSV (ikona vlevo dole). Soubor neotvírej v Excelu, nahraj ho tak, jak se stáhl. Nahrají se jen příchozí platby v Kč (bez vratek na kartu), spárují se podle variabilního symbolu; platba nahraná dřív se podruhé nezapíše. Soubor se čte v prohlížeči, nikam jinam se neposílá.','Air Bank internet banking → Payment history → CSV export. Only incoming CZK payments are loaded and matched by variable symbol; duplicates are skipped.')}</p>`;
   if(!P.platby.length)o+=`<p class="mala">${L('V okolí tohoto měsíce není žádná platba.','No payments around this month.')}</p>`;
   P.platby.forEach(b=>{o+=`<div class="smena"><div><b>${datum(b.datum)} · ${pKc(b.castka)}</b> · ${b.jmeno?esc(b.jmeno):`<span class="warn">${L('nespárováno','unmatched')}</span>`}<div class="mala">VS ${esc(b.vs||'–')}${b.zprava?' · '+esc(b.zprava):''} · ${b.zdroj==='vypis'?L('z výpisu','from statement'):b.zdroj==='banka'?L('z oznámení banky','from bank notice'):L('ručně','manual')}</div></div>
     <div class="vs-v">${b.holic_id?'':`<select id="ppPr-${b.id}"><option value="">—</option>${(P.holici||[]).map(h=>`<option value="${h.id}">${esc(h.jmeno)}</option>`).join('')}</select><button type="button" class="tl mal" data-pppr="${b.id}">${L('Přiřadit','Assign')}</button>`}<button type="button" class="tl mal" data-ppsmaz="${b.id}">${L('Smazat','Delete')}</button></div></div>`});
@@ -1503,7 +1503,7 @@ function vKresla(H){
     o+=`<div class="karta" style="overflow-x:auto"><h2>${L('Křesla celkově','All chairs')}</h2>${tb}</div>`;
     // obsazenost po hodinách: obsazená křesla / otevřená křesla
     const mapa=pr=>{const KK=D.kresla.filter(k=>k.prov===pr);if(!KK.length)return '';let t=`<div><h3 style="margin:0 0 4px">${esc(provN(pr))} <span class="mala" style="font-weight:normal">(${KK.length} ${L('křesel','chairs')})</span></h3><table class="mriz-k"><tr><th></th>${DNY().map(d=>`<th class="c">${d}</th>`).join('')}</tr>`;
-      KV.HODINY.forEach(hd=>{t+=`<tr><td class="mala">${hd}–${hd+1}</td>`+[0,1,2,3,4].map(d=>{if(hd>=provDo(pr))return `<td class="c" style="opacity:.5"${T(L('Zverimex má po 20 h zavřeno.','Closed.'))}>–</td>`;
+      KV.HODINY.forEach(hd=>{t+=`<tr><td class="mala">${hd}–${hd+1}</td>`+[0,1,2,3,4].map(d=>{if((hd<provOd(pr)||hd>=provDo(pr)))return `<td class="c" style="opacity:.5"${T(L(provN(pr)+' má v tuhle hodinu zavřeno.','Closed.'))}>–</td>`;
         const ob=KK.map(k=>[k,seg.find(s=>s.kod===k.kod&&s.d===d&&s.a<=hd&&hd<s.b)]),n=ob.filter(x=>x[1]).length,p=n/KK.length;
         return `<td class="c" style="background:rgba(31,78,120,${(0.08+0.8*p).toFixed(2)});color:${p>0.55?'#fff':'inherit'}"${T(L(`${DNY()[d]} ${hd}–${hd+1}: obsazeno ${n} z ${KK.length} křesel (${pct(p)}).\n`,'')+ob.map(([k,s])=>`${k.kod}: ${s?s.j+(s.vyhr||s.pevny?' (fix)':''):L('volno','free')}`).join('\n'))}>${n}</td>`}).join('')+'</tr>'});
       return t+'</table></div>'};
@@ -1513,7 +1513,7 @@ function vKresla(H){
   const k=D.kresla.find(x=>x.kod===kartaK),i=I[k.kod],M=[0,1,2,3,4].map(()=>({}));i.sg.forEach(s=>{for(let x=s.a;x<s.b;x++)M[s.d][x]=s});
   let t=`<table class="rozv"><tr><th></th>${DNY().map((d,di)=>{const hd=i.sg.filter(s=>s.d===di).reduce((a,s)=>a+s.b-s.a,0);return `<th class="c"${T(L(`${d}: obsazeno ${hd} h.`,''))}>${d}</th>`}).join('')}</tr>`;
   KV.HODINY.forEach(hd=>{t+=`<tr><td class="h">${hd}–${hd+1}</td>`+[0,1,2,3,4].map(d=>{const kdy=`${DNY()[d]} ${hd}–${hd+1}`;
-    if(hd>=provDo(k.prov))return `<td class="b nx"${T(L(`${kdy}: Zverimex má zavřeno.`,'Closed.'))}></td>`;
+    if((hd<provOd(k.prov)||hd>=provDo(k.prov)))return `<td class="b nx"${T(L(`${kdy}: ${provN(k.prov)} má zavřeno.`,'Closed.'))}></td>`;
     const s=M[d][hd];if(!s)return `<td class="b"${T(L(`${kdy}: ${k.kod} volno.`+(hd<8||hd>=20?' Okrajový čas.':''),'Free.'))}></td>`;
     const v=prani(s.j,d,hd),cl=['b','d',s.b-s.a===4?'l4':s.b-s.a===3?'l3':'lx',s.a===hd?'z':'',s.b===hd+1?'k':''].filter(Boolean).join(' ');
     return `<td class="${cl}" style="background:${bar(s.j)};color:#1a1a1a"${T(L(`${kdy}: ${s.j}, rezervace ${s.a}–${s.b} (${s.b-s.a} h)${s.vyhr?', výhradní křeslo':s.pevny?', fixní blok':s.rucne?', upraveno ručně':''}.\nPřání holiče v této hodině: ${v==null?'–':v<0?'nemůže':v}.\nCena hodiny ${c(cena(s,hd))} Kč.`,`${s.j}, ${s.a}–${s.b}`))}><span class="pf" style="opacity:.7;left:auto;right:7px">${v==null?'':v<0?'×':v}</span><span style="position:absolute;left:7px;bottom:3px;font-size:10.5px;font-weight:bold;white-space:nowrap;overflow:hidden;max-width:48px">${esc(s.j)}${s.vyhr?' ★':''}</span></td>`}).join('')+'</tr>'});
@@ -1640,7 +1640,10 @@ const firmaKratce=n=>String(n||'').replace(/^Kabinet holičůs*/,'')||'Kabinet';
 const firmyKratce=a=>(a||[]).map(f=>firmaKratce(f.nazev)).join(', ');
 // Provozovny firmy z databáze (analytika.provozovna: zkratka, název, otevírací doba); bez přihlášení platí Kabinet holičů.
 const PROVS=()=>(typeof JA!=='undefined'&&JA.provozovny&&JA.provozovny.length?JA.provozovny:[{zkratka:'OP',nazev:'Old Place',od:7,do:22},{zkratka:'ZV',nazev:'Zverimex',od:7,do:20}]);
-const PROVY=()=>PROVS().map(p=>p.zkratka),provN=z=>(PROVS().find(p=>p.zkratka===z)||{}).nazev||z,provDo=z=>{const p=PROVS().find(p=>p.zkratka===z);return p?+p.do:22};
+// KAB() = pracuje se s Kabinetem holičů (firma 1); franšíze se schovají obrazovky společného účtu a starších přehledů.
+const KAB=()=>typeof JA==='undefined'||!JA.firma||JA.firma.id===1;
+const PROVF=()=>{const a=PROVS(),f=typeof JA!=='undefined'&&JA.firma?JA.firma.id:0,b=a.filter(p=>p.firma_id===f);return b.length?b:a};   // provozovny právě zvolené firmy
+const PROVY=()=>PROVF().map(p=>p.zkratka),provN=z=>(PROVS().find(p=>p.zkratka===z)||{}).nazev||z,provDo=z=>{const p=PROVS().find(p=>p.zkratka===z);return p?+p.do:22},provOd=z=>{const p=PROVS().find(p=>p.zkratka===z);return p?+p.od:7};
 function vPrednost(){
   const muze=!!(DB&&(DB.role==='admin'||DB.role==='majitel'));
   const radky=REAL.simV?REAL.simV.holici.map(o=>{const r=(REAL.rozhL||[]).find(x=>x.jmeno===o.klic);return {j:(r&&r.j)||o.jmeno,id:o.holic_id,p:+o.prednost||0,b:o.barva||'',f:+o.firma_id||0,df:(o.dalsi_firmy||[]).map(Number)}}):[];
@@ -1667,7 +1670,7 @@ function rozvrhKresel(X){
     const bloky=K.map(k=>{const Hr=vyhrHod(k)>=60?[7,8,20,...(pr==='OP'?[22]:[])]:flexK(k)?[...new Set([7,8,20,...(pr==='OP'?[22]:[]),...vyhrCas(k).flatMap(p=>[p[1],p[2]]).filter(h=>h>8&&h<20)])].sort((a,b)=>a-b):hranK(k,pr)||[];const b=[];for(let i=0;i<Hr.length-1;i++)b.push([Hr[i],Hr[i+1]]);return b});
     o+=`<div style="overflow-x:auto;margin-bottom:10px"><b>${esc(provN(pr))}</b><table class="rozvrh-k"><tr><th></th>${K.map(k=>`<th>${k.kod}${k.nazev?`<div class="mala">${esc(k.nazev)}</div>`:''}<div class="mala">${vyhrZ(k).length?L('fix','fix')+' – '+esc(vyhrZ(k).map(z=>z.holic).join(' + '))+(vyhrHod(k)<60?' ('+vyhrText(k)+')':''):k.rezim==='vyhradni'?L('výhradní','exclusive'):rezT(k.rezim)}</div></th>`).join('')}</tr>`;
     H7.forEach(hd=>{o+=`<tr><td class="mala">${hd}</td>`;
-      K.forEach((k,ki)=>{if(hd>=provDo(pr)){o+=`<td class="rk zav">${hd===20?L('zavřeno','closed'):''}</td>`;return}
+      K.forEach((k,ki)=>{if((hd<provOd(pr)||hd>=provDo(pr))){o+=`<td class="rk zav">${hd===provDo(pr)||hd===provOd(pr)-1?L('zavřeno','closed'):''}</td>`;return}
         const b=bloky[ki].find(([a,z])=>a===hd);if(!b){if(!bloky[ki].some(([a,z])=>a<hd&&hd<z))o+='<td class="rk"></td>';return}
         const [a,z]=b,okr=a<8||a>=20,vc=vyhrCas(k),vD=[0,1,2,3,4].filter(d=>vc.some(p=>p[0]===d&&p[1]<=a&&z<=p[2])),vyhr=vD.length>0&&!okr;
         let cena='',bg='',trida='',tip=`${krJm(k.kod)} · ${a}–${z} (${z-a} h)${okr?' · '+L('okrajový čas','edge hours'):''}`;
@@ -1774,8 +1777,17 @@ function vPravidla(){
      <div class="vyhr-obd">${L('jinak','otherwise')} <select data-krj="${i}">${RZ.map(([v,x])=>`<option value="${v}"${(k.jinak||'4h')===v?' selected':''}>${x}</option>`).join('')}</select></div>
      ${rozhOkna()?`<div class="mala warn">${L('Fixní bloky se teď berou z rozhodnutí o nájmu v databázi. Holič a časy zadané tady platí, jen když rozhodnutí chybí.','Fixed blocks now come from the rent decisions in the database.')}</div>`:''}
      <div class="mala">${!k.holic?L('Vyber holiče.','Choose a barber.'):vd.length?L(`V zobrazeném týdnu výhradně ${vyhrHod(k)} h týdně, nájem ${Math.round(vyhrNajem(k)).toLocaleString('cs')} Kč měsíčně.`,`Exclusive ${vyhrHod(k)} h a week in the planned month, rent ${Math.round(vyhrNajem(k))} CZK a month.`):L('V zobrazeném týdnu neplatí – křeslo je sdílené.','Not valid in the planned month – the chair is shared.')}</div>`:''}</td></tr>`}).join('')}</table></div>
-  ${rozvrhKresel(X)}</div>`+vDopad();
+  ${krPocet()}${rozvrhKresel(X)}</div>`+vDopad();
 }
+// Počet křesel (Keksa 10. 12. 2026): přidání a odebrání křesla po provozovnách zvolené firmy; mění admin a majitel. Křeslo se nemaže, jen vypíná.
+function krPocet(){if(!REAL||!(JA.role==='admin'||JA.role==='majitel'))return '';
+  return `<div id="krPocet" style="margin:10px 0"><b>${L('Počet křesel','Number of chairs')}</b>${PROVF().map(p=>{const K=D.kresla.filter(k=>k.prov===p.zkratka),po=K[K.length-1];
+    return `<div class="radek" data-krp="${esc(p.zkratka)}"><span>${esc(p.nazev)}: <b>${K.length}</b></span><button type="button" class="tl mal" data-krplus="${esc(p.zkratka)}">+ ${L('Přidat křeslo','Add a chair')}</button>${po?`<button type="button" class="tl mal" data-krminus="${esc(po.kod)}">− ${L('Odebrat','Remove')} ${esc(po.kod)}</button>`:''}</div>`}).join('')}
+  <p class="mala">${L('Přidané křeslo dostane další číslo. Odebrat jde jen křeslo bez budoucích směn a bez fixního bloku; nic se nemaže, křeslo se jen vypne a dá se zase přidat.','A new chair gets the next number. Only a chair without future shifts and fixed blocks can be removed; it is switched off, not deleted.')}</p></div>`}
+document.addEventListener('click',async e=>{const t=e.target.closest?e.target.closest('[data-krplus],[data-krminus]'):null;if(!t||!SB)return;
+  const plus=t.dataset.krplus;if(!confirm(plus?L('Přidat křeslo v provozovně ','Add a chair at ')+provN(plus)+'?':L('Odebrat křeslo ','Remove chair ')+t.dataset.krminus+'?'))return;
+  const {error}=plus?await SB.rpc('app_kreslo_pridej',{p_provozovna:plus}):await SB.rpc('app_kreslo_odeber',{p_kod:t.dataset.krminus});
+  if(error)return alert(error.message);location.reload()});
 
 /* Zamykání důležitých nastavení (část C, Keksa 7. 12. 2026): pole jsou jen ke čtení, dokud se neklikne na „Upravit“.
    Nastavení (ceny, paušály, plánování, křesla): po odemčení se nic neukládá samo, až tlačítkem „Uložit změny“ s přehledem bylo → bude; „Zahodit“ vrátí původní stav.
@@ -1827,7 +1839,7 @@ function vZajem(){
   const jm=a=>a.length?a.join(', '):'–';let mx=1;
   // okrajové časy 7–8 a 20–22 dotazník nehodnotí (Keksa 3. 12. 2026: „ať ukazují skutečný zájem“) → skutečnost z Reservanta:
   // první číslo = stříhá tam pravidelně (aspoň OKR_PRAV % těch dnů), druhé = občas
-  const OKR_PRAV=25,okr=hd=>hd<8||hd>=20,zav=hd=>!!FPROV&&hd>=provDo(FPROV),rl=(h,d,i)=>h.realita?(h.realita[d][i]||0):0;
+  const OKR_PRAV=25,okr=hd=>hd<8||hd>=20,zav=hd=>!!FPROV&&(hd<provOd(FPROV)||hd>=provDo(FPROV)),rl=(h,d,i)=>h.realita?(h.realita[d][i]||0):0;
   const G=KV.HODINY.map((hd,i)=>[0,1,2,3,4].map(d=>{let u,s,n;
     if(zav(hd)){u=[];s=[];n=[]}
     else if(okr(hd)){const ok=H.filter(h=>rl(h,d,i)>0);u=ok.filter(h=>rl(h,d,i)>=OKR_PRAV).map(h=>h.j+' '+rl(h,d,i)+' %');s=ok.filter(h=>rl(h,d,i)<OKR_PRAV).map(h=>h.j+' '+rl(h,d,i)+' %');
@@ -1925,7 +1937,7 @@ const LOGN={v:{app_tydny:['založení týdnů','weeks created'],app_uloz_kresla:
   app_uloz_platebni_udaje:['uložení platebních údajů','payment details saved'],app_uloz_platbu:['zapsání platby','payment recorded'],app_uvolni:['uvolnění křesla','chair released'],
   app_stav_tydne:['změna stavu týdne','week status change'],app_stav_rozpisu:['změna stavu rozpisu','schedule status change'],app_uloz_barvu:['změna barvy holiče','barber colour change'],
   app_uloz_prednost:['změna přednosti holiče','barber priority change'],app_pripominka:['dotaz k aplikaci','app question'],app_log_volby:['nastavení logu','log settings'],app_platby_z_banky:['načtení plateb z banky','bank payments loaded'],
-  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
+  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
  t:{smena:['rezervované křeslo','reserved chair'],uvolneni:['uvolnění křesla','chair release'],tyden:['týden','week'],nastaveni:['nastavení','settings'],predpis:['předpis nájmu','rent bill'],platba:['platba','payment'],
   platebni_udaje:['platební údaje','payment details'],role_jmeno:['jméno role','role name'],pripominka:['dotaz k aplikaci','app question'],log_volby:['nastavení logu','log settings'],holic:['holič','barber'],
   opravneni:['oprávnění','permission'],kreslo:['křeslo','chair'],kreslo_rezim:['režim křesla','chair mode'],najem_rozhodnuti:['rozhodnutí o nájmu','rent decision'],fixni_blok:['pevný blok','fixed block'],dotaznik_hodiny:['dotazník hodin','hours survey'],prijem:['platba od zákazníka','customer payment'],prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],zakaznik:['zákazník','customer'],vzhled_volby:['kdo vidí nový vzhled','who sees the new look']},

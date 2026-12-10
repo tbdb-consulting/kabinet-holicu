@@ -4,7 +4,7 @@ Opakovatelné testy aplikace v Chromu (Chrome DevTools Protocol, čistý Node 22
 Každý krok se vyfotí; ze snímků se skládá zpráva `zprava.html` a později video.
 
 - `pripady.json` – seznam všech 110 případů (číslo, kroky, očekávání).
-- `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` a `sql/db_testy2.sql` – databázové případy (blok se celý vrátí).
+- `sady/anonym.js`, `sady/holic.js`, `sady/sprava.js` – případy jako skripty; `sql/db_testy.sql` a `sql/db_testy2.sql` – databázové případy (blok se celý vrátí). `sql/db_testy3_firmy.sql` – oddělení firem (pokusný majitel a holič franšízy nesmí vidět ani měnit Kabinet; správně `"chyby": []`). Skupina `sprava:f` přepne adminovi firmu na franšízu a vrátí ji.
 - `spust.js <sada>[:skupina]` – spustí sadu, snímky a `vysledek.json` uloží do složky `KH_VEN` (MIMO repozitář – na snímcích jsou skutečná data).
 - `zprava.js` – složí `zprava.html`.
 - `video.js` – ze snímků složí videa po procesech s titulkem u každého kroku (potřebuje ffmpeg; výstup `KH_VEN/video`).

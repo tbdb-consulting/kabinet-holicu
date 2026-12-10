@@ -55,7 +55,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210d` (přepínač firmy, zpráva všem firmám, další firma holiče, provozovny z databáze).**
+**Naživo je web `20261210e` (počet křesel, franšíza bez obrazovek Kabinetu, provozovny z databáze).**
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -248,9 +248,19 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   `PROVY()`, `provN()`, `provDo()` z `JA.provozovny`. **Schválně zůstalo jen pro Kabinet:** pravidlo „Zverimex po 20 h za ceny Old Place“
   a okrajové hodiny v plánovači, texty „Zverimex má zavřeno“, dotazník (`odeslat_dotaznik`, `web/prehledy/dotaznik`, zkratka OBE),
   starší přehledy z Reservanta (`prehled_plneni`, `v_obsazenost_hodiny`).
-  **Před první franšízou ještě zbývá:** dotazník a přihlášení holiče (`doplneni_*`, `hodiny_*`); web franšíze ukáže chybu na obrazovkách
-  jen pro Kabinet (přehledy, banka) místo skrytí; stálý automatický test „firma A nevidí firmu B“ (zatím jen ruční zkouška v databázi);
-  úprava zkratky a otevírací doby z aplikace (dnes jen v databázi). Pak krok 5 založení franšízy.
+  **Křesla franšíz a počet křesel** (migrace `20261210060000_…`, Keksa 10. 12.): Masna MA1–MA3, Naproti NA1–NA3. Počet se mění ve správě →
+  Nastavení → karta Křesla, blok `#krPocet` (`app_kreslo_pridej(zkratka)`, `app_kreslo_odeber(kod)`; admin a majitel). Křeslo se nemaže,
+  jen vypíná; odebrat nejde křeslo s budoucí směnou nebo fixním blokem. Další firmu holiče mění **jen admin** (potvrzeno Keksou 10. 12.).
+  **Franšíza ve webu:** `KAB()` = pracuje se s firmou 1; franšíze se schová dlaždice Uživatelé a role, Oznámení z banky, účet pro platby
+  (`#ppUcetSpol` s poznámkou o společném účtu) a import výpisu; načtení dat přeskočí statistiky z Reservanta. `PROVF()`/`PROVY()` =
+  provozovny zvolené firmy. `prehled_prani_holicu` vrací odpovědi holičů zvolené firmy (migrace `20261210070000_…`).
+  **Testy oddělení:** `testy/sql/db_testy3_firmy.sql` (pokusný majitel a holič franšízy, vše se vrátí; správně `"chyby": []`) – pouštět
+  po každé změně funkcí pracujících s firmou; první běh našel cizí provozovny v `app_ja` (opraveno migrací `20261210080000_…`).
+  `sprava:f` (X36) přepne zkušebnímu adminovi firmu na Masnu, zkontroluje obrazovky a vrátí ji; zapisuje jen volbu firmy.
+  Přepnutí na franšízu jí založí prázdné týdny v návrhu (dělá to `app_tydny`); firmy 2 a 3 jich mají po sedmi, bez směn.
+  **Před první franšízou ještě zbývá:** dotazník holiče nabízí jen Old Place a Zverimex (`web/prehledy/dotaznik/index.html` má cizí
+  rozpracované změny, proto nedotčeno; `odeslat_dotaznik` provozovnu nekontroluje); úprava zkratky a otevírací doby z aplikace;
+  krok 5 založení franšízy (firma, provozovna, majitel, kopie nastavení Kabinetu).
   Rozhodnuto (Keksa 9. 12. 2026): franšízy mají vlastního majitele a provozního; jestli majitel Kabinetu vidí data franšízy, zapíná
   admin; franšíza smí mít vlastní ceny a pravidla nájmu, logika rezervace a pouštění křesel je všude stejná; nájem všichni platí na
   stejný účet; franšíza začíná s kopií nastavení Kabinetu; jestli holič smí stříhat ve více firmách, se nastavuje v jeho profilu;

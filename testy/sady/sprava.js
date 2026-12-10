@@ -590,6 +590,34 @@ const pripady = [
     await t.P.js("DOMU.tyden=false;DOMU.den=0;pohledNastav(null);return 1"); await t.cekej(400);
     await t.over("!POHLED", 'náhled skončil');
   } },
+  { id: 'X36', nazev: 'Franšíza: admin přepne firmu a vidí jen její data (přepne a vrátí)', async kroky(t) {
+    await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
+    if (!(await t.P.js("return JA.role==='admin'"))) return;
+    const prepni = async f => { await t.P.js(`const r=await SB.rpc('app_firma_vyber',{p_firma_id:${f}});if(r.error)throw new Error(r.error.message);location.reload();return 1`);
+      await t.cekej(2500); await t.P.cekejNa(`typeof JA!=='undefined'&&JA.firma&&JA.firma.id===${f}&&typeof REAL!=='undefined'&&!!REAL&&!!DB&&!!DB.ulozeno&&D.kresla.length>0`, 60000, 'načtení dat firmy ' + f).catch(async e => { throw new Error(e.message + ' · stav: ' + await t.P.js("return JSON.stringify({firma:typeof JA!=='undefined'&&JA.firma,real:typeof REAL!=='undefined'&&!!REAL,chyba:typeof REAL_CHYBA!=='undefined'?REAL_CHYBA:null,db:typeof DB!=='undefined'&&!!DB&&!!DB.ulozeno,kresel:typeof D!=='undefined'&&D.kresla?D.kresla.length:null,role:typeof role!=='undefined'?role:null,tab:typeof tab!=='undefined'?tab:null,hash:location.hash})")); }); await t.cekej(800); };
+    if (await t.P.js('return JA.firma.id!==1')) await prepni(1);
+    try {
+      await prepni(2);
+      await t.over("!REAL_CHYBA&&JA.firma.id===2&&+document.querySelector('#firmaSel').value===2", 'po přepnutí se data franšízy načtou bez chyby a v záhlaví je vybraná franšíza');
+      await t.over("D.kresla.length===3&&D.kresla.every(k=>k.prov==='MA')&&PROVY().join()==='MA'", 'franšíza má jen svá tři křesla a obrazovky správy pracují jen s její provozovnou');
+      await t.over("REAL.holici.every(h=>h.prov==='MA')&&!REAL.holici.some(h=>h.prov==='OP'||h.prov==='ZV')", 'mezi holiči není nikdo z Kabinetu');
+      await t.over("(D.tydny||[]).every(x=>!x.db||!(x.db.smeny||[]).some(m=>m.prov==='OP'||m.prov==='ZV'))", 'v týdnech franšízy nejsou směny Kabinetu');
+      await t.P.js("role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
+      await t.over("!document.querySelector('#adminStr [href*=\"prehledy/\"]')&&!document.querySelector('#adminStr [data-tab=\"predpisy\"]')&&!!document.querySelector('#adminStr [data-tab=\"faze3\"]')", 'Admin ve franšíze nenabízí Uživatele a role ani Oznámení z banky');
+      await t.krok('Admin ve franšíze', () => t.nahoru());
+      await t.P.js("tab='nastaveni';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#krPocet')", 20000, 'počet křesel');
+      await t.over("document.querySelectorAll('#krPocet [data-krplus]').length===1&&document.querySelector('#krPocet [data-krplus]').dataset.krplus==='MA'&&document.querySelector('#krPocet [data-krminus]').dataset.krminus==='MA3'", 'počet křesel jde měnit jen u provozovny franšízy (test neklikne)');
+      await t.krok('Počet křesel franšízy', () => t.ukaz('#krPocet'));
+      await t.P.js("tab='predpisy';vykresli();return 1"); await t.P.cekejNa("(PP.stav==='ok'&&!!PP.data&&!!document.querySelector('#ppUcetSpol,#ppUcet'))||PP.stav==='chyba'", 30000, 'předpisy franšízy'); await t.cekej(600);
+      await t.over("PP.stav==='ok'&&!!document.querySelector('#ppUcetSpol')&&!document.querySelector('#ppUcet')&&!document.querySelector('#ppCsv')&&!document.querySelector('#ppBanka')", 'Předpisy franšízy: místo účtu poznámka o společném účtu, bez importu výpisu a bez oznámení z banky');
+      await t.over("(PP.data.radky||[]).length===0&&(PP.data.platby||[]).length===0", 'franšíza nevidí předpisy ani platby Kabinetu');
+      await t.krok('Předpisy a platby franšízy', () => t.nahoru());
+    } catch (e) { await prepni(1).catch(() => {}); throw e; }
+    await prepni(1);
+    await t.over("JA.firma.id===1&&D.kresla.length===10&&D.kresla.every(k=>k.prov==='OP'||k.prov==='ZV')", 'po návratu je zpět Kabinet holičů s deseti křesly');
+    await t.P.js("tab='nastaveni';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#krPocet')", 20000, 'počet křesel');
+    await t.over("document.querySelectorAll('#krPocet [data-krplus]').length===2&&document.querySelector('#krPocet [data-krminus]')", 'Kabinet má počet křesel u obou provozoven');
+  } },
   { id: 'X34', nazev: 'Zkušební fáze 3: zkušební pošta, posun času a uvolněné termíny (jen čtení)', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
     if (!(await t.P.js("return JA.role==='admin'"))) return;
@@ -778,5 +806,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26', 'X30', 'X31', 'X32', 'X34'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], f: ['X36'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26', 'X30', 'X31', 'X32', 'X34'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };
