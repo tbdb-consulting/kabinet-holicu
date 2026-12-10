@@ -272,12 +272,18 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   počty křesel Masny a Naproti budou doplněny. Účet zákazníka je cíl, vše musí jít i bez něj. EET se dělat nebude. Web pro zákazníky až fáze 4.
 - **Objednání z pohledu zákazníka (Keksa 10. 12. 2026, připomínky ve složce `Otázky`, soubory `261210_KABINET_pohled_zakaznika` a `…_termin_bez_holice`):**
   web Kabinetu zůstává, jak je; časem se na něm jen přepnou tlačítka vedoucí na Reservanto (předělání webu není součást projektu).
-  Dvě cesty: konkrétní holič, nebo provozovna → termín bez výběru holiče. **Zkušebně postaveno** (migrace `20261210100000_faze3_termin_bez_holice.sql`,
+  Dvě cesty: konkrétní holič, nebo **firma** → termín bez výběru holiče (Keksa 10. 12.: nabízí se firma, ne provozovna – provozovny Kabinetu jsou vedle sebe; `strih_objednani` vrací `firmy`, `strih_objednej` bere `p_firma`, migrace `20261210110000_…`). **Zkušebně postaveno** (migrace `20261210100000_faze3_termin_bez_holice.sql`,
   web `20261210g`): `holic.bez_preference` (jeden přepínač, výchozí vypnuto) a `holic.o_mne` (do 400 znaků; holič v E-maily zákazníkům,
   `app_strih_profil`); `strih_objednani(zk, firma)` vrací provozovny a u volných hodin provozovnu (`aplikace.strih_kde`); `strih_objednej(…, p_prov)`
   bez holiče přidělí holiče sama a vrátí jméno, provozovnu, adresu a „O mně“; `rezervace_strihu.bez_preference`. Stránka `web/termin/?f=<odkaz firmy>`
   (`firma.odkaz`: kabinet, masna, naproti; bez `f` Kabinet). Počet týdnů dopředu `firma.objednani_tydnu` (výchozí 7, `app_objednani_tydnu`, obrazovku
   k úpravě zatím nemá; dál platí jen zveřejněné týdny).
+  **Navázání na web (ověřeno 10. 12. na kabinetholicu.cz, nic neobjednáno):** cesta „Vím ke komu jdu“ = provozovna → holič → profil → tlačítko
+  na Reservanto s předvybraným holičem; cesta „Bez preference holiče“ = jedno tlačítko, firmu ani provozovnu web nevybírá, Reservanto se ptá
+  na pánský / dámský střih / training a pak ukáže jeden kalendář všech holičů všech provozoven. Stránka `web/termin/` proto bere
+  `?f=<firma>&h=<číslo holiče>` (rovnou rozvrh holiče) a `?f=<firma>&bez=1` (rovnou rozvrh firmy bez výběru holiče; bez `f` se zeptá na firmu);
+  tlačítko „Vybrat jinak“ výběr odemkne. **Chybí proti webu:** dámský střih a training (aplikace má Střih, Střih a vousy, Vousy), výběr firmy
+  u „Bez preference“ na webu (tři tlačítka místo jednoho, nebo se ptá aplikace).
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice
