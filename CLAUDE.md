@@ -205,6 +205,9 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
 
 ## Dohodnuto, nepostaveno
 
+
+- **Plán nasazení (Keksa 10. 12. 2026):** fáze 1 a 2 ostře jen Kabinet holičů od **po 11. 1. 2027**; všechny tři fáze včetně franšíz od **po 1. 2. 2027**. Plán se schůzkami
+  (majitel 15. 12. 9:00; grafik – finální grafická podoba aplikace, připravit mu podklady; majitelé obou franšíz – návrh 5.–7. 1.): `Zápisy\261210_plan_nasazeni.html` ve složce zakázky.
 Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 2026); push na živý web dál jen s výslovným souhlasem.
 
 - **Ostrý start fáze 3:** zároveň s přepnutím objednávání do aplikace, Reservanto v tu chvíli končí (do té doby připomenutí
@@ -300,6 +303,17 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   příjmení se nechce; `zakaznik.telefon`, `souhlas_kdy`, `rezervace_strihu.druh`, `poznamka`; holič je vidí v Můj den. Výběr na webu zůstává, jak je.
   Training: patří do aplikace jako vlastnost zákazníka – jen návrh (`Otázky\261210_KABINET_objednani_co_je_postaveno_a_navrhy`), nestavět před odpovědí.
   Text k osobním údajům je pracovní (chybí správce, kontakt, doba uchování). Storno poplatek: v Reservantu nenastaven, web ho jen zmiňuje.
+  **Snímek kalendáře Reservanta (10. 12., DOČASNÉ tabulky `analytika.reservanto_zdroj_docasna` a `reservanto_rozvrh_docasna`, migrace `20261210130000_…`):**
+  39 zdrojů, 10. 12. 2026 – 16. 1. 2027 po hodinách, stav `volno_k_objednani` / `rezervace_*` / `blok`; bez údajů o zákaznících; čteno z `/Calendar/Feed` (jen GET).
+  Holiči mají zablokováno vše a otevírají jen hodiny, kdy stříhají. Rozbor a návrh dat pro srovnání před a po: `Podklady\261210_KABINET_Reservanto_rozvrhy_a_data_pro_srovnani.md`.
+  Tabulky smazat, až nebudou potřeba (na pokyn Keksy).
+  **Anonymizovaní zákazníci z historie (migrace `20261210140000_zakaznici_anon_navratnost.sql`):** `analytika.rezervace_hist` má zákazníka jen pod kódem;
+  pohled `analytika.v_zakaznik_navsteva` (každá návštěva, pořadí, dní od předchozí, předchozí holič), tabulka `analytika.zakaznik_rok` (zákazník × rok;
+  přepočet `analytika.zakaznik_rok_prepocitej()`), přehled `select * from analytika.prehled_navratnosti(2025)` nebo `(2025, true)` po holičích. Jen přes SQL, obrazovku nemá.
+  V historii chybí čas vzniku rezervace, zrušené rezervace a údaj, zda si zákazník holiče vybral.
+  **Obrazovka Návratnost zákazníků** (migrace `20261210150000_prehled_navratnost_obrazovka.sql`, web `20261210i` – zatím jen místně): Správa → dlaždice 🔁 (`tab=navrat`, `vNavrat`, `NV`,
+  `app_navratnost(rok)`); jen admin a majitel Kabinetu (franšíza a provozní ne – historie firmy nerozlišuje a je v ní útrata); součty a rozpad po holičích s aspoň 20 zákazníky, žádní
+  jednotliví zákazníci. Pod Správou je teď 8 dlaždic (test X14). Doplněno (migrace `20261210160000_…`): udržení nových po měsících první návštěvy (`analytika.prehled_udrzeni_novych`) a pravidelní zákazníci, kteří přestali chodit (`analytika.v_zakaznik_pravidelny`; poslední měsíce vycházejí vyšší, část lidí se jen opozdila). Přehled pro holiče je jen návrh: `Otázky\261210_KABINET_prehled_pro_holice_navrh`.
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice

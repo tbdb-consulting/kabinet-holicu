@@ -662,12 +662,13 @@ const pripady = [
     await t.P.klik('#nav [data-tab="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'", 'Uvolněné směny jsou pod Rozpisem');
     await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='uvod'", 'Domů vrátí na úvodní stránku správy');
     await t.P.klik('#uvodDl .dl[data-tab="sprava"]'); await t.cekej(400);
-    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===7", 'pod Správou je sedm dlaždic');
+    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===8", 'pod Správou je osm dlaždic');
     await t.krok('Dlaždice Správa', () => t.nahoru());
-    for (const k of ['predpisy', 'nastaveni', 'simulace', 'zajem']) {
+    for (const k of ['predpisy', 'nastaveni', 'simulace', 'zajem', 'navrat']) {
       await t.P.klik(`#spravaDl .dl[data-tab="${k}"]`); await t.cekej(700);
       await t.over(`tab==='${k}'&&!!document.querySelector('#navDomu[data-tab="sprava"]')`, 'dlaždice otevře obrazovku ' + k);
       if (k === 'nastaveni') await t.over("!!document.querySelector('#nav [data-tab=\"prednost\"]')", 'Přednost je vedle Nastavení');
+      if (k === 'navrat') { await t.P.cekejNa("NV.stav==='ok'&&!!document.querySelector('#nvTab')", 20000, 'návratnost se načte'); await t.over("document.querySelectorAll('#nvSouhrn tr').length===12&&document.querySelectorAll('#nvTab tr').length>10&&document.querySelectorAll('#nvNovi tr').length===13&&!!document.querySelector('#nvOdesli')&&document.querySelectorAll('#nvOdesliH tr').length>3&&document.documentElement.scrollWidth<=innerWidth+1", 'Návratnost má souhrn, tabulku po holičích a nepřetéká'); await t.krok('Návratnost zákazníků', () => t.nahoru()); }
       if (k === 'predpisy') await t.over("!!document.querySelector('#nav [data-tab=\"najem\"]')", 'Nájem a ceník je vedle Předpisů a plateb');
       await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='sprava'", 'zpět na Správu');
     }

@@ -179,9 +179,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261210h"></script>
-<script src="js/najem.js?v=20261210h"></script>
-<script src="js/simulace.js?v=20261210h"></script>
+<script src="js/vypocet.js?v=20261210i"></script>
+<script src="js/najem.js?v=20261210i"></script>
+<script src="js/simulace.js?v=20261210i"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -394,7 +394,7 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
 const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?(castH('prijmy')?[['love','Love'],['prijmy',L('Příjmy z práce','Income from work')]]:[]).concat([['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')]],castH('zakaznici')?[['emaily',L('E-maily zákazníkům','E-mails to customers')]]:[]):[]),
-  majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')],['prijmyp',L('Příjmy z práce','Income from work')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')]],rl()==='admin'?[['admin','Admin'],['dotazy',L('Dotazy k aplikaci','Questions about the app')],['faze3',L('Zkušební fáze 3','Phase 3 trial')]]:[])});
+  majitel:(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')],['prijmyp',L('Příjmy z práce','Income from work')],['navrat',L('Návratnost zákazníků','Customer return')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')]],rl()==='admin'?[['admin','Admin'],['dotazy',L('Dotazy k aplikaci','Questions about the app')],['faze3',L('Zkušební fáze 3','Phase 3 trial')]]:[])});
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
 let POHLED=null;
@@ -463,6 +463,7 @@ const NAP_TXT=()=>({
   emaily:[L('Nastav, co má zákazník dostat e-mailem, a napiš to svými slovy.','Set what the customer gets by e-mail and write it in your own words.')],
   love:[L('Tady jsou peníze: tvůj nájem a platby od zákazníků.','Money lives here: your rent and payments from customers.')],
   ostatni:[L('Věci, které neděláš každý den.','Things you don’t do every day.')],
+  navrat:[L('Jak často se zákazníci vraceli, podle historie rezervací.','How often customers came back, from the booking history.')],
   prijmyp:[L('Kolik holiči vybrali od zákazníků, po měsících.','What the barbers took from customers, month by month.')],
   dotazy:[L('Co uživatelé napsali k aplikaci. Vyřízené si odškrtni.','What users wrote about the app. Tick off what is done.')],
   zpravy:[L('Napiš kolegovi nebo vedení. Nové zprávy jsou nahoře.','Write to a colleague or to management. New messages are at the top.')],
@@ -556,11 +557,12 @@ function vykresli(){
   if(role==='holic'&&!jeHolicTab(tab))tab=holicStart();
   if(tab==='log'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if((tab==='dotazy'||tab==='faze3'||tab==='fransizy')&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
+  if(tab==='navrat'&&!(role==='majitel'&&domuSmi()&&!provozni()&&KAB()))tab=role==='holic'?holicStart():'rozpis';
   if(tab==='prijmyp'&&!(role==='majitel'&&domuSmi()&&!provozni()))tab=role==='holic'?holicStart():'rozpis';
   if(ZAMEK.nast&&!(role==='majitel'&&tab==='nastaveni')){if(zamekZmeny().length){role='majitel';tab='nastaveni';ZAMEK.nelze=true}else{ZAMEK.nast=false;ZAMEK.puv=null}}
   if(tab!=='prednost')ZAMEK.pred=false;if(tab!=='predpisy')ZAMEK.pp=false;
   logObr();
-  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prijmyp:vPrijmyP,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prijmyp:vPrijmyP,navrat:vNavrat,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(JAKO&&JA.role==='admin'&&!POHLED?jakoPruh():'')+napPruh()+pruvKarta()+(role==='majitel'&&!(DB&&provozni())&&!(adminDl()&&(tab==='uvod'||tab==='admin'))?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&rl()==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();zamekPouzij();ZAMEK.nelze=false;
   uloz();
@@ -738,7 +740,7 @@ function vUvod(){
 }
 function vSprava(){
   return `<div class="karta"><h2>${L('Správa','Admin')}</h2><p class="mala">${L('Méně časté obrazovky. Důležitá nastavení měň s rozmyslem – ukládají se hned.','Less frequent screens. Change important settings with care – they save immediately.')}</p></div>
-  <div class="dlz" id="spravaDl">${dlTl('predpisy','❤️','Love',L('předpisy, platby, nájem a ceník','bills, payments, rent and prices'))}${dlTl('prijmyp','✂️',L('Příjmy z práce','Income from work'),L('co holiči vybrali od zákazníků','what barbers took from customers'))}${dlOdkaz('#majitel/holici/vsichni','💈',L('Holiči','Barbers'),L('karty holičů','barber cards'))}${dlOdkaz('#majitel/holici/kresla','💺',L('Křesla','Chairs'),L('karty křesel','chair cards'))}${dlTl('nastaveni','⚙️',L('Nastavení','Settings'),L('pravidla rozpisu a přednost','schedule rules and priority'))}${dlTl('simulace','🧪',L('Simulace rozpisu','Schedule simulation'),L('zkouška rozpisu','trial schedule'))}${dlTl('zajem','📊',L('Zájem o křeslo','Demand for chairs'),L('kolik holičů chce kterou hodinu','how many barbers want each hour'))}</div>`;
+  <div class="dlz" id="spravaDl">${dlTl('predpisy','❤️','Love',L('předpisy, platby, nájem a ceník','bills, payments, rent and prices'))}${dlTl('prijmyp','✂️',L('Příjmy z práce','Income from work'),L('co holiči vybrali od zákazníků','what barbers took from customers'))}${KAB()?dlTl('navrat','🔁',L('Návratnost zákazníků','Customer return'),L('jak často se zákazníci vracejí','how often customers come back')):''}${dlOdkaz('#majitel/holici/vsichni','💈',L('Holiči','Barbers'),L('karty holičů','barber cards'))}${dlOdkaz('#majitel/holici/kresla','💺',L('Křesla','Chairs'),L('karty křesel','chair cards'))}${dlTl('nastaveni','⚙️',L('Nastavení','Settings'),L('pravidla rozpisu a přednost','schedule rules and priority'))}${dlTl('simulace','🧪',L('Simulace rozpisu','Schedule simulation'),L('zkouška rozpisu','trial schedule'))}${dlTl('zajem','📊',L('Zájem o křeslo','Demand for chairs'),L('kolik holičů chce kterou hodinu','how many barbers want each hour'))}</div>`;
 }
 /* --- Zprávy (část C, Keksa 7. 12. 2026): jeden panel pro všechny. Holič píše jednomu kolegovi nebo vedení; správa jednomu holiči, všem holičům nebo vedení.
    Zprávu kolegovi vidí jen ti dva, zprávu vedení majitel, provozní a admin. Na dlaždici a v záložce je počet nových a od koho (public.app_zpravy_nove).
@@ -2021,6 +2023,37 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.classList||!
     const z=(ST.data.zakaznici||[]).find(x=>+x.id===+t.dataset.id);if(z)z.nabizet=t.value==='ano'?true:t.value==='ne'?false:null;MOJE.stav='';ST.hlaskaZ=L('Uloženo.','Saved.')}catch(x){ST.chybaZ=String(x.message||x)}
   if(tab==='emaily')vykresli()});
 
+// Návratnost zákazníků (app_navratnost): jen admin a majitel Kabinetu; součty z anonymizované historie Reservanta, žádní jednotliví zákazníci.
+const NV={stav:'',data:null,chyba:'',rok:0};
+async function nvNacti(){if(NV.stav==='nacitam')return;NV.stav='nacitam';
+  try{const {data,error}=await SB.rpc('app_navratnost',{p_rok:NV.rok||null});if(error)throw error;NV.data=data;NV.rok=data.rok;NV.stav='ok'}catch(e){NV.stav='chyba';NV.chyba=String(e.message||e)}
+  if(tab==='navrat')vykresli()}
+function vNavrat(){
+  const h2='<h2>🔁 '+L('Návratnost zákazníků','Customer return')+'</h2>';
+  if(NV.stav==='')setTimeout(nvNacti,0);
+  if(NV.stav==='chyba')return `<div class="karta">${h2}<p class="chyba">${L('Nepovedlo se načíst','Loading failed')}: ${esc(NV.chyba)}</p><button type="button" class="tl" data-akce="nvZnovu">${L('Zkusit znovu','Try again')}</button></div>`;
+  const D=NV.data;if(!D)return `<div class="karta">${h2}<p class="mala">${L('Načítám…','Loading…')}</p></div>`;
+  const s=D.souhrn||{},n=v=>v==null?'–':(+v).toLocaleString(jazyk==='en'?'en':'cs'),p=v=>v==null?'–':n(v)+' %',H=D.holici||[];
+  const rad=(a,b)=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`,mT=m=>{const [y,x]=m.split('-').map(Number);return velke(new Date(y,x-1,1).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ',{month:'long'}))};
+  return `<div class="karta" id="nvKarta">${h2}<p class="mala">${L('Z historie rezervací','From the booking history')} ${datum(D.data_od,true)} – ${datum(D.data_do,true)}. ${L('Zákazníci jsou jen pod anonymním kódem; nedostavení se nepočítají.','Customers appear only under an anonymous code; no-shows are not counted.')}</p>
+    <p><label>${L('Rok','Year')}: <select id="nvRok" style="font:inherit;padding:6px">${(D.roky||[]).map(r=>`<option value="${r}"${r===D.rok?' selected':''}>${r}</option>`).join('')}</select></label></p>
+    <table id="nvSouhrn">${rad(L('Zákazníků','Customers'),n(s.zakazniku))}${rad(L('Návštěv','Visits'),n(s.navstev))}${rad(L('Návštěv na zákazníka','Visits per customer'),n(s.navstev_na_zakaznika))}
+      ${rad(L('Přišli jen jednou','Came once'),p(s.jen_jednou_pct))}${rad('2–3×',p(s.dvakrat_az_trikrat_pct))}${rad('4–7×',p(s.ctyrikrat_az_sedmkrat_pct))}${rad(L('8× a víc','8× or more'),p(s.osmkrat_a_vic_pct))}
+      ${rad(L('Obvyklý odstup návštěv (dní)','Usual gap between visits (days)'),n(s.median_odstup_dni))}${rad(L('Noví zákazníci','New customers'),p(s.novych_pct))}${rad(L('Byli i předchozí rok','Also came the year before'),p(s.vratilo_se_z_minuleho_roku_pct))}
+      ${rad(L('Přišli i další rok','Also came the next year'),p(s.prislo_i_dalsi_rok_pct))}${rad(L('Věrní jednomu holiči (z těch, kdo přišli aspoň 2×)','Loyal to one barber (of those with 2+ visits)'),p(s.vernych_jednomu_holici_pct))}</table>
+    <h3>${L('Po holičích','By barber')}</h3><p class="mala">${L('Zákazník se počítá k holiči, u kterého byl v tom roce nejčastěji. Jen holiči s aspoň 20 zákazníky.','A customer counts for the barber they visited most that year. Only barbers with at least 20 customers.')}</p>
+    <div style="overflow-x:auto"><table id="nvTab"><tr><th>${L('Holič','Barber')}</th><th>${L('Zákazníků','Customers')}</th><th>${L('Návštěv','Visits')}</th><th>${L('Na zákazníka','Per customer')}</th><th>${L('Jen jednou','Once')}</th><th>${L('4× a víc','4×+')}</th><th>${L('Odstup (dní)','Gap (days)')}</th><th>${L('Noví','New')}</th><th>${L('I další rok','Next year too')}</th></tr>
+      ${H.map(h=>`<tr><td>${esc(velke(String(h.skupina||'').toLowerCase()))}</td><td>${n(h.zakazniku)}</td><td>${n(h.navstev)}</td><td>${n(h.navstev_na_zakaznika)}</td><td>${p(h.jen_jednou_pct)}</td><td>${p((+h.ctyrikrat_az_sedmkrat_pct||0)+(+h.osmkrat_a_vic_pct||0))}</td><td>${n(h.median_odstup_dni)}</td><td>${p(h.novych_pct)}</td><td>${p(h.prislo_i_dalsi_rok_pct)}</td></tr>`).join('')}</table></div>
+    <h3>${L('Noví zákazníci: kolik se jich vrátilo','New customers: how many came back')}</h3><p class="mala">${L('Podle měsíce první návštěvy. Pomlčka = ještě neuplynula celá doba. První půlrok historie chybí, tehdy nejde poznat, kdo je nový.','By month of first visit. A dash = the period has not passed yet. The first half-year of history is left out because new customers cannot be told apart then.')}</p>
+    ${(D.novi||[]).length?`<div style="overflow-x:auto"><table id="nvNovi"><tr><th>${L('Měsíc','Month')}</th><th>${L('Nových','New')}</th><th>${L('Do 2 měsíců','Within 2 months')}</th><th>${L('Do 3 měsíců','Within 3 months')}</th><th>${L('Do 6 měsíců','Within 6 months')}</th></tr>
+      ${D.novi.map(x=>`<tr><td>${mT(x.mesic)}</td><td>${n(x.novych)}</td><td>${p(x.do_2_mesicu_pct)}</td><td>${p(x.do_3_mesicu_pct)}</td><td>${p(x.do_6_mesicu_pct)}</td></tr>`).join('')}</table></div>`:`<p class="mala" id="nvNoviNic">${L('Pro tenhle rok to nejde spočítat.','Cannot be calculated for this year.')}</p>`}
+    <h3>${L('Pravidelní zákazníci, kteří přestali chodit','Regular customers who stopped coming')}</h3><p class="mala">${L('Pravidelný = aspoň 4 návštěvy za rok s odstupem do 8 týdnů. Přestal chodit = od poslední návštěvy uplynul víc než dvojnásobek jeho obvyklého odstupu. Poslední měsíce vycházejí vyšší – část lidí se jen opozdila a ještě přijde.','Regular = at least 4 visits a year with gaps up to 8 weeks. Stopped = more than twice their usual gap has passed since the last visit. Recent months come out higher – some people are just late and will still come.')}</p>
+    <p id="nvPrav">${L('Pravidelných zákazníků teď','Regular customers now')}: <b>${n(D.pravidelnych_ted)}</b> · ${L('přestalo chodit v roce','stopped in')} ${D.rok}: <b>${n((D.odesli_mesice||[]).reduce((a,x)=>a+(+x.pocet||0),0))}</b></p>
+    ${(D.odesli_mesice||[]).length?`<div style="overflow-x:auto"><table id="nvOdesli"><tr><th>${L('Měsíc','Month')}</th>${D.odesli_mesice.map(x=>`<th>${+x.mesic.slice(5,7)}</th>`).join('')}</tr><tr><td>${L('Přestalo chodit','Stopped')}</td>${D.odesli_mesice.map(x=>`<td>${n(x.pocet)}</td>`).join('')}</tr></table></div>`:''}
+    ${(D.odesli_holici||[]).length?`<div style="overflow-x:auto"><table id="nvOdesliH"><tr><th>${L('Poslední holič','Last barber')}</th><th>${L('Přestalo chodit','Stopped')}</th><th>${L('Pravidelných teď','Regular now')}</th></tr>
+      ${D.odesli_holici.map(h=>`<tr><td>${esc(velke(String(h.holic||'').toLowerCase()))}</td><td>${n(h.odeslo)}</td><td>${n(h.zustava)}</td></tr>`).join('')}</table></div>`:''}</div>`;
+}
+document.addEventListener('change',e=>{if(e.target.id==='nvRok'){NV.rok=+e.target.value;NV.stav='';vykresli()}});
 // 2. Přehled příjmů z práce pro majitele a admina: součty po holičích za měsíc (app_prijmy_prehled). Jednotlivé platby ani čísla účtů tu nejsou.
 const PRP={stav:'',data:null,chyba:'',mesic:''};
 async function prpNacti(){if(PRP.stav==='nacitam')return;PRP.stav='nacitam';
@@ -2294,6 +2327,7 @@ document.addEventListener('click',e=>{
   if(a==='vzUloz')return vzUloz();
   if(a==='vzZahod'){VZ.data=null;VZ.hlaska='';VZ.chyba='';return vykresli()}
   if(a==='prpZnovu'){PRP.stav='';return vykresli()}
+  if(a==='nvZnovu'){NV.stav='';return vykresli()}
   if(a==='f3Stav')return f3Nastav({p_firma_id:+ds.f,p_stav:ds.s});
   if(a==='frZnovu'){FR.stav='';return vykresli()}
   if(a==='frProv'||a==='frZaloz')return frAkce(a,ds);
