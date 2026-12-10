@@ -65,6 +65,8 @@ holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
   plus křesla zkušebních holičů. Ostatní týdny jsou návrh.
+- **Leden 2027 zveřejněn zkušebně** (pokyn Keksy 10. 12. 2026, aby šel zkoušet další termín za 5 týdnů): týdny od 4., 11., 18. a 25. 1. 2027 firmy 1 jsou `zverejneno`,
+  rozpis je kopie týdne od 28. 12. 2026 (94 směn); týden od 25. 1. byl kvůli tomu založen ručně jen pro firmu 1. Záznam v `aplikace.zmena` (oblast `stav`). Před ostrým startem vrátit do návrhu.
 - 21 zkušebních přání (`public.dotaznik_hodiny`, `email = 'zkusebni-data'`).
 - **Zkušební holiči:** Testovací holič (č. 47) a Testovací holič 2, 3, 4 (č. 53, 52, 54; holič 3 anglicky). Přihlášení adresou
   Keksy s dovětkem za plusem; účet vznikne prvním přihlášením. Od skutečných se liší jen jménem a poznámkou – aplikace je
