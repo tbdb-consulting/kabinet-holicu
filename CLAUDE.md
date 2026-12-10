@@ -55,7 +55,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210e` (počet křesel, franšíza bez obrazovek Kabinetu, provozovny z databáze).**
+**Naživo je web `20261210f` (Firmy a provozovny, založení franšízy, počet křesel).**
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -258,9 +258,13 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   po každé změně funkcí pracujících s firmou; první běh našel cizí provozovny v `app_ja` (opraveno migrací `20261210080000_…`).
   `sprava:f` (X36) přepne zkušebnímu adminovi firmu na Masnu, zkontroluje obrazovky a vrátí ji; zapisuje jen volbu firmy.
   Přepnutí na franšízu jí založí prázdné týdny v návrhu (dělá to `app_tydny`); firmy 2 a 3 jich mají po sedmi, bez směn.
+  **Krok 5 hotový** (migrace `20261210090000_firmy_krok5_zalozeni_fransizy.sql`): Admin → dlaždice Firmy a provozovny (`tab=fransizy`,
+  `vFransizy`, `FR`). `app_fransizy()` seznam, `app_provozovna_uloz(id, název, adresa, zkratka, od, do)` úprava,
+  `app_fransiza_zaloz(název, provozovna, adresa, zkratka, od, do, křesel, e-mail majitele)` založí firmu, provozovnu, křesla,
+  zkopíruje nastavení firmy 1, fázi 3 dá vypnutou a volitelně zapíše majitele. Vše jen admin. Obrazovka e-maily nevypisuje.
+  Franšíza má při založení jednu provozovnu; druhou zatím jen v databázi. Test `sprava:u` X37 (jen čtení, nic nezakládá).
   **Před první franšízou ještě zbývá:** dotazník holiče nabízí jen Old Place a Zverimex (`web/prehledy/dotaznik/index.html` má cizí
-  rozpracované změny, proto nedotčeno; `odeslat_dotaznik` provozovnu nekontroluje); úprava zkratky a otevírací doby z aplikace;
-  krok 5 založení franšízy (firma, provozovna, majitel, kopie nastavení Kabinetu).
+  rozpracované změny, proto nedotčeno; `odeslat_dotaznik` provozovnu nekontroluje); přidání holiče franšízy z aplikace neprověřeno.
   Rozhodnuto (Keksa 9. 12. 2026): franšízy mají vlastního majitele a provozního; jestli majitel Kabinetu vidí data franšízy, zapíná
   admin; franšíza smí mít vlastní ceny a pravidla nájmu, logika rezervace a pouštění křesel je všude stejná; nájem všichni platí na
   stejný účet; franšíza začíná s kopií nastavení Kabinetu; jestli holič smí stříhat ve více firmách, se nastavuje v jeho profilu;

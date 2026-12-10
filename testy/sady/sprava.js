@@ -476,7 +476,7 @@ const pripady = [
     await t.krok('Podívat se jako Holič – výběr');
     await t.P.js("document.querySelector('#dlg').close();return 1"); await t.cekej(300);
     await t.P.klik('#adminDl .dl[data-tab="admin"]'); await t.cekej(400);
-    await t.over("tab==='admin'&&document.querySelectorAll('#adminStr .dl').length===5&&!!document.querySelector('#adminStav')&&!!document.querySelector('#navDomu')", 'Admin: uživatelé a role, oznámení z banky, historie, dotazy k aplikaci a stav systému');
+    await t.over("tab==='admin'&&document.querySelectorAll('#adminStr .dl').length===6&&!!document.querySelector('#adminStav')&&!!document.querySelector('#navDomu')", 'Admin: uživatelé a role, oznámení z banky, historie, dotazy k aplikaci, zkušební fáze 3, firmy a provozovny a stav systému');
     await t.krok('Dlaždice Admin – nastavení systému', null, { cela: true });
     await t.P.klik('#adminStr .dl[data-tab="log"]'); await t.cekej(600);
     await t.over("tab==='log'&&document.querySelector('#navDomu').dataset.tab==='admin'", 'Historie se otevře a zpět vede na Admin');
@@ -589,6 +589,18 @@ const pripady = [
     await t.over(JSON.stringify(stav.every(x => !x.tl)), 'v náhledu nikdo nemá tlačítko Platba ani zrušení střihu');
     await t.P.js("DOMU.tyden=false;DOMU.den=0;pohledNastav(null);return 1"); await t.cekej(400);
     await t.over("!POHLED", 'náhled skončil');
+  } },
+  { id: 'X37', nazev: 'Firmy a provozovny: seznam firem, úprava provozovny a formulář nové franšízy (jen čtení)', async kroky(t) {
+    await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
+    if (!(await t.P.js("return JA.role==='admin'"))) return;
+    await t.over("!!document.querySelector('#adminStr .dl[data-tab=\"fransizy\"]')", 'admin má dlaždici Firmy a provozovny');
+    await t.P.klik('#adminStr .dl[data-tab="fransizy"]'); await t.P.cekejNa("tab==='fransizy'&&FR.stav==='ok'&&!!document.querySelector('#frNova')", 20000, 'načtení firem');
+    await t.over("FR.data.length>=3&&document.querySelectorAll('[data-frf]').length===FR.data.length&&document.querySelectorAll('.frP').length===FR.data.reduce((a,f)=>a+f.provozovny.length,0)", 'každá firma má kartu a každá provozovna řádek k úpravě');
+    await t.over("(()=>{const p=FR.data.flatMap(f=>f.provozovny),m=p.find(x=>x.zkratka==='MA'),n=p.find(x=>x.zkratka==='NA'),z=p.find(x=>x.zkratka==='ZV');return m&&m.od===8&&m.do===20&&m.kresel===3&&n.od===7&&n.do===20&&n.kresel===3&&z.do===20&&+document.querySelector('#frO-'+m.id).value===8&&+document.querySelector('#frD-'+m.id).value===20&&document.querySelector('#frZ-'+m.id).value==='MA'})()", 'Masna 8–20 a Naproti 7–20 se třemi křesly, hodnoty jsou předvyplněné v polích');
+    await t.over("['frNazev','frProv','frZk','frAdr','frOd','frDo','frKresel','frMail'].every(i=>!!document.querySelector('#'+i))&&+document.querySelector('#frKresel').value===3&&!!document.querySelector('[data-akce=\"frZaloz\"]')", 'formulář nové franšízy má všechna pole (test nic nezakládá)');
+    await t.over("!document.querySelector('#obsah').innerText.includes('@')", 'na obrazovce nejsou e-maily');
+    await t.krok('Firmy a provozovny', () => t.nahoru(), { cela: true });
+    await t.krok('Formulář nové franšízy', () => t.ukaz('#frNova'));
   } },
   { id: 'X36', nazev: 'Franšíza: admin přepne firmu a vidí jen její data (přepne a vrátí)', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
@@ -806,5 +818,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['S1', 'S2', 'S3', 'S11', 'S12', 'S4', 'S5', 'S6', 'U1', 'F2', 'F1', 'F9', 'A1', 'A3', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12', 'A13', 'X5', 'X4', 'R6'],
-    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], f: ['X36'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26', 'X30', 'X31', 'X32', 'X34'] },
+    b: ['S7', 'S8'], c: ['U2', 'V15', 'F8', 'F3', 'F5', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16'], d: ['F4', 'S9', 'U1'], u: ['S7', 'S8', 'S15', 'S9'], o: ['S10', 'S13', 'A2', 'X15'], v: ['A4', 'A5', 'A14', 'A15'], p: ['X10'], k: ['F20', 'F21'], n: ['X11', 'X12'], f: ['X36'], u: ['X14', 'X17', 'X19', 'X21', 'X23', 'X25', 'X26', 'X30', 'X31', 'X32', 'X34', 'X37'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

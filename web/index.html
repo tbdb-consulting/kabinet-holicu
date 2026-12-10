@@ -179,9 +179,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261210e"></script>
-<script src="js/najem.js?v=20261210e"></script>
-<script src="js/simulace.js?v=20261210e"></script>
+<script src="js/vypocet.js?v=20261210f"></script>
+<script src="js/najem.js?v=20261210f"></script>
+<script src="js/simulace.js?v=20261210f"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -555,12 +555,12 @@ function vykresli(){
   if(tab==='admin'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if(role==='holic'&&!jeHolicTab(tab))tab=holicStart();
   if(tab==='log'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
-  if((tab==='dotazy'||tab==='faze3')&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
+  if((tab==='dotazy'||tab==='faze3'||tab==='fransizy')&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if(tab==='prijmyp'&&!(role==='majitel'&&domuSmi()&&!provozni()))tab=role==='holic'?holicStart():'rozpis';
   if(ZAMEK.nast&&!(role==='majitel'&&tab==='nastaveni')){if(zamekZmeny().length){role='majitel';tab='nastaveni';ZAMEK.nelze=true}else{ZAMEK.nast=false;ZAMEK.puv=null}}
   if(tab!=='prednost')ZAMEK.pred=false;if(tab!=='predpisy')ZAMEK.pp=false;
   logObr();
-  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,prijmyp:vPrijmyP,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prijmyp:vPrijmyP,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(JAKO&&JA.role==='admin'&&!POHLED?jakoPruh():'')+napPruh()+pruvKarta()+(role==='majitel'&&!(DB&&provozni())&&!(adminDl()&&(tab==='uvod'||tab==='admin'))?stavDat():'')+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&rl()==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();zamekPouzij();ZAMEK.nelze=false;
   uloz();
@@ -666,7 +666,7 @@ function navDlazdice(){
   if(provozni())return o+PROV_TABY.map(k=>tl(k,naz(k))).join('');
   if(tab==='uvod')return o;
   const sk=NAV_SKUP().find(s=>s.includes(tab)),pod=tab==='sprava'||tab==='rozpis'||tab==='zadosti'||tab==='zpravy'||tab==='admin';
-  if((tab==='log'||tab==='dotazy'||tab==='faze3')&&adminDl())return o+tl('admin','‹ ⚙️ Admin','navDomu');
+  if((tab==='log'||tab==='dotazy'||tab==='faze3'||tab==='fransizy')&&adminDl())return o+tl('admin','‹ ⚙️ Admin','navDomu');
   o+=pod?tl('uvod','‹ 🏠 '+L('Domů','Home'),'navDomu'):tl('sprava','‹ 🗂 '+L('Správa','Admin'),'navDomu');
   if(sk)o+=sk.map(k=>tl(k,naz(k))).join('');
   return o;
@@ -727,7 +727,7 @@ function vUvodAdmin(){
 }
 function vAdmin(){const v=((document.querySelector('script[src*="?v="]')||{}).src||'').split('?v=')[1]||'?';
   return `<div class="karta"><h2>⚙️ Admin</h2><p class="mala">${L('Nastavení systému. Vidí jen admin.','System settings. Admin only.')}</p></div>
-  <div class="dlz" id="adminStr">${KAB()?dlOdkaz('prehledy/','👥',L('Uživatelé a role','Users and roles'),L('kdo se smí přihlásit a v jaké roli · otevře Přehledy','who may log in and in what role · opens Overviews'))+dlTl('predpisy','🏦',L('Oznámení z banky','Bank notices'),L('automatický příjem plateb · v Předpisech a platbách','automatic payment intake · in Billing')):''}${dlTl('log','📜',L('Historie','History'),L('vše, co se v aplikaci provedlo','everything done in the app'))}${dlTl('dotazy','💬',L('Dotazy k aplikaci','Questions about the app'),L('co uživatelé napsali','what users wrote'))}${dlTl('faze3','🧪',L('Zkušební fáze 3','Phase 3 trial'),L('zkušební pošta, posun času, připomenutí','trial mailbox, time shift, reminders'))}</div>
+  <div class="dlz" id="adminStr">${KAB()?dlOdkaz('prehledy/','👥',L('Uživatelé a role','Users and roles'),L('kdo se smí přihlásit a v jaké roli · otevře Přehledy','who may log in and in what role · opens Overviews'))+dlTl('predpisy','🏦',L('Oznámení z banky','Bank notices'),L('automatický příjem plateb · v Předpisech a platbách','automatic payment intake · in Billing')):''}${dlTl('log','📜',L('Historie','History'),L('vše, co se v aplikaci provedlo','everything done in the app'))}${dlTl('dotazy','💬',L('Dotazy k aplikaci','Questions about the app'),L('co uživatelé napsali','what users wrote'))}${dlTl('faze3','🧪',L('Zkušební fáze 3','Phase 3 trial'),L('zkušební pošta, posun času, připomenutí','trial mailbox, time shift, reminders'))}${dlTl('fransizy','🏪',L('Firmy a provozovny','Companies and branches'),L('založení franšízy, otevírací doba, zkratky','new franchise, opening hours, codes'))}</div>
   ${JA.role==='admin'&&!JAKO?vzKarta():''}<div class="karta" id="adminStav"><h3 style="margin-top:0">${L('Stav systému','System status')}</h3>${stavDat()}<p class="mala">${L('Verze stránky','Page version')}: ${esc(v)}</p></div>`;
 }
 function vUvod(){
@@ -1937,7 +1937,7 @@ const LOGN={v:{app_tydny:['založení týdnů','weeks created'],app_uloz_kresla:
   app_uloz_platebni_udaje:['uložení platebních údajů','payment details saved'],app_uloz_platbu:['zapsání platby','payment recorded'],app_uvolni:['uvolnění křesla','chair released'],
   app_stav_tydne:['změna stavu týdne','week status change'],app_stav_rozpisu:['změna stavu rozpisu','schedule status change'],app_uloz_barvu:['změna barvy holiče','barber colour change'],
   app_uloz_prednost:['změna přednosti holiče','barber priority change'],app_pripominka:['dotaz k aplikaci','app question'],app_log_volby:['nastavení logu','log settings'],app_platby_z_banky:['načtení plateb z banky','bank payments loaded'],
-  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
+  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_fransiza_zaloz:['založení franšízy','franchise created'],app_provozovna_uloz:['úprava provozovny','branch edited'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders']},
  t:{smena:['rezervované křeslo','reserved chair'],uvolneni:['uvolnění křesla','chair release'],tyden:['týden','week'],nastaveni:['nastavení','settings'],predpis:['předpis nájmu','rent bill'],platba:['platba','payment'],
   platebni_udaje:['platební údaje','payment details'],role_jmeno:['jméno role','role name'],pripominka:['dotaz k aplikaci','app question'],log_volby:['nastavení logu','log settings'],holic:['holič','barber'],
   opravneni:['oprávnění','permission'],kreslo:['křeslo','chair'],kreslo_rezim:['režim křesla','chair mode'],najem_rozhodnuti:['rozhodnutí o nájmu','rent decision'],fixni_blok:['pevný blok','fixed block'],dotaznik_hodiny:['dotazník hodin','hours survey'],prijem:['platba od zákazníka','customer payment'],prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],zakaznik:['zákazník','customer'],vzhled_volby:['kdo vidí nový vzhled','who sees the new look']},
@@ -2124,6 +2124,45 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!VZ.dat
 /* --- Zkušební fáze 3 (Keksa 9. 12. 2026): admin tu vidí e-maily, které by dostali zkušební zákazníci (nic se neodesílá), posouvá čas
    zkušebních dat a ručně spouští připomenutí. Funkce app_faze3; skutečných zákazníků se nic z toho netýká. */
 const F3={stav:'',data:null,chyba:'',hlaska:''};
+/* --- Admin: Firmy a provozovny (krok 5, Keksa 10. 12. 2026). Založení franšízy (firma + provozovna + křesla + kopie nastavení Kabinetu + volitelně majitel)
+   a úprava názvu, adresy, zkratky a otevírací doby provozovny. Funkce app_fransizy, app_fransiza_zaloz, app_provozovna_uloz; jen admin. --- */
+const FR={stav:'',data:null,chyba:'',hlaska:''};
+async function frNacti(){if(FR.stav==='nacitam')return;FR.stav='nacitam';
+  try{const {data,error}=await SB.rpc('app_fransizy');if(error)throw error;FR.data=data||[];FR.chyba=''}catch(e){FR.chyba=String(e.message||e)}
+  FR.stav=FR.data?'ok':'chyba';if(tab==='fransizy')vykresli()}
+const frHod=(id,v,a,b)=>`<select id="${id}" style="font:inherit;padding:4px;min-width:64px">${Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}"${h===+v?' selected':''}>${h}</option>`).join('')}</select>`;
+function vFransizy(){
+  const h2='<h2>🏪 '+L('Firmy a provozovny','Companies and branches')+'</h2>';
+  if(FR.stav==='')setTimeout(frNacti,0);
+  if(FR.stav==='chyba')return `<div class="karta">${h2}<p class="chyba">${L('Nepovedlo se načíst','Loading failed')}: ${esc(FR.chyba)}</p><button type="button" class="tl" data-akce="frZnovu">${L('Zkusit znovu','Try again')}</button></div>`;
+  if(!FR.data)return `<div class="karta">${h2}<p class="mala">${L('Načítám…','Loading…')}</p></div>`;
+  const inp='font:inherit;padding:5px;max-width:100%',pocet=(a,r)=>a.filter(x=>x.role===r).length;
+  let o=`<div class="karta">${h2}<p class="mala">${L('Každá firma má vlastní holiče, křesla, týdny, ceny a pravidla. Počet křesel se mění ve Správě → Nastavení → Křesla po přepnutí na danou firmu v záhlaví. Kdo se smí přihlásit, je v Uživatelích a rolích.','Each company has its own barbers, chairs, weeks, prices and rules. The number of chairs is changed in Admin → Settings → Chairs after switching to that company.')}</p>${FR.hlaska?`<p class="ok"><b>${esc(FR.hlaska)}</b></p>`:''}</div>`;
+  FR.data.forEach(f=>{o+=`<div class="karta" data-frf="${f.id}"><h3 style="margin-top:0">${esc(f.nazev)}</h3>
+    <p class="mala">${L('holičů','barbers')} ${f.holicu} · ${L('majitel','owner')} ${pocet(f.sprava,'majitel')} · ${L('provozní','manager')} ${pocet(f.sprava,'odpovedny')} · ${L('fáze 3','phase 3')}: ${esc(f.faze3)}${f.nastaveni?'':` · <span class="warn">${L('chybí nastavení','no settings')}</span>`}</p>
+    ${f.provozovny.map(p=>`<div class="par frP" data-frp="${p.id}" style="display:block">
+      <p class="radek"><label>${L('Provozovna','Branch')} <input id="frN-${p.id}" value="${esc(p.nazev)}" maxlength="40" style="width:170px;${inp}"></label>
+      <label>${L('Zkratka','Code')} <input id="frZ-${p.id}" value="${esc(p.zkratka)}" maxlength="3" style="width:60px;text-transform:uppercase;${inp}"></label></p>
+      <p class="radek"><label>${L('Adresa','Address')} <input id="frA-${p.id}" value="${esc(p.adresa)}" maxlength="120" style="width:260px;${inp}"></label></p>
+      <p class="radek"><label>${L('Otevřeno od','Open from')} ${frHod('frO-'+p.id,p.od,0,23)}</label> <label>${L('do','to')} ${frHod('frD-'+p.id,p.do,1,24)}</label>
+      <span class="mala">${L('křesel','chairs')}: <b>${p.kresel}</b></span> <button type="button" class="tl" data-akce="frProv" data-id="${p.id}">${L('Uložit','Save')}</button></p></div>`).join('')}</div>`});
+  o+=`<div class="karta" id="frNova"><h3 style="margin-top:0">${L('Založit novou franšízu','Create a new franchise')}</h3>
+    <p class="mala">${L('Vznikne firma s jednou provozovnou a křesly. Nastavení, ceny a pravidla nájmu se zkopírují z Kabinetu holičů a firma si je pak může změnit. Fáze 3 začne vypnutá. Majitel se po založení přihlásí svým e-mailem; e-mail jde doplnit i později v Uživatelích a rolích.','Creates a company with one branch and chairs. Settings, prices and rent rules are copied from Kabinet holičů. Phase 3 starts off.')}</p>
+    <p class="radek"><label>${L('Název firmy','Company name')} <input id="frNazev" maxlength="60" placeholder="Kabinet holičů …" style="width:230px;${inp}"></label></p>
+    <p class="radek"><label>${L('Provozovna','Branch')} <input id="frProv" maxlength="40" style="width:170px;${inp}"></label>
+    <label>${L('Zkratka','Code')} <input id="frZk" maxlength="3" placeholder="AB" style="width:60px;text-transform:uppercase;${inp}"></label></p>
+    <p class="radek"><label>${L('Adresa','Address')} <input id="frAdr" maxlength="120" style="width:260px;${inp}"></label></p>
+    <p class="radek"><label>${L('Otevřeno od','Open from')} ${frHod('frOd',8,0,23)}</label> <label>${L('do','to')} ${frHod('frDo',20,1,24)}</label> <label>${L('Křesel','Chairs')} ${frHod('frKresel',3,1,20)}</label></p>
+    <p class="radek"><label>${L('E-mail majitele (nepovinné)','Owner’s e-mail (optional)')} <input id="frMail" type="email" maxlength="120" style="width:230px;${inp}"></label></p>
+    <p><button type="button" class="tl hl" data-akce="frZaloz">${L('Založit franšízu','Create franchise')}</button></p></div>`;
+  return o}
+async function frAkce(a,ds){const v=id=>(($('#'+id)||{}).value||'').trim();let r;FR.hlaska='';
+  if(a==='frProv'){const id=ds.id;r=await SB.rpc('app_provozovna_uloz',{p_id:+id,p_nazev:v('frN-'+id),p_adresa:v('frA-'+id),p_zkratka:v('frZ-'+id).toUpperCase(),p_od:+v('frO-'+id),p_do:+v('frD-'+id)});
+    if(r.error)return alert(r.error.message);FR.hlaska=L('Provozovna je uložená. Změna se v ostatních obrazovkách projeví po novém načtení stránky.','Branch saved. Other screens pick it up after a reload.');return frNacti()}
+  const p={p_nazev:v('frNazev'),p_provozovna:v('frProv'),p_adresa:v('frAdr'),p_zkratka:v('frZk').toUpperCase(),p_od:+v('frOd'),p_do:+v('frDo'),p_kresel:+v('frKresel'),p_majitel:v('frMail')||null};
+  if(!p.p_nazev||!p.p_provozovna||!p.p_zkratka)return alert(L('Vyplň název firmy, provozovnu a zkratku.','Fill in the company name, branch and code.'));
+  if(!confirm(L('Založit franšízu','Create the franchise')+' „'+p.p_nazev+'“ ('+p.p_provozovna+', '+p.p_zkratka+', '+p.p_od+'–'+p.p_do+', '+L('křesel','chairs')+' '+p.p_kresel+')?'))return;
+  r=await SB.rpc('app_fransiza_zaloz',p);if(r.error)return alert(r.error.message);location.reload()}
 const F3_STAVY=()=>[['vypnuto',L('Vypnuto','Off')],['zkusebne',L('Zkušebně','Trial')],['ostre',L('Ostře','Live')]];
 const F3_KONTROLA=()=>[['fransizy',L('Franšízy jsou v aplikaci založené (firma, provozovny, křesla, holiči)','Franchises are set up in the app (company, branches, chairs, barbers)')],['email',L('Odesílání e-mailů zákazníkům je připojené','Sending e-mails to customers is connected')],['reservanto',L('Zákazníci a budoucí rezervace jsou převedené z Reservanta','Customers and future bookings are migrated from Reservanto')],['pripomenuti',L('Připomenutí se spouští samo','Reminders run automatically')]];
 async function f3Nastav(arg){if(F3.stav==='nacitam')return;
@@ -2249,6 +2288,8 @@ document.addEventListener('click',e=>{
   if(a==='vzZahod'){VZ.data=null;VZ.hlaska='';VZ.chyba='';return vykresli()}
   if(a==='prpZnovu'){PRP.stav='';return vykresli()}
   if(a==='f3Stav')return f3Nastav({p_firma_id:+ds.f,p_stav:ds.s});
+  if(a==='frZnovu'){FR.stav='';return vykresli()}
+  if(a==='frProv'||a==='frZaloz')return frAkce(a,ds);
   if(a==='f3Znovu'){F3.hlaska='';return f3Nacti({})}
   if(a==='f3Prip'){F3.hlaska='';return f3Nacti({p_pripomenuti:true})}
   if(a==='f3Posun'){F3.hlaska='';return f3Nacti({p_posun_hodin:+ds.h===0?0:Math.max(0,(F3.data?F3.data.posun_hodin:0)+(+ds.h))})}
