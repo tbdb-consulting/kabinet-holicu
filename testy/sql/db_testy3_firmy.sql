@@ -1,7 +1,8 @@
 -- Oddělení firem (10. 12. 2026): pokusný majitel a pokusný holič franšízy (firma 2) nesmí vidět ani měnit nic z Kabinetu holičů (firma 1).
 -- Pouštět po každé změně funkcí, které pracují s firmou. Celý blok končí výjimkou „VYSLEDEK {…}“ – tím se VŠECHNO vrátí,
 -- v databázi nezůstane nic. Správně je "chyby": [] ; každá položka v "chyby" je díra v oddělení.
--- Naposledy 10. 12. 2026: {"chyby": [], "kresla_fransizy": 3, "odmitnuto_pokusu": 13} (první běh našel cizí provozovny v app_ja – opraveno).
+-- Naposledy 10. 12. 2026: {"chyby": [], "kresla_fransizy": 3, "odmitnuto_pokusu": 13} (první běh našel cizí provozovny v app_ja – opraveno);
+-- po přidání dovolené holičů: {"chyby": [], "odmitnuto_pokusu": 14}.
 do $$
 declare v jsonb := '{}'; chyby text[] := '{}'; x jsonb; hf int; q text; r text; e47 text;
   odmitnout text[] := array[
@@ -17,7 +18,8 @@ declare v jsonb := '{}'; chyby text[] := '{}'; x jsonb; hf int; q text; r text; 
     'select public.app_uloz_barvu(47, ''#123456'')',
     'select public.app_zprava_posli(''zkouška'', ''vsichni'', null, null, true)',
     'select public.app_firma_sdileni(2, true)',
-    'select public.app_faze3_nastav(1, ''vypnuto'', null)'];
+    'select public.app_faze3_nastav(1, ''vypnuto'', null)',
+    'select public.app_dovolena_nastav(47, 2027, 10)'];
 begin
   execute $f$create function pg_temp.jako(p_email text) returns void language sql as
     $q$ select set_config('request.jwt.claims', jsonb_build_object('sub', coalesce((select u.id from auth.users u where u.email = p_email), gen_random_uuid()), 'email', p_email, 'role', 'authenticated')::text, true) $q$ $f$;
@@ -45,6 +47,7 @@ begin
   if jsonb_array_length(pg_temp.p(public.prehled_prani_holicu())) <> 0 then chyby := array_append(chyby, 'přání holičů obsahují odpovědi jiné firmy'); end if;
   if exists (select 1 from jsonb_array_elements(pg_temp.p(public.app_zpravy(false) -> 'zpravy')) z) then chyby := array_append(chyby, 'majitel franšízy vidí cizí zprávy'); end if;
   if exists (select 1 from public.prehled_opravneni() o where o.email <> 'majitel-fransizy@test.invalid') then chyby := array_append(chyby, 'majitel franšízy vidí oprávnění jiné firmy'); end if;
+  if exists (select 1 from jsonb_array_elements(pg_temp.p(public.app_dovolena_prehled(2027) -> 'holici')) h where (h ->> 'id')::int <> hf) then chyby := array_append(chyby, 'dovolená: majitel franšízy vidí cizí holiče'); end if;
   foreach q in array odmitnout loop
     begin execute q; chyby := array_append(chyby, ('PROŠLO, mělo být odmítnuto: ' || q)); exception when others then null; end;
   end loop;

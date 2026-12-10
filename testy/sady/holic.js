@@ -225,6 +225,17 @@ const pripady = [
     await t.over("!/@/.test(document.querySelector('#mzKarta').textContent)&&document.documentElement.scrollWidth<=window.innerWidth+1", 'na obrazovce není žádný e-mail a stránka nepřetéká do šířky');
     await t.krok('Moji zákazníci', () => t.nahoru(), { cela: true });
   } },
+  { id: 'X39', nazev: 'Dovolená: v okně Uvolnit křeslo je volba Zrušit z dovolené (jen čtení, nic se neruší)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("role='holic';tab='volne';VS.stav='';vykresli();return 1"); await t.P.cekejNa("VS.stav==='ok'&&!!VS.dov", 20000, 'načtení křesel a dovolené');
+    await t.over("VS.dov.smi===true&&VS.dov.dni_predem>=1&&typeof VS.dov.zbyva==='number'", 'zkušební holič má dovolenou zapnutou a zná zbývající hodiny');
+    const ok = await t.P.js("const T=VS.data.tydny;for(let i=T.length-1;i>=0;i--){const s=(T[i].moje||[]).find(x=>!x.nab);if(s&&T[i].od>='2027-01-01'){vsDialogUvolnit(i,s.id);return true}}return false");
+    await t.over(JSON.stringify(ok), 'v lednu 2027 je rezervované křeslo, u kterého jde otevřít okno Uvolnit');
+    await t.cekej(300);
+    await t.over("!!document.querySelector('#dlg[open] #vsDovBlok')&&/(zbývá|left) [0-9]+ h/.test(document.querySelector('#vsDov').textContent)&&document.querySelector('#vsDov').dataset.rok==='2027'&&!/Kč/.test(document.querySelector('#vsDovBlok').textContent)", 'okno nabízí Zrušit z dovolené se zbývajícími hodinami roku 2027');
+    await t.krok('Uvolnit křeslo s volbou dovolené', () => t.nahoru());
+    await t.P.js("document.querySelector('#dlg').close();return 1");
+  } },
   { id: 'X24', nazev: 'Kalendář v telefonu: tajný odkaz a obsah kalendáře', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
@@ -274,7 +285,8 @@ const pripady = [
     await t.over(JSON.stringify(po.plateb === pred.plateb && po.ucet === pred.ucet && po.castky === pred.castky.join()), 'test nic nezapsal: platby i nastavení jsou stejné jako před ním');
     if (pred.nezapl) {
       await t.P.js("PJ.stav='';PJ.data=null;DOMU.den=0;DOMU.tyden=false;tab='domu';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#domuDen [data-akce=\"predP\"]')", 20000, 'tlačítko Platba u dnešního zákazníka v Můj den');
-      await t.P.klik('#domuDen [data-akce="predP"]'); await t.P.cekejNa("document.querySelector('#dlg').open&&!!document.querySelector('#predPlatba')", 5000, 'okno Než přejdeš k platbě');
+      const nez = await t.P.js("const r=await SB.rpc('app_prijmy',{p_holic_id:null});const z=(r.data.zakaznici||[]).find(x=>!x.platba);return z?z.id:0");   // dnešní střih, který ještě není zaplacený
+      await t.P.klik('#domuDen [data-akce="predP"][data-id="' + nez + '"]'); await t.P.cekejNa("document.querySelector('#dlg').open&&!!document.querySelector('#predPlatba')", 5000, 'okno Než přejdeš k platbě');
       await t.over("!!document.querySelector('#predKdo')&&(!!document.querySelector('#predKontakt')||!!document.querySelector('#predKontaktOk'))&&(!!document.querySelector('#predTermin')||!!document.querySelector('#predTerminOk'))&&(!document.querySelector('#predKontakt')||(document.querySelector('#predChybi').textContent.length>5&&(!!document.querySelector('#predEmail')||!!document.querySelector('#predTel')))&&(!document.querySelector('#predTel')||(document.querySelector('#predPredv').value==='+420'&&document.querySelector('#predPredv').options[1].value==='+421'&&document.querySelector('#predPredv optgroup').children.length>5&&telCele('+421','0903 123 456')==='+421903123456'&&telCele('+49','0151 234')==='+49151234'&&telCele('+420','+48 600')==='+48600')))", 'okno ukáže kontakt (co chybí, s polem na doplnění), další termín a pokračování k platbě');
       await t.krok('Dokončení střihu', () => t.cekej(200));
       await t.P.klik('#predTermin'); await t.P.cekejNa("!!document.querySelector('#predKal')&&!!PPL.kal&&!!PPL.kal.data", 20000, 'kalendář holiče');
@@ -291,6 +303,9 @@ const pripady = [
       await t.P.klik('[data-akce="predPZpet"]'); await t.P.cekejNa("!!document.querySelector('#predPlatba')", 5000, 'zpět na kartu');
       await t.P.klik('#predPlatba'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!document.querySelector('#dlg').open", 20000, 'přechod na příjmy');
       await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
+      await t.over("+PJ.plat.strih===" + nez + "&&!!document.querySelector('#pjZamer')&&!document.querySelector('#pjZak')&&!document.querySelector('#pjDny')", 'platba je jen pro dokončovaný střih, bez seznamu dne');
+      await t.P.klik('[data-akce="pjZavri"]'); await t.cekej(300);
+      await t.over("tab==='domu'&&!PJ.plat", 'Zpět z platby vrací na Můj den');
     }
   } },
   { id: 'X33', nazev: 'Zrušení střihu na poslední chvíli: nabídka termínu dalším zákazníkům (jen okno, nic se neruší)', async kroky(t) {
@@ -312,8 +327,8 @@ const pripady = [
     await t.over(JSON.stringify(po === s.n), 'test žádný střih nezrušil');
   } },
   { id: 'X35', nazev: 'Další termín po střihu: tlačítko v Můj den, volba týdnů a volné termíny (jen okno, nic se nerezervuje)', async kroky(t) {
-    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=r.data||[];return {n:d.length,x:d[0]||null}");
-    if (!s.x) t.preskoc('Testovací holič teď nemá žádný střih.');
+    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=(r.data||[]).filter(y=>y.d>isoD(new Date()));return {n:(r.data||[]).length,x:d[0]||null}");
+    if (!s.x) t.preskoc('Testovací holič nemá žádný střih v dalších dnech (u dnešních je místo tlačítka Další tlačítko Dokončit).');
     await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=true;MOJE.stav='';vykresli();return 1");
     await t.P.cekejNa("(MOJE.strihy||[]).some(x=>+x.id===" + s.x.id + ")", 20000, 'načtení střihů');
     await t.cekej(300);
@@ -626,7 +641,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35', 'X38'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35', 'X38', 'X39'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

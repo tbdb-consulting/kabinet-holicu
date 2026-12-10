@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210f` (Firmy a provozovny, založení franšízy, počet křesel) a `20261210g` (termín bez výběru holiče, zkušebně).**
+**Naživo je web `20261210t`** (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -334,12 +334,35 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   **Karta Dokončení střihu** (Keksa 10. 12., web `20261210o`, migrace `20261210193000_faze3_dalsi_termin_kalendar_tydne.sql`): tlačítko „Dokončit ›“ u dnešního střihu. Nahoře orámovaně, co chybí
   (e-mail, telefon) s polem; jedno tlačítko „Nabídnout nový termín“ otevře kalendář holiče po týdnech (`predPKal`, `app_strih_tyden(střih, od)`), výchozí týden = 5 týdnů po střihu, šipky o týden;
   výběr hodiny → „Zarezervovat a k platbě“ (`app_strih_dalsi`) → rovnou obrazovka platby s potvrzením termínu (`PJ.hlTermin`). Nezveřejněný týden nejde objednat – nabídne poslední zveřejněný. Telefon má předvolbu (`predvSel`, `telCele`; i na stránce `termin/`): výchozí +420, druhá +421, další ve skupině Ostatní; úvodní nula se zahazuje, číslo psané s + se bere, jak je (web `20261210p`).
+  **Návaznost po dokončení** (Keksa 10. 12., web `20261210r`): tlačítko se jmenuje „Objednat na příště“; z karty vede platba na obrazovku jen s tímto zákazníkem a touto hodinou (`PJ.zamer`, `#pjZamer`, bez seznamu dne a přehledu 14 dní),
+  po zapsání karta „Střih dokončen“ (`PJ.hotovo`, `#pjHotovo`) s návratem na Můj den; Zpět z platby vrací na Můj den. Předvolba má volbu „Jiná…“ s políčkem (`predvVal`; na `termin/` `#predvJ`, `O.predvJ`).
+  **Odkazy ve větách nápověd** (Keksa 10. 12., web `20261210s`): v textu nápovědy se píše `[text](obrazovka)`, vykreslí `napOdk` jako tlačítko `.nap-o` s `data-tab` (přepnutí uvnitř aplikace, přihlášení zůstává);
+  odkaz se ukáže jen tomu, kdo na obrazovku smí (`napSmiTab`), jinak prostý text. Platí pro pruh nápovědy, slovníček, průvodce a prázdné obrazovky. Revize všech nápověd čeká na Keksu: `Otázky\261210_KABINET_revize_napoved.html`.
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice
   zapisuje holič; vše po hodině. **Nepostaveno:** převzetí zákazníka jiným holičem, když přidělený zruší (zákazník se to dozví, jen když ho do určité
   doby nikdo nepřevezme – dobu určí schůzka); obrazovka „Kdo je teď volný“ a zápis zákazníka z ulice; podoba odkazu franšízy (Keksa chce vidět možnosti).
   Zkušební data: holiči 47, 52, 53 mají příjem bez výběru zapnutý a zkušební „O mně“, 54 vypnutý; jedna zkušební objednávka bez výběru (15. 12. 7:00).
+- **Zrušení rezervovaného křesla holičem (Keksa 10. 12. 2026; varianta A jen návrh, varianta B postavena zkušebně):** majitel má nastavit podmínky. Varianta A = limit v procentech odstříhaných hodin za období
+  (probrat s majitelem 15. 12.); varianta B = hodiny na rok s vrácením nájmu jako dovolená, nastavuje majitel každému holiči, výchozí = průměr odstříhaných hodin měsíčně za poslední 3 měsíce,
+  s nápovědou, jak hodnota vznikla. Návrh s čísly: `Otázky\261210_KABINET_zruseni_rezervace_kresla_varianty` (čeká na připomínky).
+  **Varianta B – Dovolená holičů, postaveno zkušebně** (Keksa 10. 12.: „Postav B“; migrace `20261210200000_dovolena_holicu_varianta_b.sql`, web `20261210q`):
+  `aplikace.dovolena_narok` (holič, rok, hodin – jen ručně nastavené; jinak platí výchozí `aplikace.dovolena_vychozi` = hodiny střihů z `rezervace_hist` za posledních 91 dní historie ÷ 3,
+  bez nedostavených). Správa → dlaždice 🏖️ Dovolená holičů (`tab=dovolena`, `vDovolena`, `DV`; `app_dovolena_prehled(rok)`, `app_dovolena_nastav(holič, rok, hodin | null = výchozí)`; admin a majitel,
+  jen holiči zvolené firmy; pod Správou je 9 dlaždic – test X14). Holič: v okně Uvolnit křeslo blok „Nebo zrušit z dovolené“ (`vsDovBlok`, `app_dovolena()`, `app_dovolena_zrus(směna, od, do)`):
+  křeslo se zruší hned, pohyb `smena_pohyb.druh = 'dovolena'` a předpis nájmu ho odečte stejně jako předané křeslo. Podmínky: vlastní křeslo ve zveřejněném týdnu, nejpozději
+  `firma.dovolena_dni_predem` dní předem, dost zbývajících hodin v roce, do kterého křeslo spadá, žádný objednaný zákazník v těch hodinách. **Zatím jen zkušebním holičům** (`holic.zkusebni`;
+  ostatním funkce zrušení odmítne a web volbu neukáže) – rozšířit až na pokyn Keksy. **PRACOVNÍ, nerozhodnuto:** lhůta 7 dní; fixní blok a výhradní křeslo se počítají stejně jako sdílené
+  (u fixu se odečte poměrná část paušálu jako u předaného křesla); nevyčerpané hodiny se nepřevádějí; při nástupu během roku se nárok nekrátí; zrušení z dovolené nejde vzít zpět;
+  uvolněné hodiny se nikomu nenabízejí (křeslo je prostě volné). Zkušební data: Testovací holič má na rok 2027 ručně 40 h (výchozí by měl 0, nemá historii). Test `holic:x` X39 (jen čtení).
+- **Převod z Reservanta (Keksa 10. 12. 2026, jen návrh, nepostaveno):** podklad = export událostí z Reservanta (CSV, obsahuje osobní údaje – nikdy do repozitáře). Návrh: `Otázky\261210_KABINET_prevod_z_reservanta_navrh` ve složce zakázky.
+  Rozhodnuto: všechny tři firmy najednou 1. 2. 2027; každý převedený zákazník dostane jeden e-mail s novým odkazem a text řekne, že jde o připomenutí kvůli přechodu na nový rezervační systém;
+  souhlas z Reservanta platí, zapíše se datum převodu; **příjmení se převádí a nově se chce i u nových objednávek** (mění dřívější rozhodnutí „jen křestní jméno“); „stříhám dámy“ si nastaví každý holič sám, z exportu se nezapíná;
+  stáhnout i export minulých rezervací za 24 měsíců; objednávání v Reservantu vypne Keksa večer po zavření. Na majitele 15. 12.: půlhodinové rezervace. Rezervace mimo rozpis křesel se rozhodnou těsně před přechodem podle skutečných dat.
+  Po dobu převodu (několik hodin) má být dočasná stránka „přecházíme na nový rezervační systém“ – návrh `Otázky\261210_KABINET_docasna_stranka_prechod`.
+  **Týden před přechodem Keksovi připomenout** (naplánovaná úloha `kabinet-pripomenuti-prechodu-z-reservanta`, 25. 1. 2027 v 8:00) nastavení dočasné stránky a po převodu kontrolu, že tlačítka webu vedou na funkční odkaz; přepínač „Objednávání pozastaveno“ postavit jako součást nasazení pro den přechodu.
+  V Reservantu jeden vypínač objednávání nenalezen (10. 12., jen čtení; „předem nejvíce“ jde nejníž na 7 dní) – ověřit u podpory. Na schůzce 15. 12. zjistit hosting webu kabinetholicu.cz a přístup k němu.
 - **Data pro rozhodování majitele:** vytíženost, příjem z nájmu, vývoj, predikce; lepší ukazatel poptávky je plnění.
 - **Nerozhodnuto:** dobrovolný příspěvek na dobročinnost při platbě QR.
 - **Oslovení podobných provozoven** až po dokončení aplikace.
