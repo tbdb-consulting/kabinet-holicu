@@ -151,7 +151,7 @@ const pripady = [
     // vzorová data jen v paměti prohlížeče (do databáze se nic nezapisuje), po kontrole se načtou skutečná
     await t.P.js("NH.data=Object.assign({},NH.data,{prubezne:[{mesic:'2027-01-01',najem:5200,hodin_navic:3,navic:180,hodin_prevzatych:2,sleva:120,celkem:5260}]});vykresli();return 1");
     await t.over("/Nájem průběžně|Rent so far/.test(document.querySelector('#nhPrub h2').textContent)&&/5[\\s,]?260/.test(document.querySelector('#nhPrub').textContent)", 'karta ukazuje měsíc a předběžnou částku');
-    await t.over("/křeslo navíc|extra chair/.test(document.querySelector('#nhPrub').textContent)&&/předané křeslo|chair passed on/.test(document.querySelector('#nhPrub').textContent)&&/Předběžně|preliminary/.test(document.querySelector('#nhPrub').textContent)", 'je vidět křeslo navíc, předané křeslo a slovo předběžně');
+    await t.over("/křeslo navíc|extra chair/.test(document.querySelector('#nhPrub').textContent)&&/předané křeslo|chair passed on/.test(document.querySelector('#nhPrub').textContent)&&/zatím vychází|[Pp]reliminary/.test(document.querySelector('#nhPrub').textContent)", 'je vidět křeslo navíc, předané křeslo a slovo předběžně');
     await t.over("!document.querySelector('#nhPrub #nhQr')&&document.documentElement.scrollWidth<=innerWidth+1", 'u průběžného nájmu není QR platba a stránka nepřetéká');
     await t.krok('Nájem průběžně (vzorová data jen v prohlížeči)', () => t.nahoru());
     await t.P.js("NH.stav='';NH.data=null;vykresli();return 1"); await t.P.cekejNa("NH.stav==='ok'", 20000, 'znovunačtení skutečného nájmu');
@@ -160,7 +160,7 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(600);
     await t.over("!!document.querySelector('#pripKarta [data-akce=\"pripOtevri\"]')", 'na úvodní obrazovce holiče je tlačítko Dotaz k aplikaci');
     await t.P.klik('#pripKarta [data-akce="pripOtevri"]'); await t.cekej(400);
-    await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')&&/napadají|come to mind/.test(document.querySelector('#pripNap').textContent)", 'otevře se okno s polem na text a s nápovědou, že není třeba přesně formulovat');
+    await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')&&/přijde na jazyk|as it comes/.test(document.querySelector('#pripNap').textContent)", 'otevře se okno s polem na text a s nápovědou, že není třeba přesně formulovat');
     await t.over("!!document.querySelector('#pripMic')===!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&(!!document.querySelector('#pripMic')||!!document.querySelector('#pripBezMic'))", 'je tlačítko diktování, nebo vysvětlení, že ho prohlížeč neumí');
     await t.krok('Okno připomínky', () => t.nahoru());
     await t.P.klik('#dlg [data-akce="pripOdesli"]'); await t.cekej(300);
@@ -220,7 +220,7 @@ const pripady = [
     await t.krok('Můj den se statistikou zákazníka', () => t.nahoru());
     await t.P.js("DOMU.tyden=false;tab='ostatni';vykresli();return 1"); await t.cekej(300);
     await t.P.klik('#ostatniDl .dl[data-tab="mojiz"]'); await t.P.cekejNa("tab==='mojiz'&&MZ.stav==='ok'&&!!document.querySelector('#mzKarta')", 20000, 'načtení zákazníků');
-    await t.over("document.querySelectorAll('#mzZak tbody tr').length>=5&&document.querySelectorAll('#mzZak .nvF').length===7&&!!document.querySelector('#mzHistNic')&&!document.querySelector('#mzKarta .nap')", 'seznam má zkušební zákazníky, filtr nad každým sloupcem a u zkušebního holiče žádnou historii');
+    await t.over("document.querySelectorAll('#mzZak tbody tr').length>=5&&document.querySelectorAll('#mzZak .nvF').length===8&&!!document.querySelector('#mzHistNic')&&!document.querySelector('#mzKarta .nap')", 'seznam má zkušební zákazníky, filtr nad každým sloupcem a u zkušebního holiče žádnou historii');
     await t.over("(()=>{const q=s=>document.querySelector(s),i=q('#mzZak .nvF[data-col=\"1\"]'),ev=()=>i.dispatchEvent(new Event('input',{bubbles:true}));i.value='9999';ev();const sk=[...document.querySelectorAll('#mzZak tbody tr')].every(r=>r.style.display==='none');i.value='';ev();q('#mzZak th[data-nvs=\"1\"]').click();const r=[...document.querySelectorAll('#mzZak tbody tr')].map(x=>+x.children[1].dataset.v);return sk&&r[0]>=r[1]&&r[1]>=r[2]})()", 'filtr schová řádky a klik na nadpis seřadí');
     await t.over("!/@/.test(document.querySelector('#mzKarta').textContent)&&document.documentElement.scrollWidth<=window.innerWidth+1", 'na obrazovce není žádný e-mail a stránka nepřetéká do šířky');
     await t.krok('Moji zákazníci', () => t.nahoru(), { cela: true });
@@ -235,6 +235,33 @@ const pripady = [
     await t.over("!!document.querySelector('#dlg[open] #vsDovBlok')&&/(zbývá|left) [0-9]+ h/.test(document.querySelector('#vsDov').textContent)&&document.querySelector('#vsDov').dataset.rok==='2027'&&!/Kč/.test(document.querySelector('#vsDovBlok').textContent)", 'okno nabízí Zrušit z dovolené se zbývajícími hodinami roku 2027');
     await t.krok('Uvolnit křeslo s volbou dovolené', () => t.nahoru());
     await t.P.js("document.querySelector('#dlg').close();return 1");
+  } },
+  { id: 'X40', nazev: 'Dokončení střihu: zákazník nechce pevný termín – nabídka termínů e-mailem později (jen čtení, nic se neukládá)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("role='holic';tab='domu';DOMU.tyden=true;vykresli();return 1"); await t.P.cekejNa("MOJE.stav==='ok'&&(MOJE.strihy||[]).length>0", 20000, 'střihy v Můj den');
+    const pred = await t.P.js("const r=await SB.rpc('app_moji_zakaznici',{});return (r.data.zakaznici||[]).filter(z=>z.nabidka).length");
+    const sid = await t.P.js("const x=(MOJE.strihy||[]).find(s=>s.stat&&!s.dalsi&&!s.pozdeji&&s.ma_email);if(!x)return 0;predPOtevri(x.id);return x.id");
+    await t.over(JSON.stringify(sid > 0), 'je tu střih zákazníka s e-mailem a bez dalšího termínu');
+    await t.P.cekejNa("document.querySelector('#dlg').open&&!!document.querySelector('#predPozdeji')", 5000, 'karta Dokončení střihu s druhou volbou');
+    await t.over("!!document.querySelector('#predTermin')&&!!document.querySelector('#predPozdeji')&&!!document.querySelector('#predPlatba')&&!document.querySelector('#predPozCeka')", 'karta nabízí Objednat na příště, nabídku e-mailem i platbu');
+    await t.krok('Dokončení střihu s volbou nabídky e-mailem', () => t.cekej(200));
+    await t.P.klik('#predPozdeji'); await t.P.cekejNa("!!PPL.poz&&!!document.querySelector('#predPozT')", 5000, 'okno nabídky e-mailem');
+    await t.over("document.querySelectorAll('#predPozT [data-akce=\"predPozT\"]').length===3&&PPL.poz.tydnu===5&&document.querySelector('#predPozT .hl-tl').dataset.n==='5'&&!document.querySelector('#predPozS').checked&&!document.querySelector('#predPozE')", 'volby za 4, 5 a 6 týdnů, výchozí 5; souhlas není zaškrtnutý a e-mail se nechce, když ho zákazník má');
+    await t.over("document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,35),true)", 'okno řekne den, kdy e-mail odejde (střih + 5 týdnů)');
+    await t.P.klik('#predPozT [data-n=\"6\"]'); await t.cekej(200);
+    await t.over("PPL.poz.tydnu===6&&document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,42),true)", 'volba 6 týdnů posune den odeslání');
+    await t.P.klik('#predPozJ'); await t.cekej(200);
+    await t.P.js("const i=document.querySelector('#predPozN');i.value='8';i.dispatchEvent(new Event('input',{bubbles:true}));return 1"); await t.cekej(200);
+    await t.over("PPL.poz.jiny&&PPL.poz.tydnu===8&&document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,56),true)", 'jiný počet týdnů jde napsat');
+    await t.P.klik('#predPozOk'); await t.cekej(300);   // bez souhlasu se nic neodešle – kontrola je ještě před voláním databáze
+    await t.over("!!PPL.poz&&!!document.querySelector('#predPozChyba')&&document.querySelector('#dlg').open&&!PPL.x.pozdeji", 'bez zaškrtnutého souhlasu zákazníka se nabídka neuloží');
+    await t.over("document.documentElement.scrollWidth<=window.innerWidth+1&&document.querySelector('#dlg').getBoundingClientRect().right<=window.innerWidth+1", 'okno nepřetéká do šířky');
+    await t.krok('Nabídka termínů e-mailem', () => t.cekej(200));
+    await t.P.klik('[data-akce=\"predPZpet\"]'); await t.P.cekejNa("!PPL.poz&&!!document.querySelector('#predPozdeji')", 5000, 'zpět na kartu');
+    await t.P.js("document.querySelector('#dlg').close();return 1");
+    const po = await t.P.js("const r=await SB.rpc('app_moji_zakaznici',{});return (r.data.zakaznici||[]).filter(z=>z.nabidka).length");
+    await t.over(JSON.stringify(po === pred), 'test nic nezapsal: čekajících nabídek je stejně jako před ním');
+    await t.over("await SB.rpc('app_nabidky_pozdeji',{}).then(r=>!!r.error)", 'odeslání nabídek holiči databáze nedovolí');
   } },
   { id: 'X24', nazev: 'Kalendář v telefonu: tajný odkaz a obsah kalendáře', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
@@ -641,7 +668,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35', 'X38', 'X39'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35', 'X38', 'X39', 'X40'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },

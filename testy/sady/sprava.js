@@ -635,7 +635,8 @@ const pripady = [
     if (!(await t.P.js("return JA.role==='admin'"))) return;
     await t.over("!!document.querySelector('#adminStr .dl[data-tab=\"faze3\"]')", 'admin má dlaždici Zkušební fáze 3');
     await t.P.klik('#adminStr .dl[data-tab="faze3"]'); await t.P.cekejNa("tab==='faze3'&&F3.stav==='ok'&&!!document.querySelector('#f3Karta')", 20000, 'načtení zkušební fáze 3');
-    await t.over("document.querySelectorAll('#f3Posun button').length===5&&!!document.querySelector('[data-akce=\"f3Prip\"]')&&!!document.querySelector('#f3Ted b').textContent.trim()", 'je vidět zkušební čas, pět tlačítek posunu a spuštění připomenutí');
+    await t.over("document.querySelectorAll('#f3Posun button').length===7&&!!document.querySelector('[data-akce=\"f3Prip\"]')&&!!document.querySelector('#f3Ted b').textContent.trim()", 'je vidět zkušební čas, sedm tlačítek posunu a spuštění připomenutí');
+    await t.over("!!document.querySelector('#f3Nab [data-akce=\"f3Nab\"]')&&!!F3.nab&&Array.isArray(F3.nab.seznam)&&(F3.nab.seznam.length>0||!!document.querySelector('#f3NabNic'))&&!/@/.test(document.querySelector('#f3Nab').textContent)", 'karta Slíbené nabídky termínů má tlačítko odeslání a seznam bez e-mailů (test neklikne)');
     await t.over("F3.data.ostra===false&&!!document.querySelector('#f3Uvol')&&!!document.querySelector('#f3Posta')", 'žádná firma nemá fázi 3 ostře; obrazovka má uvolněné termíny a zkušební poštu');
     await t.over("F3.data.firmy.length===3&&document.querySelectorAll('#f3Firmy [data-akce=\"f3Stav\"]').length===9&&document.querySelectorAll('#f3Firmy .f3K').length===4&&F3.data.firmy[0].stav==='zkusebne'&&F3.data.firmy.slice(1).every(f=>f.stav==='vypnuto')", 'fáze 3 po firmách: tři firmy se třemi stavy (první zkušebně, franšízy vypnuto) a kontrolní seznam o čtyřech bodech (test nic nepřepíná)');
     await t.over("!VZ_CASTI().some(c=>c[0]==='zakaznici')", 'přepínač vzhledu už část zákazníků nenabízí');

@@ -92,13 +92,15 @@ function kresli(){const D=S.data,e=document.getElementById('obsah');
   if(!TOKEN)return kresliO(D,e);
   if(S.hotovo||D.stav==='prijato'){e.innerHTML='<p class="ok" id="hotovo"><b>Termín je potvrzený: '+esc(S.hotovo||D.novy)+'</b><br>Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.sluzba):'')+'</p><p class="mala">Potvrzení vám přijde i e-mailem. Těšíme se na vás.</p>';return}
   const volne=D.terminy.filter(t=>t.volny);if(S.vyber&&!volne.some(t=>t.z===S.vyber))S.vyber='';
-  let o='<p>Váš termín <b>'+esc(D.puvodni)+'</b> u holiče <b>'+esc(D.holic)+'</b> byl zrušen.</p>';
-  if(!volne.length)o+='<p class="chyba" id="zadne">Nabízené termíny už jsou bohužel obsazené. Objednejte se prosím jako obvykle.</p>';
-  else o+='<p>Vyberte si nový termín:</p>';
+  // druh 'pozdeji' = nabídka slíbená po střihu (Keksa 10. 12. 2026): nic se nerušilo, zákazník si jen vybírá z volných termínů holiče
+  const PZ=D.druh==='pozdeji',jinak=PZ&&D.hid?'<p class="mala" id="jinak">Nehodí se vám žádný? <a href="./?f='+encodeURIComponent(D.firma||'')+'&h='+(+D.hid)+(D.zkusebni?'&zk=1':'')+'">Vyberte si jiný termín</a>.</p>':'';
+  let o=PZ?'<p id="pozdeji">Volné termíny na další střih u holiče <b>'+esc(D.holic)+'</b>.</p>':'<p>Váš termín <b>'+esc(D.puvodni)+'</b> u holiče <b>'+esc(D.holic)+'</b> byl zrušen.</p>';
+  if(!volne.length)o+='<p class="chyba" id="zadne">Nabízené termíny už jsou bohužel obsazené.'+(PZ?'':' Objednejte se prosím jako obvykle.')+'</p>';
+  else o+='<p>'+(PZ?'Vyberte si termín:':'Vyberte si nový termín:')+'</p>';
   o+='<div id="terminy">'+D.terminy.map(t=>'<button type="button" class="t'+(t.z===S.vyber?' vyb':'')+'" data-z="'+esc(t.z)+'"'+(t.volny?'':' disabled')+'>'+esc(t.t)+(t.volny?'':' – už obsazeno')+'</button>').join('')+'</div>';
   if(S.chyba)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
   if(volne.length)o+='<button type="button" id="potvrd"'+(S.vyber&&!S.posilam?'':' disabled')+'>'+(S.posilam?'Potvrzuji…':'Potvrdit vybraný termín')+'</button><p class="mala">Termín je váš až po potvrzení. Nabízené termíny nejsou blokované.</p>';
-  e.innerHTML=o}
+  e.innerHTML=o+jinak}
 async function nacti(){try{S.data=UT?await rpc('strih_volny',{p_token:UT}):MUJ?await rpc('strih_muj',{p_token:MUJ}):TOKEN?await rpc('strih_nabidka',{p_token:TOKEN}):await rpc('strih_objednani',{p_zk:ZK,p_firma:FA})}catch(x){document.getElementById('obsah').innerHTML='<p class="chyba">'+esc(x.message)+'</p>';return}
   const D=S.data;if(!UT&&!MUJ&&!TOKEN&&D&&D.stav==='ok'){const hp=D.holici.find(x=>x.id===HP);if(hp&&!(O.druh&&!hp[O.druh])){O.rezim='holic';O.hid=HP;O.zam=true;if(!O.druh&&hp.pansky!==hp.damsky)O.druh=hp.damsky?'damsky':'pansky'}else if(BEZ){O.rezim='termin';if(FIRMA){O.fok=true;O.zam=true}}}
   kresli()}

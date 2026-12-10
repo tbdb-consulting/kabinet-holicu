@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210t`** (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
+**Naživo je web `20261210v`** (nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -193,10 +193,22 @@ slovníku `LOGN` ve webu.**
   začátkem. Po zrušení zákazníkem se nabízí sama, pokud to holič nevypnul.
 - **Další termín po střihu:** tlačítko „Další“ u střihu v Můj den a po zapsání platby; za 3 až 6 týdnů, nejvýš 8 volných
   termínů do týdne kolem cílového data.
+- **Nabídka termínů e-mailem později** (Keksa 10. 12. 2026; migrace `20261210210000_faze3_nabidka_terminu_pozdeji.sql`, web `20261210u` – **zatím jen místně, nenasazeno**):
+  zákazník po střihu nechce pevný termín. V kartě Dokončení střihu druhé tlačítko `#predPozdeji` → okno `predPozDialog` (`PPL.poz`): za 4, 5, 6 nebo jiný počet týdnů (1–12),
+  chybějící e-mail se doplní tamtéž, holič zaškrtne souhlas zákazníka a jde se k platbě. Tabulka `aplikace.nabidka_pozdeji` (zákazník, holič, střih, `tydnu`, `poslat`, `souhlas_kdy`,
+  `souhlas_kdo`, stav `ceka` / `poslano` / `objednano` / `objednal_sam` / `zruseno` / `bez_terminu`; jedna čekající na zákazníka). Funkce `app_nabidka_pozdeji(střih, týdnů, souhlas)`,
+  `app_nabidka_pozdeji_zrus(střih)`, odeslání `aplikace.nabidka_pozdeji_do_fronty()` (e-mail typu `nabidka` do `email_zakaznik`, odkazy `termin/?t=…&z=…` přes `strih_nabidka.pozdeji_id`;
+  stránka pozná `druh = 'pozdeji'` a rezervace vznikne s `puvod = 'nabidka'`). Kdo se mezitím objednal sám, nedostane nic. Holič vidí čekající nabídku v řádku 💡 (`x.pozdeji`) a v Moji zákazníci
+  (sloupec Nabídka e-mailem); úvod e-mailu si píše v E-maily zákazníkům (`strih_volby.text_nabidka`). Jen zkušební holiči (dokud firma není `ostre`).
+  **Spouštění:** zatím jen ručně – admin, Zkušební fáze 3, karta Slíbené nabídky termínů (`app_nabidky_pozdeji(true)`; posun času má nově i ±168 h). **Otevřený bod:** denní automat
+  (pg_cron) pro nabídky i připomenutí – postavit před ostrým startem. **PRACOVNÍ, čeká na Keksu** (`Otázky\261210_KABINET_nabidka_terminu_pozdeji_otazky.html`): e-mail odchází v den střih + N týdnů;
+  nejvýš 8 termínů z následujících 14 dní (první dopolední a první odpolední každého dne); bez volného termínu se zkouší dalších 14 dní a pak nabídka propadne (holič se to nedozví);
+  neopakuje se; souhlas = zaškrtnutí holičem (do `zakaznik.souhlas_kdy` se nepíše). Testy: `holic:x` X40 (jen čtení), `sprava:u` X34, `testy/sql/db_testy4_nabidka_pozdeji.sql`
+  (vše se vrátí, správně `"chyby": []`; potřebuje dnešní nebo budoucí střihy zkušebních zákazníků č. 47 bez dalšího termínu). Neověřeno: uložení nabídky kliknutím na webu a skutečný e-mail.
 - **Nastavení holiče** (E-maily zákazníkům): připomínat, nabízet nový termín při zrušení, e-mail při zrušení zákazníkem,
   nabídka dalším zákazníkům, počet dní od posledního střihu, texty e-mailů, nabízení u jednotlivých zákazníků.
 - **Proti zadání chybí:** nabídka ve dvou vlnách (nejdřív se souhlasem, pak označení holičem), kanál „v aplikaci“ (zákazník
-  nemá účet), naplánované spouštění připomenutí, v ostrém režimu omezení objednání na holiče se zapnutou částí `zakaznici`.
+  nemá účet), naplánované spouštění připomenutí a slíbených nabídek termínů, v ostrém režimu omezení objednání na holiče se zapnutou částí `zakaznici`.
 
 ## Testy
 
@@ -337,7 +349,8 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   **Návaznost po dokončení** (Keksa 10. 12., web `20261210r`): tlačítko se jmenuje „Objednat na příště“; z karty vede platba na obrazovku jen s tímto zákazníkem a touto hodinou (`PJ.zamer`, `#pjZamer`, bez seznamu dne a přehledu 14 dní),
   po zapsání karta „Střih dokončen“ (`PJ.hotovo`, `#pjHotovo`) s návratem na Můj den; Zpět z platby vrací na Můj den. Předvolba má volbu „Jiná…“ s políčkem (`predvVal`; na `termin/` `#predvJ`, `O.predvJ`).
   **Odkazy ve větách nápověd** (Keksa 10. 12., web `20261210s`): v textu nápovědy se píše `[text](obrazovka)`, vykreslí `napOdk` jako tlačítko `.nap-o` s `data-tab` (přepnutí uvnitř aplikace, přihlášení zůstává);
-  odkaz se ukáže jen tomu, kdo na obrazovku smí (`napSmiTab`), jinak prostý text. Platí pro pruh nápovědy, slovníček, průvodce a prázdné obrazovky. Revize všech nápověd čeká na Keksu: `Otázky\261210_KABINET_revize_napoved.html`.
+  odkaz se ukáže jen tomu, kdo na obrazovku smí (`napSmiTab`), jinak prostý text. Platí pro pruh nápovědy, slovníček, průvodce a prázdné obrazovky. **Nová znění nápověd** (výběr Keksy 10. 12. ze tří variant, web `20261210v` – zatím jen místně): 145 ze 152 textů přepsáno přátelštěji, anglicky upraveno 24 textů se změněným obsahem, ostatní anglické zůstaly. Výběr a varianty: `Otázky\261210_KABINET_revize_napoved_varianty.html` (+ `…_zdroj.js`, snímky `261210_napovedy_snimky`).
+  **Při odchodu z Reservanta** odstranit zmínky o zapisování do Reservanta (Moje týdny, Volná křesla); **po připojení odesílání e-mailů** odstranit u zrušení střihu větu, že e-mail jen čeká ve frontě.
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice
