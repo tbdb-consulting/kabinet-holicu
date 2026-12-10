@@ -28,6 +28,8 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 - **Čas vygenerování** na každé HTML stránce (i lokální podklad a formulář), vždy aktuální.
 - **Tón dotazníků a aplikace:** přátelsky, tykat, krátce, bez technického vyjadřování a bez vysvětlování, proč se ptáme;
   pravidla podávat jako domluvu. „Klikni“ (ne „ťukni“), anglicky „click“. Varování typu „měnit smí majitel“ nepsat.
+- **Texty nápověd a doporučení** (Keksa 10. 12. 2026): nepřipomínat zbytečně navyšování plateb a peníze; nepoužívat pojmy, se kterými aplikace nepracuje („body“);
+  u hodin a počtů vždy říct, jaké a za jaké období, jinak je nepsat. Slovníček (`NAP`) značí i samotné slovo „navíc“ – obrazovka Návratnost je z něj vyňatá (`NAP_VYNECH`).
 - **Individuální přání holiče → parametr pro všechny**, ne výjimka pro jednoho.
 - **Otevírám-li Keksovi aplikaci a čeká ho přihlášení, vždy odkazem s předvyplněným e-mailem pro roli, kterou má vidět** (Keksa 10. 12. 2026):
   `…/kabinet-holicu/#<obrazovka>~prihlas=<e-mail>~jako=<popis role>` – nad polem se ukáže „Přihlašuješ se jako: …“. E-mail je v části za `#` (neposílá se na server)
