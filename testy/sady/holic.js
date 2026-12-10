@@ -275,8 +275,20 @@ const pripady = [
     if (pred.nezapl) {
       await t.P.js("PJ.stav='';PJ.data=null;DOMU.den=0;DOMU.tyden=false;tab='domu';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('#domuDen [data-akce=\"predP\"]')", 20000, 'tlačítko Platba u dnešního zákazníka v Můj den');
       await t.P.klik('#domuDen [data-akce="predP"]'); await t.P.cekejNa("document.querySelector('#dlg').open&&!!document.querySelector('#predPlatba')", 5000, 'okno Než přejdeš k platbě');
-      await t.over("!!document.querySelector('#predKdo')&&(!!document.querySelector('#predKontakt')||!!document.querySelector('#predKontaktOk'))&&(!!document.querySelector('#predTermin')||!!document.querySelector('#predTerminOk'))&&(!document.querySelector('#predKontakt')||(document.querySelector('#predChybi').textContent.length>5&&(!!document.querySelector('#predEmail')||!!document.querySelector('#predTel'))))", 'okno ukáže kontakt (co chybí, s polem na doplnění), další termín a pokračování k platbě');
-      await t.krok('Než přejdeš k platbě', () => t.cekej(200));
+      await t.over("!!document.querySelector('#predKdo')&&(!!document.querySelector('#predKontakt')||!!document.querySelector('#predKontaktOk'))&&(!!document.querySelector('#predTermin')||!!document.querySelector('#predTerminOk'))&&(!document.querySelector('#predKontakt')||(document.querySelector('#predChybi').textContent.length>5&&(!!document.querySelector('#predEmail')||!!document.querySelector('#predTel')))&&(!document.querySelector('#predTel')||(document.querySelector('#predPredv').value==='+420'&&document.querySelector('#predPredv').options[1].value==='+421'&&document.querySelector('#predPredv optgroup').children.length>5&&telCele('+421','0903 123 456')==='+421903123456'&&telCele('+49','0151 234')==='+49151234'&&telCele('+420','+48 600')==='+48600')))", 'okno ukáže kontakt (co chybí, s polem na doplnění), další termín a pokračování k platbě');
+      await t.krok('Dokončení střihu', () => t.cekej(200));
+      await t.P.klik('#predTermin'); await t.P.cekejNa("!!document.querySelector('#predKal')&&!!PPL.kal&&!!PPL.kal.data", 20000, 'kalendář holiče');
+      await t.over("PPL.kal.data.od===PPL.kal.data.cil_tyden&&document.querySelector('#predKalZa').textContent.includes('5')&&!!document.querySelector('#predKalZpet')&&!!document.querySelector('#predKalDal')", 'kalendář se otevře na týdnu 5 týdnů po střihu a má šipky o týden zpět a dál');
+      await t.krok('Kalendář za 5 týdnů', () => t.cekej(200));
+      const od5 = await t.P.js("return PPL.kal.data.od");
+      await t.P.klik('#predKalZpet'); await t.P.cekejNa("!!PPL.kal.data&&PPL.kal.data.od<" + JSON.stringify(od5), 20000, 'o týden zpět');
+      await t.over("Math.round((new Date(" + JSON.stringify(od5) + ")-new Date(PPL.kal.data.od))/864e5)===7", 'šipka zpět posune o jeden týden');
+      await t.P.js("predPKal(PPL.kal.data.posledni);return 1"); await t.P.cekejNa("!!PPL.kal.data&&PPL.kal.data.zverejneno&&!!document.querySelector('#predKalDny')", 20000, 'poslední zveřejněný týden');
+      await t.over("document.querySelectorAll('#predKalDny .pk-den').length===7&&document.querySelectorAll('#predKalDny .pk-h').length>0&&!document.querySelector('#predKalOk')", 'zveřejněný týden ukáže sedm dní a volné hodiny, bez výběru není co rezervovat');
+      await t.P.klik('#predKalDny .pk-h'); await t.cekej(300);
+      await t.over("!!document.querySelector('#predKalVyber')&&!!document.querySelector('#predKalOk')&&document.querySelectorAll('.pk-h.hl-tl').length===1", 'po výběru hodiny se nabídne Zarezervovat a k platbě (test neklikne)');
+      await t.krok('Kalendář týdne s vybranou hodinou', () => t.cekej(200));
+      await t.P.klik('[data-akce="predPZpet"]'); await t.P.cekejNa("!!document.querySelector('#predPlatba')", 5000, 'zpět na kartu');
       await t.P.klik('#predPlatba'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!document.querySelector('#dlg').open", 20000, 'přechod na příjmy');
       await t.over("!!document.querySelector('#pjPlatba')&&!!PJ.plat&&!!PJ.plat.strih", 'z Můj den se jde rovnou na platbu zákazníka');
     }

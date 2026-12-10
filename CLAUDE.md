@@ -72,6 +72,8 @@ holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech
 - Zkušební střihy (`rezervace_strihu.zkusebni`) mají jen tito čtyři; u skutečných holičů jsou skryté (`zruseno`). Zkušební
   zákazníci: Keksa, Petr, Tomáš, Lukáš, Martin (adresa Keksy s plusem), u č. 47 navíc Viktor bez e-mailu. Petr a Lukáš
   mají budoucí střihy zrušené, aby šla zkoušet nabídka uvolněného termínu. Skripty `testy/sql/91`–`93`.
+- **Zkušební zákazníci pro postup před platbou** (10. 12. 2026, jen u č. 47): Adam, Bořek, Dan (střih 10. 12.) a Emil, Filip, Hynek, Ivan (střih 11. 12.) – různá historie návštěv od května 2026,
+  různě chybějící e-mail a telefon, Dan a Emil mají další termín v lednu, Ivan dvě zrušení. Telefony jsou smyšlené (+4207000000xx). Tlačítko Platba je jen u dnešních střihů – po 11. 12. je potřeba termíny posunout.
 - Zkušební rezervace křesel a platba 100 Kč u Testovacího holiče, řádek `kalendar_odkaz`, log do č. 281.
 
 **Zápis do logu je vypnutý** (Keksa 7. 12.: „Až s ostrým startem“). Zapíná admin v Historii (`aplikace.log_volby.zapisovat`).
@@ -327,6 +329,9 @@ Claude smí stavět samostatně vše z návrhu dalších kroků (Keksa 7. 12. 20
   „Než přejdeš k platbě“ (`predPDialog`, `PPL`): 1. kontakt – řekne, co chybí (e-mail, telefon), a dá pole na doplnění (`app_zakaznik_kontakt(střih, e-mail, telefon)`, jen doplňuje prázdné,
   nepřepisuje); 2. další termín (okno Další termín, po rezervaci tlačítko Pokračovat k platbě); 3. Pokračovat k platbě – jde vždy, kroky nejsou povinné. Řádek 💡 v Můj den ukazuje i chybějící kontakt.
   Souhlas zákazníka se u kontaktu doplněného holičem nezapisuje (`souhlas_kdy` zůstává prázdné) – nerozhodnuto.
+  **Karta Dokončení střihu** (Keksa 10. 12., web `20261210o`, migrace `20261210193000_faze3_dalsi_termin_kalendar_tydne.sql`): tlačítko „Dokončit ›“ u dnešního střihu. Nahoře orámovaně, co chybí
+  (e-mail, telefon) s polem; jedno tlačítko „Nabídnout nový termín“ otevře kalendář holiče po týdnech (`predPKal`, `app_strih_tyden(střih, od)`), výchozí týden = 5 týdnů po střihu, šipky o týden;
+  výběr hodiny → „Zarezervovat a k platbě“ (`app_strih_dalsi`) → rovnou obrazovka platby s potvrzením termínu (`PJ.hlTermin`). Nezveřejněný týden nejde objednat – nabídne poslední zveřejněný. Telefon má předvolbu (`predvSel`, `telCele`; i na stránce `termin/`): výchozí +420, druhá +421, další ve skupině Ostatní; úvodní nula se zahazuje, číslo psané s + se bere, jak je (web `20261210p`).
   **Pravidlo přidělení je PRACOVNÍ** (nejméně takto přidělených v týdnu, pak nejméně objednávek ten den) – rozhodne schůzka s majitelem
   **15. 12. 2026 v 9:00** (plán: `Zápisy\261215_plan_schuzky_….html` ve složce zakázky); nejdřív zjistit, jak se to řeší dnes.
   Rozhodnuto: jméno holiče zná zákazník hned; holič přiděleného zákazníka zatím odmítnout nesmí; cenu určuje holič, který stříhá; zákazníka z ulice

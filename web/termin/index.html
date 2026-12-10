@@ -38,7 +38,7 @@ function kresliS(D,e){const kdo='Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.s
   e.innerHTML='<p>Váš termín: <b>'+esc(D.termin)+'</b><br>'+kdo+'</p>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')+omneT(D)+'<button type="button" id="zrusS"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Ruším…':'Zrušit termín')+'</button><p class="mala">Zrušení nejde vrátit. Holič se o něm dozví.</p>'}
 // Bez odkazu (nebo ?zk=1 pro zkušební režim) je to objednání: konkrétní holič, nebo firma a termín bez výběru holiče (provozovnu se zákazník dozví s přiděleným holičem) (Keksa 10. 12. 2026;
 // holiče přidělí strih_objednej podle pracovního pravidla). public.strih_objednani, strih_objednej.
-const O={rezim:'',hid:0,fok:false,zam:false,den:'',z:'',sluzba:'',jmeno:'',email:'',druh:DR,telefon:'',pozn:'',souhlas:false},DNY=['ne','po','út','st','čt','pá','so'];
+const O={rezim:'',hid:0,fok:false,zam:false,den:'',z:'',sluzba:'',jmeno:'',email:'',druh:DR,telefon:'',predv:'+420',pozn:'',souhlas:false},DNY=['ne','po','út','st','čt','pá','so'];
 const denT=d=>{const x=new Date(d+'T12:00');return DNY[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'};
 const tl=(k,v,t,vyb)=>'<button type="button" class="c'+(vyb?' vyb':'')+'" data-'+k+'="'+esc(v)+'">'+esc(t)+'</button>';
 function kresliO(D,e){
@@ -64,14 +64,16 @@ function kresliO(D,e){
   }
   const bezH=O.rezim==='termin'&&O.fok&&O.z;
   if(bezH||(O.rezim==='holic'&&O.z&&h&&h.volne.includes(O.z))){o+='<h2>Služba</h2><div class="r" id="sluzby">'+D.sluzby.map(x=>tl('sl',x,x,x===O.sluzba)).join('')+'</div>';
-    if(O.sluzba)o+='<h2>Vaše údaje</h2><label>Jak chcete, abychom vám říkali?<input class="p" id="jmeno" maxlength="40" autocomplete="given-name" placeholder="jméno nebo přezdívka" value="'+esc(O.jmeno)+'"></label><label>E-mail<input class="p" id="email" type="email" maxlength="120" autocomplete="email" value="'+esc(O.email)+'"></label><label>Telefon<input class="p" id="telefon" type="tel" maxlength="20" autocomplete="tel" value="'+esc(O.telefon)+'"></label><label>Vzkaz pro holiče (nemusíte)<input class="p" id="pozn" maxlength="300" value="'+esc(O.pozn)+'"></label>'
+    if(O.sluzba)o+='<h2>Vaše údaje</h2><label>Jak chcete, abychom vám říkali?<input class="p" id="jmeno" maxlength="40" autocomplete="given-name" placeholder="jméno nebo přezdívka" value="'+esc(O.jmeno)+'"></label><label>E-mail<input class="p" id="email" type="email" maxlength="120" autocomplete="email" value="'+esc(O.email)+'"></label><label>Telefon<span style="display:flex;gap:6px"><select class="p" id="predv" aria-label="Předvolba" style="width:auto;max-width:150px">'+[['+420','+420 Česko'],['+421','+421 Slovensko']].map(function(p){return '<option value="'+p[0]+'"'+(O.predv===p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'<optgroup label="Ostatní">'+PREDV_OST.map(function(p){return '<option value="'+p[0]+'"'+(O.predv===p[0]?' selected':'')+'>'+p[0]+' '+p[1]+'</option>'}).join('')+'</optgroup></select><input class="p" id="telefon" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" style="flex:1;min-width:0" value="'+esc(O.telefon)+'"></span></label><label>Vzkaz pro holiče (nemusíte)<input class="p" id="pozn" maxlength="300" value="'+esc(O.pozn)+'"></label>'
       +'<p id="souhrn"><b>'+esc(denT(O.den))+' v '+esc(O.z.slice(11))+'</b> · '+(bezH?'holiče vám přidělíme':esc(h.jmeno))+' · '+esc(bezH?D.firma:pN(kdeH(O.z)))+' · '+esc(DRT[O.druh])+' · '+esc(O.sluzba)+'</p>'
       +'<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="souhlas" style="width:auto;margin-top:4px"'+(O.souhlas?' checked':'')+'><span>Beru na vědomí, jak budou zpracovány moje osobní údaje.</span></label>'
       +'<details class="mala" id="gdpr"><summary>Jak s údaji nakládáme</summary><p>Jméno, e-mail, telefon a vzkaz použijeme jen k vyřízení vaší rezervace: k potvrzení, připomenutí a ke kontaktu, kdyby se termín změnil. Vidí je holič, ke kterému jdete, a vedení provozovny. Nikomu dalšímu je nepředáváme a novinky vám neposíláme. O opravu nebo smazání můžete požádat v provozovně.</p></details>'+(S.chyba?'<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>':'')
       +'<button type="button" id="objednej"'+(S.posilam?' disabled':'')+'>'+(S.posilam?'Objednávám…':'Objednat')+'</button><p class="mala">Rezervace platí hned. Potvrzení s odkazem na zrušení vám přijde e-mailem. Když nepřijdete a termín nezrušíte, může vám být účtován storno poplatek.</p>'}
   if(S.chyba&&!O.z)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
   e.innerHTML=o}
-async function objednej(){if(S.posilam)return;const j=O.jmeno.trim(),m=O.email.trim(),tf=O.telefon.replace(/[^0-9+]/g,'');
+const PREDV_OST=[['+43','Rakousko','Austria'],['+49','Německo','Germany'],['+48','Polsko','Poland'],['+36','Maďarsko','Hungary'],['+380','Ukrajina','Ukraine'],['+44','Velká Británie','United Kingdom'],['+33','Francie','France'],['+39','Itálie','Italy'],['+34','Španělsko','Spain'],['+31','Nizozemsko','Netherlands'],['+40','Rumunsko','Romania'],['+359','Bulharsko','Bulgaria'],['+84','Vietnam','Vietnam'],['+1','USA a Kanada','USA and Canada']];
+const telCele=(predv,t)=>{t=String(t||'').replace(/[^0-9+]/g,'');if(!t)return '';if(t[0]==='+')return t;if(t.startsWith('00'))return '+'+t.slice(2);return predv+t.replace(/^0+/,'')};
+async function objednej(){if(S.posilam)return;const j=O.jmeno.trim(),m=O.email.trim(),tf=telCele(O.predv,O.telefon);
   if(!j||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){S.chyba='Vyplňte prosím jméno a platný e-mail.';return kresli()}
   if(!/^\+?[0-9]{9,15}$/.test(tf)){S.chyba='Vyplňte prosím telefon.';return kresli()}
   if(!O.souhlas){S.chyba='Zaškrtněte prosím, že berete na vědomí zpracování osobních údajů.';return kresli()}
@@ -125,6 +127,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     }catch(x){S.chyba=x.message}
     S.posilam=false;kresli()}});
 document.addEventListener('input',e=>{if(e.target.id==='jmeno')O.jmeno=e.target.value;if(e.target.id==='email')O.email=e.target.value;if(e.target.id==='telefon')O.telefon=e.target.value;if(e.target.id==='pozn')O.pozn=e.target.value});
-document.addEventListener('change',e=>{if(e.target.id==='souhlas')O.souhlas=e.target.checked});
+document.addEventListener('change',e=>{if(e.target.id==='souhlas')O.souhlas=e.target.checked;if(e.target.id==='predv')O.predv=e.target.value});
 nacti();
 </script></body></html>
