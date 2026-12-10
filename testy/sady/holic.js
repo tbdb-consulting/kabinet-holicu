@@ -213,6 +213,18 @@ const pripady = [
     await t.over("!!document.querySelector('#zpPosliEmail')&&!document.querySelector('#zpPosliEmail').checked", 'autor zprávy může zaškrtnout e-mail adresátovi; výchozí je nezaškrtnuto');
     await t.krok('Zprávy: e-mail adresátovi zapíná autor (jen ukázka)', () => t.ukaz('#zpNova'));
   } },
+  { id: 'X38', nazev: 'Moji zákazníci: seznam se statistikami a statistika u střihu v Můj den (jen čtení)', async kroky(t) {
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
+    await t.P.js("role='holic';tab='domu';DOMU.tyden=true;vykresli();return 1"); await t.P.cekejNa("document.querySelectorAll('.zak-s').length>0", 20000, 'statistiky u střihů');
+    await t.over("document.querySelectorAll('.smena.zak').length===document.querySelectorAll('.smena.zak .zak-s').length&&[...document.querySelectorAll('.zak-s')].every(x=>x.textContent.includes('u tebe')||x.textContent.includes('with you'))&&!document.querySelector('.zak-s .nap')", 'každý střih v Můj den má řádek se statistikou zákazníka');
+    await t.krok('Můj den se statistikou zákazníka', () => t.nahoru());
+    await t.P.js("DOMU.tyden=false;tab='ostatni';vykresli();return 1"); await t.cekej(300);
+    await t.P.klik('#ostatniDl .dl[data-tab="mojiz"]'); await t.P.cekejNa("tab==='mojiz'&&MZ.stav==='ok'&&!!document.querySelector('#mzKarta')", 20000, 'načtení zákazníků');
+    await t.over("document.querySelectorAll('#mzZak tbody tr').length>=5&&document.querySelectorAll('#mzZak .nvF').length===7&&!!document.querySelector('#mzHistNic')&&!document.querySelector('#mzKarta .nap')", 'seznam má zkušební zákazníky, filtr nad každým sloupcem a u zkušebního holiče žádnou historii');
+    await t.over("(()=>{const q=s=>document.querySelector(s),i=q('#mzZak .nvF[data-col=\"1\"]'),ev=()=>i.dispatchEvent(new Event('input',{bubbles:true}));i.value='9999';ev();const sk=[...document.querySelectorAll('#mzZak tbody tr')].every(r=>r.style.display==='none');i.value='';ev();q('#mzZak th[data-nvs=\"1\"]').click();const r=[...document.querySelectorAll('#mzZak tbody tr')].map(x=>+x.children[1].dataset.v);return sk&&r[0]>=r[1]&&r[1]>=r[2]})()", 'filtr schová řádky a klik na nadpis seřadí');
+    await t.over("!/@/.test(document.querySelector('#mzKarta').textContent)&&document.documentElement.scrollWidth<=window.innerWidth+1", 'na obrazovce není žádný e-mail a stránka nepřetéká do šířky');
+    await t.krok('Moji zákazníci', () => t.nahoru(), { cela: true });
+  } },
   { id: 'X24', nazev: 'Kalendář v telefonu: tajný odkaz a obsah kalendáře', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
@@ -599,7 +611,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
+  skupiny: { x: ['X13', 'X16', 'X18', 'X20', 'X22', 'X24', 'X27', 'X28', 'X29', 'X33', 'X35', 'X38'], a: ['P4', 'H5', 'N1', 'R1', 'R2', 'R3', 'R4', 'X1', 'X2', 'X3'],
     b: ['V1', 'V8', 'V9', 'V16', 'V11', 'H1', 'H2', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6', 'V7'],
     b2: ['V1', 'H1', 'H3', 'H4', 'V2', 'V5', 'V3', 'V4', 'V6'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['N2', 'N3', 'N5'], d: ['N6'], e: ['N4'] },
