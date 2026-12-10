@@ -29,6 +29,9 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 - **Tón dotazníků a aplikace:** přátelsky, tykat, krátce, bez technického vyjadřování a bez vysvětlování, proč se ptáme;
   pravidla podávat jako domluvu. „Klikni“ (ne „ťukni“), anglicky „click“. Varování typu „měnit smí majitel“ nepsat.
 - **Individuální přání holiče → parametr pro všechny**, ne výjimka pro jednoho.
+- **Otevírám-li Keksovi aplikaci a čeká ho přihlášení, vždy odkazem s předvyplněným e-mailem pro roli, kterou má vidět** (Keksa 10. 12. 2026):
+  `…/kabinet-holicu/#<obrazovka>~prihlas=<e-mail>~jako=<popis role>` – nad polem se ukáže „Přihlašuješ se jako: …“. E-mail je v části za `#` (neposílá se na server)
+  a aplikace ho z adresy hned odstraní. Adresy podle role brát z databáze (`analytika.opravneni`, zkušební holiči č. 47, 52–54), do repozitáře ani do chatu je nepsat.
 - **Parametry ze vstupního mailu neplatí:** 50 Kč/h, uzávěrka 15., pravidlo 25 % před a po 14:00, zveřejnění kolem 20.
 - **Kdo vidí nový vzhled a nové části**, určuje přepínač v databázi (`aplikace.vzhled_volby`, viz „Přepínač vzhledu“), ne kód. Nová část se nejdřív zapíná jen Testovacímu holiči; texty vidí všichni.
 

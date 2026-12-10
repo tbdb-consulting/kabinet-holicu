@@ -179,9 +179,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261210i"></script>
-<script src="js/najem.js?v=20261210i"></script>
-<script src="js/simulace.js?v=20261210i"></script>
+<script src="js/vypocet.js?v=20261210j"></script>
+<script src="js/najem.js?v=20261210j"></script>
+<script src="js/simulace.js?v=20261210j"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -438,7 +438,8 @@ function vVstup(){
   if(JA.stav==='ok')return `<div class="karta"><h2>${L('Tenhle e-mail u nás nemáme','We don’t know this e-mail')}</h2><p>${L('Přihlas se e-mailem, který má Kabinet u tebe. Kdyby to nešlo, napiš {majiteli}.','Log in with the e-mail Kabinet has for you. If it doesn’t work, write to {owner}.')}</p><button type="button" class="tl" data-akce="jaOdhlasit">${L('Odhlásit','Log out')}</button></div>`;
   return `<div class="karta"><h2>${L('Přihlášení','Log in')}</h2>
     <p>${L('Napiš svůj e-mail a pošleme ti odkaz. Heslo nepotřebuješ.','Enter your e-mail and we’ll send you a link. No password needed.')}</p>
-    <p class="radek"><input type="email" id="jaEmail" autocomplete="email" placeholder="${L('tvůj e-mail','your e-mail')}" style="flex:1;min-width:200px;font:inherit;padding:8px">
+    ${PRIHL.email&&PRIHL.jako?`<p class="mala" id="jaJako">${L('Přihlašuješ se jako','You are signing in as')}: <b>${esc(PRIHL.jako)}</b></p>`:''}
+    <p class="radek"><input type="email" id="jaEmail" value="${esc(PRIHL.email)}" autocomplete="email" placeholder="${L('tvůj e-mail','your e-mail')}" style="flex:1;min-width:200px;font:inherit;padding:8px">
     <button type="button" class="tl" data-akce="jaPoslat"${JA.posilam?' disabled':''}>${L('Poslat odkaz','Send link')}</button></p>
     ${JA.zprava?`<p class="chyba">${esc(JA.zprava)}</p>`:''}${JA.ok?`<p class="ok">${esc(JA.ok)}</p>`:''}</div>`;
 }
@@ -1649,6 +1650,7 @@ const firmyKratce=a=>(a||[]).map(f=>firmaKratce(f.nazev)).join(', ');
 // Provozovny firmy z databáze (analytika.provozovna: zkratka, název, otevírací doba); bez přihlášení platí Kabinet holičů.
 const PROVS=()=>(typeof JA!=='undefined'&&JA.provozovny&&JA.provozovny.length?JA.provozovny:[{zkratka:'OP',nazev:'Old Place',od:7,do:22},{zkratka:'ZV',nazev:'Zverimex',od:7,do:20}]);
 // KAB() = pracuje se s Kabinetem holičů (firma 1); franšíze se schovají obrazovky společného účtu a starších přehledů.
+const PRIHL={email:'',jako:''};   // předvyplněné přihlášení z odkazu
 const KAB=()=>typeof JA==='undefined'||!JA.firma||JA.firma.id===1;
 const PROVF=()=>{const a=PROVS(),f=typeof JA!=='undefined'&&JA.firma?JA.firma.id:0,b=a.filter(p=>p.firma_id===f);return b.length?b:a};   // provozovny právě zvolené firmy
 const PROVY=()=>PROVF().map(p=>p.zkratka),provN=z=>(PROVS().find(p=>p.zkratka===z)||{}).nazev||z,provDo=z=>{const p=PROVS().find(p=>p.zkratka===z);return p?+p.do:22},provOd=z=>{const p=PROVS().find(p=>p.zkratka===z);return p?+p.od:7};
@@ -2427,6 +2429,8 @@ document.addEventListener('change',e=>{
   if(t.dataset.par){const v=t.value===''&&t.dataset.par==='blokPevna'?null:+t.value;if(v===null||!isNaN(v)){D[t.dataset.par]=v;uloz();if(['prijem','vyhrCena','vyhrDen','blokPevna'].includes(t.dataset.par))vykresli()}}
 });
 let Z_ADRESY=false;
+// Odkaz s předvyplněným přihlášením: #obrazovka~prihlas=<e-mail>~jako=<popis role>. Je v části za #, která se neposílá na server; hned se z adresy odstraní.
+(function(){const h=location.hash,i=h.indexOf('~prihlas=');if(i<0)return;h.slice(i+1).split('~').forEach(x=>{const j=x.indexOf('='),k=x.slice(0,j);let v=x.slice(j+1);try{v=decodeURIComponent(v)}catch(e){}if(k==='prihlas'&&/^[^@\s<>"']+@[^@\s<>"']+$/.test(v))PRIHL.email=v.slice(0,120);if(k==='jako')PRIHL.jako=v.slice(0,60)});try{history.replaceState(null,'',location.pathname+location.search+h.slice(0,i))}catch(e){}})();
 let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';
 // #majitel/holici/vsichni nebo #majitel/holici/<jméno> – otevře kartu holiče (Keksa 4. 12. 2026)
 const holicZAdresy=(tb,k)=>{if(tb!=='holici'||!k)return false;const n=normJ(k);if(n==='KRESLA'){pohledHK='kresla';kartaK='*'}else if(n.startsWith('KRESLO-')){pohledHK='kresla';kartaK=k.slice(7)}else{pohledHK='holici';kartaJ=n==='VSICHNI'?'*':k}return true};
