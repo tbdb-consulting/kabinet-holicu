@@ -180,9 +180,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261211c"></script>
-<script src="js/najem.js?v=20261211c"></script>
-<script src="js/simulace.js?v=20261211c"></script>
+<script src="js/vypocet.js?v=20261211d"></script>
+<script src="js/najem.js?v=20261211d"></script>
+<script src="js/simulace.js?v=20261211d"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -2055,11 +2055,11 @@ const PPL={x:null,hl:'',ch:'',posilam:false,kal:null,poz:null,pozCh:''};
 const zakChybi=x=>!x.stat?'':!x.ma_email&&!x.ma_telefon?L('chybí e-mail i telefon','e-mail and phone missing'):!x.ma_email?L('chybí e-mail','e-mail missing'):!x.ma_telefon?L('chybí telefon','phone missing'):'';
 function predPOtevri(id){const x=(MOJE.strihy||[]).find(s=>+s.id===+id);if(!x)return;PPL.x=x;PPL.hl='';PPL.ch='';PPL.posilam=false;PPL.kal=null;PPL.poz=null;PPL.pozCh='';predPDialog()}
 function predPDialog(){const x=PPL.x,pole='font:inherit;padding:8px;width:100%;box-sizing:border-box;margin:4px 0';if(PPL.kal)return predPKalDialog();if(PPL.poz)return predPozDialog();
-  const kOk=!x.stat||(x.ma_email&&x.ma_telefon&&!!x.prijmeni),tOk=!!x.dalsi,chT=[x.prijmeni?'':L('chybí příjmení','surname missing'),zakChybi(x)].filter(Boolean).join(' · ');
+  const kOk=!x.stat||(x.ma_email&&x.ma_telefon),tOk=!!x.dalsi,chT=zakChybi(x);
   let o=`<h3 style="margin-top:0">${L('Dokončení střihu','Finishing the cut')}</h3><p id="predKdo"><b>${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}</b>${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}</p>${zakS(x,true)}`;
-  if(kOk)o+=`<p class="ok" id="predKontaktOk">✓ ${x.stat?L('Příjmení, e-mail i telefon máš.','You have the surname, e-mail and phone.'):L('Tenhle střih nemá zákazníka v seznamu.','This cut has no customer on the list.')}${PPL.hl?' '+esc(PPL.hl):''}</p>`;
+  if(kOk)o+=`<p class="ok" id="predKontaktOk">✓ ${x.stat?L('E-mail i telefon máš.','You have the e-mail and phone.'):L('Tenhle střih nemá zákazníka v seznamu.','This cut has no customer on the list.')}${PPL.hl?' '+esc(PPL.hl):''}</p>`;
   else o+=`<div id="predKontakt" class="pk-chybi"><p style="margin:0"><b id="predChybi">⚠ ${velke(chT)}.</b> <span class="mala">${L('Zeptej se a doplň.','Ask and fill it in.')}</span></p>
-    ${x.prijmeni?'':`<input type="text" id="predPrij" autocomplete="off" maxlength="60" placeholder="${L('příjmení zákazníka','customer surname')}" style="${pole}">`}
+    ${x.prijmeni?'':`<input type="text" id="predPrij" autocomplete="off" maxlength="60" placeholder="${L('příjmení (nemusí být)','surname (optional)')}" style="${pole}">`}
     ${x.ma_email?'':`<input type="email" id="predEmail" autocomplete="off" placeholder="${L('e-mail zákazníka','customer e-mail')}" style="${pole}">`}${x.ma_telefon?'':`<div style="display:flex;gap:6px" id="predTelR">${predvSel('predPredv','+420')}<input type="tel" id="predTel" autocomplete="off" inputmode="tel" placeholder="${L('telefon zákazníka','customer phone')}" style="${pole};flex:1;min-width:0"></div>`}
     <p class="radek" style="margin:4px 0"><button type="button" class="tl" data-akce="predPUloz"${PPL.posilam?' disabled':''}>${L('Uložit kontakt','Save contact')}</button> <span class="ok" id="predHl">${esc(PPL.hl)}</span><span class="chyba" id="predCh">${esc(PPL.ch)}</span></p></div>`;
   if(tOk)o+=`<p class="ok" id="predTerminOk">✓ ${L('Další termín už má','Next appointment is booked')}: ${datum(x.dalsi,true)}</p>`;
@@ -2139,14 +2139,15 @@ function ulDialog(){const D=UL.data,pole='font:inherit;padding:8px;width:100%;bo
     <input type="text" id="ulPrij" maxlength="60" autocomplete="off" placeholder="${L('příjmení (nemusí být)','surname (optional)')}" value="${esc(f.prij||'')}" style="${pole}">
     <div style="display:flex;gap:6px"><select id="ulSl" style="${pole};flex:1">${['Střih','Střih a vousy','Vousy'].map((x,i)=>`<option value="${x}"${f.sl===x?' selected':''}>${[L('Střih','Haircut'),L('Střih a vousy','Haircut and beard'),L('Vousy','Beard')][i]}</option>`).join('')}</select>
       <select id="ulDruh" style="${pole};flex:1"><option value="pansky">${L('pánský','men’s')}</option><option value="damsky"${f.druh==='damsky'?' selected':''}>${L('dámský','women’s')}</option></select></div>
-    <input type="tel" id="ulTel" inputmode="tel" autocomplete="off" placeholder="${L('telefon (nemusí být)','phone (optional)')}" value="${esc(f.tel||'')}" style="${pole}">
+    <div style="display:flex;gap:6px" id="ulTelR">${predvSel('ulPredv',f.predv||'+420')}<input type="tel" id="ulTel" inputmode="tel" autocomplete="off" placeholder="${L('telefon (nemusí být)','phone (optional)')}" value="${esc(f.tel||'')}" style="${pole};flex:1;min-width:0"></div>
     <input type="email" id="ulEmail" autocomplete="off" placeholder="${L('e-mail (nemusí být)','e-mail (optional)')}" value="${esc(f.email||'')}" style="${pole}">
     <p class="mala" style="margin:4px 0">${L('S telefonem nebo e-mailem ho příště najdeš v Moji zákazníci.','With a phone or e-mail you will find him in My customers next time.')}</p></div>`;
   if(UL.chyba)o+=`<p class="chyba" id="ulCh">${esc(UL.chyba)}</p>`;
   dialog(o+`<div class="radek"><button type="button" class="tl hl-tl" id="ulOk" data-akce="ulZapis"${UL.posilam?' disabled':''}>${L('Zapsat zákazníka','Add the customer')}</button>${zav}</div>`)}
-async function ulZapis(){if(UL.posilam||!UL.data)return;const v=i=>String(($(i)||{}).value||'').trim(),f=UL.f={hod:v('#ulHod'),jmeno:v('#ulJmeno'),prij:v('#ulPrij'),sl:v('#ulSl'),druh:v('#ulDruh'),tel:v('#ulTel'),email:v('#ulEmail')};UL.chyba='';
+async function ulZapis(){if(UL.posilam||!UL.data)return;const v=i=>String(($(i)||{}).value||'').trim(),f=UL.f={hod:v('#ulHod'),jmeno:v('#ulJmeno'),prij:v('#ulPrij'),sl:v('#ulSl'),druh:v('#ulDruh'),tel:v('#ulTel'),email:v('#ulEmail'),predv:v('#ulPredv')||'+420'};const pvU=predvVal('ulPredv');UL.chyba='';
   if(!f.jmeno){UL.chyba=L('Napiš aspoň křestní jméno.','Type at least the first name.');return ulDialog()}
-  let tel=f.tel.replace(/[^0-9+]/g,'');if(tel&&tel[0]!=='+')tel=(tel.startsWith('00')?'+'+tel.slice(2):'+420'+tel.replace(/^0+/,''));
+  if(f.tel&&!pvU&&!/^\s*(\+|00)/.test(f.tel)){UL.chyba=L('Doplň předvolbu, například +386.','Fill in the dialling code, e.g. +386.');return ulDialog()}
+  const tel=telCele(pvU,f.tel);
   UL.posilam=true;ulDialog();
   try{const {error}=await SB.rpc('app_strih_z_ulice',{p_z:UL.data.ted.slice(0,10)+'T'+String(f.hod).padStart(2,'0')+':00',p_jmeno:f.jmeno,p_prijmeni:f.prij||null,p_sluzba:f.sl,p_druh:f.druh,p_telefon:tel||null,p_email:f.email||null});if(error)throw error;
     UL.posilam=false;MOJE.stav='';MZ.stav='';ST.stav='';PJ.stav='';$('#dlg').close();vykresli()
