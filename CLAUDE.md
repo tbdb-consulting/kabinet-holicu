@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261211d`** (příjmení nepovinné, předvolba u zákazníka z ulice; předtím `20261211c`: dostavba fáze 3 a schválení týdne provozním; předtím `20261211b`: příjmení u holiče; předtím `20261211a`, viz „Práce z 11. 12. 2026“ níže; předtím `20261210w` (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
+**Naživo je web `20261211e`** (zákazník z ulice bez vazby na křeslo, užší záhlaví na telefonu; předtím `20261211d`: příjmení nepovinné, předvolba u zákazníka z ulice; předtím `20261211c`: dostavba fáze 3 a schválení týdne provozním; předtím `20261211b`: příjmení u holiče; předtím `20261211a`, viz „Práce z 11. 12. 2026“ níže; předtím `20261210w` (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -241,6 +241,8 @@ slovníku `LOGN` ve webu.**
   na „Kdo je teď volný“ (čeká na majitele), Training. „V ostrém režimu jen holiči se zapnutou fází 3“ už platí (`strih_objednani` i `strih_objednej` čtou `faze3_stav`).
   **Příjmení je všude nepovinné** (Keksa 11. 12. 2026 po ukázce v telefonu; mění dopolední zpřísnění; migrace `20261211180000_…` v databázi, web `20261211d` – naživo): stránka `termin/` ho nevyžaduje, karta Dokončení ho nehlásí jako chybějící (pole zůstává, když chybí e-mail nebo telefon). Okno zákazníka z ulice má číselník předvoleb (`ulPredv`).
   Zápis zákazníka z ulice a celé Dokončení střihu (kontakt, další termín, obrazovka platby) ověřeny kliknutím na živém webu v telefonu Keksy přes `adb` (11. 12.), data vrácena (`aplikace.zmena`, oblast `ukazka_telefon_uklid`).
+  **Zákazník z ulice bez vazby na křeslo** (Keksa 11. 12. 2026; migrace `20261211190000_…` v databázi, web `20261211e` – naživo): zapsat jde každá dnešní hodina od právě běžící do 21, kdy holič nemá jiného zákazníka (`app_kdo_je_volny` vrací `moje_hodiny`; hodina mimo křeslo má v nabídce dovětek „mimo křeslo“). Seznam „kdo je volný“ dál ukazuje jen holiče s volnou hodinou na křesle.
+  **Vzhled na telefonu** (web `20261211e`): do šířky 700 px je záhlaví jeden řádek – jméno nebo přezdívka, Odhlásit, EN; název aplikace a název firmy se neukazují (přepínač firmy a Pohled holiče zůstávají). Pozdrav „Ahoj …“ nahrazen nadpisem Můj den / Moje týdny na všech šířkách.
   **Návod pro majitele a provozního, co si vyzkoušet** (Keksa jim pošle odkaz na aplikaci; kolegům zatím neukazovat): `Podklady\261211_KABINET_navod_co_vyzkouset_majitel_provozni.html` ve složce zakázky.
   Formulář rozhodnutí pro majitele na 15. 12.: `Otázky\\261211_KABINET_rozhodnuti_majitele_pred_fazi3.html` ve složce zakázky.
 

@@ -19,6 +19,7 @@ header{background:#1F4E78;color:#fff;padding:12px 16px 0}
 .hl{max-width:760px;margin:0 auto}
 .hlr{display:flex;justify-content:space-between;align-items:center;gap:10px}
 header h1{margin:0;font-size:18px}
+@media(max-width:700px){header{padding:6px 12px 0}#nadpis,#kdoFirma{display:none}.hlr{justify-content:flex-end}}
 #jazyk{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
 .hlp{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:13px}#kdoJsem button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}.vs-v{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.vs-v select{font:inherit;padding:3px 4px}details.vs-d{border-top:1px solid var(--li);padding:6px 0}details.vs-d summary{cursor:pointer;font-weight:bold;padding:4px 0}.vs-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin:8px 0}.vs-k label{display:flex;gap:6px;align-items:center}
 nav{display:flex;gap:2px;overflow-x:auto;margin-top:10px}
@@ -180,9 +181,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261211d"></script>
-<script src="js/najem.js?v=20261211d"></script>
-<script src="js/simulace.js?v=20261211d"></script>
+<script src="js/vypocet.js?v=20261211e"></script>
+<script src="js/najem.js?v=20261211e"></script>
+<script src="js/simulace.js?v=20261211e"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -596,7 +597,7 @@ async function mojeNacti(){
 }
 function vMojeTydny(){
   const M=MOJE.data,PROV=Object.fromEntries(PROVS().map(p=>[p.zkratka,p.nazev]));
-  let o=`<div class="karta"><h2>${M.jmeno?L('Ahoj','Hi')+' '+esc(M.jmeno):L('Moje týdny','My weeks')}</h2>`;
+  let o=`<div class="karta"><h2>${L('Moje týdny','My weeks')}</h2>`;
   if(M.holici&&!POHLED)o+=`<p><label>${L('Zobrazit rezervovaná křesla holiče','Show reserved chairs of')}: <select id="mojeHid"><option value="">— ${L('vyber','choose')} —</option>${M.holici.map(h=>`<option value="${h.id}"${h.id===M.holic_id?' selected':''}>${esc(h.jmeno)}</option>`).join('')}</select></label></p>
     <p class="mala">${L('Takhle to vidí holič. Ukazují se mu jen zveřejněné týdny a jen jeho křesla.','This is how the barber sees it. They only see published weeks and only their own chairs.')}</p>`;
   o+=`<p class="mala">${L('Tady máš svá křesla v týdnech, které jsou zveřejněné. Do Reservanta si je zapiš jako vždycky.','Here are your chairs in the weeks that are published. Enter them in Reservanto as always.')} <button type="button" class="tl mal" data-akce="mojeZnovu">${L('Načíst znovu','Reload')}</button></p></div>`;
@@ -628,7 +629,7 @@ function vDomu(){
   if(MOJE.stav==='bez'||MOJE.stav==='chyba')return vTydny();
   if(MOJE.stav==='')setTimeout(mojeNacti,0);
   const M=MOJE.stav==='ok'?MOJE.data:null,PROV=Object.fromEntries(PROVS().map(p=>[p.zkratka,p.nazev]));
-  let o=`<div class="karta" id="domuDen"><h2>${M&&M.jmeno?L('Ahoj','Hi')+' '+esc(M.jmeno):L('Můj den','My day')}</h2>${ST.hlDomu?`<p class="ok" id="stHlDomu"><b>${esc(ST.hlDomu)}</b></p>`:''}`;
+  let o=`<div class="karta" id="domuDen"><h2>${L('Můj den','My day')}</h2>${ST.hlDomu?`<p class="ok" id="stHlDomu"><b>${esc(ST.hlDomu)}</b></p>`:''}`;
   if(!M)o+=`<p class="mala">${L('Načítám tvoje rezervovaná křesla…','Loading your shifts…')}</p>`;
   else if(!M.holic_id)o+=`<p class="mala">${L('Tady holič uvidí svůj den. Holiče vyber v dlaždici Moje rezervovaná křesla.','A barber sees their day here. Choose a barber in the My reserved chairs tile.')}</p>`;
   else{
@@ -2130,11 +2131,11 @@ async function ulOtevri(){UL.data=null;UL.chyba='';UL.f={};ulDialog();
 function ulDialog(){const D=UL.data,pole='font:inherit;padding:8px;width:100%;box-sizing:border-box;margin:4px 0',f=UL.f;
   let o=`<h3 style="margin-top:0">${L('Kdo je teď volný','Who is free now')}</h3>`;const zav=`<button type="button" class="tl" data-akce="zavri">${L('Zavřít','Close')}</button>`;
   if(!D)return dialog(o+(UL.chyba?`<p class="chyba" id="ulCh">${esc(UL.chyba)}</p>`:`<p class="mala">${L('Načítám…','Loading…')}</p>`)+`<div class="radek">${zav}</div>`);
-  const h0=+D.ted.slice(11,13),hod=h=>h===h0?L('teď','now'):h+':00',ja=(D.holici||[]).find(x=>x.id===D.ja);
+  const h0=+D.ted.slice(11,13),hod=h=>h===h0?L('teď','now'):h+':00',ja=(D.holici||[]).find(x=>x.id===D.ja),moje=D.moje_hodiny||(ja?ja.hodiny:[]),naKr=ja?ja.hodiny:[];
   o+=D.holici.length?`<div id="ulSeznam">${D.holici.map(x=>`<div class="smena"><div><b>${esc(x.jmeno)}</b>${x.id===D.ja?` <span class="stitek">${L('ty','you')}</span>`:''} <span class="mala">· ${esc(x.prov||'')}</span><div class="mala">${L('volno','free')}: ${x.hodiny.map(hod).join(', ')}</div></div></div>`).join('')}</div>`:`<p class="mala" id="ulNikdo">${L('Dnes už nikdo volnou hodinu na křesle nemá.','Nobody has a free hour on a chair today.')}</p>`;
   o+=`<h3>${L('Zapsat zákazníka z ulice','Add a walk-in customer')}</h3>`;
-  if(!ja)return dialog(o+`<p class="mala" id="ulNemam">${L('Dnes už nemáš na křesle volnou hodinu, takže není kam zapsat.','You have no free hour on a chair today, so there is nowhere to add him.')}</p><div class="radek">${zav}</div>`);
-  o+=`<div id="ulForm"><label class="mala">${L('Hodina','Hour')}<select id="ulHod" style="${pole}">${ja.hodiny.map(h=>`<option value="${h}"${+f.hod===h?' selected':''}>${h}:00–${h+1}:00${h===h0?' ('+L('teď','now')+')':''}</option>`).join('')}</select></label>
+  if(!moje.length)return dialog(o+`<p class="mala" id="ulNemam">${L('Dnes už nemáš hodinu bez zákazníka, takže není kam zapsat.','You have no hour without a customer today, so there is nowhere to add him.')}</p><div class="radek">${zav}</div>`);
+  o+=`<div id="ulForm"><label class="mala">${L('Hodina','Hour')}<select id="ulHod" style="${pole}">${moje.map(h=>`<option value="${h}"${+f.hod===h?' selected':''}>${h}:00–${h+1}:00${h===h0?' ('+L('teď','now')+')':''}${naKr.includes(h)?'':' · '+L('mimo křeslo','off chair')}</option>`).join('')}</select></label>
     <input type="text" id="ulJmeno" maxlength="40" autocomplete="off" placeholder="${L('křestní jméno','first name')}" value="${esc(f.jmeno||'')}" style="${pole}">
     <input type="text" id="ulPrij" maxlength="60" autocomplete="off" placeholder="${L('příjmení (nemusí být)','surname (optional)')}" value="${esc(f.prij||'')}" style="${pole}">
     <div style="display:flex;gap:6px"><select id="ulSl" style="${pole};flex:1">${['Střih','Střih a vousy','Vousy'].map((x,i)=>`<option value="${x}"${f.sl===x?' selected':''}>${[L('Střih','Haircut'),L('Střih a vousy','Haircut and beard'),L('Vousy','Beard')][i]}</option>`).join('')}</select>
