@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261211b`** (příjmení u holiče; předtím `20261211a`, viz „Práce z 11. 12. 2026“ níže; předtím `20261210w` (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
+**Naživo je web `20261211c`** (dostavba fáze 3 a schválení týdne provozním; předtím `20261211b`: příjmení u holiče; předtím `20261211a`, viz „Práce z 11. 12. 2026“ níže; předtím `20261210w` (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -79,7 +79,7 @@ holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech
   jsou od 11. 12. posunuté na 14. 12. 2026 v 9:00, 12:00 a 13:00 (původní časy v `aplikace.zmena`, oblast `zkusebni_strih_posun`); po 14. 12. posunout znovu.
 - Zkušební rezervace křesel a platba 100 Kč u Testovacího holiče, řádek `kalendar_odkaz`, log do č. 281.
 
-**Zápis do logu je vypnutý** (Keksa 7. 12.: „Až s ostrým startem“). Zapíná admin v Historii (`aplikace.log_volby.zapisovat`).
+**Zápis do logu je zapnutý** (Keksa 11. 12. 2026, před zkouškou majitele a provozního; původní hodnota v `aplikace.zmena`, oblast `log_volby`). Vypíná a zapíná admin v Historii (`aplikace.log_volby.zapisovat`).
 
 **Přihlašovací e-maily:** vlastní odesílač přes gmailovou schránku, jméno „Kabinet holičů“, 30 e-mailů za hodinu, nový
 odkaz na stejnou adresu po 60 s. V `auth.users` není žádný skutečný holič.
@@ -125,7 +125,7 @@ bylo → bude. Přednost a Účet pro platby se potvrzují oknem. Rozpis, schvá
 splněno nejméně.
 
 **Týdny.** Klouzavý plán 7 týdnů, v pátek v 15:00 se dogeneruje další. Stavy: návrh → schváleno → zveřejněno → vyúčtováno
-(`app_stav_tydne`, jen majitel a admin). Schválení zapíše řádky do `aplikace.smena`; vrácení do návrhu je smaže se zálohou.
+(`app_stav_tydne`; majitel a admin vše, **provozní smí jen schválit návrh a schválený týden vrátit do úprav** – Keksa 11. 12. 2026, migrace `20261211170000_…`, web `20261211c`; ruční úpravy návrhu provozní neukládá). Schválení zapíše řádky do `aplikace.smena`; vrácení do návrhu je smaže se zálohou.
 
 **Přání holiče** = dotazník po hodinách (`web/dotaznik-pro-holice-hodiny/`) → `public.dotaznik_hodiny` (platí poslední).
 
@@ -233,6 +233,14 @@ slovníku `LOGN` ve webu.**
   Vyčištěný adresář zákazníků má Keksa mimo repozitář (31 670 řádků; 27 306 se souhlasem, 30 708 s e-mailem). Obrazovka neukazuje žádné údaje zákazníků. Nedořešeno: text e-mailu vždy slibuje připomenutí den předem
   (i tomu, kdo upomínky nechce); zdroje, které jménem nesedí na holiče, se nepřevedou (náhled je vypíše).
 - **Anglické nápovědy** sjednoceny s novými českými zněními.
+- **Dostavba fáze 3 (web `20261211c` – naživo; migrace `20261211150000_…` a `20261211160000_…` jsou v databázi):**
+  karta Dokončení střihu chce i **příjmení** (`#predPrij`, `app_zakaznik_kontakt(…, p_prijmeni)` – jen doplňuje prázdné); e-mail při převodu z Reservanta slibuje připomenutí jen tomu, kdo ho má zapnuté;
+  **Kdo je teď volný a zákazník z ulice:** tlačítko `#ulTl` pod dnešními zákazníky v Můj den (jen holič s fází 3) → okno `ulDialog` (`UL`): holiči firmy s volnou hodinou na křesle dnes od právě běžící hodiny
+  (`app_kdo_je_volny`) a formulář, kterým si holič zapíše zákazníka na svou volnou hodinu (`app_strih_z_ulice`; `puvod = 'ulice'`, e-mail neodchází, do Moji zákazníci jen s telefonem nebo e-mailem, souhlas se nezapisuje).
+  Vyzkoušeno: funkce v databázi s vrácením (zápis, odmítnutí obsazené hodiny a hodiny mimo křeslo), okno místně s podstrčenými daty (zkušební holiči dnes volnou hodinu neměli). **Nepostaveno:** pohled provozního
+  na „Kdo je teď volný“ (čeká na majitele), Training. „V ostrém režimu jen holiči se zapnutou fází 3“ už platí (`strih_objednani` i `strih_objednej` čtou `faze3_stav`).
+  **Návod pro majitele a provozního, co si vyzkoušet** (Keksa jim pošle odkaz na aplikaci; kolegům zatím neukazovat): `Podklady\261211_KABINET_navod_co_vyzkouset_majitel_provozni.html` ve složce zakázky.
+  Formulář rozhodnutí pro majitele na 15. 12.: `Otázky\\261211_KABINET_rozhodnuti_majitele_pred_fazi3.html` ve složce zakázky.
 
 ## Testy
 
