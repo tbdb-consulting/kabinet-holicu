@@ -354,8 +354,8 @@ const pripady = [
     await t.over(JSON.stringify(po === s.n), 'test žádný střih nezrušil');
   } },
   { id: 'X35', nazev: 'Další termín po střihu: tlačítko v Můj den, volba týdnů a volné termíny (jen okno, nic se nerezervuje)', async kroky(t) {
-    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=(r.data||[]).filter(y=>y.d>isoD(new Date()));return {n:(r.data||[]).length,x:d[0]||null}");
-    if (!s.x) t.preskoc('Testovací holič nemá žádný střih v dalších dnech (u dnešních je místo tlačítka Další tlačítko Dokončit).');
+    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const ne=new Date();ne.setDate(ne.getDate()+(7-ne.getDay())%7);const d=(r.data||[]).filter(y=>y.d>isoD(new Date())&&y.d<=isoD(ne));return {n:(r.data||[]).length,x:d[0]||null}");
+    if (!s.x) t.preskoc('Testovací holič nemá do konce tohoto týdne žádný střih v dalších dnech (Můj den ukazuje jen tento týden; u dnešních je místo tlačítka Další tlačítko Dokončit).');
     await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=true;MOJE.stav='';vykresli();return 1");
     await t.P.cekejNa("(MOJE.strihy||[]).some(x=>+x.id===" + s.x.id + ")", 20000, 'načtení střihů');
     await t.cekej(300);

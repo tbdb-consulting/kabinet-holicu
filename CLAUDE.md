@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Naživo je web `20261210w`** (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
+**Místně připraven web `20261211a` (nenasazeno; viz „Práce z 11. 12. 2026“ níže). Naživo je web `20261210w`** (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -75,7 +75,8 @@ holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech
   zákazníci: Keksa, Petr, Tomáš, Lukáš, Martin (adresa Keksy s plusem), u č. 47 navíc Viktor bez e-mailu. Petr a Lukáš
   mají budoucí střihy zrušené, aby šla zkoušet nabídka uvolněného termínu. Skripty `testy/sql/91`–`93`.
 - **Zkušební zákazníci pro postup před platbou** (10. 12. 2026, jen u č. 47): Adam, Bořek, Dan (střih 10. 12.) a Emil, Filip, Hynek, Ivan (střih 11. 12.) – různá historie návštěv od května 2026,
-  různě chybějící e-mail a telefon, Dan a Emil mají další termín v lednu, Ivan dvě zrušení. Telefony jsou smyšlené (+4207000000xx). Tlačítko Platba je jen u dnešních střihů – po 11. 12. je potřeba termíny posunout.
+  různě chybějící e-mail a telefon, Dan a Emil mají další termín v lednu, Ivan dvě zrušení. Telefony jsou smyšlené (+4207000000xx). Tlačítko Platba je jen u dnešních střihů. Střihy Adama, Bořka a Dana (č. 411, 418, 419)
+  jsou od 11. 12. posunuté na 14. 12. 2026 v 9:00, 12:00 a 13:00 (původní časy v `aplikace.zmena`, oblast `zkusebni_strih_posun`); po 14. 12. posunout znovu.
 - Zkušební rezervace křesel a platba 100 Kč u Testovacího holiče, řádek `kalendar_odkaz`, log do č. 281.
 
 **Zápis do logu je vypnutý** (Keksa 7. 12.: „Až s ostrým startem“). Zapíná admin v Historii (`aplikace.log_volby.zapisovat`).
@@ -200,15 +201,36 @@ slovníku `LOGN` ve webu.**
   `app_nabidka_pozdeji_zrus(střih)`, odeslání `aplikace.nabidka_pozdeji_do_fronty()` (e-mail typu `nabidka` do `email_zakaznik`, odkazy `termin/?t=…&z=…` přes `strih_nabidka.pozdeji_id`;
   stránka pozná `druh = 'pozdeji'` a rezervace vznikne s `puvod = 'nabidka'`). Kdo se mezitím objednal sám, nedostane nic. Holič vidí čekající nabídku v řádku 💡 (`x.pozdeji`) a v Moji zákazníci
   (sloupec Nabídka e-mailem); úvod e-mailu si píše v E-maily zákazníkům (`strih_volby.text_nabidka`). Jen zkušební holiči (dokud firma není `ostre`).
-  **Spouštění:** zatím jen ručně – admin, Zkušební fáze 3, karta Slíbené nabídky termínů (`app_nabidky_pozdeji(true)`; posun času má nově i ±168 h). **Otevřený bod:** denní automat
-  (pg_cron) pro nabídky i připomenutí – postavit před ostrým startem. **PRACOVNÍ, čeká na Keksu** (`Otázky\261210_KABINET_nabidka_terminu_pozdeji_otazky.html`): e-mail odchází v den střih + N týdnů;
+  **Spouštění:** automat (viz „Práce z 11. 12. 2026“) nebo ručně – admin, Zkušební fáze 3, karta Slíbené nabídky termínů (`app_nabidky_pozdeji(true)`; posun času má i ±168 h). **PRACOVNÍ, čeká na Keksu** (`Otázky\261210_KABINET_nabidka_terminu_pozdeji_otazky.html`): e-mail odchází v den střih + N týdnů;
   nejvýš 8 termínů z následujících 14 dní (první dopolední a první odpolední každého dne); bez volného termínu se zkouší dalších 14 dní a pak nabídka propadne (holič se to nedozví);
   neopakuje se; souhlas = zaškrtnutí holičem (do `zakaznik.souhlas_kdy` se nepíše). Testy: `holic:x` X40 (jen čtení), `sprava:u` X34, `testy/sql/db_testy4_nabidka_pozdeji.sql`
   (vše se vrátí, správně `"chyby": []`; potřebuje dnešní nebo budoucí střihy zkušebních zákazníků č. 47 bez dalšího termínu). Neověřeno: uložení nabídky kliknutím na webu a skutečný e-mail.
 - **Nastavení holiče** (E-maily zákazníkům): připomínat, nabízet nový termín při zrušení, e-mail při zrušení zákazníkem,
   nabídka dalším zákazníkům, počet dní od posledního střihu, texty e-mailů, nabízení u jednotlivých zákazníků.
 - **Proti zadání chybí:** nabídka ve dvou vlnách (nejdřív se souhlasem, pak označení holičem), kanál „v aplikaci“ (zákazník
-  nemá účet), naplánované spouštění připomenutí a slíbených nabídek termínů, v ostrém režimu omezení objednání na holiče se zapnutou částí `zakaznici`.
+  nemá účet), v ostrém režimu omezení objednání na holiče se zapnutou částí `zakaznici`.
+
+### Práce z 11. 12. 2026 (web `20261211a` – jen místně; migrace jsou v databázi nasazené)
+
+- **Automat připomenutí a slíbených nabídek** (migrace `20261211100000_…`): pg_cron úloha `kabinet-automat-faze3` každých 15 minut volá `aplikace.automat()` – připomenutí 24 h předem při každém běhu,
+  slíbené nabídky termínů jednou denně při prvním běhu po 8:00 pražského času. Připomenutí se řídí stavem fáze 3 firmy holiče (`faze3_stav`), ne starým `faze3_volby.ostra`. Vypínač a poslední běhy:
+  Zkušební fáze 3, karta `#f3Aut` (`app_automat`, tabulka `aplikace.automat_beh` – zapisuje se jen běh, který něco zařadil nebo skončil chybou). E-maily dál jen čekají ve frontě (odesílač není).
+  Neověřeno: denní spuštění nabídek po 8:00 a skutečné připomenutí zařazené automatem (žádný zkušební střih nebyl v okně).
+- **Objednávání pozastaveno** (migrace `20261211110000_…`): `firma.objednani_pozastaveno`, `pozastaveno_text`, `pozastaveno_telefon`; admin na Zkušební fázi 3, karta `#f3Poz` (`app_objednani_pozastav`; jedna firma
+  nebo všechny). Stránka `termin/` bez odkazu `?t/?u/?s` pak místo objednání ukáže vzkaz „Přecházíme na nový rezervační systém“ (`objednani_stav`, `kresliPauza`); zrušení a nabídky z e-mailu jdou dál.
+  Pojistka v databázi: trigger `a_pozastaveno` odmítne objednávku nepřihlášeného u pozastavené firmy; holič v aplikaci objednávat smí. Vyzkoušeno místně na firmě Naproti a vráceno.
+- **Příjmení zákazníka** (migrace `20261211120000_…`): `zakaznik.prijmeni`, stránka `termin/` má pole Příjmení (aspoň 2 znaky), `strih_objednej(…, p_prijmeni)`. **Po nasazení webu zpřísnit:** funkce zatím
+  pustí i volání bez příjmení (živá stránka `w` ho neposílá). **Nepostaveno:** příjmení se holiči nikde neukazuje (Můj den, Moji zákazníci) a holič ho u zákazníka z aplikace nezadá.
+- **Převod z Reservanta** (migrace `20261211130000_…`): Admin → dlaždice 📥 Převod z Reservanta (`tab=prevod`, `vPrevod`, `PV`). Admin nahraje export událostí (CSV; čte ho jen prohlížeč) a volitelně
+  adresář zákazníků z Reservanta (doplní skutečné datum souhlasu se zpracováním údajů a volbu „Posílat upomínky“ – páruje se e-mailem, jinak telefonem). `app_prevod_reservanto(řádky, režim, cílový holič)`:
+  `nahled` nic nezapíše a vrátí počty (zdroj ↔ holič podle `holic.jmeno`/`zobrazene`, kolize, mimo křeslo, bez kontaktu, bez souhlasu…); `zkusebne` vloží rezervace jednoho zdroje zkušebnímu holiči
+  bez e-mailů a telefonů (smazat jde `app_prevod_zkouska_smaz`); `ostre` jen holičům firmy s fází 3 „ostře“, zákazník dostane jeden e-mail typu `prevod` s odkazy `termin/?s=`. Rezervace mají
+  `puvod = 'reservanto'`; opakovaný běh už převedené přeskočí; necelá hodina se zaokrouhlí nahoru; `zakaznik.pripominat = false` (v Reservantu „Posílat upomínky: Ne“) vypne připomenutí.
+  S adresářem se souhlas zapíše jen tomu, kdo ho v adresáři má; bez adresáře se zapíše čas převodu (dřívější rozhodnutí Keksy). Běhy bez osobních údajů v `aplikace.prevod_beh`.
+  **Vyzkoušeno jen na vymyšlených řádcích** (náhled, zkouška a smazání kliknutím místně; ostrý režim v databázi s vrácením). **Skutečný export ani adresář se do databáze nenahrával – jen na výslovný pokyn Keksy.**
+  Vyčištěný adresář zákazníků má Keksa mimo repozitář (31 670 řádků; 27 306 se souhlasem, 30 708 s e-mailem). Obrazovka neukazuje žádné údaje zákazníků. Nedořešeno: text e-mailu vždy slibuje připomenutí den předem
+  (i tomu, kdo upomínky nechce); zdroje, které jménem nesedí na holiče, se nepřevedou (náhled je vypíše).
+- **Anglické nápovědy** sjednoceny s novými českými zněními.
 
 ## Testy
 

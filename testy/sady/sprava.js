@@ -476,7 +476,7 @@ const pripady = [
     await t.krok('Podívat se jako Holič – výběr');
     await t.P.js("document.querySelector('#dlg').close();return 1"); await t.cekej(300);
     await t.P.klik('#adminDl .dl[data-tab="admin"]'); await t.cekej(400);
-    await t.over("tab==='admin'&&document.querySelectorAll('#adminStr .dl').length===6&&!!document.querySelector('#adminStav')&&!!document.querySelector('#navDomu')", 'Admin: uživatelé a role, oznámení z banky, historie, dotazy k aplikaci, zkušební fáze 3, firmy a provozovny a stav systému');
+    await t.over("tab==='admin'&&document.querySelectorAll('#adminStr .dl').length===7&&!!document.querySelector('#adminStav')&&!!document.querySelector('#navDomu')", 'Admin: uživatelé a role, oznámení z banky, historie, dotazy k aplikaci, zkušební fáze 3, firmy a provozovny, převod z Reservanta a stav systému');
     await t.krok('Dlaždice Admin – nastavení systému', null, { cela: true });
     await t.P.klik('#adminStr .dl[data-tab="log"]'); await t.cekej(600);
     await t.over("tab==='log'&&document.querySelector('#navDomu').dataset.tab==='admin'", 'Historie se otevře a zpět vede na Admin');
