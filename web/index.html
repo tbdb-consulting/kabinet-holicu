@@ -180,9 +180,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261211a"></script>
-<script src="js/najem.js?v=20261211a"></script>
-<script src="js/simulace.js?v=20261211a"></script>
+<script src="js/vypocet.js?v=20261211b"></script>
+<script src="js/najem.js?v=20261211b"></script>
+<script src="js/simulace.js?v=20261211b"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -639,7 +639,7 @@ function vDomu(){
     const radek=s=>`<div class="smena"><div><b>${s.a}–${s.b}</b> · ${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''}${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}<div class="mala">${PROV[s.prov]||esc(s.prov)}</div></div></div>`;
     // zákazníci dne: rezervace střihu (čas, křestní jméno, služba)
     const zakD=x=>{const a=[x.druh==='damsky'?L('dámský střih','women\'s cut'):'',x.bez?L('bez výběru holiče','no barber chosen'):'',x.telefon?esc(x.telefon):''].filter(Boolean).join(' · ');return (a?`<div class="mala zak-d">${a}</div>`:'')+(x.poznamka?`<div class="mala zak-p">„${esc(x.poznamka)}“</div>`:'')};
-    const zak=d=>{const z=(MOJE.strihy||[]).filter(x=>x.d===d);return z.length?`<div class="domu-z"><p class="mala"><b>${L('Zákazníci','Customers')} (${z.length})</b>${z.some(x=>x.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</p>${z.map(x=>`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}${zakD(x)}${zakS(x)}</div><span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="${castH('zakaznici')&&x.stat?'predP':'pjOtevri'}" data-id="${x.id}">${castH('zakaznici')&&x.stat?L('Dokončit','Finish'):L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')&&!(d===dnes&&castH('prijmy')&&x.stat)?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Objednat další termín','Book another appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit rezervaci střihu','Cancel haircut booking')}">✕</button>`:''}</span></div>`).join('')}</div>`:''};
+    const zak=d=>{const z=(MOJE.strihy||[]).filter(x=>x.d===d);return z.length?`<div class="domu-z"><p class="mala"><b>${L('Zákazníci','Customers')} (${z.length})</b>${z.some(x=>x.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</p>${z.map(x=>`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}${zakD(x)}${zakS(x)}</div><span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="${castH('zakaznici')&&x.stat?'predP':'pjOtevri'}" data-id="${x.id}">${castH('zakaznici')&&x.stat?L('Dokončit','Finish'):L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')&&!(d===dnes&&castH('prijmy')&&x.stat)?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Objednat další termín','Book another appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit rezervaci střihu','Cancel haircut booking')}">✕</button>`:''}</span></div>`).join('')}</div>`:''};
     if(DOMU.tyden){const po=pridejDny(den,-dow(den));
       for(let i=0;i<7;i++){const d=pridejDny(po,i),ds=vse.filter(s=>s.dat===d);
         o+=`<p class="domu-d"><b>${denT(d)}</b>${ds.length?'':` <span class="mala">– ${L('bez rezervovaného křesla','no reserved chair')}</span>`}</p>${ds.map(radek).join('')}${zak(d)}`}
@@ -1028,7 +1028,7 @@ function vPrijmy(){
   o+=`<div class="karta" id="pjZak"><h3 style="margin-top:0">${f3z?L('Dnešní zákazníci','Today’s customers')+' ('+Z.length+')':L('Dnešní platby','Today’s payments')}${Z.some(x=>x.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</h3>`;
   if(!f3z&&!P.length)o+=`<p class="mala" id="pjZadne">${L('Dnes zatím žádná platba. Zapíšeš ji tlačítkem Nová platba.','No payment today yet. Record one with the New payment button.')}</p>`;
   if(!Z.length&&f3z)o+=`<p class="mala">${L('Na dnešek nikdo objednaný není. Přišel někdo z ulice? Klikni na Nová platba.','Nobody is booked for today. Someone walked in off the street? Click New payment.')}</p>`;
-  Z.forEach(x=>{o+=`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.sluzba?`<div class="mala">${esc(x.sluzba)}</div>`:''}</div>
+  Z.forEach(x=>{o+=`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}${x.sluzba?`<div class="mala">${esc(x.sluzba)}</div>`:''}</div>
     <div class="pj-p">${x.platba?`<b class="ok">✓ ${pKc(x.platba.castka)}</b> <span class="mala">${pjZp(x.platba.zpusob)}</span>${zrus(x.platba)}`:nah?`<span class="mala">${L('nezaplaceno','not paid')}</span>`:`<button type="button" class="tl${PJ.plat&&PJ.plat.strih===x.id?' hl-tl':''}" data-akce="pjPlat" data-id="${x.id}">${L('Platba','Payment')} ›</button>`}</div></div>`});
   const J=P.filter(p=>!p.strih_id);
   if(J.length){if(f3z)o+=`<h3>${L('Další platby dnes','Other payments today')}</h3>`;
@@ -1136,7 +1136,7 @@ async function stTerminy(){const Z=ST.z;if(!Z)return;Z.terminy=null;Z.chyba='';s
   try{const {data,error}=await SB.rpc('app_strih_terminy',{p_od:Z.od,p_max:12});if(error)throw error;if(ST.z!==Z)return;Z.terminy=data||[];Z.vyber={};Z.terminy.slice(0,3).forEach(t=>Z.vyber[t.z]=true)}catch(e){if(ST.z===Z){Z.terminy=[];Z.chyba=String(e.message||e)}}
   if(ST.z===Z)stZrusDialog()}
 function stZrusDialog(){const Z=ST.z,x=Z.x;
-  let o=`<h3 style="margin-top:0">${L('Zrušit střih','Cancel haircut')}</h3><p id="stZrusCo"><b>${datum(x.d)} · ${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}</p>`;
+  let o=`<h3 style="margin-top:0">${L('Zrušit střih','Cancel haircut')}</h3><p id="stZrusCo"><b>${datum(x.d)} · ${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}</p>`;
   if(!x.ma_email)o+=`<p class="warn" id="stBezEmailu">${L('Zákazník nemá v aplikaci e-mail. O zrušení se sám nedozví – dej mu vědět.','The customer has no e-mail in the app. They will not learn about the cancellation by themselves – let them know.')}</p>`;
   else{o+=`<p class="mala">${L('Zákazníkovi se připraví e-mail o zrušení. Zatím jen čeká ve frontě – odesílání ještě není připojené.','An e-mail about the cancellation will be prepared for the customer. For now it just waits in the queue – sending isn’t connected yet.')}</p>
       <p><label><input type="checkbox" id="stNab"${Z.nabidnout?' checked':''}> <b>${L('Nabídnout nový termín','Offer a new appointment')}</b></label></p>`;
@@ -2153,7 +2153,7 @@ function vMojiZ(){
   const an=v=>v?L('ano','yes'):'';
   return `<div class="karta" id="mzKarta">${h2}
     <h3>${L('Zákazníci objednaní přes aplikaci','Customers booked through the app')}${Z.some(z=>z.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</h3>
-    ${Z.length?`<p class="mala">${L('Klikni na nadpis a seřadíš podle něj. Do políčka napiš jméno nebo nejmenší hodnotu.','Click a heading to sort by it. Type a name or a minimum value into the box.')}</p>`+nvT('mzZak',cZ,Z.map(z=>[z.jmeno,z.navstev,z.prvni,z.naposled,z.odstup,z.dalsi,z.nabidka,z.zruseno]),true):`<p class="mala" id="mzZakNic">${L('Zatím prázdno. Jakmile se k tobě někdo objedná přes aplikaci, najdeš ho tady.','Empty so far. Once someone books with you through the app, you’ll find them here.')}</p>`}
+    ${Z.length?`<p class="mala">${L('Klikni na nadpis a seřadíš podle něj. Do políčka napiš jméno nebo nejmenší hodnotu.','Click a heading to sort by it. Type a name or a minimum value into the box.')}</p>`+nvT('mzZak',cZ,Z.map(z=>[z.jmeno+(z.prijmeni?' '+z.prijmeni:''),z.navstev,z.prvni,z.naposled,z.odstup,z.dalsi,z.nabidka,z.zruseno]),true):`<p class="mala" id="mzZakNic">${L('Zatím prázdno. Jakmile se k tobě někdo objedná přes aplikaci, najdeš ho tady.','Empty so far. Once someone books with you through the app, you’ll find them here.')}</p>`}
     <h3>${L('Tvoje historie rezervací','Your booking history')}</h3>
     ${s?`<p class="mala">${L('Z dosavadního rezervačního systému','From the booking system used so far')} ${datum(D.data_od,true)} – ${datum(D.data_do,true)}. ${L('Zákazníci jsou tu jen pod kódem, beze jména; nedostavení se nepočítají. Patří k tobě ten, kdo byl v tom roce nejčastěji u tebe.','Customers appear only under a code, without a name; no-shows are not counted. A customer counts as yours if they visited you most that year.')}</p>
     <p><label>${L('Rok','Year')}: <select id="mzRok" style="font:inherit;padding:6px">${(D.roky||[]).map(r=>`<option value="${r}"${r===D.rok?' selected':''}>${r}</option>`).join('')}</select></label></p>
