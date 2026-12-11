@@ -60,7 +60,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 Fáze 1 a 2 (rozpis, křesla, nájem, platby, zprávy, vzhled z dlaždic) jsou nasazené a ověřené jako správa a jako Testovací
 holič. Fáze 3 (zákazníci) je postavená a běží jen na zkušebních datech. Holiči odkaz na aplikaci zatím neznají.
-**Místně připraven web `20261211a` (nenasazeno; viz „Práce z 11. 12. 2026“ níže). Naživo je web `20261210w`** (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
+**Naživo je web `20261211a`** (viz „Práce z 11. 12. 2026“ níže; předtím `20261210w` (odstraněny tři nezobrazované texty; předtím `20261210v`: nabídka termínů e-mailem později zkušebně a nová znění nápověd; předtím `20261210t` (10. 12. 2026: dovolená holičů zkušebně, návaznost po dokončení střihu, odkazy ve větách nápověd; u dnešního střihu s tlačítkem Dokončit už není tlačítko Další).
 
 **Zkušební data v ostré databázi (nemazat průběžně, smažou se najednou na pokyn Keksy):**
 - Týdny T50–T53 (7. 12. 2026 – 3. 1. 2027) jsou `zverejneno`: zkušební rozpis ze zkušebních přání, T51–T53 jsou kopie T50
@@ -210,7 +210,7 @@ slovníku `LOGN` ve webu.**
 - **Proti zadání chybí:** nabídka ve dvou vlnách (nejdřív se souhlasem, pak označení holičem), kanál „v aplikaci“ (zákazník
   nemá účet), v ostrém režimu omezení objednání na holiče se zapnutou částí `zakaznici`.
 
-### Práce z 11. 12. 2026 (web `20261211a` – jen místně; migrace jsou v databázi nasazené)
+### Práce z 11. 12. 2026 (web `20261211a` – naživo; migrace jsou v databázi nasazené)
 
 - **Automat připomenutí a slíbených nabídek** (migrace `20261211100000_…`): pg_cron úloha `kabinet-automat-faze3` každých 15 minut volá `aplikace.automat()` – připomenutí 24 h předem při každém běhu,
   slíbené nabídky termínů jednou denně při prvním běhu po 8:00 pražského času. Připomenutí se řídí stavem fáze 3 firmy holiče (`faze3_stav`), ne starým `faze3_volby.ostra`. Vypínač a poslední běhy:
@@ -219,8 +219,8 @@ slovníku `LOGN` ve webu.**
 - **Objednávání pozastaveno** (migrace `20261211110000_…`): `firma.objednani_pozastaveno`, `pozastaveno_text`, `pozastaveno_telefon`; admin na Zkušební fázi 3, karta `#f3Poz` (`app_objednani_pozastav`; jedna firma
   nebo všechny). Stránka `termin/` bez odkazu `?t/?u/?s` pak místo objednání ukáže vzkaz „Přecházíme na nový rezervační systém“ (`objednani_stav`, `kresliPauza`); zrušení a nabídky z e-mailu jdou dál.
   Pojistka v databázi: trigger `a_pozastaveno` odmítne objednávku nepřihlášeného u pozastavené firmy; holič v aplikaci objednávat smí. Vyzkoušeno místně na firmě Naproti a vráceno.
-- **Příjmení zákazníka** (migrace `20261211120000_…`): `zakaznik.prijmeni`, stránka `termin/` má pole Příjmení (aspoň 2 znaky), `strih_objednej(…, p_prijmeni)`. **Po nasazení webu zpřísnit:** funkce zatím
-  pustí i volání bez příjmení (živá stránka `w` ho neposílá). **Nepostaveno:** příjmení se holiči nikde neukazuje (Můj den, Moji zákazníci) a holič ho u zákazníka z aplikace nezadá.
+- **Příjmení zákazníka** (migrace `20261211120000_…`): `zakaznik.prijmeni`, stránka `termin/` má pole Příjmení (aspoň 2 znaky), `strih_objednej(…, p_prijmeni)`. Příjmení je povinné
+  (zpřísněno po nasazení webu). **Nepostaveno:** příjmení se holiči nikde neukazuje (Můj den, Moji zákazníci) a holič ho u zákazníka z aplikace nezadá.
 - **Převod z Reservanta** (migrace `20261211130000_…`): Admin → dlaždice 📥 Převod z Reservanta (`tab=prevod`, `vPrevod`, `PV`). Admin nahraje export událostí (CSV; čte ho jen prohlížeč) a volitelně
   adresář zákazníků z Reservanta (doplní skutečné datum souhlasu se zpracováním údajů a volbu „Posílat upomínky“ – páruje se e-mailem, jinak telefonem). `app_prevod_reservanto(řádky, režim, cílový holič)`:
   `nahled` nic nezapíše a vrátí počty (zdroj ↔ holič podle `holic.jmeno`/`zobrazene`, kolize, mimo křeslo, bez kontaktu, bez souhlasu…); `zkusebne` vloží rezervace jednoho zdroje zkušebnímu holiči

@@ -26,3 +26,9 @@ end $do$;
 
 revoke all on function public.strih_objednej(integer, timestamp without time zone, text, text, text, boolean, integer, text, text, text, text, boolean, text) from public;
 grant execute on function public.strih_objednej(integer, timestamp without time zone, text, text, text, boolean, integer, text, text, text, text, boolean, text) to anon, authenticated;
+
+-- 11. 12. 2026 po nasazení webu 20261211a: příjmení je povinné (stránka termin/ ho posílá vždy).
+do $do$ declare d text; a text := 'if p_prijmeni is not null and (length(pj) < 2'; begin
+  select pg_get_functiondef(oid) into d from pg_proc where proname = 'strih_objednej' and pronamespace = 'public'::regnamespace;
+  if position(a in d) > 0 then execute replace(d, a, 'if (length(pj) < 2'); end if;
+end $do$;
