@@ -110,7 +110,7 @@ function fixText(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;
 function fixSeznam(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;h++){const f=h<H1&&S.fixy[d][h-H0];if(f&&a===null)a=h;if(!f&&a!==null){o.push([d,a,h]);a=null}}});return o}
 // předvyplnění přihlášenému holiči: poslední odeslaná odpověď, jinak rozhodnutí o nájmu, 1. dotazník a Reservanto
 function predvypln(d){
-  const kr=d.kresla||[];KRESLA=[['Old Place',kr.filter(k=>k[2]==='OP')],['Zverimex',kr.filter(k=>k[2]==='ZV')]].filter(x=>x[1].length);
+  const kr=d.kresla||[];KRESLA=[];kr.forEach(k=>{const n=k[3]||{OP:'Old Place',ZV:'Zverimex'}[k[2]]||k[2]||'';let s=KRESLA.find(x=>x[0]===n);if(!s)KRESLA.push(s=[n,[]]);s[1].push(k)});   // provozovny firmy holiče, i franšízy
   const r=d.rozhodnuti;FIX=[];
   if(r)(r.kresla||[]).forEach(k=>(k.okno||[]).forEach(([dd,a,b])=>{if(dd>=0&&dd<5&&Math.max(a,H0)<Math.min(b,H1))FIX.push([dd,Math.max(a,H0),Math.min(b,H1)])}));
   Object.assign(S,{fix:FIX.length>0,fixy:fixVychozi(),upravFix:false,stridani:false,tyden:'S',mriz:{S:prazdna(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{},
@@ -215,7 +215,7 @@ function kresli(){
   // 5. pořadí křesel
   o+=`<div class="karta"><h2>5. ${L('Na kterém křesle chceš stříhat nejradši','Which chair do you like best')}</h2>
     <p>${L('Níž jsou <b>názvy křesel</b> (a jejich kódy) v obou provozovnách. <b>Vyber název křesla</b>, které máš nejradši, pak další v pořadí. Stačí první dvě tři; dalším kliknutím křeslo z pořadí vyndáš.','Below are the <b>chair names</b> (and codes) in both shops. <b>Pick the name of the chair</b> you like best, then the next ones in order. Two or three are enough; click again to remove one.')}</p>
-    ${KRESLA.map(([p,kk])=>`<div class="sk">${p}</div>`+kk.map(([k,n])=>{const i=S.kresla.indexOf(k);return `<button class="tl kr${i>=0?' on':''}" data-kr="${k}"><span class="c">${i>=0?i+1:''}</span><small>${k}</small><span>${esc(n)}</span></button>`}).join('')).join('')}
+    ${KRESLA.map(([p,kk])=>`<div class="sk">${p}</div>`+kk.map(([k,n])=>{const i=S.kresla.indexOf(k);return `<button class="tl kr${i>=0?' on':''}" data-kr="${k}"><span class="c">${i>=0?i+1:''}</span><small>${k}</small><span>${esc(n||'')}</span></button>`}).join('')).join('')}
     <button class="tl kr${S.jedno?' on':''}" data-akce="jedno"><span class="c">${S.jedno?'✓':''}</span><span>${L('Je mi to jedno','I don’t mind')}</span></button>${ch('kresla')}</div>`;
   // 6. poznámka
   o+=`<div class="karta"><h2>6. ${L('Ještě něco?','Anything else?')} <span class="mala">(${L('nepovinné','optional')})</span></h2>

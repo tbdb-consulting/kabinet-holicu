@@ -663,7 +663,7 @@ const pripady = [
     await t.P.klik('#nav [data-tab="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'", 'Uvolněné směny jsou pod Rozpisem');
     await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='uvod'", 'Domů vrátí na úvodní stránku správy');
     await t.P.klik('#uvodDl .dl[data-tab="sprava"]'); await t.cekej(400);
-    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===9", 'pod Správou je devět dlaždic');
+    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===10", 'pod Správou je deset dlaždic');
     await t.krok('Dlaždice Správa', () => t.nahoru());
     for (const k of ['predpisy', 'nastaveni', 'simulace', 'zajem', 'navrat', 'dovolena']) {
       await t.P.klik(`#spravaDl .dl[data-tab="${k}"]`); await t.cekej(700);
