@@ -183,9 +183,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261212c"></script>
-<script src="js/najem.js?v=20261212c"></script>
-<script src="js/simulace.js?v=20261212c"></script>
+<script src="js/vypocet.js?v=20261212d"></script>
+<script src="js/najem.js?v=20261212d"></script>
+<script src="js/simulace.js?v=20261212d"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -2029,7 +2029,7 @@ const pripKarta=()=>POHLED||tab!==(role==='holic'?holicStart():spravaStart())?''
 function pripOtevri(){
   PRIP.hlas=false;PRIP.odkud=role+'/'+tab;PRIP.posilam=false;
   dialog(`<div id="pripOkno"><h3 style="margin-top:0">💬 ${L('Dotaz k aplikaci','Question about the app')}</h3>
-  <p class="mala" id="pripNap">${L('Piš nebo mluv, jak ti to přijde na jazyk. Nic nemusíš ladit. Na 99 % to přečte stroj a pochopí to.','Write or speak just as it comes. No need to polish anything. 99% of the time a machine reads it and understands.')}</p>
+  <p class="mala" id="pripNap">${L('Mluv nebo piš tak, jak ti nápady přicházejí na jazyk. Když něco řekneš nejasně, klidně pokračuj dál a řekni to znovu jinými slovy. Čte to automat a pochopí to. Raději řekni víc než míň.','Speak or write just as ideas come to you. If something comes out unclear, simply carry on and say it again in other words. A machine reads it and will understand. Better to say more than less.')}</p>
   <textarea id="pripText" rows="6" maxlength="5000" style="width:100%;box-sizing:border-box;font:inherit" placeholder="${L('Co bys změnil, co nefunguje, co ti chybí…','What would you change, what doesn’t work, what is missing…')}"></textarea>
   ${pripSR()?`<p class="radek"><button type="button" class="tl mal" id="pripMic" data-akce="pripMic">🎤 ${L('Diktovat','Dictate')}</button> <span class="mala">${L('Řeč převádí na text prohlížeč, potřebuje internet. Druhé kliknutí diktování zastaví.','Speech is turned into text by the browser and needs internet. Click again to stop.')}</span></p>`
     :`<p class="mala" id="pripBezMic">${L('Tenhle prohlížeč diktovat neumí. Zkus mikrofon na klávesnici telefonu.','This browser can’t dictate. Try the microphone on your phone’s keyboard.')}</p>`}
@@ -2806,7 +2806,7 @@ document.addEventListener('click',e=>{
   if(a==='f3Posun'){F3.hlaska='';return f3Nacti({p_posun_hodin:+ds.h===0?0:Math.max(0,(F3.data?F3.data.posun_hodin:0)+(+ds.h))})}
   if(a==='dtZnovu'){DT.stav='';DT.data=null;return vykresli()}
   if(a==='dtFiltr'){DT.filtr=ds.f;return vykresli()}
-  if(a==='zpDotazOdp'){const t=prompt(L('Napiš, co k odpovědi ještě potřebuješ:','Write what else you need to know:'));if(!t||!t.trim())return;SB.rpc('app_pripominka_reakce',{p_id:+ds.id,p_text:t.trim()}).then(({error})=>{ZP.chybaO=error?error.message:'';ZP.hlaska=error?'':L('Odesláno. Odpověď ti přijde sem do Zpráv.','Sent. The answer will arrive here in Messages.');vykresli()});return}
+  if(a==='zpDotazOdp'){const t=prompt(L('Napiš, co k odpovědi ještě potřebuješ. Piš, jak ti to přijde na jazyk – když je něco nejasné, řekni to znovu jinými slovy. Čte to automat a pochopí to. Raději víc než míň.','Write what else you need to know. Write just as it comes – if something is unclear, say it again in other words. A machine reads it and will understand. Better more than less.'));if(!t||!t.trim())return;SB.rpc('app_pripominka_reakce',{p_id:+ds.id,p_text:t.trim()}).then(({error})=>{ZP.chybaO=error?error.message:'';ZP.hlaska=error?'':L('Odesláno. Odpověď ti přijde sem do Zpráv.','Sent. The answer will arrive here in Messages.');vykresli()});return}
   if(a==='dtVyr')return dtNacti(+ds.id,ds.v==='1');
   if(a==='dtRes'||a==='dtResZmen'){const x=(DT.data||[]).find(q=>+q.id===+ds.id);if(!x)return;let stav=ds.s||x.reseni_stav||'navrzeno',t=null;if(a==='dtResZmen'){t=prompt(L('Řešení (uprav nebo napiš):','Solution (edit or write):'),x.navrh_reseni||'');if(t===null||!t.trim())return;t=t.trim();stav=confirm(L('Uložit jako schválené? (Zrušit = uložit jen jako návrh)','Save as approved? (Cancel = save as a proposal only)'))?'schvaleno':'navrzeno'}SB.rpc('app_pripominka_reseni',{p_id:+ds.id,p_stav:stav,p_text:t}).then(({error})=>{if(error)alert(error.message);DT.stav='';dtNacti()});return}
   if(a==='dtOdp'){const ta=$('#dtTa'+ds.id),t=ta?ta.value.trim():'';if(!t)return alert(L('Nejdřív napiš odpověď.','Write the answer first.'));if(!confirm(L('Odeslat tuhle odpověď pisateli do Zpráv?','Send this answer to the writer’s Messages?')))return;SB.rpc('app_pripominka_odpovez',{p_id:+ds.id,p_text:t}).then(({error})=>{if(error)alert(error.message);DT.stav='';dtNacti()});return}

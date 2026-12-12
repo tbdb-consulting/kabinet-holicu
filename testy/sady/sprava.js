@@ -415,7 +415,7 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(600);
     await t.over("!!document.querySelector('#pripKarta [data-akce=\"pripOtevri\"]')", 'na úvodní obrazovce správy je tlačítko Dotaz k aplikaci');
     await t.P.klik('#pripKarta [data-akce="pripOtevri"]'); await t.cekej(400);
-    await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')&&/přijde na jazyk|napadají|come to mind/.test(document.querySelector('#pripNap').textContent)", 'otevře se okno s polem na text a s nápovědou, že není třeba přesně formulovat');
+    await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')&&/na jazyk|come to you/.test(document.querySelector('#pripNap').textContent)", 'otevře se okno s polem na text a s nápovědou, že není třeba přesně formulovat');
     await t.over("!!document.querySelector('#pripMic')===!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&(!!document.querySelector('#pripMic')||!!document.querySelector('#pripBezMic'))", 'je tlačítko diktování, nebo vysvětlení, že ho prohlížeč neumí');
     await t.krok('Okno připomínky', () => t.nahoru());
     await t.P.klik('#dlg [data-akce="pripOdesli"]'); await t.cekej(300);
