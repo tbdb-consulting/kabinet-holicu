@@ -183,9 +183,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261212e"></script>
-<script src="js/najem.js?v=20261212e"></script>
-<script src="js/simulace.js?v=20261212e"></script>
+<script src="js/vypocet.js?v=20261212f"></script>
+<script src="js/najem.js?v=20261212f"></script>
+<script src="js/simulace.js?v=20261212f"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -403,7 +403,7 @@ const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tyd
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
 let POHLED=null;
 const pohledSmi=()=>JA.stav==='ok'&&(rl()==='admin'||rl()==='majitel'||rl()==='odpovedny'),POHLED_PROV=['tydny','volne'];   // provozní v Pohledu holiče jen Moje týdny a Volná křesla – bez nájmu, příjmů a zákazníků (Keksa 12. 12. 2026)
-function pohledNastav(p){POHLED=p;const id=p?p.id:null;MOJE.hid=id;MOJE.stav='';MOJE.data=null;MZ.hid=id;MZ.stav='';MZ.data=null;MZ.rok=0;VS.hid=id;VS.stav='';VS.data=null;VS.zprava='';NH.hid=id;NH.stav='';NH.data=null;PJ.hid=id;PJ.stav='';PJ.data=null;PJ.plat=null;PJ.hlaska='';
+function pohledNastav(p){POHLED=p;DOMU.den=0;DOMU.tyden=false;DOMU.auto=true;DOMU.skok=false;const id=p?p.id:null;MOJE.hid=id;MOJE.stav='';MOJE.data=null;MZ.hid=id;MZ.stav='';MZ.data=null;MZ.rok=0;VS.hid=id;VS.stav='';VS.data=null;VS.zprava='';NH.hid=id;NH.stav='';NH.data=null;PJ.hid=id;PJ.stav='';PJ.data=null;PJ.plat=null;PJ.hlaska='';
   if(p){role='holic';tab=holicStart()}else{role='majitel';tab=spravaStart()}vykresli();scrollTo(0,0)}
 async function pohledDialog(){
   dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3><p class="mala">${L('Načítám seznam holičů…','Loading barbers…')}</p>`);
@@ -621,7 +621,7 @@ function vMojeTydny(){
    Nahoře „Můj den“: dnešní rezervace (čas od–do, křeslo, provozovna), jde posunout po dnech nebo ukázat celý týden; bez rezervace se
    ukáže nejbližší další. Pod tím dlaždice na obrazovky holiče. Žádné částky – peníze jsou až pod dlaždicí Love.
    Holiči bez role správy dlaždice nahrazují záložky nahoře; zpět se vrací tlačítkem „Domů“. */
-const DOMU={den:0,tyden:false};
+const DOMU={den:0,tyden:false,auto:true,skok:false};   // auto: při prvním otevření bez dnešního křesla skočí na nejbližší den s křeslem (Keksa 12. 12. 2026)
 const domuSmi=()=>napSmi()&&(!POHLED||cast('vzhled',POHLED.id)),castH=k=>domuSmi()&&cast(k,POHLED?POHLED.id:JA.holic_id);   // v náhledu jiného holiče se ukazuje to, co vidí on
 const holicStart=()=>POHLED&&provozni()?'tydny':domuSmi()?'domu':'tydny';
 const domuDlazdice=()=>[['tydny','📅',L('Moje rezervovaná křesla','My reserved chairs'),L('po týdnech','week by week')],
@@ -637,9 +637,12 @@ function vDomu(){
   if(!M)o+=`<p class="mala">${L('Načítám tvoje rezervovaná křesla…','Loading your shifts…')}</p>`;
   else if(!M.holic_id)o+=`<p class="mala">${L('Tady holič uvidí svůj den. Holiče vyber v dlaždici Moje rezervovaná křesla.','A barber sees their day here. Choose a barber in the My reserved chairs tile.')}</p>`;
   else{
-    const dnes=isoD(new Date()),den=pridejDny(dnes,DOMU.den),dow=s=>{const [y,m,d]=s.split('-').map(Number);return (new Date(y,m-1,d).getDay()+6)%7};
+    const dnes=isoD(new Date()),dow=s=>{const [y,m,d]=s.split('-').map(Number);return (new Date(y,m-1,d).getDay()+6)%7};
     const vse=[];M.tydny.forEach(t=>t.smeny.forEach(s=>vse.push(Object.assign({},s,{dat:pridejDny(t.od,s.d)}))));
     vse.sort((x,y)=>x.dat<y.dat?-1:x.dat>y.dat?1:x.a-y.a);
+    if(DOMU.auto){DOMU.auto=false;if(!DOMU.den&&!DOMU.tyden&&!vse.some(s=>s.dat===dnes)&&!(MOJE.strihy||[]).some(x=>x.d===dnes)){const dal=vse.find(s=>s.dat>dnes);
+      if(dal){const [y1,m1,d1]=dnes.split('-').map(Number),[y2,m2,d2]=dal.dat.split('-').map(Number);DOMU.den=Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5);DOMU.skok=true}}}
+    const den=pridejDny(dnes,DOMU.den);
     const denT=d=>(d===dnes?L('Dnes','Today')+' · ':d===pridejDny(dnes,1)?L('Zítra','Tomorrow')+' · ':'')+velke(DNY_C()[dow(d)])+' '+datum(d);
     const radek=s=>`<div class="smena"><div><b>${s.a}–${s.b}</b> · ${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''}${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}<div class="mala">${PROV[s.prov]||esc(s.prov)}</div></div></div>`;
     // zákazníci dne: rezervace střihu (čas, křestní jméno, služba)
@@ -649,7 +652,7 @@ function vDomu(){
       for(let i=0;i<7;i++){const d=pridejDny(po,i),ds=vse.filter(s=>s.dat===d);
         o+=`<p class="domu-d"><b>${denT(d)}</b>${ds.length?'':` <span class="mala">– ${L('bez rezervovaného křesla','no reserved chair')}</span>`}</p>${ds.map(radek).join('')}${zak(d)}`}
     }else{const ds=vse.filter(s=>s.dat===den);
-      o+=`<p class="domu-d"><b>${denT(den)}</b></p>`;
+      o+=(DOMU.skok&&DOMU.den?`<p class="mala" id="domuSkok">${L('Dnes křeslo nemáš – tady je tvůj nejbližší den.','No chair today – here is your next day.')}</p>`:'')+`<p class="domu-d"><b>${denT(den)}</b></p>`;
       if(ds.length)o+=ds.map(radek).join('')+zak(den);
       else{const dal=vse.find(s=>s.dat>den);
         o+=`<p>${DOMU.den===0?L('Dnes nemáš žádné rezervované křeslo.','You have no reserved chair today.'):L('Tenhle den nemáš žádné rezervované křeslo.','You have no reserved chair on this day.')}</p>`;
@@ -2710,9 +2713,9 @@ document.addEventListener('click',e=>{
   if(ds.akce==='pripZavri')return pripZavri();
   if(ds.akce==='pripOdesli')return pripOdesli();
   if(ds.akce==='rezim'){if(ds.r==='holic'){role='holic';tab=holicStart()}else{role='majitel';tab=spravaStart()}vykresli();scrollTo(0,0);return}
-  if(ds.akce==='domuDen'){DOMU.den=Math.max(0,DOMU.den+(+ds.k));return vykresli()}
-  if(ds.akce==='domuJdi'){DOMU.den=Math.max(0,+ds.k||0);DOMU.tyden=false;return vykresli()}
-  if(ds.akce==='domuTyden'){DOMU.tyden=!DOMU.tyden;return vykresli()}
+  if(ds.akce==='domuDen'){DOMU.skok=false;DOMU.den=Math.max(0,DOMU.den+(+ds.k));return vykresli()}
+  if(ds.akce==='domuJdi'){DOMU.skok=false;DOMU.den=Math.max(0,+ds.k||0);DOMU.tyden=false;return vykresli()}
+  if(ds.akce==='domuTyden'){DOMU.skok=false;DOMU.tyden=!DOMU.tyden;return vykresli()}
   if(ds.akce==='napVelky'){NAP.velky[tab]=true;return vykresli()}
   if(ds.vsberu){const [id,a0,b0,txt]=ds.vsberu.split('|'),[a,b]=vsRozsah('n'+id,+a0,+b0);if(a>=b)return alert(L('Konec musí být po začátku.','The end must be after the start.'));
     if(confirm(L(`Vzít si křeslo ${txt} ${a}–${b}? Platíš ${(b-a)*cenaSmeny()} Kč navíc.`,`Take the chair ${txt} ${a}–${b}? You pay ${(b-a)*cenaSmeny()} CZK extra.`)))
