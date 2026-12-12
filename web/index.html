@@ -33,6 +33,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
 .karta h2{margin:0 0 6px;font-size:16px;color:var(--text)}
 .karta h3{margin:10px 0 4px;font-size:14px}
 .mala{font-size:12.5px;color:var(--se)}
+.zak-t{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 2px}.zak-t a{display:inline-flex;align-items:center;min-height:34px;padding:4px 10px;border:1px solid var(--li,#8884);border-radius:8px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;white-space:nowrap}
 .nap{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--zv);border:1px solid var(--li);border-left:5px solid var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:12px}
 .nap-t{flex:1;min-width:200px}.nap-o{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-decoration:underline;text-underline-offset:2px;font-weight:600;cursor:pointer}.nap-o:hover,.nap-o:focus-visible{text-decoration-thickness:2px}.nap-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .nap.maly{padding:3px 10px;font-size:12.5px;flex-wrap:nowrap}.nap.maly .nap-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nap.maly .nap-a{flex-wrap:nowrap}
@@ -183,9 +184,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261212f"></script>
-<script src="js/najem.js?v=20261212f"></script>
-<script src="js/simulace.js?v=20261212f"></script>
+<script src="js/vypocet.js?v=20261212g"></script>
+<script src="js/najem.js?v=20261212g"></script>
+<script src="js/simulace.js?v=20261212g"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -646,7 +647,10 @@ function vDomu(){
     const denT=d=>(d===dnes?L('Dnes','Today')+' · ':d===pridejDny(dnes,1)?L('Zítra','Tomorrow')+' · ':'')+velke(DNY_C()[dow(d)])+' '+datum(d);
     const radek=s=>`<div class="smena"><div><b>${s.a}–${s.b}</b> · ${L('křeslo','chair')} ${esc(s.kod)}${s.nazev?' '+esc(s.nazev):''}${s.fix?` <span class="stitek pev">${L('fixní blok','fixed block')}</span>`:''}<div class="mala">${PROV[s.prov]||esc(s.prov)}</div></div></div>`;
     // zákazníci dne: rezervace střihu (čas, křestní jméno, služba)
-    const zakD=x=>{const a=[x.druh==='damsky'?L('dámský střih','women\'s cut'):'',x.bez?L('bez výběru holiče','no barber chosen'):'',x.telefon?esc(x.telefon):''].filter(Boolean).join(' · ');return (a?`<div class="mala zak-d">${a}</div>`:'')+(x.poznamka?`<div class="mala zak-p">„${esc(x.poznamka)}“</div>`:'')};
+    /* Telefon zákazníka klikací (Keksa 12. 12. 2026): volání, SMS a WhatsApp otevře telefon sám; aplikace nic neposílá. */
+    const zakTel=t=>{const c=String(t||'').replace(/[^0-9+]/g,'');if(c.replace(/\D/g,'').length<9)return '';const m=c[0]==='+'?c.slice(1):c.slice(0,2)==='00'?c.slice(2):c.length===9?'420'+c:c,u=esc(c[0]==='+'||c.slice(0,2)==='00'?c:'+'+m);
+      return `<div class="zak-t"><a href="tel:${u}" class="zak-tc">📞 ${L('Zavolat','Call')}</a><a href="sms:${u}">💬 SMS</a><a href="https://wa.me/${esc(m)}" target="_blank" rel="noopener">WhatsApp</a></div>`};
+    const zakD=x=>{const a=[x.druh==='damsky'?L('dámský střih','women\'s cut'):'',x.bez?L('bez výběru holiče','no barber chosen'):''].filter(Boolean).join(' · ');return (a?`<div class="mala zak-d">${a}</div>`:'')+zakTel(x.telefon)+(x.poznamka?`<div class="mala zak-p">„${esc(x.poznamka)}“</div>`:'')};
     const zak=d=>{const z=(MOJE.strihy||[]).filter(x=>x.d===d),ul=d===dnes&&castH('zakaznici')&&!POHLED?`<p class="radek" style="margin:8px 0 0"><button type="button" class="tl mal" id="ulTl" data-akce="ulOtevri">＋ ${L('Neobjednaný · kdo je teď volný','Walk-in · who is free now')}</button>${UL.hotovo?` <span class="ok" id="ulHotovo">✓ ${L('Zapsáno','Added')}: ${esc(UL.hotovo)}</span>`:''}</p>`:'';if(!z.length)return ul?`<div class="domu-z">${ul}</div>`:'';return z.length?`<div class="domu-z"><p class="mala"><b>${L('Zákazníci','Customers')} (${z.length})</b>${z.some(x=>x.zkusebni)?` <span class="stitek">${L('zkušební data','test data')}</span>`:''}</p>${z.map(x=>`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}${zakD(x)}${zakS(x)}</div><span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="${castH('zakaznici')&&x.stat?'predP':'pjOtevri'}" data-id="${x.id}">${castH('zakaznici')&&x.stat?L('Dokončit','Finish'):L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')&&!(d===dnes&&castH('prijmy')&&x.stat)?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Objednat další termín','Book another appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit rezervaci střihu','Cancel haircut booking')}">✕</button>`:''}</span></div>`).join('')}${ul}</div>`:''};
     if(DOMU.tyden){const po=pridejDny(den,-dow(den));
       for(let i=0;i<7;i++){const d=pridejDny(po,i),ds=vse.filter(s=>s.dat===d);
