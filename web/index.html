@@ -23,7 +23,8 @@ header h1{margin:0;font-size:18px}
 #jazyk{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
 .hlp{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:13px}#kdoJsem button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}.vs-v{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.vs-v select{font:inherit;padding:3px 4px}details.vs-d{border-top:1px solid var(--li);padding:6px 0}details.vs-d summary{cursor:pointer;font-weight:bold;padding:4px 0}.vs-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin:8px 0}.vs-k label{display:flex;gap:6px;align-items:center}
 nav{display:flex;gap:2px;overflow-x:auto;margin-top:10px}
-.su-t td,.su-t th{text-align:center;white-space:nowrap;font-size:13px;padding:4px 6px}.su-t th:first-child,.su-t td.su-j,.su-t td:nth-child(2){text-align:left}.su-t td.su-j{position:sticky;left:0;background:var(--karta,#fff);font-weight:bold}.su-a{background:#d7f0d9;color:#1b5e20;font-weight:bold}.su-b{background:#fbd9d5;color:#b3261e;font-weight:bold}.su-n{color:#8a97a3}.su-p{background:#b3261e;color:#fff;font-weight:bold}.su-b small,.su-p small{display:block;font-weight:normal;font-size:10.5px}.su-ja td{border-top:2px solid var(--b);border-bottom:2px solid var(--b)}.su-s td,.su-s th{font-size:13px;padding:4px 8px;white-space:nowrap}.su-a small{display:block;font-weight:normal;font-size:10.5px}
+.su-t td,.su-t th{text-align:center;white-space:nowrap;font-size:13px;padding:4px 6px}.su-t th:first-child,.su-t td.su-j,.su-t td:nth-child(2){text-align:left}.su-t td.su-j{position:sticky;left:0;background:var(--karta,#fff);font-weight:bold}.su-a{background:#d7f0d9;color:#1b5e20;font-weight:bold}.su-b{background:#fbd9d5;color:#b3261e;font-weight:bold}.vyb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;max-height:230px;overflow-y:auto;border:1px solid var(--li);border-radius:6px;padding:8px 10px;margin-bottom:6px}.vyb-p{display:flex;gap:7px;align-items:center;padding:3px 0;cursor:pointer}.vyb-p input{width:18px;height:18px;flex:none}.vyb-sk{grid-column:1/-1;font-weight:bold}.vyb-p:has(input:checked){background:var(--tl);border-radius:4px}.vyb-p:has(input:disabled){opacity:.5}
+.su-n{color:#8a97a3}.su-p{background:#b3261e;color:#fff;font-weight:bold}.su-b small,.su-p small{display:block;font-weight:normal;font-size:10.5px}.su-ja td{border-top:2px solid var(--b);border-bottom:2px solid var(--b)}.su-s td,.su-s th{font-size:13px;padding:4px 8px;white-space:nowrap}.su-a small{display:block;font-weight:normal;font-size:10.5px}
 nav button{background:none;border:0;color:#fff;opacity:.8;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
 nav button.on{opacity:1;border-bottom-color:#fff;font-weight:bold}
 main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
@@ -182,9 +183,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261212b"></script>
-<script src="js/najem.js?v=20261212b"></script>
-<script src="js/simulace.js?v=20261212b"></script>
+<script src="js/vypocet.js?v=20261212c"></script>
+<script src="js/najem.js?v=20261212c"></script>
+<script src="js/simulace.js?v=20261212c"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -756,7 +757,7 @@ function vSprava(){
 }
 /* --- Zprávy (část C, Keksa 7. 12. 2026): jeden panel pro všechny. Každý uživatel aplikace (holič, majitel, provozní) je jeden možný adresát; správa navíc všem holičům. Zprávu vidí jen odesílatel a adresát. Skupina se nenabízí (cíl sprava zůstal jen kvůli starým zprávám). Na dlaždici a v záložce je počet nových a od koho (public.app_zpravy_nove).
    Otevřením panelu se všechno označí jako přečtené (public.app_zpravy). Nic se nemaže. E-mail o nové zprávě zatím není. V náhledu za holiče se zprávy neukazují. */
-const ZP={stav:'',data:null,chyba:'',nove:null,komu:'',text:'',posilam:false,hlaska:'',chybaO:'',kdy:0,email:null,emailCh:''};
+const ZP={stav:'',data:null,chyba:'',nove:null,komu:[],text:'',posilam:false,hlaska:'',chybaO:'',kdy:0,email:null,emailCh:''};
 /* E-mail o nové zprávě (Keksa 8. 12. 2026): zapíná ho autor zprávy zaškrtnutím u Odeslat (app_zprava_posli, p_email). V e-mailu není text zprávy.
    Zaškrtávátko je schované, dokud není připojené odesílání e-mailů (ZP_EMAIL) – databáze a fronta už hotové jsou. */
 let ZP_EMAIL=false;
@@ -768,22 +769,29 @@ async function zpNove(){if(!SB||JA.stav!=='ok'||!JA.role)return;
 async function zpNacti(){if(ZP.stav==='nacitam')return;ZP.stav='nacitam';
   try{const {data,error}=await SB.rpc('app_zpravy',{p_precist:true});if(error)throw error;ZP.data=data;ZP.stav='ok';ZP.kdy=Date.now();ZP.nove={n:0,od:[]};}catch(e){ZP.stav='chyba';ZP.chyba=String(e.message||e)}
   if(tab==='zpravy')vykresli()}
-async function zpOdesli(){const k=($('#zpKomu')||{}).value||'',x=(($('#zpText')||{}).value||'').trim();ZP.komu=k;ZP.text=x;ZP.hlaska='';
-  if(!k){ZP.chybaO=L('Vyber, komu zprávu posíláš.','Choose who the message is for.');return vykresli()}
+const zpVyber=()=>[...document.querySelectorAll('#zpKomu input:checked')].map(x=>x.value);
+async function zpOdesli(){const K=$('#zpKomu')?zpVyber():ZP.komu,x=(($('#zpText')||{}).value||'').trim();ZP.komu=K;ZP.text=x;ZP.hlaska='';
+  if(!K.length){ZP.chybaO=L('Vyber, komu zprávu posíláš.','Choose who the message is for.');return vykresli()}
   if(!x){ZP.chybaO=L('Nejdřív něco napiš.','Write something first.');return vykresli()}
   if(ZP.posilam)return;ZP.posilam=true;ZP.chybaO='';
-  try{const jeH=/^h\d+$/.test(k),jeU=/^u\d+$/.test(k),{error}=await SB.rpc('app_zprava_posli',{p_text:x,p_cil:jeH?'holic':jeU?'uzivatel':k==='vsechny'?'vsichni':k,p_komu:jeH||jeU?+k.slice(1):null,p_email:ZP_EMAIL&&!!ZP.posliEmail,p_vsem_firmam:k==='vsechny'});if(error)throw error;
-    ZP.text='';ZP.hlaska=L('Zpráva je odeslaná.','Message sent.');ZP.stav=''}catch(e){ZP.chybaO=L('Nepovedlo se odeslat','Sending failed')+': '+String(e.message||e)}
+  const sk=K.find(k=>k==='vsechny')||K.find(k=>k==='vsichni'),komu=sk?[sk]:K,chyby=[];let ok=0;
+  for(const k of komu){const jeH=/^h\d+$/.test(k),jeU=/^u\d+$/.test(k);
+    try{const {error}=await SB.rpc('app_zprava_posli',{p_text:x,p_cil:jeH?'holic':jeU?'uzivatel':'vsichni',p_komu:jeH||jeU?+k.slice(1):null,p_email:ZP_EMAIL&&!!ZP.posliEmail,p_vsem_firmam:k==='vsechny'});if(error)throw error;ok++}
+    catch(e){chyby.push(k+': '+String(e.message||e))}}
+  if(ok){ZP.hlaska=komu.length>1?L('Zpráva je odeslaná '+ok+' lidem.','Message sent to '+ok+' people.'):L('Zpráva je odeslaná.','Message sent.');ZP.stav=''}
+  if(chyby.length){const jm=k=>{const e=document.querySelector('#zpKomu input[value="'+k.split(':')[0]+'"]');return e?e.dataset.j:k.split(':')[0]};ZP.chybaO=L('Nepovedlo se odeslat','Sending failed')+': '+chyby.map(c=>jm(c)+' –'+c.slice(c.indexOf(':')+1)).join('; ');ZP.komu=chyby.map(c=>c.split(':')[0])}else{ZP.text='';ZP.komu=[]}
   ZP.posilam=false;vykresli()}
+function zpKomuStav(){const b=$('#zpKomu');if(!b)return;const sk=!!b.querySelector('input[data-sk]:checked');b.querySelectorAll('input:not([data-sk])').forEach(x=>{if(sk)x.checked=false;x.disabled=sk});
+  const v=[...b.querySelectorAll('input:checked')];ZP.komu=v.map(x=>x.value);const t=$('#zpKomuTxt');if(t)t.textContent=v.length?v.map(x=>x.dataset.j).join(', '):L('zatím nikdo','nobody yet')}
 function vZpravy(){
   const h2='<h2>💬 '+L('Zprávy','Messages')+'</h2>';
   if(POHLED)return '<div class="karta">'+h2+'<p>'+L('Zprávy jsou soukromé, v náhledu za holiče se neukazují.','Messages are private and are not shown in the barber preview.')+'</p></div>';
   if(ZP.stav===''||(ZP.stav==='ok'&&Date.now()-ZP.kdy>30000))setTimeout(zpNacti,0);
   if(ZP.stav==='chyba')return '<div class="karta">'+h2+'<p class="chyba">'+L('Nepovedlo se načíst zprávy','Messages could not be loaded')+': '+esc(ZP.chyba)+'</p><button type="button" class="tl" data-akce="zpZnovu">'+L('Zkusit znovu','Try again')+'</button></div>';
   const D=ZP.data;if(!D)return '<div class="karta">'+h2+'<p class="mala">'+L('Načítám zprávy…','Loading messages…')+'</p></div>';
-  const vol=(v,t)=>'<option value="'+v+'"'+(ZP.komu===v?' selected':'')+'>'+esc(t)+'</option>',ROLE={majitel:L('majitel','owner'),odpovedny:L('provozní','manager')};
+  setTimeout(zpKomuStav,0);const KO=Array.isArray(ZP.komu)?ZP.komu:[],jeSk=KO.includes('vsichni')||KO.includes('vsechny'),vol=(v,t,sk)=>{const z=KO.includes(v)&&(sk||!jeSk);return '<label class="vyb-p'+(sk?' vyb-sk':'')+'"><input type="checkbox" value="'+v+'" data-j="'+esc(t)+'"'+(sk?' data-sk="1"':'')+(z?' checked':'')+(!sk&&jeSk?' disabled':'')+'> '+esc(t)+'</label>'},firmaN=(JA.firma&&JA.firma.nazev)||'',ROLE={majitel:L('majitel','owner'),odpovedny:L('provozní','manager')};
   let o='<div class="karta" id="zpNova">'+h2+'<p class="mala">'+L('Zprávu vidíš jen ty a ten, komu ji pošleš.','A message is seen only by you and the person you send it to.')+'</p>'
-    +'<p><label>'+L('Komu','To')+': <select id="zpKomu"><option value="">— '+L('vyber','choose')+' —</option>'+(D.sprava?vol('vsichni',L('Všem holičům','All barbers')):'')+(D.sprava&&D.vsem_firmam?vol('vsechny',L('Všem holičům všech firem','All barbers of all companies')+' ('+firmyKratce(D.firmy||JA.firmy_vse)+')'):'')+(D.uzivatele||[]).map(a=>vol('u'+a.id,a.jmeno)).join('')+D.adresati.map(a=>vol('h'+a.id,a.jmeno+(a.role&&ROLE[a.role]?' ('+ROLE[a.role]+')':''))).join('')+'</select></label></p>'
+    +'<p style="margin-bottom:4px"><b>'+L('Komu','To')+':</b> <span id="zpKomuTxt">'+L('zatím nikdo','nobody yet')+'</span></p><div id="zpKomu" class="vyb">'+(D.sprava?vol('vsichni',L('Všem holičům','All barbers')+(firmaN?' ('+firmaN+')':''),true):'')+(D.sprava&&D.vsem_firmam?vol('vsechny',L('Všem holičům všech firem','All barbers of all companies')+' ('+firmyKratce(D.firmy||JA.firmy_vse)+')',true):'')+(D.uzivatele||[]).map(a=>vol('u'+a.id,a.jmeno)).join('')+D.adresati.map(a=>vol('h'+a.id,a.jmeno+(a.role&&ROLE[a.role]?' ('+ROLE[a.role]+')':''))).join('')+'</div><p class="mala">'+L('Zaškrtni jednoho nebo víc lidí. Každý dostane zprávu zvlášť.','Tick one or more people. Each gets the message separately.')+'</p>'
     +'<textarea id="zpText" rows="3" maxlength="2000" placeholder="'+L('Napiš zprávu…','Write a message…')+'">'+esc(ZP.text)+'</textarea>'
     +(ZP_EMAIL?'<p><label class="mala"><input type="checkbox" id="zpPosliEmail"'+(ZP.posliEmail?' checked':'')+'> '+L('Poslat adresátovi i e-mail, že má novou zprávu (bez textu zprávy)','Also e-mail the recipient that they have a new message (without the text)')+'</label></p>':'')
     +'<p class="radek"><button type="button" class="tl" data-akce="zpOdesli">'+L('Odeslat','Send')+'</button> <button type="button" class="tl mal" data-akce="zpZnovu">'+L('Načíst znovu','Reload')+'</button></p>'
@@ -797,7 +805,7 @@ function vZpravy(){
   return o+'</div>';
 }
 document.addEventListener('input',e=>{if(e.target.id==='zpText')ZP.text=e.target.value});
-document.addEventListener('change',e=>{if(e.target.id==='zpKomu')ZP.komu=e.target.value;if(e.target.id==='zpPosliEmail')ZP.posliEmail=e.target.checked});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#zpKomu'))zpKomuStav();if(e.target.id==='zpPosliEmail')ZP.posliEmail=e.target.checked});
 /* --- Holič: Moje týdny (klouzavý plán) --- */
 function vTydny(){
   if(MOJE.stav!=='bez'&&MOJE.stav!=='chyba'){if(MOJE.stav==='')setTimeout(mojeNacti,0);return MOJE.stav==='ok'?vMojeTydny():`<div class="karta"><p class="mala">${L('Načítám tvoje rezervovaná křesla…','Loading your shifts…')}</p></div>`}
@@ -2742,7 +2750,7 @@ document.addEventListener('click',e=>{
   if(a==='kalNovy'){if(confirm(L('Vytvořit nový odkaz? Starý přestane platit a kalendář v telefonu si budeš muset přidat znovu.','Create a new link? The old one stops working and you will have to add the calendar again.')))kalNacti(true);return}
   if(a==='zpZnovu'){ZP.stav='';ZP.data=null;return vykresli()}
   if(a==='zpOdesli')return zpOdesli();
-  if(a==='zpOdpoved'){ZP.komu=ds.k;ZP.chybaO='';ZP.hlaska='';vykresli();const x=$('#zpText');if(x){x.scrollIntoView({block:'center'});x.focus()}return}
+  if(a==='zpOdpoved'){ZP.komu=[ds.k];ZP.chybaO='';ZP.hlaska='';vykresli();const x=$('#zpText');if(x){x.scrollIntoView({block:'center'});x.focus()}return}
   if(a==='mojeZnovu'){MOJE.stav='';return vykresli()}
   if(a==='pjZnovu'){PJ.stav='';PJ.data=null;PJ.hlaska='';return vykresli()}
   if(a==='predP')return predPOtevri(ds.id);

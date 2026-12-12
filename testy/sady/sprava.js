@@ -446,7 +446,7 @@ const pripady = [
     await doSpravy(t);
     await t.over("tab==='uvod'&&!!document.querySelector('#uvodDl .dl[data-tab=\"zpravy\"]')", 'na úvodní stránce správy je dlaždice Zprávy');
     await t.P.klik('#uvodDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpKomu')", 20000, 'načtení zpráv');
-    await t.over("role==='majitel'&&['vsichni'].every(v=>[...document.querySelectorAll('#zpKomu option')].some(o=>o.value===v))", 'správa zůstane ve správě a může psát všem holičům i vedení');
+    await t.over("role==='majitel'&&['vsichni'].every(v=>[...document.querySelectorAll('#zpKomu input')].some(o=>o.value===v))", 'správa zůstane ve správě a může psát všem holičům i vedení');
     await t.krok('Panel Zprávy ve správě');
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
     await t.over("!!document.querySelector('#zpChyba')", 'bez adresáta se zpráva neodešle');

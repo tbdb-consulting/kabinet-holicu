@@ -199,13 +199,13 @@ const pripady = [
     await t.over("!!document.querySelector('#domuDl .dl[data-tab=\"zpravy\"]')&&/žádné nové|nothing new|nov|new/.test(document.querySelector('#domuDl .dl[data-tab=\"zpravy\"] small').textContent)", 'na úvodní stránce je dlaždice Zprávy s počtem nových');
     await t.krok('Dlaždice Zprávy', () => t.nahoru());
     await t.P.klik('#domuDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpKomu')", 20000, 'načtení zpráv');
-    await t.over("role==='holic'&&[...document.querySelectorAll('#zpKomu option')].some(o=>/^h[0-9]+$/.test(o.value))&&![...document.querySelectorAll('#zpKomu option')].some(o=>o.value==='vsichni')&&[...document.querySelectorAll('#zpKomu option')].filter(o=>/^h[0-9]+$/.test(o.value)).length>5&&![...document.querySelectorAll('#zpKomu option')].some(o=>o.value==='h47')", 'holič může psát vedení a kolegům, ne všem najednou ani sobě');
+    await t.over("role==='holic'&&[...document.querySelectorAll('#zpKomu input')].some(o=>/^h[0-9]+$/.test(o.value))&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='vsichni')&&[...document.querySelectorAll('#zpKomu input')].filter(o=>/^h[0-9]+$/.test(o.value)).length>5&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='h47')", 'holič může psát vedení a kolegům, ne všem najednou ani sobě');
     await t.krok('Panel Zprávy');
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
     await t.over("!!document.querySelector('#zpChyba')&&/Vyber|Choose/.test(document.querySelector('#zpChyba').textContent)", 'bez adresáta se zpráva neodešle a panel řekne proč');
-    await t.P.js("const s=document.querySelector('#zpKomu');s.value=[...s.options].map(o=>o.value).find(v=>/^h[0-9]+$/.test(v));s.dispatchEvent(new Event('change',{bubbles:true}));return 1");
+    await t.P.js("const s=[...document.querySelectorAll('#zpKomu input')].find(o=>/^h[0-9]+$/.test(o.value));s.checked=true;s.dispatchEvent(new Event('change',{bubbles:true}));return 1");
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
-    await t.over("/^h[0-9]+$/.test(ZP.komu)&&/napiš|Write/.test(document.querySelector('#zpChyba').textContent)&&document.querySelector('#zpKomu').value===ZP.komu", 'prázdná zpráva se neodešle, vybraný adresát zůstane');
+    await t.over("ZP.komu.length===1&&/^h[0-9]+$/.test(ZP.komu[0])&&/napiš|Write/.test(document.querySelector('#zpChyba').textContent)&&document.querySelector('#zpKomu input:checked').value===ZP.komu[0]", 'prázdná zpráva se neodešle, vybraný adresát zůstane');
     await t.over("document.querySelector('#nav #navDomu')!==null", 'z panelu vede tlačítko zpět Domů');
     // e-mail o nové zprávě zapíná autor zprávy; zaškrtávátko je schované, dokud není připojené odesílání – tady se jen ukáže
     await t.over("!document.querySelector('#zpPosliEmail')", 'zaškrtávátko e-mailu o nové zprávě zatím není vidět');
