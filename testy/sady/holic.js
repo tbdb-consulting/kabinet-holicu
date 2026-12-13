@@ -362,6 +362,25 @@ const pripady = [
     const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
     await t.over(JSON.stringify(po === s.n), 'test žádný střih nezrušil');
   } },
+  { id: 'HOL-DEN-04-read', puvodni: 'X41', nazev: 'Holič u budoucího střihu otevře Změnit termín a vidí svůj kalendář s volnými hodinami', async kroky(t) {
+    const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=(r.data||[]).filter(y=>y.pujde_zrusit&&y.d>isoD(new Date()));return {n:(r.data||[]).length,x:d[0]||null,otisk:JSON.stringify((r.data||[]).map(y=>[y.id,y.d,y.a]))}");
+    if (!s.x) t.preskoc('Holič nemá žádný budoucí střih v dalších dnech.');
+    await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=false;MOJE.stav='';vykresli();return 1");
+    await t.P.cekejNa("(MOJE.strihy||[]).some(x=>+x.id===" + s.x.id + ")", 20000, 'načtení střihů');
+    await t.P.js("DOMU.vyber=false;DOMU.skok=false;DOMU.den=Math.round((new Date('" + s.x.d + "T00:00')-new Date(isoD(new Date())+'T00:00'))/864e5);DOMU.otev='" + s.x.id + "';vykresli();return 1"); await t.cekej(200);
+    await t.over("document.querySelectorAll('#obsah .dz.ot [data-akce=\"stPresun\"]').length===1", 'rozbalená dlaždice budoucího střihu má tlačítko Změnit');
+    await t.P.klik('#obsah [data-akce="stPresun"][data-id="' + s.x.id + '"]');
+    await t.P.cekejNa("PPL.presun&&PPL.kal&&PPL.kal.data", 15000, 'kalendář holiče');
+    await t.over("!!document.querySelector('#presunTed')&&document.querySelector('#predKal').dataset.od<='" + s.x.d + "'&&!document.querySelector('#predKalOk')", 'okno Změnit termín ukazuje současný termín a týden střihu; bez vybrané hodiny není co přesouvat');
+    await t.over("!document.querySelector('#dlgObsah [data-akce=\"predPZpet\"]')&&!!document.querySelector('#dlgObsah [data-akce=\"zavri\"]')", 'okno se zavírá, k platbě nevede');
+    await t.krok('Změnit termín: kalendář holiče', () => t.ukaz('#predKal'));
+    const v = await t.P.js("return document.querySelectorAll('#predKalDny [data-akce=\"predPKalZ\"]').length");
+    if (v) { await t.P.klik('#predKalDny [data-akce="predPKalZ"]'); await t.cekej(200);
+      await t.over("!!PPL.kal.z&&document.querySelector('#predKalOk').textContent.trim()==='Přesunout termín'", 'po výběru hodiny se objeví tlačítko Přesunout termín (test na něj neklepne)'); }
+    await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
+    const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return JSON.stringify((r.data||[]).map(y=>[y.id,y.d,y.a]))");
+    await t.over(JSON.stringify(po === s.otisk), 'test žádný termín nezměnil');
+  } },
   { id: 'HOL-DEN-01-read', puvodni: 'X35', nazev: 'Holič u střihu v Můj den otevře Další termín a vidí volné termíny za 3 až 6 týdnů', async kroky(t) {
     const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const ne=new Date();ne.setDate(ne.getDate()+(7-ne.getDay())%7);const d=(r.data||[]).filter(y=>y.d>isoD(new Date())&&y.d<=isoD(ne));return {n:(r.data||[]).length,x:d[0]||null}");
     if (!s.x) t.preskoc('Testovací holič nemá do konce tohoto týdne žádný střih v dalších dnech (Můj den ukazuje jen tento týden; u dnešních je místo tlačítka Další tlačítko Dokončit).');
@@ -703,7 +722,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
+  skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-DEN-04-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
     b: ['HOL-KRESLA-01-read', 'HOL-KRESLA-02-write_and_save', 'HOL-KRESLA-03-write_and_save', 'HOL-KRESLA-04-write_and_save', 'HOL-KRESLA-05-write_nosave', 'HOL-TYDNY-01-read', 'HOL-TYDNY-02-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-11-write_and_save', 'HOL-KRESLA-10-write_and_save'],   // nejdřív část nabídky, potom zbytek celý
     b2: ['HOL-KRESLA-01-read', 'HOL-TYDNY-01-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-10-write_and_save'],   // druhý jazyk: jen kroky, které po sobě uklidí
     n: ['HOL-TYDNY-05-read'],   // holič bez křesel: účet zkholic3
