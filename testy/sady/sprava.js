@@ -128,8 +128,8 @@ const pripady = [
     await t.krok('Týden v návrhu', () => t.ukaz('[data-akce="schvalit"]'));
     await t.krok('Schváleno', async () => { await t.P.klik('[data-akce="schvalit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='schvaleno'", 30000, 'schválení'); await t.ukaz('[data-akce="zverejnit2"]'); });
     await t.over("Array.isArray(tydenDb().smeny)&&tydenDb().smeny.length>0", 'směny týdne se zapsaly');
-    const n = alertu(t); await t.P.klik('.seg'); await t.cekej(600);
-    if (alertu(t) <= n) throw new Error('Schválený týden šel ručně upravit.'); t.poznamka('ruční úpravy jsou zamčené: ' + t.dialogy().pop().text);
+    // Keksa 12. 12. 2026: schválený týden jde dál ručně upravovat – dřívější kontrola, že je zamčený, už neplatí
+    await t.over("!!document.querySelector('[data-akce=\"zverejnit2\"]')", 'schválený týden nabízí zveřejnění');
   } },
   { id: 'MAJ-ROZPIS-10-write_and_save', puvodni: 'S8', nazev: 'Majitel zveřejní schválený týden holičům', async kroky(t) {
     await tab(t, 'rozpis'); await vyberTyden(t, TYDEN);
@@ -191,10 +191,11 @@ const pripady = [
     await t.over("['uvolneno','vraceno','prevzato','vzato_volne'].every(d=>PH.data.pohyby.some(x=>x.druh===d))", 'v historii je nabídnutí, vzetí zpět, převzetí i vzetí volného času');
   } },
   { id: 'MAJ-POHLED-02-read', puvodni: 'V15', nazev: 'Majitel vidí Volná křesla za vybraného holiče jen jako náhled s vypnutými tlačítky', async kroky(t) {
-    await t.tab('volne'); await t.P.cekejNa("VS.stav==='ok'&&VS.data", 20000, 'načtení');
+    await t.tab('volne'); await t.P.cekejNa("VS.stav==='ok'&&VS.data&&!!document.querySelector('#vsHid')", 20000, 'načtení').catch(async e => { throw new Error(e.message + ' · ' + await t.P.js("return JSON.stringify({tab,role,stav:VS.stav,data:!!VS.data,holici:VS.data&&VS.data.holici&&VS.data.holici.length,nahled:VS.data&&VS.data.nahled,pohled:typeof POHLED!=='undefined'&&POHLED,jako:typeof JAKO!=='undefined'&&JAKO,hid:VS.hid})")); });
     const h = await t.P.js("const s=document.querySelector('#vsHid');const o=[...s.options].find(o=>o.value&&+o.value!==JA.holic_id);return o?o.value:null");
     if (!h) throw new Error('Chybí výběr holiče.');
     await t.krok('Náhled za vybraného holiče', async () => { await t.P.vypln('#vsHid', h); await t.P.cekejNa("VS.stav==='ok'&&VS.data&&VS.data.nahled", 20000, 'náhled'); await t.cekej(400); });
+    await t.P.js("if(!document.querySelector('.vs-den')){const od=(VS.data.tydny[0]||{}).od,b=od&&document.querySelector('[data-vstyd=\"'+od+'\"]');if(b&&!b.classList.contains('akt'))b.click()}return 1"); await t.cekej(300);   // tento týden nemusí být zveřejněný – otevře se první zveřejněný
     await t.P.js("const b=document.querySelector('.vs-den:not(.nic)')||document.querySelector('.vs-den');if(b&&!b.classList.contains('akt'))b.click();return 1"); await t.cekej(300);
     await t.over("[...document.querySelectorAll('[data-vsb],[data-vsuvolnit],[data-vsberu],[data-vszpet]')].every(b=>b.disabled)&&document.querySelectorAll('[data-vsb]').length>0", 'tlačítka jsou vypnutá');
     await t.P.vypln('#vsHid', ''); await t.cekej(800);
@@ -243,17 +244,19 @@ const pripady = [
   } },
   { id: 'MAJ-PLATBY-08-read', puvodni: 'F5', nazev: 'Majitel vidí v předpisu hodiny navíc krát cena hodiny', async kroky(t) {
     await pp(t, MESIC);
-    await t.krok('Řádek holiče s hodinami navíc', () => t.P.js("const r=[...document.querySelectorAll('#obsah tr')].find(x=>x.textContent.includes(JA.jmeno));if(r)r.scrollIntoView({block:'center'});return 1"));
-    await t.over("(()=>{const r=PP.data.radky.find(x=>x.holic_id===JA.holic_id||x.jmeno===JA.jmeno);return r&&+r.hodin_navic>0&&+r.navic===Math.round(+r.hodin_navic*cenaSmeny())})()", 'hodiny navíc × cena hodiny');
+    await t.krok('Řádek holiče s hodinami navíc', () => t.P.js("const n=(PP.data.radky.find(x=>+x.hodin_navic>0)||{}).jmeno,r=n&&[...document.querySelectorAll('#obsah tr')].find(x=>x.textContent.includes(n));if(r)r.scrollIntoView({block:'center'});return 1"));
+    if (!(await t.P.js('return PP.data.radky.some(x=>+x.hodin_navic>0)'))) t.preskoc('V měsíci nemá žádný holič hodiny navíc.');
+    await t.over("PP.data.radky.filter(x=>+x.hodin_navic>0).every(r=>+r.navic===Math.round(+r.hodin_navic*cenaSmeny()))", 'hodiny navíc × cena hodiny');
   } },
   { id: 'MAJ-PLATBY-09-write_and_save', puvodni: 'F10', nazev: 'Majitel zapíše ruční platbu a dluh holiče se o ni sníží', async kroky(t) {
-    await pp(t, MESIC); const pred = await platby(t), dl = "(()=>{const r=PP.data.radky.find(x=>x.holic_id===JA.holic_id||x.jmeno===JA.jmeno);return r?(+r.predepsano||0)-(+r.zaplaceno||0):null})()";
+    await pp(t, MESIC); const cil = +process.env.KH_HOLIC || await t.P.js("const r=PP.data.radky.filter(x=>+x.predepsano>0).map(x=>x.holic_id).sort((a,b)=>a-b);return KAB()||!r.length?JA.holic_id:r[0]");
+    const pred = await platby(t), dl = `(()=>{const r=PP.data.radky.find(x=>x.holic_id===${cil});return r?(+r.predepsano||0)-(+r.zaplaceno||0):null})()`;
     const d0 = await t.P.js('return ' + dl);
-    await t.P.js("document.querySelector('#ppHol').value=String(JA.holic_id);return 1"); await t.P.vypln('#ppCas', 100); await t.P.vypln('#ppPoz', 'zkušební platba');
+    await t.P.js(`document.querySelector('#ppHol').value='${cil}';return 1`); await t.P.vypln('#ppCas', 100); await t.P.vypln('#ppPoz', 'zkušební platba');
     await t.krok('Vyplněná platba', () => t.ukaz('#ppHol'));
     let r; await t.krok('Platba zapsána', async () => { r = await ppAkce(t, () => t.P.klik('[data-akce="ppPlatba"]')); await t.ukaz('#ppHol'); });
     if (r.chyba) throw new Error(r.chyba); await zapamatuj(t, pred);
-    await t.over(`PP.data.platby.some(b=>b.holic_id===JA.holic_id&&+b.castka===100&&b.zdroj!=='vypis')`, 'platba je v seznamu');
+    await t.over(`PP.data.platby.some(b=>b.holic_id===${cil}&&+b.castka===100&&b.zdroj!=='vypis')`, 'platba je v seznamu');
     if (d0 != null) await t.over(`${dl}===${d0 - 100}`, 'dluh holiče se snížil o 100 Kč');
   } },
   { id: 'MAJ-PLATBY-10-write_and_save', puvodni: 'F11', nazev: 'Majitel nahraje výpis Air Bank a platby se objeví v seznamu', async kroky(t) {
@@ -842,5 +845,5 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['MAJ-ROZPIS-01-read', 'MAJ-ROZPIS-02-read', 'MAJ-ROZPIS-03-read', 'MAJ-ROZPIS-04-read', 'MAJ-ROZPIS-05-read', 'MAJ-ROZPIS-06-write_and_save', 'MAJ-ROZPIS-07-write_and_save', 'MAJ-ROZPIS-08-write_and_save', 'MAJ-UVOLNENE-01-read', 'MAJ-PLATBY-01-read', 'MAJ-PLATBY-02-read', 'MAJ-PLATBY-05-write_nosave', 'MAJ-PREDNOST-01-write_nosave', 'MAJ-NASTAVENI-01-read', 'MAJ-HISTORIE-01-read', 'MAJ-NAJEM-01-read', 'MAJ-SIMULACE-01-read', 'MAJ-HOLICI-01-read', 'MAJ-HOLICI-02-read', 'MAJ-HOLICI-03-read', 'MAJ-HOLICI-04-read', 'MAJ-STRANKA-01-read', 'MAJ-STRANKA-02-read', 'MAJ-POHLED-03-read'],
-    b: ['MAJ-ROZPIS-09-write_and_save', 'MAJ-ROZPIS-10-write_and_save'], c: ['MAJ-UVOLNENE-02-read', 'MAJ-POHLED-02-read', 'MAJ-PLATBY-06-write_and_save', 'MAJ-PLATBY-07-write_and_save', 'MAJ-PLATBY-08-read', 'MAJ-PLATBY-09-write_and_save', 'MAJ-PLATBY-10-write_and_save', 'MAJ-PLATBY-11-write_nosave', 'MAJ-PLATBY-12-write_and_save', 'MAJ-PLATBY-13-write_nosave', 'MAJ-PLATBY-14-write_and_save', 'MAJ-PLATBY-15-write_and_save'], d: ['MAJ-PLATBY-16-write_and_save', 'MAJ-ROZPIS-12-write_and_save', 'MAJ-UVOLNENE-01-read'], u: ['MAJ-ROZPIS-09-write_and_save', 'MAJ-ROZPIS-10-write_and_save', 'MAJ-ROZPIS-11-write_nosave', 'MAJ-ROZPIS-12-write_and_save'], o: ['PRO-ROZPIS-01-read', 'PRO-ROZPIS-02-read', 'PRO-PREDNOST-01-read', 'PRO-UVOD-01-read'], v: ['MAJ-NASTAVENI-05-write_nosave', 'MAJ-NASTAVENI-06-write_nosave', 'MAJ-NASTAVENI-02-read', 'MAJ-PREDNOST-02-write_nosave'], p: ['MAJ-POHLED-01-read'], k: ['MAJ-PLATBY-04-read', 'MAJ-PLATBY-03-read'], n: ['MAJ-NAPOVEDA-01-read', 'MAJ-NAPOVEDA-02-read'], f: ['ADM-FIRMY-02-write_nosave'], u: ['MAJ-UVOD-01-read', 'MAJ-POHLED-04-read', 'MAJ-DOTAZ-01-read', 'ADM-HISTORIE-01-read', 'MAJ-ZPRAVY-01-read', 'ADM-UVOD-01-read', 'MAJ-NASTAVENI-03-read', 'MAJ-NASTAVENI-04-read', 'ADM-VZHLED-01-read', 'MAJ-POHLED-05-read', 'ADM-FAZE3-01-read', 'ADM-FIRMY-01-read'] },
+    b: ['MAJ-ROZPIS-09-write_and_save', 'MAJ-ROZPIS-10-write_and_save', 'MAJ-ROZPIS-11-write_nosave'], c: ['MAJ-UVOLNENE-02-read', 'MAJ-POHLED-02-read', 'MAJ-PLATBY-06-write_and_save', 'MAJ-PLATBY-07-write_and_save', 'MAJ-PLATBY-08-read', 'MAJ-PLATBY-09-write_and_save', 'MAJ-PLATBY-10-write_and_save', 'MAJ-PLATBY-11-write_nosave', 'MAJ-PLATBY-12-write_and_save', 'MAJ-PLATBY-13-write_nosave', 'MAJ-PLATBY-14-write_and_save', 'MAJ-PLATBY-15-write_and_save'], d: ['MAJ-PLATBY-16-write_and_save', 'MAJ-ROZPIS-12-write_and_save', 'MAJ-UVOLNENE-01-read'], o: ['PRO-ROZPIS-01-read', 'PRO-ROZPIS-02-read', 'PRO-PREDNOST-01-read', 'PRO-UVOD-01-read'], v: ['MAJ-NASTAVENI-05-write_nosave', 'MAJ-NASTAVENI-06-write_nosave', 'MAJ-NASTAVENI-02-read', 'MAJ-PREDNOST-02-write_nosave'], p: ['MAJ-POHLED-01-read'], k: ['MAJ-PLATBY-04-read', 'MAJ-PLATBY-03-read'], n: ['MAJ-NAPOVEDA-01-read', 'MAJ-NAPOVEDA-02-read'], f: ['ADM-FIRMY-02-write_nosave'], u: ['MAJ-UVOD-01-read', 'MAJ-POHLED-04-read', 'MAJ-DOTAZ-01-read', 'ADM-HISTORIE-01-read', 'MAJ-ZPRAVY-01-read', 'ADM-UVOD-01-read', 'MAJ-NASTAVENI-03-read', 'MAJ-NASTAVENI-04-read', 'ADM-VZHLED-01-read', 'MAJ-POHLED-05-read', 'ADM-FAZE3-01-read', 'ADM-FIRMY-01-read'] },
   ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : sk === 'o' ? (k.role === 'odpovedny' ? null : 'Skupina o čeká roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };

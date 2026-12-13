@@ -277,6 +277,14 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
   `PRO` provozní, `ADM` admin, `VER` nepřihlášený. DRUH: `read` jen čte, `write_nosave` zapíše a po sobě vrátí, `write_and_save` zapíše a změna zůstane.
   Název = jedna věta „kdo, co udělá, co má vidět“, bez slova „směna“. Původní kód (X25, S7…) je u každého testu v poli `puvodni` a `KH_PRIPADY` bere obojí;
   starší zápisy v tomto souboru používají původní kódy. Nový test dostane další číslo ve své oblasti. Skupiny (`holic:a`, `sprava:c`…) se neměnily.
+- **Zapisující skupiny ve zkušební firmě (13. 12. 2026):** pořadí `holic:b` → `sprava:b` → `sprava:c` → `holic:c` → `sql/04_preplatek_zk.sql` → `holic:d` →
+  `sql/05_bez_uctu_zk.sql` → `holic:e` → `sprava:d`; potom `update aplikace.platebni_udaje set iban = null, prijemce = null where firma_id = 5` a
+  `select aplikace.zk_napln_vse()`. Testy holiče berou provozovny, hodiny a křesla z dat účtu (nic natvrdo na Kabinet). `sprava:b` nově obsahuje i uzavření týdne
+  (`MAJ-ROZPIS-11`); platba v `MAJ-PLATBY-09` jde mimo Kabinet prvnímu holiči s předpisem (zkušební holič 1 = účet `zkholic1`), jinak `KH_HOLIC=<id>`.
+  Generátor (migrace `20261213195656`): zkušební holič 1 nemá křeslo v sobotu a v neděli prvního zveřejněného týdne nemá zákazníky.
+  **Co ve zkušební firmě dál neprojde:** `HOL-TYDNY-05` a `HOL-NAJEM-01` (chybí holič bez křesel a bez předpisu – potřebuje nový účet), `MAJ-PLATBY-08`
+  (v lednu nikdo nemá hodiny navíc), `MAJ-ROZPIS-05` (všem se vše vešlo), `MAJ-UVOLNENE-01` (pouštět pod franšízou), `PRO-UVOD-01` (provozní bez křesla),
+  `ADM-*` (zkušební admin neexistuje).
 - **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`. `sprava:a` a `v` ostrá data na chvíli
   mění a vracejí – po běhu ověřit, že je vše zpět. `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují – jen na výslovný pokyn.
 - **Testy potvrzují `confirm` samy** – nikdy v nich neklikat na Zrušit střih, uložení ani odhlášení.

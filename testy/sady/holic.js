@@ -9,6 +9,7 @@ const praniOtevri = async t => { await t.tab('tydny'); await t.tab('prani');
   await t.cekej(900); };
 const bunka = async (t, d, h, v) => { for (let i = 0; i < 4; i++) { if (await fr(t, `G()[${d}][${h}-H0]`) === v) return; await frKlik(t, `button[data-b="${d}-${h}"]`); }
   if (await fr(t, `G()[${d}][${h}-H0]`) !== v) throw new Error(`Buňku ${d}-${h} se nepodařilo nastavit na ${v}`); };
+const hodiny = (t, d) => fr(t, `[...document.querySelectorAll('button[data-b^="${d}-"]')].map(b=>+b.dataset.b.split('-')[1])`);
 const praniPlatne = async t => {   // doplní povinné části, aby šel formulář uložit
   for (let i = 0; i < 70; i++) { const h = await fr(t, 'S.hodin'); if (h === 15) break; await frKlik(t, `button[data-hod="${h < 15 ? 1 : -1}"]`); }
   await frKlik(t, 'button[data-dl="0-3"]'); await frKlik(t, 'button[data-dl="0-5"]'); await frKlik(t, 'button[data-akce="pondeli"]');
@@ -21,7 +22,12 @@ const praniUloz = async t => {
   if (!(await fr(t, 'S.hotovo===true'))) throw new Error('Přání se neuložila: ' + JSON.stringify(await fr(t, 'S.chyby')));
 };
 
-const volneNacti = async t => { await t.tab('volne'); await t.P.klik('[data-akce="vsZnovu"]'); await t.P.cekejNa("VS.stav==='ok'&&VS.data", 20000, 'načtení volných směn'); await t.cekej(300); };
+const volneNacti = async t => { await t.tab('volne'); await t.P.cekejNa("!!document.querySelector('[data-akce=vsZnovu]')", 20000, 'první načtení volných křesel'); await t.P.klik('[data-akce="vsZnovu"]'); await t.P.cekejNa("VS.stav==='ok'&&VS.data", 20000, 'načtení volných směn'); await t.cekej(300); await otevriTyden(t); };
+// první zveřejněný týden nemusí být „tento týden“ (ten je vidět rovnou); další týdny jsou schované pod dlaždicí
+const otevriTyden = async t => { await t.P.js("const od=(VS.data.tydny[0]||{}).od,b=od&&document.querySelector('[data-vstyd=\"'+od+'\"]');if(b&&!b.classList.contains('akt'))b.click();return 1"); await t.cekej(300); };
+// domovská provozovna = ta, kde mám nejvíc hodin; jiná = kterákoli další provozovna firmy
+const domaProv = D => { const n = {}; D.moje.forEach(s => n[s.prov] = (n[s.prov] || 0) + s.b - s.a); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (D.volne[0] || {}).prov; };
+const jinaProv = D => [...new Set(D.volne.map(x => x.prov))].find(p => p !== domaProv(D));
 const tyden = t => t.P.js('return VS.data.tydny[0]||null');
 const kryje = (D, d, a, b) => D.moje.some(s => s.d === d && s.a < b && a < s.b);
 // volný čas křesla: první úsek dané délky, který se nekryje s mými směnami
@@ -30,7 +36,7 @@ const najdiVolno = (D, { dny, prov, delka, okno = [7, 22] }) => { for (const d o
   for (let a = Math.max(x.a, okno[0]); a + delka <= Math.min(x.b, okno[1]); a++) if (!kryje(D, d, a, a + delka)) return { i, x, a, b: a + delka }; } return null; };
 const poAkci = async (t, alertuPred) => { for (let i = 0; i < 80; i++) { await t.cekej(250);
   const al = t.dialogy().filter(d => d.typ === 'alert'); if (al.length > alertuPred) { await t.cekej(1500); return { chyba: al[al.length - 1].text }; }
-  if (await t.P.js("return VS.stav==='ok'&&!!VS.zprava")) return { ok: true }; } throw new Error('Akce se nedokončila.'); };
+  if (await t.P.js("return VS.stav==='ok'&&!!VS.zprava")) { await otevriTyden(t); return { ok: true }; } } throw new Error('Akce se nedokončila.'); };
 const alertu = t => t.dialogy().filter(d => d.typ === 'alert').length;
 const vezmiVolno = async (t, v, popis) => {
   const D = await tyden(t);
@@ -87,25 +93,27 @@ const pripady = [
     await praniOtevri(t); await praniPlatne(t);
     await t.krok('Hodin týdně: 15', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-hod]').scrollIntoView({block:'center'});return 1`));
     if (await fr(t, 'S.stridani')) await frKlik(t, 'button[data-tyden="S"]');
-    await bunka(t, 0, 9, 1); await bunka(t, 0, 10, 2); await bunka(t, 1, 14, 3);
-    await t.krok('Mřížka: Po 9 určitě, Po 10 spíše, Út 14 nemůžu', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="0-11"]').scrollIntoView({block:'center'});return 1`));
+    const [p1, p2] = await hodiny(t, 0), u1 = (await hodiny(t, 1)).pop();
+    await bunka(t, 0, p1, 1); await bunka(t, 0, p2, 2); await bunka(t, 1, u1, 3);
+    await t.krok(`Mřížka: Po ${p1} určitě, Po ${p2} spíše, Út ${u1} nemůžu`, () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="0-${p2}"]').scrollIntoView({block:'center'});return 1`));
     await praniUloz(t);
     await praniOtevri(t);
-    await t.krok('Po znovuotevření', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="0-11"]').scrollIntoView({block:'center'});return 1`));
-    if (!(await fr(t, 'S.hodin===15&&S.mriz.S[0][9-H0]===1&&S.mriz.S[0][10-H0]===2&&S.mriz.S[1][14-H0]===3'))) throw new Error('Po znovuotevření hodnoty nesedí.');
+    await t.krok('Po znovuotevření', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="0-${p2}"]').scrollIntoView({block:'center'});return 1`));
+    if (!(await fr(t, `S.hodin===15&&S.mriz.S[0][${p1}-H0]===1&&S.mriz.S[0][${p2}-H0]===2&&S.mriz.S[1][${u1}-H0]===3`))) throw new Error('Po znovuotevření hodnoty nesedí.');
     t.poznamka('po znovuotevření jsou hodnoty stejné');
   } },
   { id: 'HOL-PRANI-03-write_and_save', puvodni: 'R3', nazev: 'Holič vyplní sudý a lichý týden zvlášť a oba se uloží', async kroky(t) {
     await praniOtevri(t); await praniPlatne(t);
     if (!(await fr(t, 'S.stridani'))) await frKlik(t, 'input[data-akce="stridani"]');
-    await frKlik(t, 'button[data-tyden="S"]'); await bunka(t, 2, 9, 1);
-    await frKlik(t, 'button[data-tyden="L"]'); await bunka(t, 2, 9, 3);
-    await t.krok('Lichý týden: St 9 nemůžu', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="2-11"]').scrollIntoView({block:'center'});return 1`));
+    const s1 = (await hodiny(t, 2))[0];
+    await frKlik(t, 'button[data-tyden="S"]'); await bunka(t, 2, s1, 1);
+    await frKlik(t, 'button[data-tyden="L"]'); await bunka(t, 2, s1, 3);
+    await t.krok(`Lichý týden: St ${s1} nemůžu`, () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="2-${s1}"]').scrollIntoView({block:'center'});return 1`));
     await praniUloz(t);
     await praniOtevri(t);
     await frKlik(t, 'button[data-tyden="L"]');
-    await t.krok('Po znovuotevření – lichý týden', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="2-11"]').scrollIntoView({block:'center'});return 1`));
-    if (!(await fr(t, 'S.stridani===true&&S.mriz.S[2][9-H0]===1&&S.mriz.L[2][9-H0]===3'))) throw new Error('Sudý a lichý týden se nenačetly zvlášť.');
+    await t.krok('Po znovuotevření – lichý týden', () => t.P.js(`document.querySelector('#praniRam').contentDocument.querySelector('button[data-b="2-${s1}"]').scrollIntoView({block:'center'});return 1`));
+    if (!(await fr(t, `S.stridani===true&&S.mriz.S[2][${s1}-H0]===1&&S.mriz.L[2][${s1}-H0]===3`))) throw new Error('Sudý a lichý týden se nenačetly zvlášť.');
     t.poznamka('obě sady se uložily a načetly zvlášť');
   } },
   { id: 'HOL-PRANI-04-write_and_save', puvodni: 'R4', nazev: 'Holič nastaví délku v kuse a pořadí křesel a po znovuotevření je najde uložené', async kroky(t) {
@@ -542,18 +550,19 @@ const pripady = [
     await t.krok('Volné směny – celá stránka', null, { cela: true });
     await t.over('VS.data.tydny.length>=1', 'je vidět zveřejněný týden');
     await t.over("document.querySelectorAll('[data-vstyd]').length===5", 'pod aktuálním týdnem je pět dlaždic dalších týdnů');
+    await t.over("(()=>{const b=document.querySelector('[data-vstyd]:not(.akt)'),od=b.dataset.vstyd,q='.vs-tk[data-vskarta=\"'+od+'\"]';b.click();const ok=!!document.querySelector(q);document.querySelector('[data-vstyd=\"'+od+'\"]').click();return ok&&!document.querySelector(q)})()", 'dlaždice dalšího týdne se kliknutím otevře a zavře');
+    await t.P.js("if(!document.querySelector('.vs-den')){const od=(VS.data.tydny[0]||{}).od,b=od&&document.querySelector('[data-vstyd=\"'+od+'\"]');if(b&&!b.classList.contains('akt'))b.click()}return 1"); await t.cekej(300);   // tento týden nemusí být zveřejněný – otevře se první zveřejněný
     await t.over("document.querySelectorAll('.vs-den').length>0&&!document.querySelector('table.vs-m')", 'dny jsou dlaždice a rozvrh je schovaný, dokud se na den neklikne');
-    await t.over("(()=>{const b=document.querySelector('[data-vstyd]');b.click();const ok=!!document.querySelector('.vs-tk');document.querySelector('[data-vstyd].akt').click();return ok&&!document.querySelector('.vs-tk')})()", 'dlaždice dalšího týdne se kliknutím otevře a zavře');
     await t.P.js("const b=document.querySelector('.vs-den:not(.nic)')||document.querySelector('.vs-den');b.click();return 1"); await t.cekej(300);
     await t.krok('Rozvrh vybraného dne se jmény', null, { cela: true });
     await t.over("[...document.querySelectorAll('table.vs-m i.vs-b.obs')].some(e=>e.textContent.trim().length>1)", 'u obsazené hodiny je jméno holiče');
     await t.over("document.querySelectorAll('table.vs-m').length>0&&document.querySelectorAll('table.vs-m button.vs-b').length>0", 'volná křesla jsou v matici');
-    await t.over("[...document.querySelectorAll('table.vs-m')].every(m=>['OP','ZV'].includes(m.dataset.vsprov))", 'matice je zvlášť pro každou provozovnu');
+    await t.over("[...document.querySelectorAll('table.vs-m')].every(m=>PROVS().some(p=>p.zkratka===m.dataset.vsprov))", 'matice je zvlášť pro každou provozovnu');
     await t.over("(()=>{const b=document.querySelector('table.vs-m button.vs-b.vol');if(!b)return false;b.click();const ok=!!document.querySelector('table.vs-m button.vs-b.vyb')&&!!document.querySelector('[data-akce=\"vsBeru\"]');document.querySelector('[data-akce=\"vsZrus\"]').click();return ok&&!document.querySelector('table.vs-m button.vs-b.vyb')&&!document.querySelector('[data-akce=\"vsBeru\"]')})()", 'kliknutí hodinu vybere a ukáže Beru vybrané; Zrušit výběr ji vrátí (nic se neukládá)');
   } },
   { id: 'HOL-KRESLA-02-write_and_save', puvodni: 'V8', nazev: 'Holič si vezme volné křeslo ve všední den a najde ho mezi svými rezervacemi', async kroky(t) {
     await volneNacti(t); const D = await tyden(t);
-    const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: 'OP', delka: 5, okno: [8, 20] }) || najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: 'OP', delka: 3, okno: [8, 20] });
+    const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: domaProv(D), delka: 5, okno: [8, 20] }) || najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: domaProv(D), delka: 3, okno: [8, 20] });
     if (!v) t.preskoc('Ve zveřejněném týdnu není ve všední den volný úsek aspoň 3 hodiny.');
     const r = await vezmiVolno(t, v, 'Beru – potvrzeno'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
     await t.over(`VS.data.tydny[0].moje.some(s=>s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'čas je v Mých směnách');
@@ -561,17 +570,19 @@ const pripady = [
   } },
   { id: 'HOL-KRESLA-03-write_and_save', puvodni: 'V9', nazev: 'Holič si vezme volné křeslo v sobotu a najde ho mezi svými rezervacemi', async kroky(t) {
     await volneNacti(t); const D = await tyden(t);
-    const v = najdiVolno(D, { dny: [5], prov: 'OP', delka: 3, okno: [9, 12] });
-    if (!v) t.preskoc('V sobotu 9–12 není v Old Place volno (nebo se kryje s mou směnou).');
-    const r = await vezmiVolno(t, v, 'Beru sobotu 9–12'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
-    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===5&&s.a<=9&&s.b>=12)`, 'sobota 9–12 je v Mých směnách');
+    // odpoledne, aby dopolední nabídka kolegy (HOL-KRESLA-10 a 11) zůstala k převzetí
+    const v = najdiVolno(D, { dny: [5], prov: domaProv(D), delka: 3, okno: [14, 22] }) || najdiVolno(D, { dny: [5], prov: domaProv(D), delka: 3, okno: [7, 22] });
+    if (!v) t.preskoc('V sobotu není v domovské provozovně volný úsek 3 hodiny (nebo se kryje s mým křeslem).');
+    const r = await vezmiVolno(t, v, `Beru sobotu ${v.a}–${v.b}`); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===5&&s.a<=${v.a}&&s.b>=${v.b})`, 'sobotní čas je mezi mými rezervovanými křesly');
   } },
   { id: 'HOL-KRESLA-04-write_and_save', puvodni: 'V16', nazev: 'Holič si vezme volné křeslo v jiné provozovně, než kde má ostatní rezervace', async kroky(t) {
     await volneNacti(t); const D = await tyden(t);
-    const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: 'ZV', delka: 3, okno: [8, 20] });
-    if (!v) t.preskoc('Ve Zverimexu není ve všední den volný úsek 3 hodiny.');
+    const jina = jinaProv(D); if (!jina) t.preskoc('Firma má jen jednu provozovnu.');
+    const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: jina, delka: 3, okno: [7, 22] }) || najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: jina, delka: 2, okno: [7, 22] });
+    if (!v) t.preskoc('V jiné provozovně není ve všední den volný úsek aspoň 2 hodiny.');
     const r = await vezmiVolno(t, v, 'Beru čas ve druhé provozovně'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
-    await t.over(`VS.data.tydny[0].moje.some(s=>s.prov==='ZV'&&s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'holič z Old Place má čas ve Zverimexu');
+    await t.over(`VS.data.tydny[0].moje.some(s=>s.prov==='${jina}'&&s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'holič má čas i v jiné provozovně');
   } },
   { id: 'HOL-KRESLA-05-write_nosave', puvodni: 'V11', nazev: 'Holič si nemůže vzít křeslo na dobu, kdy už jiné má', async kroky(t) {
     await volneNacti(t); const D = await tyden(t); let v = null;
@@ -592,7 +603,7 @@ const pripady = [
   { id: 'HOL-TYDNY-02-read', puvodni: 'H2', nazev: 'Holič nevidí týden, který je teprve v návrhu', async kroky(t) {
     await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
     await t.krok('Vidět je jen zveřejněný týden');
-    await t.over('MOJE.data.tydny.length===1', 'ze 7 týdnů plánu je vidět jen jeden zveřejněný');
+    await t.over("MOJE.data.tydny.length>=1&&MOJE.data.tydny.every(x=>['zverejneno','vyuctovano'].includes(x.stav))", 'vidět jsou jen zveřejněné týdny, žádný v návrhu ani jen schválený');
   } },
   { id: 'HOL-TYDNY-03-read', puvodni: 'H3', nazev: 'Holič vidí u týdne hodiny a orientační částku, hodiny krát cena hodiny', async kroky(t) {
     await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
@@ -631,8 +642,8 @@ const pripady = [
     await vratNabidku(t, 'Úklid: vzít zpět');
   } },
   { id: 'HOL-KRESLA-10-write_and_save', puvodni: 'V6', nazev: 'Holič převezme celé křeslo, které nabízí kolega', async kroky(t) {
-    await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a === 3 && !kryje(D, x.d, x.a, x.b));
-    if (!n) t.preskoc('Žádný kolega nenabízí tříhodinovou směnu (připravuje ji sql/02).');
+    await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a === 3 && !kryje(D, x.d, x.a, x.b)) || D.nabidky.find(x => !kryje(D, x.d, x.a, x.b));
+    if (!n) t.preskoc('Žádný kolega nenabízí křeslo na dobu, kdy mám volno.');
     await t.krok('Nabídka kolegy', () => t.ukaz(`[data-vsberu^="${n.id}|"]`));
     const a0 = alertu(t); let r;
     await t.krok('Beru – potvrzeno', async () => { await t.P.klik(`[data-vsberu^="${n.id}|"]`); r = await poAkci(t, a0); await t.nahoru(); });
@@ -644,7 +655,7 @@ const pripady = [
   } },
   { id: 'HOL-KRESLA-11-write_and_save', puvodni: 'V7', nazev: 'Holič převezme část nabídky kolegy a zbytek se nabízí dál', async kroky(t) {
     await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a >= 4 && !kryje(D, x.d, x.a, x.a + 2));
-    if (!n) t.preskoc('Žádný kolega nenabízí delší směnu (připravuje ji sql/02).');
+    if (!n) t.preskoc('Žádný kolega nenabízí křeslo aspoň na 4 hodiny v době, kdy mám volno.');
     await t.P.vypln(`#vsod-n${n.id}`, n.a); await t.P.vypln(`#vsdo-n${n.id}`, n.a + 2);
     await t.krok(`Z nabídky ${n.a}–${n.b} vybrána část ${n.a}–${n.a + 2}`, () => t.ukaz(`[data-vsberu^="${n.id}|"]`));
     const a0 = alertu(t); let r;
@@ -689,7 +700,7 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
   skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-TYDNY-05-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
-    b: ['HOL-KRESLA-01-read', 'HOL-KRESLA-02-write_and_save', 'HOL-KRESLA-03-write_and_save', 'HOL-KRESLA-04-write_and_save', 'HOL-KRESLA-05-write_nosave', 'HOL-TYDNY-01-read', 'HOL-TYDNY-02-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-10-write_and_save', 'HOL-KRESLA-11-write_and_save'],
+    b: ['HOL-KRESLA-01-read', 'HOL-KRESLA-02-write_and_save', 'HOL-KRESLA-03-write_and_save', 'HOL-KRESLA-04-write_and_save', 'HOL-KRESLA-05-write_nosave', 'HOL-TYDNY-01-read', 'HOL-TYDNY-02-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-11-write_and_save', 'HOL-KRESLA-10-write_and_save'],   // nejdřív část nabídky, potom zbytek celý
     b2: ['HOL-KRESLA-01-read', 'HOL-TYDNY-01-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-10-write_and_save'],   // druhý jazyk: jen kroky, které po sobě uklidí
     c: ['HOL-NAJEM-02-read', 'HOL-NAJEM-03-read', 'HOL-NAJEM-04-read'], d: ['HOL-NAJEM-05-read'], e: ['HOL-NAJEM-06-read'] },
   ocekavam: k => k.stav === 'ok' && k.role === 'holic' ? null : 'Sada holic čeká přihlášeného zkušebního holiče bez role správy (viz sql/90_role.sql).' };
