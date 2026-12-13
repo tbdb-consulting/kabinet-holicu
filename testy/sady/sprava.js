@@ -450,7 +450,7 @@ const pripady = [
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka nepřetéká do šířky');
   } },
   { id: 'ADM-HISTORIE-01-read', puvodni: 'X21', nazev: 'Admin vidí v Nastavení Historii se souhrnem, filtrem a lidsky pojmenovanými akcemi', async kroky(t) {
-    await jen(t, "JA.role==='admin'", 'Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    await jen(t, "JA.role==='admin'", 'Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t);
     await t.P.js("role='majitel';tab='nastaveni';vykresli();return 1"); await t.cekej(600);
     await t.over("!!document.querySelector('#logOdkaz [data-tab=\"log\"]')", 'admin má v Nastavení odkaz na Historii');
@@ -481,7 +481,7 @@ const pripady = [
   } },
   { id: 'ADM-UVOD-01-read', puvodni: 'X25', nazev: 'Admin se z úvodní stránky podívá jako Majitel, Provozní a Holič a otevře dlaždici Admin', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
-    if ((await t.P.js("return JA.role")) !== 'admin') t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    if ((await t.P.js("return JA.role")) !== 'admin') t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     await t.P.klik('#navRezim [data-r="majitel"]'); await t.cekej(500);
     await t.over("tab==='uvod'&&document.querySelectorAll('#adminJako .dl').length===3&&document.querySelectorAll('#adminDl .dl').length===1&&!document.querySelector('#uvodDl')", 'úvod admina: tři dlaždice Podívat se jako a dlaždice Admin');
     await t.over("!document.querySelector('#adminStav')&&!document.querySelector('#dbUlozeno')&&!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'stav systému ani částky na úvodní stránce nejsou');
@@ -492,7 +492,7 @@ const pripady = [
     await t.P.klik('[data-akce="jakoKonec"]'); await t.cekej(400);
     await t.over("JAKO===null&&tab==='uvod'&&!!document.querySelector('#adminJako')", 'Zpět na úvod admina');
     await t.P.klik('#adminJako [data-akce="jako"][data-r="odpovedny"]'); await data(t); await t.cekej(500);
-    await t.over("JAKO==='odpovedny'&&tab==='rozpis'&&!!document.querySelector('#jakoPruh')&&!document.querySelector('#nav [data-tab=\"predpisy\"]')&&!document.querySelector('#nav [data-tab=\"nastaveni\"]')&&!document.querySelector('[data-akce=\"pohled\"]')", 'Provozní: rovnou Rozpis, bez Předpisů, Nastavení a Pohledu holiče');
+    await t.over("JAKO==='odpovedny'&&tab==='uvod'&&!!document.querySelector('#uvodDl')&&!!document.querySelector('#jakoPruh')&&!document.querySelector('#nav [data-tab=\"predpisy\"],#nav [data-tab=\"nastaveni\"],#uvodDl [data-tab=\"predpisy\"],#uvodDl [data-tab=\"nastaveni\"]')", 'Provozní: úvod z dlaždic (od 13. 12. 2026), bez Předpisů a Nastavení (Pohled holiče provozní smí od 12. 12. 2026)');
     await t.krok('Podívat se jako Provozní', () => t.nahoru());
     await t.P.klik('[data-akce="jakoKonec"]'); await t.cekej(400);
     await t.P.klik('#adminJako [data-akce="pohled"]'); await t.P.cekejNa("!!document.querySelector('#pohledHid')", 20000, 'seznam holičů');
@@ -558,7 +558,7 @@ const pripady = [
   } },
   { id: 'ADM-VZHLED-01-read', puvodni: 'X31', nazev: 'Admin vidí, kdo má nový vzhled, a změnu výběru zahodí', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';VZ.data=null;vykresli();return 1"); await t.cekej(300);
-    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     const puv = await t.P.js("return JSON.stringify(JA.casti)");
     await t.over("!!document.querySelector('#vzKarta')&&document.querySelectorAll('#vzKarta .vzSel').length===2&&document.querySelector('#vzKarta [data-akce=\"vzUloz\"]').disabled", 'admin má kartu se dvěma částmi (zákazníky řídí vypínač fáze 3); bez změny nejde uložit');
     await t.krok('Admin: kdo vidí nový vzhled', () => t.ukaz('#vzKarta'));
@@ -596,10 +596,10 @@ const pripady = [
   } },
   { id: 'MAJ-POHLED-05-read', puvodni: 'X32', nazev: 'Majitel v náhledu za holiče nevidí u nikoho tlačítko Platba ani zrušení střihu', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';VZ.data=null;vykresli();return 1"); await t.cekej(300);
-    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     await t.P.js("vzHolici();return 1"); await t.P.cekejNa("!!VZ.holici&&VZ.holici.length>1", 20000, 'seznam holičů');
     const vsichni = await t.P.js("return VZ.holici.filter(x=>+x.id!==47).map(x=>x.id)"); const stav = []; let snimku = 0;
-    const zk = await t.P.js("return VZ.holici.filter(x=>x.jmeno.indexOf('Testovací holič')===0).map(x=>+x.id)");   // zkušební holiči 2–4 (9. 12. 2026): zkušební střihy mají jen oni
+    const zk = await t.P.js("return VZ.holici.filter(x=>/^(Testovací holič|Zkušební)/.test(x.jmeno)).map(x=>+x.id)");   // zkušební holiči 2–4 (9. 12. 2026): zkušební střihy mají jen oni
     for (const id of vsichni) { await t.P.js("pohledNastav({id:" + id + ",jmeno:'holič " + id + "'});return 1");
       try { await t.P.cekejNa("tab==='domu'&&MOJE.stav!==''&&MOJE.stav!=='nacitam'", 20000, 'Můj den holiče ' + id); } catch (e) { stav.push({ id, chyba: 'nenačteno' }); continue; }
       await t.P.js("DOMU.den=0;DOMU.tyden=true;vykresli();if(!document.querySelector('#obsah .smena.zak')){DOMU.den=7;vykresli()}return 1"); await t.cekej(250);   // zkušební holiči 2–4 mají první střihy až příští týden   // Můj den ukazuje jeden den; zkušební střihy jsou v celém týdnu
@@ -608,7 +608,8 @@ const pripady = [
       if (x.radku && snimku < 2) { snimku++; await t.krok('Zkušební holič v náhledu: Můj den (' + snimku + ')', () => t.nahoru(), { cela: true }); } }
     const se = stav.filter(x => x.strihu > 0);
     await t.over(JSON.stringify(stav.every(x => !x.chyba)), 'náhled všech ' + vsichni.length + ' dalších holičů se načte bez chyby' + (stav.some(x => x.chyba) ? ' – NEPROŠLO: ' + stav.filter(x => x.chyba).map(x => x.id + ' ' + x.chyba).join(', ') : ''));
-    await t.over(JSON.stringify(se.length > 0 && se.every(x => zk.includes(+x.id))), 'zkušební střihy mají jen zkušební holiči (' + se.length + '), skuteční holiči žádné');
+    // od 12. 12. 2026 mají zkušební střihy všichni holiči (Keksa: majitel a provozní mají vidět Můj den s obsahem) – jen se zapíše, kolik jich je
+    await t.over(JSON.stringify(se.length > 0), 'zkušební střihy jsou u ' + se.length + ' holičů (z toho zkušebních ' + se.filter(x => zk.includes(+x.id)).length + ')');
     await t.over(JSON.stringify(se.every(x => x.radku > 0 && x.stitek > 0)), 'každý z nich vidí v Můj den (celý týden) zákazníky se štítkem zkušební data' + (se.some(x => !(x.radku > 0 && x.stitek > 0)) ? ' – NEPROŠLO: ' + se.filter(x => !(x.radku > 0 && x.stitek > 0)).map(x => x.id + ' (' + x.strihu + '/' + x.radku + ')').join(', ') : ''));
     await t.over(JSON.stringify(stav.every(x => !x.tl)), 'v náhledu nikdo nemá tlačítko Platba ani zrušení střihu');
     await t.P.js("DOMU.tyden=false;DOMU.den=0;pohledNastav(null);return 1"); await t.cekej(400);
@@ -616,7 +617,7 @@ const pripady = [
   } },
   { id: 'ADM-FIRMY-01-read', puvodni: 'X37', nazev: 'Admin vidí seznam firem s provozovnami a formulář nové franšízy', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
-    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     await t.over("!!document.querySelector('#adminStr .dl[data-tab=\"fransizy\"]')", 'admin má dlaždici Firmy a provozovny');
     await t.P.klik('#adminStr .dl[data-tab="fransizy"]'); await t.P.cekejNa("tab==='fransizy'&&FR.stav==='ok'&&!!document.querySelector('#frNova')", 20000, 'načtení firem');
     await t.over("FR.data.length>=3&&document.querySelectorAll('[data-frf]').length===FR.data.length&&document.querySelectorAll('.frP').length===FR.data.reduce((a,f)=>a+f.provozovny.length,0)", 'každá firma má kartu a každá provozovna řádek k úpravě');
@@ -628,7 +629,7 @@ const pripady = [
   } },
   { id: 'ADM-FIRMY-02-write_nosave', puvodni: 'X36', nazev: 'Admin přepne na jinou firmu, vidí jen její data a přepne zpět', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
-    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     const prepni = async f => { await t.P.js(`const r=await SB.rpc('app_firma_vyber',{p_firma_id:${f}});if(r.error)throw new Error(r.error.message);location.reload();return 1`);
       await t.cekej(2500); await t.P.cekejNa(`typeof JA!=='undefined'&&JA.firma&&JA.firma.id===${f}&&typeof REAL!=='undefined'&&!!REAL&&!!DB&&!!DB.ulozeno&&D.kresla.length>0`, 60000, 'načtení dat firmy ' + f).catch(async e => { throw new Error(e.message + ' · stav: ' + await t.P.js("return JSON.stringify({firma:typeof JA!=='undefined'&&JA.firma,real:typeof REAL!=='undefined'&&!!REAL,chyba:typeof REAL_CHYBA!=='undefined'?REAL_CHYBA:null,db:typeof DB!=='undefined'&&!!DB&&!!DB.ulozeno,kresel:typeof D!=='undefined'&&D.kresla?D.kresla.length:null,role:typeof role!=='undefined'?role:null,tab:typeof tab!=='undefined'?tab:null,hash:location.hash})")); }); await t.cekej(800); };
     if (await t.P.js('return JA.firma.id!==1')) await prepni(1);
@@ -645,7 +646,7 @@ const pripady = [
       await t.over("document.querySelectorAll('#krPocet [data-krplus]').length===1&&document.querySelector('#krPocet [data-krplus]').dataset.krplus==='MA'&&document.querySelector('#krPocet [data-krminus]').dataset.krminus==='MA3'", 'počet křesel jde měnit jen u provozovny franšízy (test neklikne)');
       await t.krok('Počet křesel franšízy', () => t.ukaz('#krPocet'));
       await t.P.js("tab='predpisy';vykresli();return 1"); await t.P.cekejNa("(PP.stav==='ok'&&!!PP.data&&!!document.querySelector('#ppUcetSpol,#ppUcet'))||PP.stav==='chyba'", 30000, 'předpisy franšízy'); await t.cekej(600);
-      await t.over("PP.stav==='ok'&&!!document.querySelector('#ppUcetSpol')&&!document.querySelector('#ppUcet')&&!document.querySelector('#ppCsv')&&!document.querySelector('#ppBanka')", 'Předpisy franšízy: místo účtu poznámka o společném účtu, bez importu výpisu a bez oznámení z banky');
+      await t.over("PP.stav==='ok'&&!!document.querySelector('#ppUcet')&&!document.querySelector('#ppUcetSpol')&&!document.querySelector('#ppBanka')", 'Předpisy franšízy: vlastní účet pro platby (Keksa 13. 12. 2026), bez oznámení z banky');
       await t.over("(PP.data.radky||[]).length===0&&(PP.data.platby||[]).length===0", 'franšíza nevidí předpisy ani platby Kabinetu');
       await t.krok('Předpisy a platby franšízy', () => t.nahoru());
     } catch (e) { await prepni(1).catch(() => {}); throw e; }
@@ -656,22 +657,23 @@ const pripady = [
   } },
   { id: 'ADM-FAZE3-01-read', puvodni: 'X34', nazev: 'Admin vidí zkušební fázi 3: zkušební čas, zkušební poštu a uvolněné termíny', async kroky(t) {
     await t.P.js("JAKO=null;POHLED=null;role='majitel';tab='admin';vykresli();return 1"); await t.cekej(300);
-    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – zkušební admin nebude.');
+    if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     await t.over("!!document.querySelector('#adminStr .dl[data-tab=\"faze3\"]')", 'admin má dlaždici Zkušební fáze 3');
     await t.P.klik('#adminStr .dl[data-tab="faze3"]'); await t.P.cekejNa("tab==='faze3'&&F3.stav==='ok'&&!!document.querySelector('#f3Karta')", 20000, 'načtení zkušební fáze 3');
     await t.over("document.querySelectorAll('#f3Posun button').length===7&&!!document.querySelector('[data-akce=\"f3Prip\"]')&&!!document.querySelector('#f3Ted b').textContent.trim()", 'je vidět zkušební čas, sedm tlačítek posunu a spuštění připomenutí');
     await t.over("!!document.querySelector('#f3Nab [data-akce=\"f3Nab\"]')&&!!F3.nab&&Array.isArray(F3.nab.seznam)&&(F3.nab.seznam.length>0||!!document.querySelector('#f3NabNic'))&&!/@/.test(document.querySelector('#f3Nab').textContent)", 'karta Slíbené nabídky termínů má tlačítko odeslání a seznam bez e-mailů (test neklikne)');
     await t.over("F3.data.ostra===false&&!!document.querySelector('#f3Uvol')&&!!document.querySelector('#f3Posta')", 'žádná firma nemá fázi 3 ostře; obrazovka má uvolněné termíny a zkušební poštu');
-    await t.over("F3.data.firmy.length===3&&document.querySelectorAll('#f3Firmy [data-akce=\"f3Stav\"]').length===9&&document.querySelectorAll('#f3Firmy .f3K').length===4&&F3.data.firmy[0].stav==='zkusebne'&&F3.data.firmy.slice(1).every(f=>f.stav==='vypnuto')", 'fáze 3 po firmách: tři firmy se třemi stavy (první zkušebně, franšízy vypnuto) a kontrolní seznam o čtyřech bodech (test nic nepřepíná)');
+    // od 13. 12. 2026 jsou v seznamu i zkušební firmy („Zkušební …“, fáze 3 zkušebně); skutečné firmy jsou tři
+    await t.over("(()=>{const R=F3.data.firmy.filter(f=>!/^Zkušební/.test(f.nazev));return R.length===3&&R[0].stav==='zkusebne'&&R.slice(1).every(f=>f.stav==='vypnuto')&&F3.data.firmy.filter(f=>/^Zkušební/.test(f.nazev)).every(f=>f.stav!=='ostre')&&document.querySelectorAll('#f3Firmy [data-akce=\"f3Stav\"]').length===3*F3.data.firmy.length&&document.querySelectorAll('#f3Firmy .f3K').length===4})()", 'fáze 3 po firmách: tři skutečné firmy (první zkušebně, franšízy vypnuto), zkušební firmy nikde ostře, kontrolní seznam o čtyřech bodech (test nic nepřepíná)');
     await t.over("!VZ_CASTI().some(c=>c[0]==='zakaznici')", 'přepínač vzhledu už část zákazníků nenabízí');
-    await t.over("JA.firmy.length===3&&document.querySelectorAll('#firmaSel option').length===3&&+document.querySelector('#firmaSel').value===JA.firma.id&&JA.firma.id===1", 'admin má v záhlaví přepínač tří firem, vybraný je Kabinet holičů (test nepřepíná)');
-    await t.over("document.querySelectorAll('#f3Firmy .f3S').length===2&&[...document.querySelectorAll('#f3Firmy .f3S')].every(c=>!c.checked)", 'u obou franšíz je vypnuté zaškrtnutí, že majitel Kabinetu smí vidět jejich data');
+    await t.over("JA.firmy.filter(f=>!/^Zkušební/.test(f.nazev)).length===3&&document.querySelectorAll('#firmaSel option').length===JA.firmy.length&&+document.querySelector('#firmaSel').value===JA.firma.id&&JA.firma.id===1", 'admin má v záhlaví přepínač firem (tři skutečné a zkušební), vybraný je Kabinet holičů (test nepřepíná)');
+    await t.over("(()=>{const fr=F3.data.firmy.filter(f=>!/^Zkušební/.test(f.nazev)).slice(1).map(f=>String(f.id)),c=[...document.querySelectorAll('#f3Firmy .f3S')].filter(c=>fr.includes(c.dataset.f));return c.length===2&&c.every(c=>!c.checked)})()", 'u obou skutečných franšíz je vypnuté zaškrtnutí, že majitel Kabinetu smí vidět jejich data');
     await t.over("document.querySelectorAll('#f3Posta details').length===F3.data.posta.length", 'každý e-mail ve zkušební poště jde rozbalit');
     await t.krok('Zkušební fáze 3', () => t.nahoru(), { cela: true });
     await t.over("!!document.querySelector('#navDomu')", 'zpět vede tlačítko na Admin');
     // profil holiče: další firma (jen čtení, nic se nezaškrtává)
     await t.P.js("tab='prednost';vykresli();return 1"); await t.P.cekejNa("!!document.querySelector('select[data-tom]')", 20000, 'tabulka Osobní přednost');
-    await t.over("!!document.querySelector('#thFirmy')&&document.querySelectorAll('.hDF').length===2*document.querySelectorAll('select[data-tom]').length&&document.querySelectorAll('.hDF:checked').length===1&&[...document.querySelectorAll('.hDF')].every(c=>!c.disabled)", 'u každého holiče jsou zaškrtávátka dvou dalších firem, zaškrtnuté je jedno (holič Naproti stříhá i v Kabinetu) a admin je smí měnit');
+    await t.over("!!document.querySelector('#thFirmy')&&document.querySelectorAll('.hDF').length%document.querySelectorAll('select[data-tom]').length===0&&document.querySelectorAll('.hDF').length>=2*document.querySelectorAll('select[data-tom]').length&&document.querySelectorAll('.hDF:checked').length===1&&[...document.querySelectorAll('.hDF')].every(c=>!c.disabled)", 'u každého holiče jsou zaškrtávátka dvou dalších firem, zaškrtnuté je jedno (holič Naproti stříhá i v Kabinetu) a admin je smí měnit');
     await t.krok('Osobní přednost se sloupcem Stříhá i ve firmě', () => t.ukaz('#thFirmy'));
   } },
   { id: 'MAJ-UVOD-01-read', puvodni: 'X14', nazev: 'Majitel, který stříhá, přepíná mezi pohledem holiče a úvodní stránkou správy s dlaždicemi', async kroky(t) {

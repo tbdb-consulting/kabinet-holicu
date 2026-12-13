@@ -48,7 +48,9 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA :
   await P.velikost(mobil ? 390 : 1440, mobil ? 844 : 900, mobil);
   const nacti = async (hash = '') => {
     await P.jdi('about:blank'); await P.jdi(WEB + '?t=' + Date.now() + hash);
-    await P.cekejNa("typeof JA!=='undefined'&&JA.stav!=='nacitam'", 30000, 'načtení aplikace');
+    // jednou zkusit znovu: po nasazení nové verze se první načtení ze živého webu občas nedočká (13. 12. 2026, HOL-LOG-01)
+    try { await P.cekejNa("typeof JA!=='undefined'&&JA.stav!=='nacitam'", 30000, 'načtení aplikace'); }
+    catch (e) { await P.jdi('about:blank'); await P.jdi(WEB + '?t=' + Date.now() + hash); await P.cekejNa("typeof JA!=='undefined'&&JA.stav!=='nacitam'", 30000, 'načtení aplikace (2. pokus)'); }
     if (await P.js('return jazyk') !== (S.jazyky ? JAZYK : 'cs')) { await P.klik('#jazyk'); await cekej(600); }
   };
   await nacti(S.hash || '');

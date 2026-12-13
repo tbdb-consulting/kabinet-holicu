@@ -1,9 +1,7 @@
--- Role zkušebního holiče (id 47) po dobu testů správy. Spouští se po částech podle potřeby.
--- a) zapnout správu (před sadami sprava:a–d)
-insert into analytika.opravneni (email, role, holic_id, poznamka)
-select h.email, 'admin', h.id, 'DOČASNĚ – automatické testy' from analytika.holic h
- where h.id = 47 and not exists (select 1 from analytika.opravneni o where o.holic_id = 47);
--- b) provozní (před sadou sprava:o)
--- update analytika.opravneni set role = 'odpovedny' where holic_id = 47 and poznamka like 'DOČASNĚ%';
--- c) vypnout (před sadami holic:*)
--- delete from analytika.opravneni where holic_id = 47 and poznamka like 'DOČASNĚ%';
+-- Role Testovacího holiče Kabinetu (č. 47). Od 13. 12. 2026 je trvale majitel, který stříhá (Keksa) – sady holic:* i sprava:* běží bez přepínání.
+-- a) provozní (před sadami sprava:o a sprava:s)
+-- update analytika.opravneni set role = 'odpovedny' where holic_id = 47;
+-- b) admin (před testy ADM-* ve skupinách sprava:u a sprava:f) – Keksa trvale povolil na dobu testů (13. 12. 2026)
+-- update analytika.opravneni set role = 'admin' where holic_id = 47;
+-- c) zpět na majitele (vždy hned po běhu a ověřit) – roli nikdy nemazat
+-- update analytika.opravneni set role = 'majitel' where holic_id = 47;

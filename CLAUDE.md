@@ -291,11 +291,14 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
   správy jsou dlaždice pod nadpisem (`#parDl`); Holiči a křesla jsou mřížka (`#hkHolDl`, `#hkKrDl`); Nastavení (`NSEK`), Předpisy a platby (`PSEK`) a E-maily (`ESEK`)
   mají všechna pole na stránce, ukazují jen vybranou část. Testy ji otevřou pomocí `cast(t, k)` nebo `pp(t, mesic, k)` v `sprava.js`. Moje týdny holiče = dlaždice týdnů (`MOJE.tyd`),
   Chci stříhat = dlaždice otázek (`S.q`) ve `web/dotaznik-pro-holice-hodiny/`.
-- **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`. `sprava:a` a `v` ostrá data na chvíli
+- **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `s`, `u`, `v`, `f` a `holic:x` (v Kabinetu `KH_UCET=puvodni`). `sprava:a` a `v` ostrá data na chvíli
   mění a vracejí – po běhu ověřit, že je vše zpět. `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují – jen na výslovný pokyn.
 - **Testy potvrzují `confirm` samy** – nikdy v nich neklikat na Zrušit střih, uložení ani odhlášení.
-- Sady správy potřebují dočasnou roli Testovacího holiče (`testy/sql/90_role.sql`); po běhu ji vždy odebrat a ověřit, že
-  oprávnění jsou zase 4. Sada holiče naopak běží bez role správy. Úklid: `testy/sql/99_uklid.sql`.
+- **Testovací holič Kabinetu (č. 47) je trvale majitel, který stříhá** (Keksa 13. 12. 2026; `analytika.opravneni` id 25; adresa je Keksova
+  schránka na Seznamu). Pokrývá v Kabinetu roli „majitel, který stříhá“ (skutečný majitel také stříhá). Sady `holic:*` i `sprava:*` běží pod ním
+  bez přepínání. Pro `sprava:o` a `s` roli dočasně změnit na `odpovedny` a po běhu vrátit na `majitel`; nikdy ji nemazat.
+  Testy admina (`ADM-*`) potřebují roli admina: **Keksa trvale povolil (13. 12. 2026) č. 47 na dobu testů dočasně povýšit na `admin`** a hned po běhu vrátit na `majitel` a ověřit. Kontrola v Kabinetu 13. 12. 2026 (web `20261213f`): holic:x, sprava:a, k, n, o, p, s, u, v, f a všech 7 testů admina prošly; přeskočené jen `HOL-DEN-01` (neděle) a `MAJ-ROZPIS-06`–`08` (týden není v návrhu – zapisují, v Kabinetu se nemají provést). Po testech se mění jen čas posledního uložení (`aplikace.nastaveni.kdy`, `firma_volba.kdy`). Úklid: `testy/sql/99_uklid.sql`
+  (maže jen řádky s poznámkou „DOČASNĚ“). Keksa se pod tímto účtem může přihlašovat i ručně – pak nepouštět automatické testy.
 - Zkušební účet je přihlášený v profilu `C:/Projekty TBDB/_kabinet_test_profil`. Odhlášení téhož účtu jinde ho zruší –
   pak `node prihlas.js` (Keksa se přihlásí odkazem z e-mailu).
 - `sprava:a` U1 a F2 od zveřejnění T50 neprocházejí – je to daty.
