@@ -9,7 +9,16 @@ const path = require('path');
 const { spust, cekej } = require('./cdp.js');
 
 const WEB = process.env.KH_WEB || 'https://tbdb-consulting.github.io/kabinet-holicu/index.html';
-const PROFIL = process.env.KH_PROFIL || 'C:/Projekty TBDB/_kabinet_test_profil';
+// Účty zkušební firmy (13. 12. 2026): každý má vlastní profil Chromu <základ>_<účet>, přihlášený jednou ručně odkazem z e-mailu.
+// Výchozí účet podle sady: holic → zkholic1, sprava → zkmajitel, sprava:o → zkprovozni. KH_UCET=zkholic3|zkholic6|zkframajitel|zkfrbmajitel|zkfraprovozni|zkfrbprovozni (majitelé a provozní zkušebních franšíz A a B) vybere jiný,
+// KH_UCET=puvodni vrátí starý společný profil (zkušební holič Kabinetu, role se přehazují přes sql/90_role.sql).
+const ZAKLAD = 'C:/Projekty TBDB/_kabinet_test_profil';
+const UCTY = { zkmajitel: 9341, zkprovozni: 9342, zkholic1: 9343, zkholic3: 9344, zkholic6: 9345, zkframajitel: 9346, zkfrbmajitel: 9347, zkfraprovozni: 9348, zkfrbprovozni: 9349 };
+const [sada0, skupina0] = String(process.argv[2] || '').split(':');
+const UCET = process.env.KH_UCET || (sada0 === 'holic' ? 'zkholic1' : sada0 === 'sprava' ? (skupina0 === 'o' ? 'zkprovozni' : 'zkmajitel') : 'puvodni');
+if (UCET !== 'puvodni' && !UCTY[UCET]) { console.error('Neznámý účet ' + UCET + '. Známé: ' + Object.keys(UCTY).join(', ') + ', puvodni'); process.exit(2); }
+const PROFIL = process.env.KH_PROFIL || (UCET === 'puvodni' ? ZAKLAD : ZAKLAD + '_' + UCET);
+const PORT = UCET === 'puvodni' ? 9333 : UCTY[UCET];
 const VEN = process.env.KH_VEN || path.join(process.env.TEMP || '.', 'kabinet-testy');
 const JAZYK = process.env.KH_JAZYK === 'en' ? 'en' : 'cs';
 const [sada, skupina] = String(process.argv[2] || '').split(':');
@@ -26,7 +35,7 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA :
 
 (async () => {
   // KH_TELEFON=port: Chrome ve skutečném telefonu připojeném kabelem (viz cdp.js); karta s aplikací v něm musí být otevřená
-  const P = await spust({ profil: S.anonym ? PROFIL + '_anonym' : PROFIL, port: S.anonym ? 9334 : 9333, pripoj: +process.env.KH_TELEFON || 0, karta: 'kabinet-holicu' });
+  const P = await spust({ profil: S.anonym ? PROFIL + '_anonym' : PROFIL, port: S.anonym ? 9334 : PORT, pripoj: +process.env.KH_TELEFON || 0, karta: 'kabinet-holicu' });
   // KH_MISTNI=složka web: soubory aplikace se berou z disku místo ze živého webu (zkouška změn před nasazením, přihlášení zůstává)
   if (process.env.KH_MISTNI) { const koren = new URL('.', WEB), TYPY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
     P.na('Fetch.requestPaused', async p => { try { const u = new URL(p.request.url); let rel = decodeURIComponent(u.pathname.slice(koren.pathname.length)); if (!rel || rel.endsWith('/')) rel += 'index.html';
@@ -42,7 +51,8 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA :
     if (await P.js('return jazyk') !== (S.jazyky ? JAZYK : 'cs')) { await P.klik('#jazyk'); await cekej(600); }
   };
   await nacti(S.hash || '');
-  const kdo = await P.js("return {stav:JA.stav,role:JA.role||null,holic_id:JA.holic_id||null}");
+  const kdo = await P.js("return {stav:JA.stav,role:JA.role||null,holic_id:JA.holic_id||null,firma:JA.firma&&JA.firma.id||null}");
+  console.log('Účet ' + UCET + ': ' + JSON.stringify(kdo));
   if (S.ocekavam) { const proc = S.ocekavam(kdo, skupina); if (proc) { await P.konec(); console.error('STOP: ' + proc + ' Teď je ' + JSON.stringify(kdo)); process.exit(3); } }
   const dir = path.join(VEN, slozka); fs.mkdirSync(dir, { recursive: true });
   const vysledky = [];

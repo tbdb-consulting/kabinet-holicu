@@ -199,7 +199,7 @@ const pripady = [
     await t.over("!!document.querySelector('#domuDl .dl[data-tab=\"zpravy\"]')&&/žádné nové|nothing new|nov|new/.test(document.querySelector('#domuDl .dl[data-tab=\"zpravy\"] small').textContent)", 'na úvodní stránce je dlaždice Zprávy s počtem nových');
     await t.krok('Dlaždice Zprávy', () => t.nahoru());
     await t.P.klik('#domuDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpKomu')", 20000, 'načtení zpráv');
-    await t.over("role==='holic'&&[...document.querySelectorAll('#zpKomu input')].some(o=>/^h[0-9]+$/.test(o.value))&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='vsichni')&&[...document.querySelectorAll('#zpKomu input')].filter(o=>/^h[0-9]+$/.test(o.value)).length>5&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='h47')", 'holič může psát vedení a kolegům, ne všem najednou ani sobě');
+    await t.over("role==='holic'&&[...document.querySelectorAll('#zpKomu input')].some(o=>/^h[0-9]+$/.test(o.value))&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='vsichni')&&[...document.querySelectorAll('#zpKomu input')].filter(o=>/^h[0-9]+$/.test(o.value)).length>=3&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='h'+JA.holic_id)", 'holič může psát vedení a kolegům, ne všem najednou ani sobě');
     await t.krok('Panel Zprávy');
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
     await t.over("!!document.querySelector('#zpChyba')&&/Vyber|Choose/.test(document.querySelector('#zpChyba').textContent)", 'bez adresáta se zpráva neodešle a panel řekne proč');
@@ -229,8 +229,8 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("role='holic';tab='volne';VS.stav='';vykresli();return 1"); await t.P.cekejNa("VS.stav==='ok'&&!!VS.dov", 20000, 'načtení křesel a dovolené');
     await t.over("VS.dov.smi===true&&VS.dov.dni_predem>=1&&typeof VS.dov.zbyva==='number'", 'zkušební holič má dovolenou zapnutou a zná zbývající hodiny');
-    const ok = await t.P.js("const T=VS.data.tydny;for(let i=T.length-1;i>=0;i--){const s=(T[i].moje||[]).find(x=>!x.nab);if(s&&T[i].od>='2027-01-01'){vsDialogUvolnit(i,s.id);return true}}return false");
-    await t.over(JSON.stringify(ok), 'v lednu 2027 je rezervované křeslo, u kterého jde otevřít okno Uvolnit');
+    const ok = await t.P.js("const T=VS.data.tydny;for(let i=T.length-1;i>=0;i--){const s=(T[i].moje||[]).find(x=>!x.nab);if(s&&T[i].od>=isoD(new Date(Date.now()+8*864e5))){vsDialogUvolnit(i,s.id);return true}}return false");
+    await t.over(JSON.stringify(ok), 'za víc než týden je rezervované křeslo, u kterého jde otevřít okno Uvolnit');
     await t.cekej(300);
     await t.over("!!document.querySelector('#dlg[open] #vsDovBlok')&&/(zbývá|left) [0-9]+ h/.test(document.querySelector('#vsDov').textContent)&&document.querySelector('#vsDov').dataset.rok==='2027'&&!/Kč/.test(document.querySelector('#vsDovBlok').textContent)", 'okno nabízí Zrušit z dovolené se zbývajícími hodinami roku 2027');
     await t.krok('Uvolnit křeslo s volbou dovolené', () => t.nahoru());
@@ -517,13 +517,13 @@ const pripady = [
     await t.over("tab==='prani'&&!!document.querySelector('#navDomu')", 'Chci stříhat se otevře z Ostatní');
     await t.P.klik('#navDomu'); await t.cekej(400);
     // den se směnou: vzorová data jen v paměti prohlížeče (do databáze se nic nezapisuje), po kontrole se načtou skutečná
-    await t.P.js("const d=isoD(new Date()),[y,m,dd]=d.split('-').map(Number),w=(new Date(y,m-1,dd).getDay()+6)%7,po=pridejDny(d,-w);MOJE.data=Object.assign({},MOJE.data,{tydny:[{od:po,smeny:[{d:w,a:9,b:13,kod:'OP1',nazev:'Velký',prov:'OP',fix:false}]},{od:pridejDny(po,7),smeny:[{d:2,a:14,b:18,kod:'ZV2',nazev:'',prov:'ZV',fix:true}]}]});DOMU.den=0;DOMU.tyden=false;vykresli();return 1");
-    await t.over("/9–13/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&/OP1/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&/Old Place/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)", 'dnešní směna ukazuje čas od–do, křeslo a provozovnu');
+    await t.P.js("const pv=(JA.provozovny||[])[0]||{zkratka:'OP',nazev:'Old Place'};window.__pv=pv;const d=isoD(new Date()),[y,m,dd]=d.split('-').map(Number),w=(new Date(y,m-1,dd).getDay()+6)%7,po=pridejDny(d,-w);MOJE.data=Object.assign({},MOJE.data,{tydny:[{od:po,smeny:[{d:w,a:9,b:13,kod:pv.zkratka+'1',nazev:'Velký',prov:pv.zkratka,fix:false}]},{od:pridejDny(po,7),smeny:[{d:2,a:14,b:18,kod:pv.zkratka+'2',nazev:'',prov:pv.zkratka,fix:true}]}]});DOMU.den=0;DOMU.tyden=false;vykresli();return 1");
+    await t.over("/9–13/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&document.querySelector('#domuDen .smena:not(.zak)').textContent.includes(__pv.zkratka+'1')&&document.querySelector('#domuDen .smena:not(.zak)').textContent.includes(__pv.nazev)", 'dnešní směna ukazuje čas od–do, křeslo a provozovnu');
     await t.krok('Můj den se směnou (vzorová data jen v prohlížeči)', () => t.nahoru());
     await t.P.klik('#domuDen [data-akce="domuDen"][data-k="1"]'); await t.cekej(300);
     await t.over("!document.querySelector('#domuDen .smena:not(.zak)')&&/14–18/.test(document.querySelector('#domuDalsi').textContent)", 'den bez směny ukáže nejbližší další směnu');
     await t.P.klik('#domuDalsi [data-akce="domuJdi"]'); await t.cekej(300);
-    await t.over("/14–18/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&/ZV2/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)", 'tlačítko Ukázat přejde na den nejbližší směny');
+    await t.over("/14–18/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&document.querySelector('#domuDen .smena:not(.zak)').textContent.includes(__pv.zkratka+'2')", 'tlačítko Ukázat přejde na den nejbližší směny');
     await t.over("!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'ani u směn nejsou částky');
     await t.P.js("DOMU.den=0;MOJE.stav='';MOJE.data=null;vykresli();return 1"); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'znovunačtení skutečných směn');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'úvodní stránka nepřetéká do šířky');
