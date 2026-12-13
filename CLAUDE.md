@@ -291,6 +291,10 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
   správy jsou dlaždice pod nadpisem (`#parDl`); Holiči a křesla jsou mřížka (`#hkHolDl`, `#hkKrDl`); Nastavení (`NSEK`), Předpisy a platby (`PSEK`) a E-maily (`ESEK`)
   mají všechna pole na stránce, ukazují jen vybranou část. Testy ji otevřou pomocí `cast(t, k)` nebo `pp(t, mesic, k)` v `sprava.js`. Moje týdny holiče = dlaždice týdnů (`MOJE.tyd`),
   Chci stříhat = dlaždice otázek (`S.q`) ve `web/dotaznik-pro-holice-hodiny/`.
+- **Pojistky zveřejněného týdne a provozní (13. 12. 2026):** `sql/db_testy8_tyden_zije.sql` (11 případů Z0–Z11, vše se vrací; správně `"chyby": []`, naposledy prošlo 13. 12.) a `sprava:ob` = `PRO-ROZPIS-03-write_nosave` (účet `zkprovozni`: schválí, zveřejní a vrátí týden; jen zkušební firma, pouštět před `sprava:b`).
+  `sql/db_testy9_zmena_kresla.sql` = okno Změna křesla jako provozní zkušební firmy (K1–K10: odebrání, přidělení, přesun, zákazník zastaví, výjimka jen jiné křeslo, zrušení nabídky, holič nesmí, návrh a minulost nejdou; naposledy 14. 12. 2026 `"chyby": []`, K10 přeskočen – není minulý zveřejněný týden).
+  Pozor: `app_kreslo_zmena` počítá jako objednaného zákazníka i zkušební střih u skutečného holiče (pojistky v `app_uvolni` a `tyden_zije` ho nepočítají) – nesjednoceno, čeká na Keksu.
+  Procesní mapa testování plánu: `Podklady\261213_KABINET_procesni_mapa_testovani_planu.html` ve složce zakázky.
 - **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `s`, `u`, `v`, `f` a `holic:x` (v Kabinetu `KH_UCET=puvodni`). `sprava:a` a `v` ostrá data na chvíli
   mění a vracejí – po běhu ověřit, že je vše zpět. `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují – jen na výslovný pokyn.
 - **Testy potvrzují `confirm` samy** – nikdy v nich neklikat na Zrušit střih, uložení ani odhlášení.

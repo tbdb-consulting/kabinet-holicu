@@ -185,6 +185,19 @@ const pripady = [
     const povol = Object.keys(db).filter(k => db[k] === 'POVOLENO'); if (povol.length) throw new Error('Databáze provoznímu dovolila: ' + povol.join(', '));
     t.poznamka('databáze: rozhodnutí ' + db.rozh + ' a přání ' + db.prani + ' (počet / s částkou); předpisy, nájem z Reservanta, dohody, historie změn, uložení přednosti a úprav odmítnuty');
   } },
+  { id: 'PRO-ROZPIS-03-write_nosave', puvodni: null, nazev: 'Provozní schválí týden v návrhu, zveřejní ho holičům a vrátí zpět do návrhu', async kroky(t) {
+    // Keksa 13. 12. 2026: provozní smí týden schválit, zveřejnit i vrátit (práva ROZ10, ROZ11). Jen zkušební firma – v Kabinetu se nepouští.
+    if (await t.P.js('return KAB()')) t.preskoc('Zapisuje do rozpisu – běží jen ve zkušební firmě.');
+    await tab(t, 'rozpis'); await t.over("DB.role==='odpovedny'", 'test běží pod účtem provozního'); await vyberTyden(t, TYDEN);
+    if (await stavTydne(t) !== 'navrh') t.preskoc('Zkušební týden není v návrhu (pusť před skupinou sprava:b, nebo po sprava:d).');
+    await t.krok('Provozní: týden v návrhu', () => t.ukaz('[data-akce="schvalit"]'));
+    await t.krok('Provozní schválil', async () => { await t.P.klik('[data-akce="schvalit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='schvaleno'", 30000, 'schválení'); await t.ukaz('[data-akce="zverejnit2"]'); });
+    await t.over("Array.isArray(tydenDb().smeny)&&tydenDb().smeny.length>0", 'rezervace křesel se zapsaly');
+    await t.krok('Provozní zveřejnil', async () => { await t.P.klik('[data-akce="zverejnit2"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='zverejneno'", 30000, 'zveřejnění'); await t.ukaz('[data-akce="vratit"]'); });
+    await t.over("tydenDb().stav==='zverejneno'&&!/[0-9] ?(Kč|CZK)/.test(document.querySelector('#obsah').innerText)", 'týden je zveřejněný holičům a provozní přitom nevidí žádnou částku');
+    await t.krok('Provozní vrátil do úprav', async () => { await t.P.klik('[data-akce="vratit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='navrh'", 30000, 'vrácení'); await t.ukaz('[data-akce="schvalit"]'); });
+    await t.over("tydenDb().stav==='navrh'", 'týden je zpět v návrhu');
+  } },
   { id: 'MAJ-UVOLNENE-01-read', puvodni: 'U1', nazev: 'Majitel vidí prázdný přehled uvolněných křesel s větou, že nikdo nic nenabízí', async kroky(t) {
     await t.tab('zadosti'); await t.P.klik('[data-akce="phZnovu"]'); await t.P.cekejNa("PH.stav==='ok'&&PH.data", 20000, 'načtení'); await t.krok('Uvolněné směny bez pohybů');
     if (await t.P.js('return PH.data.nabidky.length+PH.data.pohyby.length>0')) t.preskoc('přehled není prázdný – firma má nabídky nebo pohyby křesel');
@@ -861,5 +874,6 @@ const pripady = [
 ];
 module.exports = { zarizeni: 'pocitac', hash: '#majitel/rozpis', pripady,
   skupiny: { a: ['MAJ-ROZPIS-01-read', 'MAJ-ROZPIS-02-read', 'MAJ-ROZPIS-03-read', 'MAJ-ROZPIS-04-read', 'MAJ-ROZPIS-05-read', 'MAJ-ROZPIS-06-write_and_save', 'MAJ-ROZPIS-07-write_and_save', 'MAJ-ROZPIS-08-write_and_save', 'MAJ-PLATBY-01-read', 'MAJ-PLATBY-02-read', 'MAJ-PLATBY-05-write_nosave', 'MAJ-PREDNOST-01-write_nosave', 'MAJ-NASTAVENI-01-read', 'MAJ-HISTORIE-01-read', 'MAJ-NAJEM-01-read', 'MAJ-SIMULACE-01-read', 'MAJ-HOLICI-01-read', 'MAJ-HOLICI-02-read', 'MAJ-HOLICI-03-read', 'MAJ-HOLICI-04-read', 'MAJ-STRANKA-01-read', 'MAJ-STRANKA-02-read', 'MAJ-POHLED-03-read'],
+    ob: ['PRO-ROZPIS-03-write_nosave'],
     b: ['MAJ-ROZPIS-09-write_and_save', 'MAJ-ROZPIS-10-write_and_save', 'MAJ-ROZPIS-11-write_nosave'], c: ['MAJ-UVOLNENE-02-read', 'MAJ-POHLED-02-read', 'MAJ-PLATBY-06-write_and_save', 'MAJ-PLATBY-07-write_and_save', 'MAJ-PLATBY-08-read', 'MAJ-PLATBY-09-write_and_save', 'MAJ-PLATBY-10-write_and_save', 'MAJ-PLATBY-11-write_nosave', 'MAJ-PLATBY-12-write_and_save', 'MAJ-PLATBY-13-write_nosave', 'MAJ-PLATBY-14-write_and_save', 'MAJ-PLATBY-15-write_and_save'], d: ['MAJ-PLATBY-16-write_and_save', 'MAJ-ROZPIS-12-write_and_save'], o: ['PRO-ROZPIS-01-read', 'PRO-ROZPIS-02-read', 'PRO-PREDNOST-01-read'], s: ['PRO-UVOD-01-read'], fr: ['MAJ-UVOLNENE-01-read'], v: ['MAJ-NASTAVENI-05-write_nosave', 'MAJ-NASTAVENI-06-write_nosave', 'MAJ-NASTAVENI-02-read', 'MAJ-PREDNOST-02-write_nosave'], p: ['MAJ-POHLED-01-read'], k: ['MAJ-PLATBY-04-read', 'MAJ-PLATBY-03-read'], n: ['MAJ-NAPOVEDA-01-read', 'MAJ-NAPOVEDA-02-read'], f: ['ADM-FIRMY-02-write_nosave'], u: ['MAJ-UVOD-01-read', 'MAJ-POHLED-04-read', 'MAJ-DOTAZ-01-read', 'ADM-HISTORIE-01-read', 'MAJ-ZPRAVY-01-read', 'ADM-UVOD-01-read', 'MAJ-NASTAVENI-03-read', 'MAJ-NASTAVENI-04-read', 'ADM-VZHLED-01-read', 'MAJ-POHLED-05-read', 'ADM-FAZE3-01-read', 'ADM-FIRMY-01-read'] },
-  ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : (sk === 'o' || sk === 's') ? (k.role === 'odpovedny' ? null : 'Skupiny o a s čekají roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };
+  ocekavam: (k, sk) => k.stav !== 'ok' ? 'Zkušební účet není přihlášený.' : ['o', 's', 'ob'].includes(sk) ? (k.role === 'odpovedny' ? null : 'Skupiny o, s a ob čekají roli odpovedny.') : ['admin', 'majitel'].includes(k.role) ? null : 'Sada sprava čeká roli admin nebo majitel (viz sql/90_role.sql).' };
