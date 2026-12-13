@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Kabinet holičů – křesla</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F4E78">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <style>
 tr.soucet td{border-top:2px solid var(--b);background:var(--tl)}
 :root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--text:#1a1a1a;--se:#5a6b7a;--li:#d5dfe8;--tl:#dce8f4;--tlb:#b7cde3;
@@ -195,9 +198,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261214b"></script>
-<script src="js/najem.js?v=20261214b"></script>
-<script src="js/simulace.js?v=20261214b"></script>
+<script src="js/vypocet.js?v=20261214c"></script>
+<script src="js/najem.js?v=20261214c"></script>
+<script src="js/simulace.js?v=20261214c"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -413,7 +416,7 @@ function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button typ
 
 /* ===== Vykreslení ===== */
 const $=s=>document.querySelector(s);
-const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?(castH('prijmy')?[['love','Love'],['prijmy',L('Příjmy z práce','Income from work')]]:[]).concat([['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')],['spusteni',L('Příprava na spuštění','Launch readiness')]],castH('zakaznici')?[['mojiz',L('Moji zákazníci','My customers')],['emaily',L('E-maily zákazníkům','E-mails to customers')]]:[]):[]),
+const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tydny',L('Moje týdny','My weeks')],['prani',L('Chci stříhat','I want to work')],['volne',L('Volná křesla','Free chairs')],['najemh',L('Nájem','Rent')],['zpravy',zpNaz()]],domuSmi()?(castH('prijmy')?[['love','Love'],['prijmy',L('Příjmy z práce','Income from work')]]:[]).concat([['ostatni',L('Ostatní','More')],['kalendar',L('Kalendář v telefonu','Calendar on your phone')],['oznameni',L('Oznámení do telefonu','Phone notifications')],['spusteni',L('Příprava na spuštění','Launch readiness')]],castH('zakaznici')?[['mojiz',L('Moji zákazníci','My customers')],['emaily',L('E-maily zákazníkům','E-mails to customers')]]:[]):[]),
   majitel:(domuSmi()&&provozni()?[['uvod',L('Domů','Home')],['ostatnip',L('Ostatní','More')]]:[]).concat(domuSmi()&&!provozni()?[['uvod',L('Domů','Home')],['sprava',L('Správa','Admin')],['prijmyp',L('Příjmy z práce','Income from work')],['navrat',L('Návratnost zákazníků','Customer return')],['dovolena',L('Dovolená holičů','Barbers’ time off')]]:[]).concat([['rozpis',L('Rozpis','Schedule')],['zadosti',L('Uvolněná křesla','Released chairs')],['zpravy',zpNaz()],['predpisy',L('Předpisy a platby','Billing')],['prednost',L('Přednost','Priority')],['nastaveni',L('Nastavení','Settings')],['najem',L('Nájem a ceník','Rent & prices')],['simulace',L('Simulace rozpisu','Schedule simulation')],['holici',L('Holiči a křesla','Barbers & chairs')],['zajem',L('Zájem o křeslo','Demand for chairs')],['spusteni',L('Příprava na spuštění','Launch readiness')]],rl()==='admin'?[['admin','Admin'],['dotazy',L('Dotazy k aplikaci','Questions about the app')],['faze3',L('Zkušební fáze 3','Phase 3 trial')]]:[])});
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
@@ -480,6 +483,7 @@ const NAP_TXT=()=>({
   rozpis:provozni()?[L('Tady vidíš celý týden: kdo stříhá, kdy a na kterém křesle.','Here you see the whole week: who works, when and on which chair.'),'zadosti',L('Uvolněná křesla','Released chairs')]
     :[L('Projdi si rozpis týdne. Když sedí, schval ho a zveřejni holičům.','Go through the week’s schedule. If it fits, approve it and publish it to the barbers.'),'zadosti',L('Uvolněná křesla','Released chairs')],
   prijmy:[L('Zákazník platí? Doplň kontakt, vyber částku a ukaž mu QR kód, nebo přepni na hotovost.','Customer paying? Add their contact, choose the amount and show the QR code, or switch to cash.')],
+  oznameni:[L('Zapni si oznámení a o nové zprávě nebo rezervaci se dozvíš hned.','Switch on notifications to know about a new message or booking right away.')],
   kalendar:[L('Propoj si aplikaci s kalendářem v telefonu – křesla i zákazníky uvidíš tam.','Link the app with the calendar on your phone – you’ll see your chairs and customers there.')],
   mojiz:[L('Tvoji zákazníci: kdo chodí, jak často a kdo se dlouho neukázal.','Your customers: who comes, how often, and who hasn’t shown up for a while.')],
   emaily:[L('Tady si nastavíš e-maily pro zákazníky. Piš tak, jak s nimi mluvíš.','Set up your e-mails to customers here. Write the way you talk to them.')],
@@ -590,7 +594,7 @@ function vykresli(){
   if(ZAMEK.nast&&!(role==='majitel'&&tab==='nastaveni')){if(zamekZmeny().length){role='majitel';tab='nastaveni';ZAMEK.nelze=true}else{ZAMEK.nast=false;ZAMEK.puv=null}}
   if(tab!=='prednost')ZAMEK.pred=false;if(tab!=='predpisy')ZAMEK.pp=false;
   logObr();
-  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prevod:vPrevod,prijmyp:vPrijmyP,navrat:vNavrat,dovolena:vDovolena,spusteni:vSpusteni,mojiz:vMojiZ,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,log:vLog,uvod:vUvod,ostatnip:vOstatniP,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prevod:vPrevod,prijmyp:vPrijmyP,navrat:vNavrat,dovolena:vDovolena,spusteni:vSpusteni,mojiz:vMojiZ,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,oznameni:vOznameni,log:vLog,uvod:vUvod,ostatnip:vOstatniP,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(JAKO&&JA.role==='admin'&&!POHLED?jakoPruh():'')+napPruh()+pruvKarta()+(role==='majitel'&&!(DB&&provozni())&&!(adminDl()&&(tab==='uvod'||tab==='admin'))?stavDat():'')+parDl()+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&rl()==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();zamekPouzij();ZAMEK.nelze=false;
   uloz();
@@ -653,7 +657,7 @@ function vDomu(){
   if(MOJE.stav==='bez'||MOJE.stav==='chyba')return vTydny();
   if(MOJE.stav==='')setTimeout(mojeNacti,0);
   const M=MOJE.stav==='ok'?MOJE.data:null,PROV=Object.fromEntries(PROVS().map(p=>[p.zkratka,p.nazev]));
-  let o=`<div class="karta" id="domuDen"><h2>${L('Můj den','My day')}</h2>${ST.hlDomu?`<p class="ok" id="stHlDomu"><b>${esc(ST.hlDomu)}</b></p>`:''}`;
+  let o=ozNabidka()+`<div class="karta" id="domuDen"><h2>${L('Můj den','My day')}</h2>${ST.hlDomu?`<p class="ok" id="stHlDomu"><b>${esc(ST.hlDomu)}</b></p>`:''}`;
   if(!M)o+=`<p class="mala">${L('Načítám tvoje rezervovaná křesla…','Loading your shifts…')}</p>`;
   else if(!M.holic_id)o+=`<p class="mala">${L('Tady holič uvidí svůj den. Holiče vyber v dlaždici Moje rezervovaná křesla.','A barber sees their day here. Choose a barber in the My reserved chairs tile.')}</p>`;
   else{
@@ -775,6 +779,73 @@ function vKalendar(){
     +'<p class="mala">'+(KAL.data.cteno?L('Kalendář si odkaz naposledy načetl ','The calendar last fetched the link ')+kdy(KAL.data.cteno)+'.':L('Odkaz si zatím žádný kalendář nenačetl.','No calendar has fetched the link yet.'))+'</p>'
     +'<p class="radek"><button type="button" class="tl mal" data-akce="kalNovy">'+L('Vytvořit nový odkaz (starý přestane platit)','Create a new link (the old one stops working)')+'</button></p></div>';
 }
+/* --- Oznámení do telefonu (Keksa 14. 12. 2026, výběr A1 B1 C1 D1 E1 F3 G1): nová zpráva a nová rezervace od zákazníka na zamykací obrazovku.
+   Holič si je zapíná sám na každém zařízení (odběr v prohlížeči → public.app_oznameni_odber), každý druh zvlášť, noční klid si nastaví.
+   Na iPhonu jen z aplikace přidané na plochu. Komu se nabízejí, určuje databáze (app_oznameni().povoleno – zatím zkušební holiči a admin).
+   Odesílá funkce „oznameni“; text nikdy neobsahuje jméno zákazníka ani obsah zprávy. */
+const OZ={stav:'',data:null,chyba:'',hl:'',tady:null,posilam:false};
+const ozUmi=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ozIos=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ozNaPlose=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ozKlic=k=>{const p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const ozB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let OZ_REG=null;
+async function ozReg(){if(!ozUmi())return null;if(!OZ_REG)OZ_REG=navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null);return OZ_REG}
+async function ozNacti(){if(OZ.stav==='nacitam'||!SB)return;OZ.stav='nacitam';
+  try{const {data,error}=await SB.rpc('app_oznameni');if(error)throw error;OZ.data=data;OZ.tady=null;
+    if(data.povoleno&&ozUmi()){const r=await ozReg(),o=r?await r.pushManager.getSubscription():null;OZ.tady=o&&(data.koncovky||[]).includes(o.endpoint.slice(-24))?o:null;
+      if(OZ.tady&&document.visibilityState==='visible')ozVideno()}
+    OZ.stav='ok'}catch(e){OZ.stav='chyba';OZ.chyba=String(e.message||e)}
+  if(tab==='oznameni'||tab==='domu'||tab==='ostatni')vykresli()}
+function ozVideno(){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(e){}if(SB&&OZ.tady)SB.rpc('app_oznameni_videno').then(()=>{},()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&OZ.tady)ozVideno()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.kabinetTab;if(!t||typeof JA==='undefined'||JA.stav!=='ok')return;
+  if(t==='zpravy'){tab='zpravy'}else if(JA.holic_id&&domuSmi()){role='holic';tab=t==='oznameni'?'oznameni':'domu';MOJE.stav=''}else return;vykresli()});
+async function ozZapni(){if(OZ.posilam||!OZ.data)return;OZ.posilam=true;OZ.chyba='';OZ.hl='';vykresli();
+  try{if(!OZ.data.klic)throw new Error(L('Oznámení se ještě připravují, zkus to za chvíli.','Notifications are still being set up, try again in a moment.'));
+    const p=await Notification.requestPermission();if(p!=='granted')throw new Error(L('Oznámení jsou v telefonu pro tuhle aplikaci zakázaná. Povol je v nastavení prohlížeče nebo telefonu a zkus to znovu.','Notifications are blocked for this app on your phone. Allow them in the browser or phone settings and try again.'));
+    const r=await ozReg();if(!r)throw new Error(L('Tenhle prohlížeč oznámení neumí.','This browser does not support notifications.'));
+    let o=await r.pushManager.getSubscription();if(o&&ozB64(o.options.applicationServerKey||new ArrayBuffer(0))!==OZ.data.klic){await o.unsubscribe();o=null}
+    if(!o)o=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ozKlic(OZ.data.klic)});
+    const j=o.toJSON(),{data,error}=await SB.rpc('app_oznameni_odber',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_zarizeni:ozIos()?'iPhone':/Android/.test(navigator.userAgent)?'Android':'počítač'});if(error)throw error;
+    OZ.data=data;OZ.tady=o;OZ.hl=L('Zapnuto. Zkus si poslat zkušební oznámení.','Switched on. Try sending yourself a test notification.')
+  }catch(e){OZ.chyba=String(e.message||e)}
+  OZ.posilam=false;vykresli()}
+async function ozVypni(){if(OZ.posilam||!OZ.tady)return;OZ.posilam=true;OZ.chyba='';OZ.hl='';vykresli();
+  try{const ep=OZ.tady.endpoint;await OZ.tady.unsubscribe().catch(()=>{});const {data,error}=await SB.rpc('app_oznameni_odhlas',{p_endpoint:ep});if(error)throw error;OZ.data=data;OZ.tady=null;OZ.hl=L('Na tomhle zařízení vypnuto.','Switched off on this device.')}catch(e){OZ.chyba=String(e.message||e)}
+  OZ.posilam=false;vykresli()}
+async function ozZkus(){if(OZ.posilam)return;OZ.posilam=true;OZ.chyba='';OZ.hl='';vykresli();
+  try{const {error}=await SB.rpc('app_oznameni_zkus');if(error)throw error;OZ.hl=L('Odesláno. Oznámení by mělo přijít do minuty na všechna tvoje zařízení se zapnutými oznámeními.','Sent. The notification should arrive within a minute on all your devices with notifications on.')}catch(e){OZ.chyba=String(e.message||e)}
+  OZ.posilam=false;vykresli()}
+async function ozUloz(){if(OZ.posilam)return;const g=id=>document.getElementById(id);if(!g('ozZpr'))return;OZ.posilam=true;OZ.chyba='';OZ.hl='';
+  const arg={p_zpravy:g('ozZpr').checked,p_rezervace:g('ozRez')?g('ozRez').checked:OZ.data.rezervace,p_klid:g('ozKlid').checked,p_klid_od:+g('ozOd').value,p_klid_do:+g('ozDo').value};
+  try{const {data,error}=await SB.rpc('app_oznameni_uloz',arg);if(error)throw error;OZ.data=data;OZ.hl=L('Uloženo.','Saved.')}catch(e){OZ.chyba=String(e.message||e)}
+  OZ.posilam=false;vykresli()}
+// Nabídka v Můj den: jen tomu, kdo oznámení smí, na tomhle zařízení je nemá a neřekl „teď ne“
+function ozNabidka(){let ne=false;try{ne=!!localStorage.getItem('kh_oz_ne')}catch(e){}
+  if(POHLED||ne||OZ.stav!=='ok'||!OZ.data||!OZ.data.povoleno||OZ.tady||!(ozUmi()||ozIos()))return '';
+  return '<div class="karta" id="ozNabidka"><p style="margin:0 0 8px"><b>🔔 '+L('Chceš oznámení do telefonu?','Want notifications on your phone?')+'</b><br><span class="mala">'+L('O nové zprávě a nové rezervaci se dozvíš hned, i když aplikaci nemáš otevřenou.','You’ll know about a new message or booking right away, even with the app closed.')+'</span></p><div class="radek"><button type="button" class="tl hl-tl" data-tab="oznameni">'+L('Nastavit','Set up')+'</button><button type="button" class="tl" data-akce="ozNe">'+L('Teď ne','Not now')+'</button></div></div>'}
+function vOznameni(){
+  const h2='<h2>🔔 '+L('Oznámení do telefonu','Phone notifications')+'</h2>';
+  if(POHLED)return '<div class="karta">'+h2+'<p>'+L('Oznámení si každý nastavuje sám, v náhledu za holiče se neukazují.','Everyone sets up notifications themselves; they are not shown in the barber preview.')+'</p></div>';
+  if(OZ.stav==='')setTimeout(ozNacti,0);
+  if(OZ.stav==='chyba')return '<div class="karta">'+h2+'<p class="chyba">'+L('Nepovedlo se načíst nastavení','The settings could not be loaded')+': '+esc(OZ.chyba)+'</p><button type="button" class="tl" data-akce="ozZnovu">'+L('Zkusit znovu','Try again')+'</button></div>';
+  const D=OZ.data;if(!D)return '<div class="karta">'+h2+'<p class="mala">'+L('Načítám…','Loading…')+'</p></div>';
+  if(!D.povoleno)return '<div class="karta" id="ozPriprava">'+h2+'<p>'+L('Připravujeme. Jakmile to půjde, najdeš tu nastavení.','Coming soon. You’ll find the settings here once it’s ready.')+'</p></div>';
+  let o='<div class="karta" id="ozKarta">'+h2+'<p>'+L('O nové zprávě a nové rezervaci ti přijde oznámení na zamykací obrazovku, i když aplikaci nemáš otevřenou. Jméno zákazníka ani text zprávy v něm nejsou.','You get a lock-screen notification about a new message or booking even with the app closed. It never shows the customer’s name or the message text.')+'</p>';
+  if(!ozUmi())o+=ozIos()&&!ozNaPlose()?'<div id="ozIos"><p><b>'+L('Na iPhonu nejdřív přidej aplikaci na plochu:','On an iPhone, first add the app to your home screen:')+'</b></p><ol class="mala" style="margin:0 0 8px;padding-left:20px"><li>'+L('Otevři tuhle stránku v Safari.','Open this page in Safari.')+'</li><li>'+L('Klikni dole na Sdílet (čtvereček se šipkou).','Click Share at the bottom (square with an arrow).')+'</li><li>'+L('Vyber „Přidat na plochu“.','Choose “Add to Home Screen”.')+'</li><li>'+L('Otevři aplikaci z plochy a vrať se sem.','Open the app from the home screen and come back here.')+'</li></ol></div>':'<p class="chyba" id="ozNeumi">'+L('Tenhle prohlížeč oznámení neumí. Zkus Chrome, nebo na iPhonu aplikaci přidanou na plochu.','This browser does not support notifications. Try Chrome, or on an iPhone the app added to the home screen.')+'</p>';
+  else if(OZ.tady)o+='<p class="ok" id="ozTady"><b>✓ '+L('Na tomhle zařízení zapnuto.','Switched on for this device.')+'</b></p><p class="radek"><button type="button" class="tl hl-tl" data-akce="ozZkus" id="ozZkus"'+(OZ.posilam?' disabled':'')+'>'+L('Poslat zkušební oznámení','Send a test notification')+'</button><button type="button" class="tl" data-akce="ozVypni" id="ozVypni"'+(OZ.posilam?' disabled':'')+'>'+L('Vypnout na tomhle zařízení','Switch off on this device')+'</button></p>';
+  else o+='<p class="radek"><button type="button" class="tl hl-tl" data-akce="ozZapni" id="ozZapni"'+(OZ.posilam?' disabled':'')+'>'+L('Zapnout na tomhle zařízení','Switch on for this device')+'</button></p><p class="mala">'+L('Telefon se tě zeptá, jestli oznámení povolit. Zapíná se na každém zařízení zvlášť.','Your phone will ask whether to allow notifications. You switch it on for each device separately.')+'</p>';
+  if(OZ.hl)o+='<p class="ok" id="ozHl">'+esc(OZ.hl)+'</p>';if(OZ.chyba)o+='<p class="chyba" id="ozCh">'+esc(OZ.chyba)+'</p>';
+  o+='<p class="mala" id="ozPocet">'+L('Zařízení se zapnutými oznámeními','Devices with notifications on')+': '+(+D.zarizeni||0)+'</p></div>';
+  const hod=(id,v)=>'<select id="'+id+'" style="font:inherit">'+Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(i===+v?' selected':'')+'>'+i+':00</option>').join('')+'</select>';
+  o+='<div class="karta" id="ozVolby"><h3 style="margin-top:0">'+L('Co chceš dostávat','What you want to get')+'</h3>'
+    +'<p><label><input type="checkbox" id="ozZpr"'+(D.zpravy?' checked':'')+'> '+L('Nová zpráva','New message')+'</label><br><span class="mala">'+L('Od kolegy, od majitele nebo provozního i od Aplikace (třeba změna křesla nebo zrušený termín).','From a colleague, the owner or manager, and from the App (such as a chair change or a cancelled booking).')+'</span></p>'
+    +(castH('zakaznici')?'<p><label><input type="checkbox" id="ozRez"'+(D.rezervace?' checked':'')+'> '+L('Nová rezervace od zákazníka','New booking from a customer')+'</label></p>':'')
+    +'<h3>'+L('Noční klid','Quiet hours')+'</h3><p><label><input type="checkbox" id="ozKlid"'+(D.klid?' checked':'')+'> '+L('V noci neposílat','Do not send at night')+'</label> &nbsp; '+L('od','from')+' '+hod('ozOd',D.klid_od)+' '+L('do','to')+' '+hod('ozDo',D.klid_do)+'</p>'
+    +'<p class="mala">'+L('Co přijde v době klidu, dostaneš po jeho konci najednou.','Whatever arrives during quiet hours comes all at once when they end.')+'</p>'
+    +'<p class="radek"><button type="button" class="tl hl-tl" data-akce="ozUloz" id="ozUloz"'+(OZ.posilam?' disabled':'')+'>'+L('Uložit','Save')+'</button></p></div>';
+  return o}
 /* Dlaždice Ostatní u holiče (část C, Keksa 7. 12. 2026): méně časté obrazovky – Chci stříhat a Dotaz k aplikaci. Jen tam, kde je úvodní stránka z dlaždic. */
 /* Dlaždice Love u holiče (Keksa 8. 12. 2026): peníze – Nájem a Příjmy z práce. Jen tam, kde je úvodní stránka z dlaždic. */
 function vLove(){
@@ -783,7 +854,7 @@ function vLove(){
 }
 function vOstatni(){
   return `<div class="karta"><h2>${L('Ostatní','More')}</h2><p class="mala">${L('Věci, které neděláš každý den.','Everything that didn’t fit on the home screen.')}</p></div>
-  <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${dlTl('kalendar','📆',L('Kalendář v telefonu','Calendar on your phone'),L('křesla a zákazníci v tvém kalendáři','chairs and customers in your calendar'))}${castH('zakaznici')?dlTl('mojiz','👥',L('Moji zákazníci','My customers'),L('kdo k tobě chodí a jak často','who comes to you and how often')):''}${castH('zakaznici')?dlTl('emaily','✉️',L('E-maily zákazníkům','E-mails to customers'),L('připomenutí, zrušení a tvoje texty','reminders, cancellations and your texts')):''}${dlTl('spusteni','🚦',L('Příprava na spuštění','Launch readiness'),L('kdo už má hotovo, co je potřeba','who has done what is needed'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}</div>${castH('zakaznici')?'':`<p class="mala" id="f3Zminka" style="margin:10px 4px">🛠 ${L('Brzy tu bude: objednávky zákazníků v aplikaci, připomínky termínů a nabídka uvolněných termínů.','Coming soon: customer bookings in the app, appointment reminders and offers of freed-up appointments.')}</p>`}`;
+  <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${dlTl('kalendar','📆',L('Kalendář v telefonu','Calendar on your phone'),L('křesla a zákazníci v tvém kalendáři','chairs and customers in your calendar'))}${OZ.data&&OZ.data.povoleno?dlTl('oznameni','🔔',L('Oznámení do telefonu','Phone notifications'),L('nová zpráva a nová rezervace','new message and new booking')):''}${castH('zakaznici')?dlTl('mojiz','👥',L('Moji zákazníci','My customers'),L('kdo k tobě chodí a jak často','who comes to you and how often')):''}${castH('zakaznici')?dlTl('emaily','✉️',L('E-maily zákazníkům','E-mails to customers'),L('připomenutí, zrušení a tvoje texty','reminders, cancellations and your texts')):''}${dlTl('spusteni','🚦',L('Příprava na spuštění','Launch readiness'),L('kdo už má hotovo, co je potřeba','who has done what is needed'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}</div>${castH('zakaznici')?'':`<p class="mala" id="f3Zminka" style="margin:10px 4px">🛠 ${L('Brzy tu bude: objednávky zákazníků v aplikaci, připomínky termínů a nabídka uvolněných termínů.','Coming soon: customer bookings in the app, appointment reminders and offers of freed-up appointments.')}</p>`}`;
 }
 const JAKO_JM=()=>({majitel:L('Majitel','Owner'),odpovedny:L('Provozní','Manager')});
 const jakoPruh=()=>`<div class="ukazka" id="jakoPruh"><b>${L('Díváš se jako','You are viewing as')}: ${JAKO_JM()[JAKO]}</b> – ${L('vidíš obrazovky této role. Jako admin tu smíš i měnit, změny se opravdu uloží.','you see this role’s screens. As admin you can also make changes here, and they are really saved.')}
@@ -2093,7 +2164,7 @@ const LOGN={v:{app_tydny:['založení týdnů','weeks created'],app_uloz_kresla:
   app_uloz_platebni_udaje:['uložení platebních údajů','payment details saved'],app_uloz_platbu:['zapsání platby','payment recorded'],app_uvolni:['uvolnění křesla','chair released'],app_dovolena_zrus:['zrušení křesla z dovolené','chair cancelled from time off'],app_dovolena_nastav:['nastavení hodin dovolené holiče','barber time-off hours set'],
   app_stav_tydne:['změna stavu týdne','week status change'],app_stav_rozpisu:['změna stavu rozpisu','schedule status change'],app_uloz_barvu:['změna barvy holiče','barber colour change'],
   app_uloz_prednost:['změna přednosti holiče','barber priority change'],app_pripominka:['dotaz k aplikaci','app question'],app_log_volby:['nastavení logu','log settings'],app_platby_z_banky:['načtení plateb z banky','bank payments loaded'],
-  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_zakaznik_kontakt:['doplnění kontaktu zákazníka','customer contact added'],app_strih_presun:['změna termínu střihu','haircut time changed'],app_strih_z_ulice:['zápis neobjednaného zákazníka','walk-in customer added'],app_pripominka_odpovez:['odpověď na dotaz k aplikaci','answer to an app question'],app_pripominka_reseni:['řešení dotazu k aplikaci','solution of an app question'],app_pripominka_reakce:['reakce na odpověď k dotazu','reply to an answer'],app_kreslo_zmena:['změna křesla správou','chair change by admin'],app_spusteni_potvrd:['potvrzení před spuštěním','launch confirmation'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_profil:['pánský a dámský střih, zákazníci bez výběru holiče a text O mně','men\'s and women\'s cut, no-preference customers and About me'],app_objednani_tydnu:['počet týdnů pro objednání','booking weeks ahead'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_fransiza_zaloz:['založení franšízy','franchise created'],app_prevod_reservanto:['převod rezervací z Reservanta','bookings imported from Reservanto'],app_prevod_zkouska_smaz:['smazání zkoušky převodu z Reservanta','Reservanto dry run deleted'],app_provozovna_uloz:['úprava provozovny','branch edited'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders'],app_nabidka_pozdeji:['nabídka termínů e-mailem později','e-mail offer of times later'],app_nabidka_pozdeji_zrus:['zrušení nabídky termínů e-mailem','e-mail offer of times cancelled'],app_nabidky_pozdeji:['zkušební fáze 3: odeslání slíbených nabídek termínů','phase 3 trial: promised offers of times sent'],app_objednani_pozastav:['pozastavení nebo spuštění objednávání zákazníků','customer booking paused or resumed'],app_automat:['zapnutí nebo vypnutí automatu připomenutí a nabídek','reminder and offer automation switched']},
+  app_prijem_zapis:['zapsání platby od zákazníka','customer payment recorded'],app_zakaznik_kontakt:['doplnění kontaktu zákazníka','customer contact added'],app_oznameni_uloz:['nastavení oznámení do telefonu','phone notification settings'],app_oznameni_odber:['zapnutí oznámení na zařízení','notifications switched on for a device'],app_oznameni_odhlas:['vypnutí oznámení na zařízení','notifications switched off for a device'],app_oznameni_zkus:['zkušební oznámení','test notification'],app_strih_presun:['změna termínu střihu','haircut time changed'],app_strih_z_ulice:['zápis neobjednaného zákazníka','walk-in customer added'],app_pripominka_odpovez:['odpověď na dotaz k aplikaci','answer to an app question'],app_pripominka_reseni:['řešení dotazu k aplikaci','solution of an app question'],app_pripominka_reakce:['reakce na odpověď k dotazu','reply to an answer'],app_kreslo_zmena:['změna křesla správou','chair change by admin'],app_spusteni_potvrd:['potvrzení před spuštěním','launch confirmation'],app_prijem_zrus:['zrušení platby od zákazníka','customer payment cancelled'],app_prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],app_strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],app_strih_profil:['pánský a dámský střih, zákazníci bez výběru holiče a text O mně','men\'s and women\'s cut, no-preference customers and About me'],app_objednani_tydnu:['počet týdnů pro objednání','booking weeks ahead'],app_strih_volby_zruseni:['nastavení zrušení zákazníkem','customer cancellation settings'],app_faze3_nastav:['nastavení fáze 3','phase 3 settings'],app_firma_vyber:['výběr firmy','company choice'],app_kreslo_pridej:['přidání křesla','chair added'],app_fransiza_zaloz:['založení franšízy','franchise created'],app_prevod_reservanto:['převod rezervací z Reservanta','bookings imported from Reservanto'],app_prevod_zkouska_smaz:['smazání zkoušky převodu z Reservanta','Reservanto dry run deleted'],app_provozovna_uloz:['úprava provozovny','branch edited'],app_kreslo_odeber:['odebrání křesla','chair removed'],app_holic_dalsi_firmy:['další firma holiče','barber’s additional company'],app_firma_sdileni:['sdílení dat firmy s majitelem Kabinetu','sharing company data with the Kabinet owner'],app_strih_zrus:['zrušení střihu holičem','haircut cancelled by barber'],app_zakaznik_nabizet:['nabídka termínu u zákazníka','customer appointment offer setting'],app_pripominky:['vyřízení dotazu k aplikaci','app question handled'],app_vzhled_volby:['změna, kdo vidí nový vzhled','change of who sees the new look'],app_faze3:['zkušební fáze 3: posun času nebo připomenutí','phase 3 trial: time shift or reminders'],app_nabidka_pozdeji:['nabídka termínů e-mailem později','e-mail offer of times later'],app_nabidka_pozdeji_zrus:['zrušení nabídky termínů e-mailem','e-mail offer of times cancelled'],app_nabidky_pozdeji:['zkušební fáze 3: odeslání slíbených nabídek termínů','phase 3 trial: promised offers of times sent'],app_objednani_pozastav:['pozastavení nebo spuštění objednávání zákazníků','customer booking paused or resumed'],app_automat:['zapnutí nebo vypnutí automatu připomenutí a nabídek','reminder and offer automation switched']},
  t:{smena:['rezervované křeslo','reserved chair'],uvolneni:['uvolnění křesla','chair release'],tyden:['týden','week'],nastaveni:['nastavení','settings'],predpis:['předpis nájmu','rent bill'],platba:['platba','payment'],
   platebni_udaje:['platební údaje','payment details'],role_jmeno:['jméno role','role name'],pripominka:['dotaz k aplikaci','app question'],log_volby:['nastavení logu','log settings'],holic:['holič','barber'],
   opravneni:['oprávnění','permission'],kreslo:['křeslo','chair'],kreslo_rezim:['režim křesla','chair mode'],najem_rozhodnuti:['rozhodnutí o nájmu','rent decision'],fixni_blok:['pevný blok','fixed block'],dotaznik_hodiny:['dotazník hodin','hours survey'],prijem:['platba od zákazníka','customer payment'],prijem_volby:['nastavení plateb od zákazníků','customer payment settings'],strih_volby:['nastavení e-mailů zákazníkům','customer e-mail settings'],zakaznik:['zákazník','customer'],nabidka_pozdeji:['nabídka termínů e-mailem později','e-mail offer of times later'],vzhled_volby:['kdo vidí nový vzhled','who sees the new look']},
@@ -2850,6 +2921,12 @@ document.addEventListener('click',e=>{
   if(a==='jako'){if(JA.role!=='admin')return;JAKO=ds.r==='odpovedny'?'odpovedny':'majitel';role='majitel';tab=spravaStart();vykresli();scrollTo(0,0);return}
   if(a==='jakoKonec'){JAKO=null;role='majitel';tab=spravaStart();vykresli();scrollTo(0,0);return}
   if(a==='kalZnovu'){KAL.stav='';KAL.hlaska='';return vykresli()}
+  if(a==='ozZapni')return ozZapni();
+  if(a==='ozVypni')return ozVypni();
+  if(a==='ozZkus')return ozZkus();
+  if(a==='ozUloz')return ozUloz();
+  if(a==='ozZnovu'){OZ.stav='';return ozNacti()}
+  if(a==='ozNe'){try{localStorage.setItem('kh_oz_ne','1')}catch(e){}return vykresli()}
   if(a==='kalKopie'){const p=$('#kalUrl');let ok=false;if(p){p.focus();p.select();try{ok=document.execCommand('copy')}catch(e){}}KAL.hlaska=ok?L('Odkaz je zkopírovaný.','Link copied.'):L('Nepovedlo se zkopírovat – označ odkaz a zkopíruj ho ručně.','Copy failed – select the link and copy it by hand.');const h=$('#kalHl');if(h)h.textContent=KAL.hlaska;return}
   if(a==='kalNovy'){if(confirm(L('Vytvořit nový odkaz? Starý přestane platit a kalendář v telefonu si budeš muset přidat znovu.','Create a new link? The old one stops working and you will have to add the calendar again.')))kalNacti(true);return}
   if(a==='zpZnovu'){ZP.stav='';ZP.data=null;return vykresli()}
@@ -3032,7 +3109,7 @@ async function start(){
     const sb=SB||(SB=logObal(supabase.createClient(SB_URL,SB_KEY))),{data:{session}}=await sb.auth.getSession();
     if(!session){JA.stav='bez';if(chybaOdkazu)JA.zprava=L('Odkaz už neplatí, pošli si nový.','The link has expired, send yourself a new one.');return vykresli()}
     const {data,error}=await sb.rpc('app_ja');if(error)throw error;
-    Object.assign(JA,{role:null,holic_id:null,jmeno:'',jazyk:null},data||{});JA.stav='ok';ROLE_JM=JA.role_jmena||{};logPridej({akce:'otevreni'});zpNove();
+    Object.assign(JA,{role:null,holic_id:null,jmeno:'',jazyk:null},data||{});JA.stav='ok';ROLE_JM=JA.role_jmena||{};logPridej({akce:'otevreni'});zpNove();ozNacti();
     if(JA.holic_id&&(JA.jazyk==='cs'||JA.jazyk==='en')){jazyk=JA.jazyk;try{localStorage.setItem('kh_jazyk',jazyk)}catch(e){}}
     if(!sprava()){role='holic';if(!Z_ADRESY||!jeHolicTab(tab)||decodeURIComponent(location.hash.slice(1)).split('/')[1]==='domu')tab=holicStart()}else if(!Z_ADRESY){if(domuSmi()&&JA.holic_id){role='holic';tab='domu'}else{role='majitel';tab=spravaStart()}}
     vykresli();

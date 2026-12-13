@@ -362,6 +362,21 @@ const pripady = [
     const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");
     await t.over(JSON.stringify(po === s.n), 'test žádný střih nezrušil');
   } },
+  { id: 'HOL-OZNAMENI-01-read', puvodni: 'X42', nazev: 'Holič otevře Oznámení do telefonu a vidí zapnutí na zařízení, volbu druhů a noční klid', async kroky(t) {
+    const d = await t.P.js("const r=await SB.rpc('app_oznameni');return r.data||null");
+    if (!d || !d.povoleno) t.preskoc('Oznámení do telefonu nejsou tomuto účtu zapnutá (zatím jen zkušební holiči a admin).');
+    await t.P.js("role='holic';tab='ostatni';OZ.stav='';ozNacti();vykresli();return 1");
+    await t.P.cekejNa("OZ.stav==='ok'&&!!document.querySelector('#ostatniDl .dl[data-tab=\"oznameni\"]')", 20000, 'dlaždice Oznámení do telefonu');
+    await t.P.klik('#ostatniDl .dl[data-tab="oznameni"]'); await t.cekej(300);
+    await t.over("tab==='oznameni'&&!!document.querySelector('#ozKarta')&&!!document.querySelector('#ozVolby')", 'obrazovka má kartu zařízení a kartu voleb');
+    await t.over("!!document.querySelector('#ozZapni')||!!document.querySelector('#ozTady')||!!document.querySelector('#ozNeumi')||!!document.querySelector('#ozIos')", 'karta zařízení nabízí zapnutí, ukazuje zapnuto, nebo říká, proč to tady nejde');
+    await t.over("!!document.querySelector('#ozZpr')&&!!document.querySelector('#ozKlid')&&document.querySelectorAll('#ozOd option').length===24&&document.querySelectorAll('#ozDo option').length===24", 'jde zvolit zprávy a noční klid po hodinách');
+    await t.over("document.querySelector('#ozKarta').textContent.includes('Jméno zákazníka ani text zprávy v něm nejsou')", 'obrazovka říká, že oznámení neobsahuje jméno zákazníka ani text zprávy');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'obrazovka nepřetéká do strany');
+    await t.krok('Oznámení do telefonu', () => t.ukaz('#ozKarta'));
+    const po = await t.P.js("const r=await SB.rpc('app_oznameni');return JSON.stringify(r.data)");
+    await t.over(JSON.stringify(po === JSON.stringify(d)), 'test nastavení nezměnil');
+  } },
   { id: 'HOL-DEN-04-read', puvodni: 'X41', nazev: 'Holič u budoucího střihu otevře Změnit termín a vidí svůj kalendář s volnými hodinami', async kroky(t) {
     const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const d=(r.data||[]).filter(y=>y.pujde_zrusit&&y.d>isoD(new Date()));return {n:(r.data||[]).length,x:d[0]||null,otisk:JSON.stringify((r.data||[]).map(y=>[y.id,y.d,y.a]))}");
     if (!s.x) t.preskoc('Holič nemá žádný budoucí střih v dalších dnech.');
@@ -722,7 +737,7 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-DEN-04-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
+  skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-DEN-04-read', 'HOL-OZNAMENI-01-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
     b: ['HOL-KRESLA-01-read', 'HOL-KRESLA-02-write_and_save', 'HOL-KRESLA-03-write_and_save', 'HOL-KRESLA-04-write_and_save', 'HOL-KRESLA-05-write_nosave', 'HOL-TYDNY-01-read', 'HOL-TYDNY-02-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-11-write_and_save', 'HOL-KRESLA-10-write_and_save'],   // nejdřív část nabídky, potom zbytek celý
     b2: ['HOL-KRESLA-01-read', 'HOL-TYDNY-01-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-10-write_and_save'],   // druhý jazyk: jen kroky, které po sobě uklidí
     n: ['HOL-TYDNY-05-read'],   // holič bez křesel: účet zkholic3
