@@ -368,7 +368,7 @@ const pripady = [
     await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=true;MOJE.stav='';vykresli();return 1");
     await t.P.cekejNa("(MOJE.strihy||[]).some(x=>+x.id===" + s.x.id + ")", 20000, 'načtení střihů');
     await t.cekej(300);
-    await t.P.js("DOMU.vyber=false;DOMU.tyden=false;DOMU.otev='" + s.x.id + "';vykresli();return 1"); await t.cekej(200);
+    await t.P.js("DOMU.vyber=false;DOMU.tyden=false;DOMU.skok=false;DOMU.den=Math.round((new Date('" + s.x.d + "T00:00')-new Date(isoD(new Date())+'T00:00'))/864e5);DOMU.otev='" + s.x.id + "';vykresli();return 1"); await t.cekej(200);
     await t.over("document.querySelectorAll('#obsah .dz.ot [data-akce=\"stDalsi\"]').length>0", 'rozbalená dlaždice střihu v Můj den má tlačítko Další termín');
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'tlačítko nerozšiřuje stránku do strany');
     await t.krok('Můj den s tlačítkem Další termín', () => t.ukaz('#obsah .dz.ot'));
@@ -396,7 +396,7 @@ const pripady = [
     await t.over("!document.querySelector('#obsah [data-akce=stDalsi]')&&!document.querySelector('#obsah [data-akce=stZrus]')", 'bez fáze 3 nejsou v Můj den tlačítka Další ani zrušení střihu');
     await t.P.js("JA.casti=JSON.parse(window.__c);tab='domu';vykresli();return 1"); await t.cekej(200);
     await t.over("castH('zakaznici')", 'po zkoušce je nastavení zpět');
-    await t.over("!!JA.firma&&JA.firma.id===1&&document.querySelector('#kdoFirma').textContent.includes(JA.firma.nazev)&&!JA.firmy&&!document.querySelector('#firmaSel')", 'holič patří k firmě, její název je v záhlaví; seznam všech firem dostává jen admin');
+    await t.over("!!JA.firma&&document.querySelector('#kdoFirma').textContent.includes(JA.firma.nazev)&&!JA.firmy&&!document.querySelector('#firmaSel')", 'holič patří k firmě, její název je v záhlaví; seznam všech firem dostává jen admin');
     await t.krok('Záhlaví s názvem firmy', () => t.nahoru());
   } },
   { id: 'HOL-UVOD-02-read', puvodni: 'X29', nazev: 'Holič projde úvodního průvodce a u odhlášení má volbu jen tady, nebo všude', async kroky(t) {

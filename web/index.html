@@ -195,9 +195,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261213f"></script>
-<script src="js/najem.js?v=20261213f"></script>
-<script src="js/simulace.js?v=20261213f"></script>
+<script src="js/vypocet.js?v=20261214a"></script>
+<script src="js/najem.js?v=20261214a"></script>
+<script src="js/simulace.js?v=20261214a"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -678,7 +678,7 @@ function vDomu(){
     const dzK=(x,d)=>String(x.id||d+'|'+x.a);
     const dzZ=(x,d,m)=>{const k=dzK(x,d),ot=!m&&!DOMU.vyber&&DOMU.otev===k,se=DOMU.vyber&&DOMU.sel[k],te=d===dnes&&hod(x.a)<=tedH&&tedH<Math.max(hod(x.b),hod(x.a)+1);
       if(m)return `<div class="smena zak dz m${se?' sel':''}${te?' ted':''}${x.bez?' pr':''}" data-dz="${esc(k)}" data-jdi="${dniOd(d)}" tabindex="0" title="${esc(x.a)}–${esc(x.b)} ${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''} · ${x.bez?L('přidělen','assigned'):L('tvůj','yours')}"><div class="dz-c">${hod(x.a)}</div><div class="dz-j">${esc(x.jmeno)}</div><span class="zak-s" hidden>${zakS(x)}</span></div>`;
-      return `<div class="smena zak dz${ot?' ot':''}${se?' sel':''}${te?' ted':''}" data-dz="${esc(k)}" tabindex="0"><div class="dz-c">${esc(x.a)}–${esc(x.b)}${te?' · '+L('teď','now'):''} <span class="dz-s${x.bez?' pr':''}">${x.bez?L('přidělen','assigned'):L('tvůj','yours')}</span></div><div class="dz-j">${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}</div>${x.sluzba?`<div class="mala">${esc(x.sluzba)}</div>`:''}<div class="dz-i">${znacky(x)}</div><div class="dz-det">${zakD(x)}${zakS(x)}<span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="${castH('zakaznici')&&x.stat?'predP':'pjOtevri'}" data-id="${x.id}">${castH('zakaznici')&&x.stat?L('Dokončit','Finish'):L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')&&!(d===dnes&&castH('prijmy')&&x.stat)?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Objednat další termín','Book another appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit rezervaci střihu','Cancel haircut booking')}">✕</button>`:''}</span></div></div>`};
+      return `<div class="smena zak dz${ot?' ot':''}${se?' sel':''}${te?' ted':''}" data-dz="${esc(k)}" tabindex="0"><div class="dz-c">${esc(x.a)}–${esc(x.b)}${te?' · '+L('teď','now'):''} <span class="dz-s${x.bez?' pr':''}">${x.bez?L('přidělen','assigned'):L('tvůj','yours')}</span></div><div class="dz-j">${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}</div>${x.sluzba?`<div class="mala">${esc(x.sluzba)}</div>`:''}<div class="dz-i">${znacky(x)}</div><div class="dz-det">${zakD(x)}${zakS(x)}${x.dalsi?`<div class="mala zak-dal">📅 ${L('Další termín','Next appointment')}: <b>${datum(x.dalsi,true)}</b></div>`:''}<span class="zak-tl">${d===dnes&&!POHLED&&x.id&&castH('prijmy')?`<button type="button" class="tl mal" data-akce="${castH('zakaznici')&&x.stat?'predP':'pjOtevri'}" data-id="${x.id}">${castH('zakaznici')&&x.stat?L('Dokončit','Finish'):L('Platba','Payment')} ›</button>`:''}${!POHLED&&x.id&&castH('zakaznici')&&!(d===dnes&&castH('prijmy')&&x.stat)?`<button type="button" class="tl mal" data-akce="stDalsi" data-id="${x.id}" title="${L('Objednat další termín','Book another appointment')}">${L('Další','Next')}</button>`:''}${x.pujde_zrusit&&!POHLED&&x.id&&castH('zakaznici')?`<button type="button" class="tl mal" data-akce="stZrus" data-id="${x.id}" title="${L('Zrušit rezervaci střihu','Cancel haircut booking')}">✕</button>`:''}</span></div></div>`};
     const dzV=(h,d,m)=>{const kl=d===dnes&&muze&&!DOMU.vyber;return m?`<div class="dz m vol" data-jdi="${dniOd(d)}" tabindex="0"><div class="dz-c">${h}</div><div class="dz-j">–</div></div>`:`<div class="dz vol"${kl?` data-dzv="${h}" tabindex="0"`:''}><div class="dz-c">${h}:00–${h+1}:00</div><div class="dz-j">${L('volná hodina','free hour')}</div>${kl?`<div class="mala">＋ ${L('neobjednaný','walk-in')}</div>`:''}</div>`};
     const zak=(d,m)=>{const z=(MOJE.strihy||[]).filter(x=>x.d===d),ul=d===dnes&&castH('zakaznici')&&!POHLED?`<p class="radek" style="margin:8px 0 0"><button type="button" class="tl mal" id="ulTl" data-akce="ulOtevri">＋ ${L('Neobjednaný · kdo je teď volný','Walk-in · who is free now')}</button>${UL.hotovo?` <span class="ok" id="ulHotovo">✓ ${L('Zapsáno','Added')}: ${esc(UL.hotovo)}</span>`:''}</p>`:'',pol=z.map(x=>[hod(x.a),dzZ(x,d,m)]),kryto=h=>z.some(x=>hod(x.a)<=h&&h<Math.max(hod(x.b),hod(x.a)+1));
       vse.filter(s=>s.dat===d).forEach(s=>{for(let h=s.a;h<s.b;h++)if(!kryto(h))pol.push([h,dzV(h,d,m)])});pol.sort((x,y)=>x[0]-y[0]);
@@ -1200,6 +1200,7 @@ async function stDalsiTydnu(n){const D=ST.d;if(!D||D.posilam)return;n=+n;D.tydnu
 function stDalsiDialog(){const D=ST.d,x=D.x;
   let o=`<h3 style="margin-top:0">${L('Další termín','Next appointment')}</h3>${x.jmeno?`<p id="stDalsiKdo"><b>${esc(x.jmeno)}</b>${x.sluzba?` <span class="mala">· ${esc(x.sluzba)}</span>`:''}</p>`:''}`;
   if(D.hotovo)return dialog(o+`<p class="ok" id="stDalsiHotovo"><b>${esc(D.hotovo)}</b></p><div class="radek">${D.kPlatbe?`<button type="button" class="tl hl-tl" data-akce="pjOtevri" data-id="${D.x.id}" id="stDalsiPlatba">${L('Pokračovat k platbě','Continue to payment')} ›</button>`:''}${tlZavrit()}</div>`);
+  if(x.dalsi)o+=`<p class="mala" id="stDalsiUz">📅 ${L('Další termín už má','Next appointment is already booked')}: <b>${datum(x.dalsi,true)}</b>. ${L('Novou rezervací přidáš další, ta první zůstane.','A new booking adds another one, the first one stays.')}</p>`;
   o+=`<div class="radek" id="stDalsiTydny">${[3,4,5,6].map(n=>`<button type="button" class="tl${D.tydnu===n?' hl-tl':''}" data-akce="stDalsiT" data-n="${n}">${L('za '+n+(n<5?' týdny':' týdnů'),'in '+n+' weeks')}</button>`).join('')}</div>`;
   if(D.tydnu){
     if(!D.data)o+=`<p class="mala">${L('Hledám volné termíny…','Looking for free times…')}</p>`;
@@ -1207,10 +1208,11 @@ function stDalsiDialog(){const D=ST.d,x=D.x;
     else o+=`<p class="mala">${L('Volné termíny kolem','Free times around')} ${esc(D.data.cil)}:</p><div id="stDalsiTerminy">${D.data.terminy.map(t=>`<button type="button" class="tl st-d${D.z===t.z?' hl-tl':''}" data-akce="stDalsiZ" data-z="${esc(t.z)}">${esc(t.t)}${t.presne?' ★':''}</button>`).join('')}</div>`}
   if(D.chyba)o+=`<p class="chyba" id="stDalsiCh">${esc(D.chyba)}</p>`;
   dialog(o+`<div class="radek">${D.z?`<button type="button" class="tl hl-tl" data-akce="stDalsiOk"${D.posilam?' disabled':''}>${L('Zarezervovat','Book')}</button>`:''}${tlZavrit()}</div>`)}
-async function stDalsiOk(){const D=ST.d;if(!D||D.posilam||!D.z)return;D.posilam=true;D.chyba='';stDalsiDialog();
+function bezEmailuOk(x){return x.ma_email||confirm(L('Zákazník nemá vyplněný e-mail. Bez něj mu nepřijde potvrzení ani připomenutí a nemáš ho jak upozornit, ani kdyby se rezervace musela zrušit. Zarezervovat i tak?','The customer has no e-mail. Without it they get no confirmation or reminder, and you cannot let them know even if the booking had to be cancelled. Book anyway?'))}
+async function stDalsiOk(){const D=ST.d;if(!D||D.posilam||!D.z)return;if(!bezEmailuOk(D.x))return;D.posilam=true;D.chyba='';stDalsiDialog();
   try{const {data,error}=await SB.rpc('app_strih_dalsi',{p_strih_id:D.x.id,p_z:D.z});if(error)throw error;
     D.hotovo=L('Zarezervováno','Booked')+': '+data.termin+'. '+(data.email?L('Potvrzení pro zákazníka čeká ve frontě e-mailů.','The confirmation for the customer is queued.'):L('Zákazník nemá e-mail – řekni mu termín sám.','The customer has no e-mail – tell them the time yourself.'));
-    PJ.dalsiId=null;MOJE.stav='';ST.stav=''
+    D.x.dalsi=D.z.slice(0,10);PJ.dalsiId=null;MOJE.stav='';ST.stav=''
   }catch(e){D.chyba=String(e.message||e);D.z='';D.posilam=false;return stDalsiTydnu(D.tydnu).then(()=>{if(ST.d===D){D.chyba=String(e.message||e);stDalsiDialog()}})}
   D.posilam=false;stDalsiDialog()}
 function stZrusOtevri(id){const x=(MOJE.strihy||[]).find(s=>+s.id===+id);if(!x)return;ST.hlDomu='';
@@ -2243,7 +2245,7 @@ function predPKalDialog(){const x=PPL.x,K=PPL.kal,D=K.data;
   if(K.chyba)o+=`<p class="chyba" id="predKalCh">${esc(K.chyba)}</p>`;
   if(K.z)o+=`<p id="predKalVyber" style="margin-bottom:4px">${L('Vybráno','Selected')}: <b>${velke(DNY_C()[(new Date(K.z.slice(0,10)).getDay()+6)%7])} ${datum(K.z.slice(0,10),true)} · ${+K.z.slice(11,13)}:00</b></p>`;
   dialog(o+`<div class="radek" style="margin-top:10px">${K.z?`<button type="button" class="tl hl-tl" data-akce="predPKalOk" id="predKalOk"${K.posilam?' disabled':''}>${L('Zarezervovat a k platbě','Book and go to payment')} ›</button>`:''}<button type="button" class="tl" data-akce="predPZpet">‹ ${L('Zpět','Back')}</button></div>`)}
-async function predPKalOk(){const x=PPL.x,K=PPL.kal;if(!x||!K||!K.z||K.posilam)return;K.posilam=true;K.chyba='';predPKalDialog();
+async function predPKalOk(){const x=PPL.x,K=PPL.kal;if(!x||!K||!K.z||K.posilam)return;if(!bezEmailuOk(x))return;K.posilam=true;K.chyba='';predPKalDialog();
   try{const {data,error}=await SB.rpc('app_strih_dalsi',{p_strih_id:x.id,p_z:K.z});if(error)throw error;
     x.dalsi=K.z.slice(0,10);MOJE.stav='';ST.stav='';PPL.kal=null;$('#dlg').close();
     tab='prijmy';PJ.zamer=true;PJ.hotovo=null;PJ.chci=+x.id;PJ.plat=null;PJ.stav='';PJ.data=null;PJ.dalsiId=null;PJ.hlTermin=L('Další termín zarezervován','Next appointment booked')+': '+data.termin+'.';vykresli();scrollTo(0,0)
