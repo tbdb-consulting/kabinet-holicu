@@ -1,6 +1,6 @@
 // Spouštěč testovacích případů se snímkem každého kroku.
 //   node spust.js <sada>[:skupina]        např.  node spust.js holic:a   |   node spust.js sprava:c
-// Proměnné prostředí: KH_JAZYK=cs|en (jen holič), KH_PRIPADY=V2,V5 (jen vybrané), KH_VEN=složka výstupu,
+// Proměnné prostředí: KH_JAZYK=cs|en (jen holič), KH_PRIPADY=HOL-KRESLA-06-write_and_save,V5 (jen vybrané; nový kód nebo původní), KH_VEN=složka výstupu,
 //                     KH_PRIPONA=majitel|mobil… (vlastní složka snímků a soubor výsledků), KH_ZARIZENI=mobil|pocitac (přebije zařízení sady),
 //                     KH_MISTNI=složka web na disku (soubory aplikace z disku místo ze živého webu), KH_WEB=adresa aplikace, KH_PROFIL=profil Chromu se zkušebním přihlášením.
 // Výstup (snímky, vysledek.json) patří MIMO repozitář – na snímcích jsou skutečná data.
@@ -27,7 +27,7 @@ const S = require('./sady/' + sada + '.js');
 const jen = (process.env.KH_PRIPADY || '').split(',').map(x => x.trim()).filter(Boolean);
 let ids = skupina ? S.skupiny[skupina] : S.pripady.map(p => p.id);
 if (!ids) { console.error('Sada ' + sada + ' nemá skupinu ' + skupina); process.exit(2); }
-if (jen.length) ids = ids.filter(i => jen.includes(i));
+if (jen.length) ids = ids.filter(i => jen.includes(i) || jen.includes((S.pripady.find(p => p.id === i) || {}).puvodni));   // KH_PRIPADY bere nový kód i původní (např. V2)
 const pripady = ids.map(i => S.pripady.find(p => p.id === i) || (() => { throw new Error('Neznámý případ ' + i); })());
 const cisty = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50);
 const PRIPONA = process.env.KH_PRIPONA || '';   // např. majitel, mobil – snímky do vlastní složky a výsledky do vysledek-<přípona>.json
@@ -57,7 +57,7 @@ const slozka = sada + (S.jazyky ? '-' + JAZYK : '') + (PRIPONA ? '-' + PRIPONA :
   const dir = path.join(VEN, slozka); fs.mkdirSync(dir, { recursive: true });
   const vysledky = [];
   for (const pripad of pripady) {
-    const v = { id: pripad.id, nazev: pripad.nazev, sada, skupina: skupina || '', jazyk: S.jazyky ? JAZYK : 'cs', zarizeni: S.zarizeni, kdy: new Date().toISOString(), kroky: [], overeno: [], stav: 'prošel', chyba: null };
+    const v = { id: pripad.id, puvodni: pripad.puvodni || null, nazev: pripad.nazev, sada, skupina: skupina || '', jazyk: S.jazyky ? JAZYK : 'cs', zarizeni: S.zarizeni, kdy: new Date().toISOString(), kroky: [], overeno: [], stav: 'prošel', chyba: null };
     let n = 0; const d0 = P.dialogy.length, c0 = P.chyby.length;
     const t = {
       P, cekej, WEB, JAZYK, nacti, L: (cs, en) => JAZYK === 'en' ? en : cs,

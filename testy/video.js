@@ -11,14 +11,14 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 // pořadí záběrů: [sada, číslo případu, kdo to dělá, (volitelně) jen tyto kroky od 1]
 const VIDEA = [
   { soubor: '1_mesicni_kolobeh', nazev: 'Měsíční koloběh: od přání po zaplacený nájem', zabery: [
-    ['holic', 'R1', 'Holič'], ['holic', 'R2', 'Holič'], ['sprava', 'S2', 'Správa'], ['sprava', 'S12', 'Správa'], ['sprava', 'S4', 'Správa'],
-    ['sprava', 'S7', 'Správa'], ['sprava', 'S8', 'Správa'], ['holic', 'H1', 'Holič'], ['holic', 'H3', 'Holič'], ['holic', 'H4', 'Holič'],
-    ['sprava', 'F8', 'Správa'], ['sprava', 'F3', 'Správa'], ['sprava', 'F5', 'Správa'], ['holic', 'N2', 'Holič'], ['holic', 'N3', 'Holič'],
-    ['sprava', 'F10', 'Správa'], ['sprava', 'F11', 'Správa'], ['sprava', 'F15', 'Správa'], ['holic', 'N5', 'Holič'], ['holic', 'N6', 'Holič']] },
+    ['holic', 'HOL-PRANI-01-read', 'Holič'], ['holic', 'HOL-PRANI-02-write_and_save', 'Holič'], ['sprava', 'MAJ-ROZPIS-02-read', 'Správa'], ['sprava', 'MAJ-ROZPIS-05-read', 'Správa'], ['sprava', 'MAJ-ROZPIS-06-write_and_save', 'Správa'],
+    ['sprava', 'MAJ-ROZPIS-09-write_and_save', 'Správa'], ['sprava', 'MAJ-ROZPIS-10-write_and_save', 'Správa'], ['holic', 'HOL-TYDNY-01-read', 'Holič'], ['holic', 'HOL-TYDNY-03-read', 'Holič'], ['holic', 'HOL-TYDNY-04-read', 'Holič'],
+    ['sprava', 'MAJ-PLATBY-06-write_and_save', 'Správa'], ['sprava', 'MAJ-PLATBY-07-write_and_save', 'Správa'], ['sprava', 'MAJ-PLATBY-08-read', 'Správa'], ['holic', 'HOL-NAJEM-02-read', 'Holič'], ['holic', 'HOL-NAJEM-03-read', 'Holič'],
+    ['sprava', 'MAJ-PLATBY-09-write_and_save', 'Správa'], ['sprava', 'MAJ-PLATBY-10-write_and_save', 'Správa'], ['sprava', 'MAJ-PLATBY-14-write_and_save', 'Správa'], ['holic', 'HOL-NAJEM-04-read', 'Holič'], ['holic', 'HOL-NAJEM-05-read', 'Holič']] },
   { soubor: '2_smena_behem_tydne', nazev: 'Směna během týdne: uvolnit, převzít, vzít volný čas', zabery: [
-    ['holic', 'V1', 'Holič'], ['holic', 'V8', 'Holič'], ['holic', 'V9', 'Holič'], ['holic', 'V16', 'Holič'], ['holic', 'V11', 'Holič'],
-    ['holic', 'V2', 'Holič'], ['holic', 'V5', 'Holič'], ['holic', 'V3', 'Holič'], ['holic', 'V4', 'Holič'], ['holic', 'V6', 'Holič'], ['holic', 'V7', 'Holič'],
-    ['sprava', 'U2', 'Správa'], ['sprava', 'V15', 'Správa'], ['sprava', 'F5', 'Správa']] },
+    ['holic', 'HOL-KRESLA-01-read', 'Holič'], ['holic', 'HOL-KRESLA-02-write_and_save', 'Holič'], ['holic', 'HOL-KRESLA-03-write_and_save', 'Holič'], ['holic', 'HOL-KRESLA-04-write_and_save', 'Holič'], ['holic', 'HOL-KRESLA-05-write_nosave', 'Holič'],
+    ['holic', 'HOL-KRESLA-06-write_and_save', 'Holič'], ['holic', 'HOL-KRESLA-07-write_and_save', 'Holič'], ['holic', 'HOL-KRESLA-08-write_nosave', 'Holič'], ['holic', 'HOL-KRESLA-09-write_nosave', 'Holič'], ['holic', 'HOL-KRESLA-10-write_and_save', 'Holič'], ['holic', 'HOL-KRESLA-11-write_and_save', 'Holič'],
+    ['sprava', 'MAJ-UVOLNENE-02-read', 'Správa'], ['sprava', 'MAJ-POHLED-02-read', 'Správa'], ['sprava', 'MAJ-PLATBY-08-read', 'Správa']] },
 ];
 
 (async () => {

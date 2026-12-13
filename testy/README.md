@@ -32,4 +32,6 @@ Skutečný telefon (Android, kabel, zapnuté ladění přes USB): `adb forward t
 
 Změny před nasazením: `KH_MISTNI=<složka web>` bere soubory aplikace z disku místo ze živého webu.
 
+Kódy případů: `KDO-OBLAST-ČÍSLO-DRUH` (`HOL` holič, `MAJ` majitel, `PRO` provozní, `ADM` admin, `VER` nepřihlášený; `read` jen čte, `write_nosave` zapíše a vrátí, `write_and_save` zapíše a změna zůstane). Původní kód je v poli `puvodni`; `KH_PRIPADY` bere nový i původní.
+
 Nespouští se A8 (úprava rozhodnutí o nájmu nemá obrazovku; pravidla ověřují A8a–A8c v databázi), P5 a P6 (ručně).

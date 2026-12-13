@@ -273,6 +273,10 @@ slovníku `LOGN` ve webu.**
 
 `cd testy; node spust.js <sada>:<skupina>` – bez `KH_MISTNI` proti živému webu, s `KH_MISTNI=<složka web>` proti místním
 souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPADY=X25` jen vybrané, `KH_ZARIZENI=mobil`, `KH_JAZYK=en`.
+- **Kódy testů (Keksa 13. 12. 2026, schváleno všech 116):** `KDO-OBLAST-ČÍSLO-DRUH`, např. `MAJ-PLATBY-09-write_and_save`. KDO: `HOL` holič, `MAJ` majitel,
+  `PRO` provozní, `ADM` admin, `VER` nepřihlášený. DRUH: `read` jen čte, `write_nosave` zapíše a po sobě vrátí, `write_and_save` zapíše a změna zůstane.
+  Název = jedna věta „kdo, co udělá, co má vidět“, bez slova „směna“. Původní kód (X25, S7…) je u každého testu v poli `puvodni` a `KH_PRIPADY` bere obojí;
+  starší zápisy v tomto souboru používají původní kódy. Nový test dostane další číslo ve své oblasti. Skupiny (`holic:a`, `sprava:c`…) se neměnily.
 - **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`. `sprava:a` a `v` ostrá data na chvíli
   mění a vracejí – po běhu ověřit, že je vše zpět. `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují – jen na výslovný pokyn.
 - **Testy potvrzují `confirm` samy** – nikdy v nich neklikat na Zrušit střih, uložení ani odhlášení.
