@@ -282,9 +282,11 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
   `select aplikace.zk_napln_vse()`. Testy holiče berou provozovny, hodiny a křesla z dat účtu (nic natvrdo na Kabinet). `sprava:b` nově obsahuje i uzavření týdne
   (`MAJ-ROZPIS-11`); platba v `MAJ-PLATBY-09` jde mimo Kabinet prvnímu holiči s předpisem (zkušební holič 1 = účet `zkholic1`), jinak `KH_HOLIC=<id>`.
   Generátor (migrace `20261213195656`): zkušební holič 1 nemá křeslo v sobotu a v neděli prvního zveřejněného týdne nemá zákazníky.
-  **Co ve zkušební firmě dál neprojde:** `HOL-TYDNY-05` a `HOL-NAJEM-01` (chybí holič bez křesel a bez předpisu – potřebuje nový účet), `MAJ-PLATBY-08`
-  (v lednu nikdo nemá hodiny navíc), `MAJ-ROZPIS-05` (všem se vše vešlo), `MAJ-UVOLNENE-01` (pouštět pod franšízou), `PRO-UVOD-01` (provozní bez křesla),
-  `ADM-*` (zkušební admin neexistuje).
+  Generátor (migrace `20261213201625`, `20261213201958`): holič 3 (účet `zkholic3`) nemá žádné křeslo; převzetí nabídky dělá holič 1 v sobotu
+  lednového týdne (hodiny navíc v lednu); holič 2 má cíl 20 h a může jen út a čt (v návrhu týdne mu hodiny chybí); holič 6 (účet `zkholic6`) je i provozní.
+  Nové skupiny s vlastním výchozím účtem: `holic:n` (holič bez křesel, `zkholic3`), `sprava:s` (provozní, který stříhá, `zkholic6`), `sprava:fr`
+  (prázdný přehled uvolněných křesel, `zkframajitel`). Ve zkušební firmě prochází 111 ze 116; zbývá `HOL-DEN-01` (v neděli nemá Můj den další dny),
+  `VER-PRIHLASENI-03` (posílá skutečný e-mail, jen s `KH_EMAIL`) a `ADM-*` (zkušební admin neexistuje – rozhodnutí Keksy).
 - **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`. `sprava:a` a `v` ostrá data na chvíli
   mění a vracejí – po běhu ověřit, že je vše zpět. `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují – jen na výslovný pokyn.
 - **Testy potvrzují `confirm` samy** – nikdy v nich neklikat na Zrušit střih, uložení ani odhlášení.

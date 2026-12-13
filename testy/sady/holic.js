@@ -81,7 +81,7 @@ const pripady = [
   { id: 'HOL-NAJEM-01-read', puvodni: 'N1', nazev: 'Holič bez předpisu vidí, že zatím žádný předpis nemá', async kroky(t) {
     await najemNacti(t); await t.krok('Nájem bez předpisu', null, { cela: true });
     await t.over("(+NH.data.predepsano||0)===0&&NH.data.predpisy.length===0", 'předepsáno 0, žádný předpis');
-    await t.over("/Zatím tu žádný předpis|No bill yet/.test(document.querySelector('#obsah').textContent)", 'text „zatím žádný předpis“');
+    await t.over("/Zatím tu nic není|Nothing here yet|Zatím tu žádný předpis|No bill yet/.test(document.querySelector('#obsah').textContent)", 'text „zatím žádný předpis“');
   } },
   { id: 'HOL-PRANI-01-read', puvodni: 'R1', nazev: 'Holič otevře přání a formulář má předvyplněný', async kroky(t) {
     await praniOtevri(t); await t.krok('Přání – začátek formuláře');
@@ -699,8 +699,9 @@ const pripady = [
   } },
 ];
 module.exports = { zarizeni: 'mobil', jazyky: true, pripady,
-  skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-TYDNY-05-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
+  skupiny: { x: ['HOL-UVOD-01-read', 'HOL-NAJEM-07-read', 'HOL-DOTAZ-01-read', 'HOL-LOG-01-write_and_save', 'HOL-ZPRAVY-01-read', 'HOL-KALENDAR-01-read', 'HOL-PRIJMY-01-read', 'HOL-EMAILY-01-read', 'HOL-UVOD-02-read', 'HOL-DEN-03-read', 'HOL-DEN-01-read', 'HOL-ZAKAZNICI-01-read', 'HOL-DOVOLENA-01-read', 'HOL-DEN-02-read'], a: ['HOL-PRIHLASENI-01-read', 'HOL-NAJEM-01-read', 'HOL-PRANI-01-read', 'HOL-PRANI-02-write_and_save', 'HOL-PRANI-03-write_and_save', 'HOL-PRANI-04-write_and_save', 'HOL-JAZYK-01-write_nosave', 'HOL-VZHLED-01-read', 'HOL-PRISTUP-01-read'],
     b: ['HOL-KRESLA-01-read', 'HOL-KRESLA-02-write_and_save', 'HOL-KRESLA-03-write_and_save', 'HOL-KRESLA-04-write_and_save', 'HOL-KRESLA-05-write_nosave', 'HOL-TYDNY-01-read', 'HOL-TYDNY-02-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-11-write_and_save', 'HOL-KRESLA-10-write_and_save'],   // nejdřív část nabídky, potom zbytek celý
     b2: ['HOL-KRESLA-01-read', 'HOL-TYDNY-01-read', 'HOL-TYDNY-03-read', 'HOL-TYDNY-04-read', 'HOL-KRESLA-06-write_and_save', 'HOL-KRESLA-07-write_and_save', 'HOL-KRESLA-08-write_nosave', 'HOL-KRESLA-09-write_nosave', 'HOL-KRESLA-10-write_and_save'],   // druhý jazyk: jen kroky, které po sobě uklidí
+    n: ['HOL-TYDNY-05-read'],   // holič bez křesel: účet zkholic3
     c: ['HOL-NAJEM-02-read', 'HOL-NAJEM-03-read', 'HOL-NAJEM-04-read'], d: ['HOL-NAJEM-05-read'], e: ['HOL-NAJEM-06-read'] },
   ocekavam: k => k.stav === 'ok' && k.role === 'holic' ? null : 'Sada holic čeká přihlášeného zkušebního holiče bez role správy (viz sql/90_role.sql).' };

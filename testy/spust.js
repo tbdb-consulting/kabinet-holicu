@@ -15,7 +15,8 @@ const WEB = process.env.KH_WEB || 'https://tbdb-consulting.github.io/kabinet-hol
 const ZAKLAD = 'C:/Projekty TBDB/_kabinet_test_profil';
 const UCTY = { zkmajitel: 9341, zkprovozni: 9342, zkholic1: 9343, zkholic3: 9344, zkholic6: 9345, zkframajitel: 9346, zkfrbmajitel: 9347, zkfraprovozni: 9348, zkfrbprovozni: 9349 };
 const [sada0, skupina0] = String(process.argv[2] || '').split(':');
-const UCET = process.env.KH_UCET || (sada0 === 'holic' ? 'zkholic1' : sada0 === 'sprava' ? (skupina0 === 'o' ? 'zkprovozni' : 'zkmajitel') : 'puvodni');
+// skupina holic:n = holič bez křesel (zkholic3), sprava:s = provozní, který stříhá (zkholic6), sprava:fr = majitel franšízy A (prázdný přehled uvolněných křesel)
+const UCET = process.env.KH_UCET || (sada0 === 'holic' ? (skupina0 === 'n' ? 'zkholic3' : 'zkholic1') : sada0 === 'sprava' ? ({ o: 'zkprovozni', s: 'zkholic6', fr: 'zkframajitel' }[skupina0] || 'zkmajitel') : 'puvodni');
 if (UCET !== 'puvodni' && !UCTY[UCET]) { console.error('Neznámý účet ' + UCET + '. Známé: ' + Object.keys(UCTY).join(', ') + ', puvodni'); process.exit(2); }
 const PROFIL = process.env.KH_PROFIL || (UCET === 'puvodni' ? ZAKLAD : ZAKLAD + '_' + UCET);
 const PORT = UCET === 'puvodni' ? 9333 : UCTY[UCET];
