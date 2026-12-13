@@ -34,6 +34,7 @@ body.vlozeno{background:transparent}body.vlozeno header{display:none}body.vlozen
 .fixb{background:#e8f0f7;border:2px solid var(--b);border-radius:8px;padding:10px;margin:0 0 10px}
 .fixb.upr{background:#fff8e1;border-color:#e65100}
 .b.fx.jde{cursor:pointer;outline:2px solid #e65100}
+.otz{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}.ot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;background:#fff;border:1px solid var(--li);border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit}.ot span{font-size:20px;line-height:1.2}.ot b{font-size:14px}.ot small{font-size:12px;color:var(--se)}.ot.on{border:2px solid var(--b);background:#e8f0f7}.ot.chy small{color:var(--chyba);font-weight:bold}
 .sk{font-weight:bold;color:var(--se);font-size:12.5px;margin:10px 0 2px}
 .kr small{color:var(--se);font-weight:bold;min-width:34px}.kr.on small{color:#fff}
 .dl em{font-style:normal;font-size:12px;color:var(--se);flex-basis:100%;margin:0 0 4px 32px}
@@ -182,13 +183,17 @@ function kresli(){
     ${A.d.nahled?`<p class="pozor">${L('Náhled za holiče – odeslat nejde.','Preview as a barber – cannot be sent.')}</p>`:''}${nahledHtml()}${patickaHtml()}</div>`
    :`<div class="karta test"><b>${L('ZKUŠEBNÍ UKÁZKA:','TEST DEMO:')}</b> ${L('nic se neukládá, údaje jsou vymyšlené. Ostrá verze je na téhle adrese bez „?test“.','nothing is saved, the data is made up. The real one is at this address without “?test”.')}
     <div class="radek"><button class="tl${S.fix?' on':''}" data-akce="fix">${L('ukázka: holič s fixem','demo: barber with a fix')}</button><button class="tl" data-jaz="${EN?'cs':'en'}">${EN?'Česky':'English'}</button></div></div>`;
+  /* Dlaždice otázek se stavem (Keksa 13. 12. 2026, varianta H2): ukazuje se jen vybraná otázka; Uložit je pořád dole. Při chybě se otevře první otázka s chybou. */
+  {const q=S.q||1,dlv=Object.values(S.delka).filter(r=>r&&r[1]!=null).length,DN={min:L('míň delších dnů','fewer long days'),vic:L('víc kratších dnů','more short days'),rovno:L('rovnoměrně','evenly'),jedno:L('je mi to jedno','I don’t mind')},CH=S.hodin>0?L('chybí','missing'):L('není potřeba','not needed');
+   const Q=[[1,'⏱',L('Hodin týdně','Hours a week'),S.hodin+' h','hodin'],[2,'🗓',L('Kdy chceš a nemůžeš','When you want and can’t'),so.chci?L('chci ','want ')+so.chci+' h':so.muzu?L('můžu ','can ')+so.muzu+' h':CH,'mriz'],[3,'⏳',L('Hodin v kuse','Hours in a row'),dlv?dlv+' '+L('dní','days'):CH,'delka'],[4,'📆',L('Míň nebo víc dnů','Fewer or more days'),DN[S.dny]||CH,'dny'],[5,'💺',L('Křeslo','Chair'),S.jedno?DN.jedno:S.kresla.length?S.kresla.slice(0,3).join(', '):CH,'kresla'],[6,'📝',L('Ještě něco','Anything else'),S.pozn?L('vyplněno','filled in'):L('nepovinné','optional'),'']];
+   o+=`<div class="otz" id="otDl">${Q.map(([n,ik,t,p,k])=>`<button class="ot${n===q?' on':''}${(k&&e[k])||(p===CH&&S.hodin>0)?' chy':''}" data-otq="${n}"><span>${ik}</span><b>${n}. ${t}</b><small>${(k&&e[k])||(p===CH&&S.hodin>0)?'⚠ ':p!==CH&&n!==6?'✓ ':''}${esc(p)}</small></button>`).join('')}</div><style>#m [data-q]:not([data-q="${q}"]){display:none}</style>`}
   // 1. hodiny týdně
-  o+=`<div class="karta"><h2>1. ${L('Kolik hodin týdně chceš křeslo','How many chair hours a week do you want')}</h2>
+  o+=`<div class="karta" data-q="1"><h2>1. ${L('Kolik hodin týdně chceš křeslo','How many chair hours a week do you want')}</h2>
     <p>${S.fix?L('Jen hodiny navíc mimo tvůj fix. Když nechceš nic navíc, nech 0.','Only extra hours outside your fix. Leave 0 if you want none.'):L('Platíš za hodiny, které si zarezervuješ – 60 Kč za hodinu.','You pay for the hours you book – CZK 60 an hour.')}</p>
     <div class="krok"><button class="tl" data-hod="-1">−</button><b>${S.hodin} h</b><button class="tl" data-hod="1">+</button>
     <span class="mala">${L(`to je asi ${kc(S.hodin)} Kč měsíčně`,`about CZK ${kc(S.hodin)} a month`)}</span></div>${ch('hodin')}</div>`;
   // 2. mřížka hodin
-  o+=`<div class="karta"><h2>2. ${L('Kdy chceš a kdy nemůžeš','When you want to and when you can’t')}</h2>
+  o+=`<div class="karta" data-q="2"><h2>2. ${L('Kdy chceš a kdy nemůžeš','When you want to and when you can’t')}</h2>
     <div class="stri"><label><input type="checkbox" data-akce="stridani"${S.stridani?' checked':''}> <span>${L('Máš jiný rozvrh v sudém a v lichém týdnu? Zaškrtni a vyplníš každý zvlášť.','Is your schedule different in even and odd weeks? Tick this and fill in each one.')}</span></label>
       <div class="tydny">${tydny().map((t,i)=>`<div class="${i?'':'ted'}"><b>${t.kod} · ${t.par==='S'?L('sudý','even'):L('lichý','odd')}</b>${t.od}–${t.do}${i?'':'<br><b>'+L('tento týden','this week')+'</b>'}</div>`).join('')}</div>
       <p class="mala" style="margin:4px 0 0">${L('Tento týden a dalších 6 – ať víš, který je sudý a který lichý.','This week and the next 6 – so you know which is even and which is odd.')}</p></div>
@@ -205,23 +210,23 @@ function kresli(){
     ${S.hodin>0&&so.chci+so.muzu<S.hodin?`<p class="pozor">⚠ ${L(`Nesedí to: v otázce 1 chceš ${S.hodin} h týdně, ale v rozvrhu máš volných jen ${so.chci+so.muzu} h. Uvolni tu víc hodin, nebo uber v otázce 1.`,`This doesn’t add up: question 1 says ${S.hodin} h a week, but only ${so.chci+so.muzu} h are open here. Free up more hours or lower question 1.`)}</p>`
       :S.hodin>0&&so.chci<S.hodin?`<p class="pozor">⚠ ${L(`V otázce 1 chceš ${S.hodin} h týdně, ale označených „chci“ máš jen ${so.chci} h. Zbylých ${S.hodin-so.chci} h ti dáme tam, kde máš prázdno.`,`Question 1 says ${S.hodin} h a week, but you marked only ${so.chci} h as wanted. The other ${S.hodin-so.chci} h will go where you left it empty.`)}</p>`:''}${ch('mriz')}</div>`;
   // 3. jak dlouho v kuse
-  o+=`<div class="karta"><h2>3. ${L('Kolik hodin v kuse chceš stříhat','How many hours in a row do you want to cut')}</h2>
+  o+=`<div class="karta" data-q="3"><h2>3. ${L('Kolik hodin v kuse chceš stříhat','How many hours in a row do you want to cut')}</h2>
     <p>${L('Čísla jsou <b>počty hodin</b>. U každého dne klikni nejdřív na <b>nejmenší počet hodin</b>, kvůli kterému se ti vyplatí přijít, a pak na <b>největší počet hodin</b>, který v kuse zvládneš. Den, kdy nestříháš, nech prázdný.','The numbers are <b>hours</b>. For each day click first the <b>fewest hours</b> worth coming for, then the <b>most hours</b> you can do in a row. Leave a day empty if you don’t cut then.')}</p>`;
   DNY.forEach((x,d)=>{const r=S.delka[d];o+=`<div class="dl"><b>${L(x[1],x[2])}</b>${[3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="tl${r&&(n===r[0]||n===r[1])?' on':r&&r[1]!=null&&n>r[0]&&n<r[1]?' mezi':''}" data-dl="${d}-${n}">${n}</button>`).join('')}<em>${!r?L('nestříhám','not cutting'):r[1]==null?L(`nejmíň ${r[0]} h – klikni ještě na největší počet hodin`,`at least ${r[0]} h – now click the most hours`):r[0]===r[1]?L(`přesně ${r[0]} hodin v kuse`,`exactly ${r[0]} hours in a row`):L(`${r[0]} až ${r[1]} hodin v kuse`,`${r[0]} to ${r[1]} hours in a row`)}</em></div>`});
   o+=`<button class="tl" data-akce="pondeli">${L('Použít pondělí pro všechny dny','Use Monday for all days')}</button>${ch('delka')}</div>`;
   // 4. míň delších dnů, nebo víc kratších
-  o+=`<div class="karta"><h2>4. ${L('Radši míň delších dnů, nebo víc kratších?','Fewer long days, or more short ones?')}</h2><div class="radek">
+  o+=`<div class="karta" data-q="4"><h2>4. ${L('Radši míň delších dnů, nebo víc kratších?','Fewer long days, or more short ones?')}</h2><div class="radek">
     ${[['min',L('míň delších dnů','fewer long days')],['vic',L('víc kratších dnů','more short days')],['rovno',L('rozložit rovnoměrně','spread evenly')],['jedno',L('je mi to jedno','I don’t mind')]].map(([k,t])=>`<button class="tl${S.dny===k?' on':''}" data-dny="${k}">${t}</button>`).join('')}</div>${ch('dny')}</div>`;
   // 5. pořadí křesel
-  o+=`<div class="karta"><h2>5. ${L('Na kterém křesle chceš stříhat nejradši','Which chair do you like best')}</h2>
+  o+=`<div class="karta" data-q="5"><h2>5. ${L('Na kterém křesle chceš stříhat nejradši','Which chair do you like best')}</h2>
     <p>${L('Níž jsou <b>názvy křesel</b> (a jejich kódy) v obou provozovnách. <b>Vyber název křesla</b>, které máš nejradši, pak další v pořadí. Stačí první dvě tři; dalším kliknutím křeslo z pořadí vyndáš.','Below are the <b>chair names</b> (and codes) in both shops. <b>Pick the name of the chair</b> you like best, then the next ones in order. Two or three are enough; click again to remove one.')}</p>
     ${KRESLA.map(([p,kk])=>`<div class="sk">${p}</div>`+kk.map(([k,n])=>{const i=S.kresla.indexOf(k);return `<button class="tl kr${i>=0?' on':''}" data-kr="${k}"><span class="c">${i>=0?i+1:''}</span><small>${k}</small><span>${esc(n||'')}</span></button>`}).join('')).join('')}
     <button class="tl kr${S.jedno?' on':''}" data-akce="jedno"><span class="c">${S.jedno?'✓':''}</span><span>${L('Je mi to jedno','I don’t mind')}</span></button>${ch('kresla')}</div>`;
   // 6. poznámka
-  o+=`<div class="karta"><h2>6. ${L('Ještě něco?','Anything else?')} <span class="mala">(${L('nepovinné','optional')})</span></h2>
+  o+=`<div class="karta" data-q="6"><h2>6. ${L('Ještě něco?','Anything else?')} <span class="mala">(${L('nepovinné','optional')})</span></h2>
     <textarea id="pozn" placeholder="${L('Cokoli, co bychom měli vědět','Anything we should know')}">${esc(S.pozn)}</textarea><br><button class="mic" data-akce="mic" title="${L('Diktovat','Dictate')}">🎤</button></div>
     ${Object.keys(e).length?`<p class="chyba">${L('Ještě něco chybí – mrkni nahoru na červené řádky.','Something is still missing – check the red lines above.')}</p>`:''}
-    ${ch('odeslani')}<button class="hl" data-akce="odeslat"${!TEST&&(A.posilam||A.d.nahled)?' disabled style="opacity:.5"':''}>${A.posilam?L('Odesílám…','Sending…'):VLOZENO?L('Uložit přání','Save wishes'):L('Odeslat','Send')}</button>`;
+    ${(S.q||1)<6?`<p><button class="tl" data-otq="${(S.q||1)+1}">${L('Další otázka ›','Next question ›')}</button></p>`:''}${ch('odeslani')}<button class="hl" data-akce="odeslat"${!TEST&&(A.posilam||A.d.nahled)?' disabled style="opacity:.5"':''}>${A.posilam?L('Odesílám…','Sending…'):VLOZENO?L('Uložit přání','Save wishes'):L('Odeslat','Send')}</button>`;
   m.innerHTML=o;
 }
 function vystup(){const mr=g=>Object.fromEntries(DNY.map((x,d)=>[x[0],{urcite:g[d].map((v,i)=>v===1&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),spise:g[d].map((v,i)=>v===2&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null),nemuzu:g[d].map((v,i)=>v===3&&!jeFix(d,i+H0)?i+H0:null).filter(x=>x!==null)}]));
@@ -237,6 +242,7 @@ function over(){const e={},so=soucty(S.mriz.S),dl=Object.values(S.delka).filter(
     else if(Math.min(...dl.map(r=>r[0]))>S.hodin)e.delka=L(`Nejkratší doba je delší než tvých ${S.hodin} h týdně.`,`Your shortest stretch is longer than your ${S.hodin} h a week.`);
     if(!S.dny)e.dny=L('Vyber jednu možnost.','Pick one option.');
     if(!S.jedno&&!S.kresla.length)e.kresla=L('Klikni aspoň na jedno křeslo, nebo na „Je mi to jedno“.','Click at least one chair, or “I don’t mind”.')}
+  {const qq={hodin:1,mriz:2,delka:3,dny:4,kresla:5},k1=Object.keys(e).find(k=>qq[k]);if(k1)S.q=qq[k1]}
   S.chyby=e;return !Object.keys(e).length}
 let rec=null;
 document.addEventListener('input',e=>{if(e.target.id==='email')A.email=e.target.value;if(e.target.id==='pozn')S.pozn=e.target.value});
@@ -244,6 +250,7 @@ document.addEventListener('change',e=>{if(e.target.id==='nahled'){NAHLED=e.targe
 function prekresli(){const y=window.scrollY;kresli();window.scrollTo(0,y)}
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.jaz){EN=d.jaz==='en';if(!TEST)try{localStorage.setItem('kh_hodiny_jazyk',EN?'en':'cs')}catch(e){}if(Object.keys(S.chyby).length)over();return prekresli()}
+  if(d.otq){S.q=+d.otq;prekresli();if(VLOZENO&&window.parent!==window)parent.postMessage({khNahoru:1},location.origin);else scrollTo(0,0);return}
   if(d.hod){S.hodin=Math.max(0,Math.min(60,S.hodin+ +d.hod));return prekresli()}
   if(d.tyden){S.tyden=d.tyden;return prekresli()}
   if(d.b){const [dd,h]=d.b.split('-').map(Number),g=G();if(S.upravFix){S.fixy[dd][h-H0]=!S.fixy[dd][h-H0];return prekresli()}g[dd][h-H0]=(g[dd][h-H0]+1)%4;return prekresli()}

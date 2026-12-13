@@ -286,7 +286,11 @@ souborům; **databáze je vždy ostrá**. `KH_VEN` = složka snímků, `KH_PRIPA
   lednového týdne (hodiny navíc v lednu); holič 2 má cíl 20 h a může jen út a čt (v návrhu týdne mu hodiny chybí); holič 6 (účet `zkholic6`) je i provozní.
   Nové skupiny s vlastním výchozím účtem: `holic:n` (holič bez křesel, `zkholic3`), `sprava:s` (provozní, který stříhá, `zkholic6`), `sprava:fr`
   (prázdný přehled uvolněných křesel, `zkframajitel`). Ve zkušební firmě prochází 111 ze 116; zbývá `HOL-DEN-01` (v neděli nemá Můj den další dny),
-  `VER-PRIHLASENI-03` (posílá skutečný e-mail, jen s `KH_EMAIL`) a `ADM-*` (zkušební admin neexistuje – rozhodnutí Keksy).
+  `VER-PRIHLASENI-03` (posílá skutečný e-mail, jen s `KH_EMAIL`) a `ADM-HISTORIE-01`, `ADM-UVOD-01`, `ADM-FIRMY-02` – **testy admina běží jen v Kabinetu pod účtem admina, zkušební admin nebude (Keksa 13. 12. 2026)**.
+- **Dlaždice na obrazovkách (Keksa 13. 12. 2026, varianty A2, B1, C1, D1, E1, F1, G1, H2):** provozní má úvod a Ostatní z dlaždic (`uvod`, `ostatnip`); sousední obrazovky
+  správy jsou dlaždice pod nadpisem (`#parDl`); Holiči a křesla jsou mřížka (`#hkHolDl`, `#hkKrDl`); Nastavení (`NSEK`), Předpisy a platby (`PSEK`) a E-maily (`ESEK`)
+  mají všechna pole na stránce, ukazují jen vybranou část. Testy ji otevřou pomocí `cast(t, k)` nebo `pp(t, mesic, k)` v `sprava.js`. Moje týdny holiče = dlaždice týdnů (`MOJE.tyd`),
+  Chci stříhat = dlaždice otázek (`S.q`) ve `web/dotaznik-pro-holice-hodiny/`.
 - **Jako kontrolu pouštět jen** `sprava:a`, `k`, `n`, `o`, `p`, `u`, `v` a `holic:x`. `sprava:a` a `v` ostrá data na chvíli
   mění a vracejí – po běhu ověřit, že je vše zpět. `sprava:b`, `sprava:c` a `holic:a`–`e` zapisují – jen na výslovný pokyn.
 - **Testy potvrzují `confirm` samy** – nikdy v nich neklikat na Zrušit střih, uložení ani odhlášení.

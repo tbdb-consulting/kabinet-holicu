@@ -430,7 +430,10 @@ const pripady = [
     await t.P.klik('#ostatniDl .dl[data-tab="emaily"]'); await t.P.cekejNa("tab==='emaily'&&ST.stav==='ok'&&!!document.querySelector('#stVolby')", 20000, 'načtení nastavení e-mailů');
     await t.over("!!document.querySelector('#stPripominat')&&!!document.querySelector('#stNabizet')&&['pripomenuti','zruseni','potvrzeni'].every(k=>document.querySelector('#stT_'+k).placeholder.length>20)", 'holič má přepínače a tři vlastní texty s výchozím zněním');
     await t.over("!!document.querySelector('#stZrEmail')&&document.querySelector('#stZrEmail').checked===(ST.data.zruseni_emailem!==false)&&!!document.querySelector('#stZrNab')&&document.querySelector('#stZrNab').checked===(ST.data.zruseni_nabidnout!==false)&&+document.querySelector('#stNabDni').value===+ST.data.nabidka_dni", 'nastavení má i dvě volby pro zrušení zákazníkem: e-mail holiči a nabídka dalším zákazníkům');
-    await t.over("/fronty|queued/.test(document.querySelector('#stVolby').textContent)", 'obrazovka říká, že odesílání zatím není připojené');
+    await t.over("/fronty|queued/.test(document.querySelector('#obsah').textContent)", 'obrazovka říká, že odesílání zatím není připojené');
+    await t.over("[...document.querySelectorAll('#stDl .dl')].map(b=>b.dataset.k).join()==='pripom,bez,texty,zak,fronta'&&!document.querySelector('#stT_pripomenuti').offsetParent", 'nastavení je rozdělené do pěti dlaždic; texty jsou schované, dokud se neotevřou');
+    await t.P.klik('#stDl .dl[data-k="texty"]'); await t.cekej(300); await t.over("!!document.querySelector('#stT_pripomenuti').offsetParent&&!document.querySelector('#stPripominat').offsetParent", 'dlaždice Tvoje texty ukáže texty a schová připomínky');
+    await t.P.klik('#stDl .dl[data-k="pripom"]'); await t.cekej(300);
     await t.krok('E-maily zákazníkům: nastavení a texty', () => t.nahoru(), { cela: true });
     const pred = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return {n:r.data.length,s:(r.data.find(x=>x.ma_email&&x.pujde_zrusit)||{}),b:(r.data.find(x=>!x.ma_email&&x.pujde_zrusit)||{})}");
     await t.over(JSON.stringify(!!pred.s.id && !!pred.b.id), 've zkušebních datech je střih zákazníka s e-mailem i bez e-mailu');
@@ -613,8 +616,9 @@ const pripady = [
   { id: 'HOL-TYDNY-04-read', puvodni: 'H4', nazev: 'Holič vidí štítek jen u fixních bloků', async kroky(t) {
     await t.tab('tydny'); await t.P.cekejNa("MOJE.stav==='ok'", 20000, 'načtení');
     if (!(await t.P.js('return MOJE.data.tydny.some(x=>x.smeny.some(s=>s.fix))'))) t.preskoc('Zkušební holič nemá v týdnu fixní blok (připravuje ho sql/02).');
+    await t.P.js("const t=MOJE.data.tydny.find(x=>x.smeny.some(s=>s.fix));if(t&&MOJE.tyd!==t.od)document.querySelector('#mtDl [data-od=\"'+t.od+'\"]').click();return 1"); await t.cekej(300);
     await t.krok('Fixní blok se štítkem', () => t.ukaz('.stitek.pev'));
-    await t.over("document.querySelectorAll('#obsah .stitek.pev').length===MOJE.data.tydny.reduce((a,x)=>a+x.smeny.filter(s=>s.fix).length,0)", 'štítek mají jen fixní bloky');
+    await t.over("document.querySelectorAll('#obsah .stitek.pev').length===MOJE.data.tydny.filter(x=>x.od===MOJE.tyd).reduce((a,x)=>a+x.smeny.filter(s=>s.fix).length,0)&&document.querySelectorAll('#mtDl .dl').length===MOJE.data.tydny.length", 'týdny jsou dlaždice a štítek mají jen fixní bloky vybraného týdne');
   } },
   { id: 'HOL-KRESLA-06-write_and_save', puvodni: 'V2', nazev: 'Holič nabídne celé rezervované křeslo všem kolegům', async kroky(t) {
     await volneNacti(t); const s = mojeSmena(await tyden(t)); if (!s) t.preskoc('Nemám žádnou směnu k uvolnění.');
