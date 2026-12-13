@@ -1,8 +1,8 @@
 -- Okno Změna křesla (public.app_kreslo_zmena, Keksa 12. 12. 2026): provozní ve zveřejněném týdnu křeslo odebere, přidělí a přesune.
--- Běží nad zkušební firmou jako její provozní. Blok končí výjimkou „VYSLEDEK {…}“ – tím se VŠECHNO vrátí, v databázi nezůstane nic.
+-- Běží nad zkušební firmou jako její provozní; K11 a K12 nad Kabinetem pod testovacím účtem správy. Blok končí výjimkou „VYSLEDEK {…}“ – tím se VŠECHNO vrátí, v databázi nezůstane nic.
 -- Správně je "chyby": []. Účty se berou z analytika.opravneni a analytika.holic (v souboru žádná adresa není).
 do $$
-declare f int; tw date; s aplikace.smena; hol record; kol int; prov text; kod text; kod2 text; r text; n int; n0 int; sid bigint; tn date; tp date;
+declare f int; tw date; s aplikace.smena; hol record; kol int; prov text; kod text; kod2 text; r text; n int; n0 int; sid bigint; tn date; tp date; sk aplikace.smena; spr text;
   chyby text[] := '{}'; v jsonb := '{}'; a int; b int;
 begin
   select id into f from analytika.firma where zkusebni order by id limit 1;
@@ -72,5 +72,22 @@ begin
     begin perform public.app_kreslo_zmena(tp, 'pridel', kod, 0, 9, 10, s.holic_id); r := 'prošlo'; exception when others then r := sqlerrm; end;
     if r not like 'Měnit jde jen hodiny, které ještě nezačaly%' then chyby := chyby || ('K10 změna v minulosti: ' || r); end if;
   end if;
-  raise exception 'VYSLEDEK %', jsonb_build_object('chyby', to_jsonb(chyby), 'pripady', 10) || v;
+  -- K11, K12 skutečná firma (Kabinet): zkušební střih u skutečného holiče změnu nezastaví, skutečný střih ano (migrace 20261213231041)
+  select o.email into spr from analytika.opravneni o join analytika.holic h on h.id = o.holic_id and h.zkusebni where coalesce(o.firma_id, 1) = 1 and o.role in ('majitel', 'admin') order by o.id limit 1;
+  select sm.* into sk from aplikace.smena sm join aplikace.tyden t on t.od = sm.tyden_od and t.firma_id = sm.firma_id and t.stav = 'zverejneno'
+    join analytika.holic h on h.id = sm.holic_id and h.aktivni and not h.zkusebni
+   where sm.firma_id = 1 and aplikace.smena_zacatek(sm.tyden_od, sm.den, sm.hod_od) > now() and sm.hod_do - sm.hod_od >= 2 order by sm.tyden_od, sm.den, sm.hod_od limit 1;
+  if sk.id is null or spr is null then v := v || jsonb_build_object('K11', 'v Kabinetu není budoucí zveřejněné křeslo skutečného holiče nebo testovací účet správy – přeskočeno'); else
+    select k.kod into kod from analytika.kreslo k where k.id = sk.kreslo_id;
+    update aplikace.rezervace_strihu q set zruseno = now() where q.zruseno is null and q.holic_id = sk.holic_id and q.zacatek >= sk.tyden_od + sk.den and q.zacatek < sk.tyden_od + sk.den + 1;
+    insert into aplikace.rezervace_strihu (holic_id, zacatek, konec, zakaznik, sluzba, zkusebni, puvod)
+    values (sk.holic_id, (sk.tyden_od + sk.den)::timestamp + make_interval(hours => sk.hod_od), (sk.tyden_od + sk.den)::timestamp + make_interval(hours => sk.hod_od + 1), 'Zkušební zákazník testu', 'Střih', true, 'db_testy9'),
+           (sk.holic_id, (sk.tyden_od + sk.den)::timestamp + make_interval(hours => sk.hod_od + 1), (sk.tyden_od + sk.den)::timestamp + make_interval(hours => sk.hod_od + 2), 'Zákazník testu', 'Střih', false, 'db_testy9');
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', coalesce((select u.id from auth.users u where u.email = spr), gen_random_uuid()), 'email', spr, 'role', 'authenticated')::text, true);
+    begin perform public.app_kreslo_zmena(sk.tyden_od, 'odeber', kod, sk.den, sk.hod_od, sk.hod_od + 1); r := 'prošlo'; exception when others then r := sqlerrm; end;
+    if r <> 'prošlo' then chyby := chyby || ('K11 zkušební střih u skutečného holiče nemá změnu zastavit: ' || r); end if;
+    begin perform public.app_kreslo_zmena(sk.tyden_od, 'odeber', kod, sk.den, sk.hod_od + 1, sk.hod_od + 2); r := 'prošlo'; exception when others then r := sqlerrm; end;
+    if r not like 'Holič má na ty hodiny objednané zákazníky%' then chyby := chyby || ('K12 skutečný střih má změnu zastavit: ' || r); end if;
+  end if;
+  raise exception 'VYSLEDEK %', jsonb_build_object('chyby', to_jsonb(chyby), 'pripady', 12) || v;
 end $$;
