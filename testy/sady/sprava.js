@@ -25,8 +25,9 @@ const ulozNast = async t => { await t.cekej(400); await t.P.klik('[data-akce="za
   await t.P.klik('[data-akce="zamekUlozOk"]'); await t.P.cekejNa('!ZAMEK.nast', 20000, 'uložení nastavení'); await t.cekej(300); };
 const ulozeno = async t => { await t.cekej(3500); };          // samočinné uložení ručních úprav
 const pp = async (t, mesic) => { await tab(t, 'predpisy'); await t.P.cekejNa("PP.stav==='ok'&&PP.data", 20000, 'načtení předpisů');
+  await t.cekej(250);   // obrazovka se po načtení ještě překreslí – klik do překreslování by tlačítko nenašel
   for (let i = 0; i < 30 && mesic; i++) { const m = await t.P.js('return PP.mesic'); if (m === mesic) break;
-    await t.P.klik(`[data-akce="${m < mesic ? 'ppDal' : 'ppPred'}"]`); await t.P.cekejNa("PP.stav==='ok'&&PP.data", 20000, 'načtení měsíce'); }
+    await t.P.klik(`[data-akce="${m < mesic ? 'ppDal' : 'ppPred'}"]`); await t.P.cekejNa("PP.stav==='ok'&&PP.data", 20000, 'načtení měsíce'); await t.cekej(250); }
   await t.cekej(300); };
 const ppAkce = async (t, akce) => { const n = alertu(t); await akce();
   for (let i = 0; i < 80; i++) { await t.cekej(250); const al = t.dialogy().filter(d => d.typ === 'alert');
@@ -60,7 +61,9 @@ const pripady = [
     await tab(t, 'rozpis'); await t.krok('Rozpis – horní část'); await t.krok('Rozpis – celá stránka', null, { cela: true });
     await t.over("document.querySelectorAll('.tydny [data-tyden]').length===7", 'pás 7 týdnů');
     await t.over("document.querySelectorAll('table.rozpis-r').length===PROVY().length&&document.querySelectorAll('.seg').length>0", 'mapa křesel všech provozoven firmy se směnami');
-    await t.over("document.querySelectorAll('.seg.vyhr').length>0", 'fixní bloky jsou v mapě');
+    // fixní blok má Kabinet a mateřská zkušební firma; zkušební franšízy žádný nemají
+    if (await t.P.js("return KAB()||PROVY().length>1||document.querySelectorAll('.seg.vyhr').length>0")) await t.over("document.querySelectorAll('.seg.vyhr').length>0", 'fixní bloky jsou v mapě');
+    else t.poznamka('firma nemá žádný fixní blok – kontrola fixních bloků v mapě vynechána');
   } },
   { id: 'S3', nazev: 'Přepnutí týdne', async kroky(t) {
     await tab(t, 'rozpis'); const od0 = await t.P.js('return TYD().od'), p0 = await t.P.js('return parText(TYD().od)');
@@ -172,7 +175,8 @@ const pripady = [
       const b=await SB.rpc('prehled_prani_holicu');o.prani=b.error?b.error.message:b.data.length+'/'+b.data.filter(x=>x.najem!=null).length;
       for(const [f,p] of [['app_predpisy',{p_mesic:'2027-01-01'}],['prehled_holici_mesic',{p_od:'2026-09-01',p_do:'2026-11-30'}],['prehled_dohody',{}],['app_zmeny',{p_limit:1}],['app_uloz_prednost',{p_holic_id:-1,p_prednost:0}],['app_uloz_upravy_tydne',{p_od:'1999-01-04',p_upravy:[]}]]){const x=await SB.rpc(f,p);o[f]=x.error?'odmítnuto':'POVOLENO'}return o`);
     if (!/^[1-9]\d*\/0$/.test(db.rozh)) throw new Error('Rozhodnutí o nájmu pro provozního: ' + db.rozh + ' (počet / s částkou).');
-    if (!/^[1-9]\d*\/0$/.test(db.prani)) throw new Error('Přání holičů pro provozního: ' + db.prani + ' (počet / s nájmem).');
+    if (!/^\d+\/0$/.test(db.prani))   // firma bez prvního dotazníku vrátí 0 řádků; jde o to, že žádný nenese nájem
+      throw new Error('Přání holičů pro provozního: ' + db.prani + ' (počet / s nájmem).');
     const povol = Object.keys(db).filter(k => db[k] === 'POVOLENO'); if (povol.length) throw new Error('Databáze provoznímu dovolila: ' + povol.join(', '));
     t.poznamka('databáze: rozhodnutí ' + db.rozh + ' a přání ' + db.prani + ' (počet / s částkou); předpisy, nájem z Reservanta, dohody, historie změn, uložení přednosti a úprav odmítnuty');
   } },
