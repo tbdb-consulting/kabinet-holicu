@@ -204,9 +204,11 @@ const pripady = [
   } },
   { id: 'HOL-ZPRAVY-01-read', puvodni: 'X22', nazev: 'Holič vidí dlaždici Zprávy a zprávu bez adresáta nebo bez textu neodešle', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'&&ZP.nove", 20000, 'přihlášení a počet nových zpráv'); await t.cekej(500);
-    await t.over("!!document.querySelector('#domuDl .dl[data-tab=\"zpravy\"]')&&/žádné nové|nothing new|nov|new/.test(document.querySelector('#domuDl .dl[data-tab=\"zpravy\"] small').textContent)", 'na úvodní stránce je dlaždice Zprávy s počtem nových');
+    await t.over("!!document.querySelector('#lista [data-l=\"zpravy\"]')&&!document.querySelector('#domuDl')", 've spodní liště je ikona Zprávy, dlaždice na úvodu už nejsou');
     await t.krok('Dlaždice Zprávy', () => t.nahoru());
-    await t.P.klik('#domuDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpKomu')", 20000, 'načtení zpráv');
+    await t.P.klik('#lista [data-l="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpPis')", 20000, 'načtení zpráv');
+    await t.over("!document.querySelector('#zpKomu')&&!!document.querySelector('#zpSeznam')", 'nejdřív jsou vidět zprávy, formulář až po kliknutí na Napsat zprávu');
+    await t.P.klik('#zpPis'); await t.P.cekejNa("!!document.querySelector('#zpNova #zpKomu')&&!document.querySelector('#zpSeznam')", 5000, 'obrazovka nové zprávy');
     await t.over("role==='holic'&&[...document.querySelectorAll('#zpKomu input')].some(o=>/^h[0-9]+$/.test(o.value))&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='vsichni')&&[...document.querySelectorAll('#zpKomu input')].filter(o=>/^h[0-9]+$/.test(o.value)).length>=3&&![...document.querySelectorAll('#zpKomu input')].some(o=>o.value==='h'+JA.holic_id)", 'holič může psát vedení a kolegům, ne všem najednou ani sobě');
     await t.krok('Panel Zprávy');
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
@@ -214,12 +216,14 @@ const pripady = [
     await t.P.js("const s=[...document.querySelectorAll('#zpKomu input')].find(o=>/^h[0-9]+$/.test(o.value));s.checked=true;s.dispatchEvent(new Event('change',{bubbles:true}));return 1");
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
     await t.over("ZP.komu.length===1&&/^h[0-9]+$/.test(ZP.komu[0])&&/napiš|Write/.test(document.querySelector('#zpChyba').textContent)&&document.querySelector('#zpKomu input:checked').value===ZP.komu[0]", 'prázdná zpráva se neodešle, vybraný adresát zůstane');
-    await t.over("document.querySelector('#nav #navDomu')!==null", 'z panelu vede tlačítko zpět Domů');
+    await t.over("!!document.querySelector('#zpPisKonec')&&!!document.querySelector('#lista [data-l=\"domu\"]')", 'z psaní vede Zpět na zprávy a lišta dole');
+    await t.P.klik('#zpPisKonec'); await t.cekej(200); await t.over("!!document.querySelector('#zpSeznam')&&!document.querySelector('#zpKomu')", 'Zpět na zprávy vrátí seznam');
     // e-mail o nové zprávě zapíná autor zprávy; zaškrtávátko je schované, dokud není připojené odesílání – tady se jen ukáže
     await t.over("!document.querySelector('#zpPosliEmail')", 'zaškrtávátko e-mailu o nové zprávě zatím není vidět');
-    await t.P.js("ZP_EMAIL=true;vykresli();return 1"); await t.cekej(300);
+    await t.P.js("ZP_EMAIL=true;ZP.pise=true;vykresli();return 1"); await t.cekej(300);
     await t.over("!!document.querySelector('#zpPosliEmail')&&!document.querySelector('#zpPosliEmail').checked", 'autor zprávy může zaškrtnout e-mail adresátovi; výchozí je nezaškrtnuto');
     await t.krok('Zprávy: e-mail adresátovi zapíná autor (jen ukázka)', () => t.ukaz('#zpNova'));
+    await t.P.js("ZP_EMAIL=false;ZP.pise=false;vykresli();return 1");
   } },
   { id: 'HOL-ZAKAZNICI-01-read', puvodni: 'X38', nazev: 'Holič vidí seznam svých zákazníků se statistikami, filtrem a řazením', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
@@ -228,8 +232,10 @@ const pripady = [
     await t.krok('Můj den se statistikou zákazníka', () => t.nahoru());
     await t.P.js("DOMU.tyden=false;tab='ostatni';vykresli();return 1"); await t.cekej(300);
     await t.P.klik('#ostatniDl .dl[data-tab="mojiz"]'); await t.P.cekejNa("tab==='mojiz'&&MZ.stav==='ok'&&!!document.querySelector('#mzKarta')", 20000, 'načtení zákazníků');
-    await t.over("document.querySelectorAll('#mzZak tbody tr').length>=5&&document.querySelectorAll('#mzZak .nvF').length===8&&!!document.querySelector('#mzHistNic')&&!document.querySelector('#mzKarta .nap')", 'seznam má zkušební zákazníky, filtr nad každým sloupcem a u zkušebního holiče žádnou historii');
-    await t.over("(()=>{const q=s=>document.querySelector(s),i=q('#mzZak .nvF[data-col=\"1\"]'),ev=()=>i.dispatchEvent(new Event('input',{bubbles:true}));i.value='9999';ev();const sk=[...document.querySelectorAll('#mzZak tbody tr')].every(r=>r.style.display==='none');i.value='';ev();q('#mzZak th[data-nvs=\"1\"]').click();const r=[...document.querySelectorAll('#mzZak tbody tr')].map(x=>+x.children[1].dataset.v);return sk&&r[0]>=r[1]&&r[1]>=r[2]})()", 'filtr schová řádky a klik na nadpis seřadí');
+    await t.over("document.querySelectorAll('#mzZak .mzz').length>=5&&!!document.querySelector('#mzHledat')&&document.querySelectorAll('#mzRad .vt').length===3&&!document.querySelector('#mzZak table')&&!!document.querySelector('#mzHistNic')&&!document.querySelector('#mzKarta .nap')", 'zákazníci jsou dlaždice s hledáním a třemi způsoby řazení, u zkušebního holiče žádná historie');
+    await t.over("(()=>{const i=document.querySelector('#mzHledat'),ev=()=>i.dispatchEvent(new Event('input',{bubbles:true}));i.value='zzzzqq';ev();const sk=[...document.querySelectorAll('#mzZak .mzz')].every(r=>r.hidden);i.value='';ev();const zp=[...document.querySelectorAll('#mzZak .mzz')].every(r=>!r.hidden);document.querySelector('#mzRad [data-r=casto]').click();return sk&&zp&&document.querySelector('#mzRad .vt.vyb').dataset.r==='casto'})()", 'hledání schová dlaždice a řazení se přepne');
+    await t.P.js("document.querySelector('#mzZak .mzz').click();return 1"); await t.cekej(200);
+    await t.over("document.querySelectorAll('#mzZak .mzz.ot .dz-det').length===1&&!!document.querySelector('#mzZak .mzz.ot [data-akce=stDalsi]')", 'kliknutí dlaždici rozbalí a nabídne Objednat termín');
     await t.over("!/@/.test(document.querySelector('#mzKarta').textContent)&&document.documentElement.scrollWidth<=window.innerWidth+1", 'na obrazovce není žádný e-mail a stránka nepřetéká do šířky');
     await t.krok('Moji zákazníci', () => t.nahoru(), { cela: true });
   } },
@@ -290,15 +296,15 @@ const pripady = [
     const IBAN = 'CZ6508000000192000145399';   // veřejně známý vzorový IBAN, jen do stavu v prohlížeči, neukládá se
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("DOMU.den=0;DOMU.tyden=false;role='holic';tab='domu';vykresli();return 1");
-    await t.P.cekejNa("MOJE.stav==='ok'&&!!document.querySelector('#domuDl .dl[data-tab=\"love\"]')", 20000, 'dlaždice Love na úvodní stránce');
-    await t.P.klik('#domuDl .dl[data-tab="love"]'); await t.cekej(300); await t.over("!!document.querySelector('#loveDl .dl[data-tab=\"prijmy\"]')", 'Příjmy z práce jsou pod dlaždicí Love');
-    await t.P.klik('#loveDl .dl[data-tab="prijmy"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!!document.querySelector('#pjDnes')", 20000, 'načtení příjmů');
+    await t.P.cekejNa("MOJE.stav==='ok'&&!!document.querySelector('#lista [data-l=\"love\"]')", 20000, 'ikona Love ve spodní liště');
+    await t.P.klik('#lista [data-l="love"]'); await t.cekej(300); await t.over("(tab==='prijmy'||tab==='najemh')&&!!document.querySelector('#loveSw [data-tab=\"prijmy\"]')&&!!document.querySelector('#loveSw [data-tab=\"najemh\"]')", 'Love se otevře rovnou s obsahem a přepínačem Příjmy z práce | Nájem');
+    await t.P.klik('#loveSw [data-tab="prijmy"]'); await t.P.cekejNa("tab==='prijmy'&&PJ.stav==='ok'&&!!document.querySelector('#pjDnes')", 20000, 'načtení příjmů');
     const pred = await t.P.js("return {plateb:PJ.data.platby.length,zak:PJ.data.zakaznici.length,nezapl:PJ.data.zakaznici.filter(x=>!x.platba).length,ucet:PJ.data.volby.ma_ucet,castky:PJ.data.volby.castky}");
     await t.over("!PJ.data.nahled&&document.querySelectorAll('#pjZak .smena.zak').length>=PJ.data.zakaznici.length", 'jsou vidět dnešní zákazníci');
-    await t.over("document.querySelectorAll('#pjZak [data-akce=\"pjPlat\"]').length===" + pred.nezapl, 'u každého nezaplaceného zákazníka je tlačítko Platba');
+    await t.over("document.querySelectorAll('#pjZak [data-akce=\"predPz\"]').length===" + pred.nezapl + "&&!document.querySelector('#pjZak [data-akce=\"pjPlat\"]')", 'u každého nezaplaceného zákazníka je tlačítko Evidovat, které vede přes Evidenci');
     await t.over("/Kč|CZK/.test(document.querySelector('#pjSoucet').textContent)", 'nahoře je dnešní součet');
     await t.krok('Příjmy z práce: dnešní zákazníci', () => t.nahoru(), { cela: true });
-    await t.P.klik(pred.nezapl ? '#pjZak [data-akce="pjPlat"]' : '#pjDnes [data-akce="pjPlat"]'); await t.cekej(300);
+    await t.P.klik('#pjDnes [data-akce="pjPlat"]'); await t.cekej(300);
     await t.over("!!document.querySelector('#pjPlatba')&&PJ.zpusob==='qr'&&PJ.castka===0", 'otevře se platba, výchozí je QR a částka je prázdná');
     await t.over("document.querySelector('[data-akce=\"pjZapis\"]').disabled&&!document.querySelector('#pjTermin')", 'bez částky nejde zapsat; vypnutá atrapa Další termín v platbě už není');
     await t.over("document.querySelectorAll('#pjPredvolby button').length===" + pred.castky.length, 'tlačítka s částkami podle nastavení holiče');
@@ -468,16 +474,16 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("try{localStorage.removeItem('kh_pruv_holic')}catch(e){};NAP.zap=true;PRUV.otevr=false;PRUV.k=0;role='holic';tab='domu';vykresli();return 1"); await t.cekej(300);
     await t.over("!!document.querySelector('#pruvKarta')&&document.querySelector('#pruvKarta .pruv-t').textContent.split('●').length===2&&document.querySelector('#pruvKarta .pruv-t').textContent.split('○').length===4", 'kdo průvodce ještě neviděl, má ho na úvodní stránce: první krok ze čtyř');
-    await t.over("!!document.querySelector('#domuDl .dl')&&!document.querySelector('#dlg').open", 'průvodce nic nezakrývá, dlaždice jsou pod ním dál k použití');
+    await t.over("document.querySelectorAll('#lista button').length===5&&!document.querySelector('#dlg').open", 'průvodce nic nezakrývá, lišta je dál k použití');
     await t.krok('Úvodní průvodce holiče, první krok', () => t.nahoru());
     for (let i = 1; i < 4; i++) { await t.P.klik('#pruvKarta [data-akce="pruvKrok"][data-k="1"]'); await t.cekej(200);
       await t.over("PRUV.k===" + i + "&&!!document.querySelector('#pruvKarta [data-tab]')", 'krok ' + (i + 1) + ' má tlačítko Ukázat'); }
     await t.over("!!document.querySelector('#pruvKarta [data-akce=\"pruvKonec\"]')&&!document.querySelector('#pruvKarta [data-akce=\"pruvKrok\"][data-k=\"1\"]')", 'poslední krok končí tlačítkem Hotovo');
     await t.krok('Úvodní průvodce holiče, poslední krok', () => t.nahoru());
     await t.P.klik('#pruvKarta [data-akce="pruvKonec"]'); await t.cekej(200);
-    await t.over("!document.querySelector('#pruvKarta')&&!!document.querySelector('#pruvStart')&&localStorage.getItem('kh_pruv_holic')==='1'", 'po dokončení průvodce zmizí a zůstane tlačítko Spustit průvodce');
-    await t.P.klik('#pruvStart'); await t.cekej(200);
-    await t.over("!!document.querySelector('#pruvKarta')&&PRUV.k===0", 'průvodce jde spustit znovu');
+    await t.over("!document.querySelector('#pruvKarta')&&!document.querySelector('#pruvStart')&&localStorage.getItem('kh_pruv_holic')==='1'", 'po dokončení průvodce zmizí, na úvodu po něm nic nezůstane');
+    await t.P.klik('#lista [data-l="ostatni"]'); await t.cekej(300); await t.over("!!document.querySelector('#ostatniDl #pruvStart')", 'průvodce jde znovu spustit z Ostatní'); await t.P.klik('#pruvStart'); await t.cekej(300);
+    await t.over("tab==='domu'&&!!document.querySelector('#pruvKarta')&&PRUV.k===0", 'průvodce jde spustit znovu');
     await t.P.klik('#pruvKarta [data-akce="pruvKonec"]'); await t.cekej(200);
     await t.P.js("role='holic';tab='emaily';ST.stav='';vykresli();return 1"); await t.P.cekejNa("ST.stav==='ok'&&!!document.querySelector('#stZak')", 20000, 'zákazníci u e-mailů');
     await t.over("document.querySelectorAll('#stZak .stZakSel').length>=1&&[...document.querySelectorAll('#stZak .stZakSel')].every(e=>e.options.length===3)", 'u každého zákazníka jde zvolit: podle mého nastavení, vždy nabízet, nenabízet');
@@ -537,7 +543,7 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení po otevření aplikace'); await t.cekej(400);
     if (await t.P.js('return !sprava()')) await t.over("role==='holic'&&tab==='domu'", 'holič po otevření aplikace přistane na úvodní stránce');
     await t.P.js("DOMU.den=0;DOMU.tyden=false;tab='domu';role='holic';vykresli();return 1");
-    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#domuDl .dl').length===5", 20000, 'úvodní stránka s pěti dlaždicemi');
+    await t.P.cekejNa("MOJE.stav==='ok'&&document.querySelectorAll('#lista button').length===5", 20000, 'úvodní stránka s lištou pěti ikon');
     await t.krok('Úvodní stránka: Můj den a dlaždice', () => t.nahoru());
     await t.over("tab==='domu'&&document.querySelectorAll('#nav [data-tab]').length===0", 'na úvodní stránce nejsou záložky nahoře');
     await t.over("/Dnes|Today/.test(document.querySelector('#domuDen').textContent)", 'nahoře je dnešek');
@@ -573,25 +579,26 @@ const pripady = [
     await t.over("[...document.querySelectorAll('#domuDen .domu-z .smena.zak .dz-j')].every(e=>e.textContent.trim().indexOf(' ')<0)&&!/Kč|CZK|@/.test(document.querySelector('#domuDen').textContent)", 'malá dlaždice týdne má jen křestní jméno, žádný kontakt ani částka');
     await t.krok('Můj den – týden se zákazníky', () => t.nahoru(), { cela: true });
     await t.P.js("DOMU.den=0;DOMU.tyden=false;vykresli();return 1"); await t.cekej(300);
-    await t.P.klik('#domuDl .dl[data-tab="love"]'); await t.cekej(400);
-    await t.over("tab==='love'&&!!document.querySelector('#loveDl .dl[data-tab=\"najemh\"]')&&!!document.querySelector('#loveDl .dl[data-tab=\"prijmy\"]')&&!document.querySelector('#domuDl .dl[data-tab=\"prijmy\"]')", 'pod Love je Nájem a Příjmy z práce');
+    await t.over("document.querySelector('#obsah').firstElementChild.id==='domuDen'||!!document.querySelector('#pruvKarta')", 'Můj den je první věc na obrazovce');
+    await t.P.klik('#lista [data-l="love"]'); await t.cekej(400);
+    await t.over("(tab==='prijmy'||tab==='najemh')&&!!document.querySelector('#loveSw')&&document.querySelector('#lista [data-l=\"love\"]').classList.contains('on')", 'Love se otevře rovnou s obsahem, v liště svítí Love');
     await t.krok('Love', () => t.nahoru());
-    await t.P.klik('#loveDl .dl[data-tab="najemh"]'); await t.cekej(500); await t.over("tab==='najemh'&&!!document.querySelector('#navLove')", 'z Nájmu vede tlačítko zpět na Love');
-    await t.P.klik('#navLove'); await t.cekej(300); await t.over("tab==='love'", 'tlačítko Love vrátí na Love'); await t.P.klik('#navDomu'); await t.cekej(400);
-    for (const k of ['tydny', 'volne', 'love', 'zpravy', 'ostatni']) {
-      await t.P.klik(`#domuDl .dl[data-tab="${k}"]`); await t.cekej(500);
-      await t.over(`tab==='${k}'&&!!document.querySelector('#navDomu')`, 'dlaždice otevře obrazovku ' + k + ' a nahoře je tlačítko Domů');
-      await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='domu'", 'tlačítko Domů vrátí na úvodní stránku');
+    await t.P.klik('#loveSw [data-tab="najemh"]'); await t.cekej(500); await t.over("tab==='najemh'&&!!document.querySelector('#loveSw .dl.on[data-tab=\"najemh\"]')&&!document.querySelector('#navDomu')", 'přepínač otevře Nájem, tlačítko Domů nahoře už není');
+    await t.P.klik('#lista [data-l="domu"]'); await t.cekej(400);
+    for (const [k, c] of [['volne', 'volne'], ['love', null], ['zpravy', 'zpravy'], ['ostatni', 'ostatni']]) {
+      await t.P.klik(`#lista [data-l="${k}"]`); await t.cekej(500);
+      await t.over((c ? `tab==='${c}'` : "(tab==='prijmy'||tab==='najemh')") + `&&document.querySelector('#lista [data-l="${k}"]').classList.contains('on')`, 'ikona v liště otevře obrazovku ' + k + ' a svítí');
+      await t.P.klik('#lista [data-l="domu"]'); await t.cekej(400); await t.over("tab==='domu'", 'ikona Můj den vrátí na úvodní stránku');
     }
-    await t.P.klik('#domuDl .dl[data-tab="ostatni"]'); await t.cekej(400);
+    await t.P.klik('#lista [data-l="ostatni"]'); await t.cekej(400);
     await t.over("tab==='ostatni'&&!!document.querySelector('#ostatniDl .dl[data-tab=\"prani\"]')&&!!document.querySelector('#ostatniDl [data-akce=\"pripOtevri\"]')&&!document.querySelector('#domuDl')", 'pod Ostatní je Chci stříhat a Dotaz k aplikaci');
     await t.krok('Ostatní', () => t.nahoru());
     await t.P.klik('#ostatniDl [data-akce="pripOtevri"]'); await t.cekej(400);
     await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')", 'dlaždice Dotaz k aplikaci otevře okno dotazu');
     await t.P.klik('#dlg [data-akce="pripZavri"]'); await t.cekej(300);
     await t.P.klik('#ostatniDl .dl[data-tab="prani"]'); await t.cekej(500);
-    await t.over("tab==='prani'&&!!document.querySelector('#navDomu')", 'Chci stříhat se otevře z Ostatní');
-    await t.P.klik('#navDomu'); await t.cekej(400);
+    await t.over("tab==='prani'&&!!document.querySelector('#navOst')&&!document.querySelector('#navDomu')", 'Chci stříhat se otevře z Ostatní a nahoře je zpět do Ostatní');
+    await t.P.klik('#navOst'); await t.cekej(300); await t.over("tab==='ostatni'", 'zpět do Ostatní funguje'); await t.P.klik('#lista [data-l="domu"]'); await t.cekej(400);
     // den se směnou: vzorová data jen v paměti prohlížeče (do databáze se nic nezapisuje), po kontrole se načtou skutečná
     await t.P.js("const pv=(JA.provozovny||[])[0]||{zkratka:'OP',nazev:'Old Place'};window.__pv=pv;const d=isoD(new Date()),[y,m,dd]=d.split('-').map(Number),w=(new Date(y,m-1,dd).getDay()+6)%7,po=pridejDny(d,-w);MOJE.data=Object.assign({},MOJE.data,{tydny:[{od:po,smeny:[{d:w,a:9,b:13,kod:pv.zkratka+'1',nazev:'Velký',prov:pv.zkratka,fix:false}]},{od:pridejDny(po,7),smeny:[{d:2,a:14,b:18,kod:pv.zkratka+'2',nazev:'',prov:pv.zkratka,fix:true}]}]});DOMU.den=0;DOMU.tyden=false;vykresli();return 1");
     await t.over("/9–13/.test(document.querySelector('#domuDen .smena:not(.zak)').textContent)&&document.querySelector('#domuDen .smena:not(.zak)').textContent.includes(__pv.zkratka+'1')&&document.querySelector('#domuDen .smena:not(.zak)').textContent.includes(__pv.nazev)", 'dnešní směna ukazuje čas od–do, křeslo a provozovnu');
