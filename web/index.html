@@ -198,9 +198,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261214d"></script>
-<script src="js/najem.js?v=20261214d"></script>
-<script src="js/simulace.js?v=20261214d"></script>
+<script src="js/vypocet.js?v=20261214e"></script>
+<script src="js/najem.js?v=20261214e"></script>
+<script src="js/simulace.js?v=20261214e"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -477,7 +477,7 @@ const NAP_TXT=()=>({
   sprava:[L('Co dnes potřebuješ? Vyber dlaždici. Zpět tě vezme tlačítko Domů.','What do you need today? Pick a tile. The Home button takes you back.')],
   domu:[L('Tvůj den je nahoře. Pod ním najdeš svá [rezervovaná křesla](tydny), [kdy chceš stříhat](prani) a [nájem](najemh).','Your day is at the top. Below it you’ll find your [reserved chairs](tydny), [when you want to work](prani) and [rent](najemh).')],
   tydny:[L('Tady vidíš, kdy a kde máš křeslo. Nehodí se ti to? Uvolni ho ve [Volných křeslech](volne).','Here you see when and where you have a chair. Doesn’t suit you? Release it in [Free chairs](volne).')],
-  prani:[L('Řekni, kdy chceš stříhat. Podle toho se skládá rozpis a svá křesla pak najdeš v [Mých týdnech](tydny).','Say when you want to work. The schedule is built from that, and you’ll then find your chairs in [My weeks](tydny).')],
+  prani:[L('Tvůj rozvrh, kdy chceš stříhat, sis nastavil na začátku. Pokud ho nechceš měnit, nic tady dělat nemusíš.','You set up your schedule of when you want to work at the start. If you don’t want to change it, there’s nothing you need to do here.')],
   volne:[L('Tady si přibereš volnou hodinu nebo křeslo po kolegovi. A když nemůžeš, pustíš tu své [rezervované křeslo](tydny).','Here you can pick up a free hour or a colleague’s chair. And when you can’t make it, this is where you let go of your [reserved chair](tydny).')],
   najemh:[L('Nájem přehledně. QR kód načteš v aplikaci své banky.','Your rent at a glance. Scan the QR code in your banking app.')],
   rozpis:provozni()?[L('Tady vidíš celý týden: kdo stříhá, kdy a na kterém křesle.','Here you see the whole week: who works, when and on which chair.'),'zadosti',L('Uvolněná křesla','Released chairs')]
