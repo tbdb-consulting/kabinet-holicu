@@ -227,9 +227,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261215b"></script>
-<script src="js/najem.js?v=20261215b"></script>
-<script src="js/simulace.js?v=20261215b"></script>
+<script src="js/vypocet.js?v=20261215c"></script>
+<script src="js/najem.js?v=20261215c"></script>
+<script src="js/simulace.js?v=20261215c"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -366,7 +366,7 @@ async function nactiZDatabaze(ticho){
         ulozeno:{nast:JSON.stringify(vyber(D,NAST_KLICE())),upravy:JSON.stringify(D.upravy)}};
       if(!D.platiOd)D.platiOd=(a.nastaveni&&a.nastaveni.plati_od)||PLAN();
       // klouzavý plán po týdnech (aplikace.tyden, Keksa 3. 12. 2026)
-      try{const t=await rpc('app_tydny');DB.tydny=t.tydny||[];D.tydnu=t.tydnu;D.genDen=t.genDen;D.genCas=t.genCas}catch(e){DB.tydny=null;console.warn('app_tydny',e)}
+      try{const t=await rpc('app_tydny');DB.tydny=t.tydny||[];DB.neuz=t.neuzavrene||[];D.tydnu=t.tydnu;D.genDen=t.genDen;D.genCas=t.genCas}catch(e){DB.tydny=null;console.warn('app_tydny',e)}
     }catch(e){DB=null;console.warn('app_nacti',e)}
     // názvy křesel z tabulky analytika.kreslo (schémata provozoven, Keksa 2. 12. 2026) – jen kde je název prázdný
     // K2 (Keksa 5. 12. 2026): křesla (kód, provozovna, název, režim rezervací) jen z databáze – analytika.kreslo a kreslo_rezim, v nastavení už nejsou
@@ -444,6 +444,13 @@ function upravyTydne(){const tw=tydenDb();if(!tw)return;D.upravy=JSON.parse(JSON
 const rozsahT=t=>tydenText(t).replace(/^[^(]*[(]/,'').replace(/[)]$/,'');
 const holicu=n=>L(n===1?'1 holič':n<5?n+' holiči':n+' holičů',n+(n===1?' barber':' barbers'));
 const STAV_T=()=>({navrh:L('ke schválení','to approve'),schvaleno:L('schváleno','approved'),zverejneno:L('zveřejněno','published'),vyuctovano:L('vyúčtováno','billed')});
+// zveřejněné týdny, které z nabídky týdnů vypadly a nikdo je neuzavřel (14. 12. 2026): uzavírají se odtud (app_tydny → neuzavrene)
+const NEUZ={ok:null};
+function tydNeuz(){const N=(DB&&DB.neuz)||[],dnes=isoD(new Date()),r=x=>rozsahT({od:x.od});
+  const ok=NEUZ.ok?`<div class="ok-h vel" id="tydNeuzOk"><b>✓ ${L('Týden','Week')} ${r({od:NEUZ.ok})} ${L('je uzavřený','is closed')}</b><br><span class="mala">${L('Křesla v něm už nejdou brát ani uvolňovat.','Chairs in it can no longer be taken or released.')}</span></div>`:'';
+  if(!N.length)return ok;
+  return ok+`<div class="karta" id="tydNeuz"><h2>${L('Čeká na uzavření','Waiting to be closed')}</h2>${N.map(x=>{const skon=pridejDny(x.od,7)<=dnes;
+    return `<p style="margin:8px 0 4px"><b>${L('Týden','Week')} ${r(x)}</b> ${skon?L('skončil a není uzavřený.','is over and not closed.'):L('ještě běží.','is still running.')}${x.holicu?` <span class="mala">${L('Křeslo v něm: ','With a chair: ')+holicu(x.holicu)}.</span>`:''}</p>`+(skon?`<button type="button" class="dzt hl tyd-hl" data-akce="uzavritMin" data-od="${x.od}"><span class="di">🔒</span>${L('Uzavřít týden','Close week')} ${r(x)}</button>`:`<button type="button" class="tl mal" data-akce="uzavritMin" data-od="${x.od}">🔒 ${L('Uzavřít týden','Close week')}</button>`)}).join('')}</div>`}
 function pasTydnu(){return `<div class="tydny">${D.tydny.map((t,i)=>`<button type="button" data-tyden="${i}" class="${i===D.tyden?'on ':''}${t.stav}" title="${esc(tydenText(t)+' · '+parText(t.od))}"><b>${rozsahT(t)}</b><span>${i===0?L('tento týden','this week')+(t.stav==='navrh'?' ·&nbsp;'+L('návrh','draft'):''):STAV_T()[t.stav]||t.stav}</span></button>`).join('')}</div>`}
 
 /* ===== Vykreslení ===== */
@@ -953,9 +960,9 @@ function vUvodProv(){
   const tyd=n=>n===1?L('1 týden čeká','1 week waits'):n<5?L(n+' týdny čekají',n+' weeks wait'):L(n+' týdnů čeká',n+' weeks wait');
   const dl=(k,ik,n,p,ceka,tydI)=>`<button type="button" class="dl${ceka?' ceka':''}" data-tab="${k}"${tydI!=null&&tydI>=0?` data-tyd="${tydI}"`:''}><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></button>`;
   const roz=nN?[tyd(nN)+' '+L('na schválení','for approval'),L('první','first')+' '+tydenText(T[iN]),iN]:nS?[tyd(nS)+' '+L('na zveřejnění','to be published'),L('první','first')+' '+tydenText(T[iS]),iS]:[L('Rozpis','Schedule'),NAC?L('načítám…','loading…'):L('všechno je schválené a zveřejněné','everything is approved and published'),null];
-  const t0=T[0];
+  const t0=T[0],nU=NAC?0:((DB&&DB.neuz)||[]).filter(x=>pridejDny(x.od,7)<=isoD(new Date())).length;
   return `<div class="karta"><h2>${provozni()?L('Provozní · přehled','Manager · overview'):L('Majitel · přehled','Owner · overview')}</h2><p class="mala">${L('Co teď čeká na tebe.','What is waiting for you now.')}</p></div>
-  <div class="dlz" id="uvodDl">${dl('rozpis','📋',roz[0],roz[1],roz[2]!=null,roz[2])}${dl('zadosti','🔄',nab==null?L('Uvolněná křesla','Released chairs'):nab?L(nab===1?'1 nabídnuté křeslo nikdo nepřevzal':nab<5?nab+' nabídnutá křesla nikdo nepřevzal':nab+' nabídnutých křesel nikdo nepřevzal',nab+' offered chairs not taken'):L('Uvolněná křesla','Released chairs'),nab==null?L('načítám…','loading…'):nab?L('klikni a rozhodni','click and decide'):L('teď nikdo nic nenabízí','nobody is offering anything'),!!nab)}${dl('zpravy','💬',zpNaz(),zpPod(),!!nz)}${t0?dl('rozpis','📅',L('Tento týden','This week')+' '+tKod(t0),(STAV_T()[t0.stav]||t0.stav)+' · '+tydenText(t0),false,0):''}</div>${praniDl()}`;
+  <div class="dlz" id="uvodDl">${nU?dl('rozpis','🔒',L(nU===1?'1 skončený týden není uzavřený':nU<5?nU+' skončené týdny nejsou uzavřené':nU+' skončených týdnů není uzavřeno',nU+(nU===1?' finished week is not closed':' finished weeks are not closed')),L('klikni a uzavři','click and close'),true):''}${dl('rozpis','📋',roz[0],roz[1],roz[2]!=null,roz[2])}${dl('zadosti','🔄',nab==null?L('Uvolněná křesla','Released chairs'):nab?L(nab===1?'1 nabídnuté křeslo nikdo nepřevzal':nab<5?nab+' nabídnutá křesla nikdo nepřevzal':nab+' nabídnutých křesel nikdo nepřevzal',nab+' offered chairs not taken'):L('Uvolněná křesla','Released chairs'),nab==null?L('načítám…','loading…'):nab?L('klikni a rozhodni','click and decide'):L('teď nikdo nic nenabízí','nobody is offering anything'),!!nab)}${dl('zpravy','💬',zpNaz(),zpPod(),!!nz)}${t0?dl('rozpis','📅',L('Tento týden','This week')+' '+tKod(t0),(STAV_T()[t0.stav]||t0.stav)+' · '+tydenText(t0),false,0):''}</div>${praniDl()}`;
 }
 function vOstatniP(){
   return `<div class="karta"><h2>${L('Ostatní','More')}</h2><p class="mala">${L('Věci, které neděláš každý den.','Things you don’t do every day.')}</p></div>
@@ -1659,7 +1666,7 @@ function vRozpisReal0(){
   if(RZD.d==null){const w=(new Date().getDay()+6)%7;RZD.d=w<5?w:0}
   const sumH=a=>a.reduce((s,z)=>s+z.b-z.a,0),HR=X.radky.map(x=>{const m=seg.filter(z=>z.j===x.h.j).sort((p,q)=>p.d-q.d||p.a-q.a),nf=sumH(m.filter(z=>!z.vyhr)),cil=x.h.u.cil||0;return {x,j:x.h.j,nf,fix:sumH(m.filter(z=>z.vyhr)),cil,ch:cil&&nf<cil?cil-nf:0,kr:m.map(z=>DNY()[z.d]+' '+z.a+'–'+z.b).join(', ')}}),nCh=HR.filter(r=>r.ch).length;
   const STAV=tw&&(DB.role==='admin'||DB.role==='majitel'||DB.role==='odpovedny')?tydStavKarta(tw,zamceno,tw.stav==='navrh'&&nCh?L(nCh===1?'1 holiči chybí hodiny':nCh+' holičům chybí hodiny',nCh+' short of hours'):''):'';
-  let o=(tw?tydHotovo(tw):'')+`<div class="karta"><h2>${L('Rozpis','Schedule')}${TYD()?` <span class="mala">· ${L('týden','week')} ${rozsahT(TYD())}</span>`:''}</h2>${pasTydnu()}<p class="mala">${L(`${TYD()?'Vybraný týden: '+tKod(TYD())+', '+parText(TYD().od)+'. ':''}Plán je na ${D.tydnu||7} týdnů dopředu. ${velke(genText())} (${datum(g.kdy)}) se přidá týden ${tydenText(g)} podle aktuálního nastavení a přání. Ze skutečných dat se zatím počítá jeden typický týden Po–Pá níže; ${DB&&DB.tydny?'Týdny, jejich stav a ruční úpravy se ukládají do databáze po týdnech; nové týdny přidává databáze sama. Návrh týdne se počítá z aktuálních přání, schválením se rozpis týdne uloží a dál se nemění.':'Po přihlášení se týdny ukládají do databáze.'}`,
+  let o=(tw?tydHotovo(tw):'')+tydNeuz()+`<div class="karta"><h2>${L('Rozpis','Schedule')}${TYD()?` <span class="mala">· ${L('týden','week')} ${rozsahT(TYD())}</span>`:''}</h2>${pasTydnu()}<p class="mala">${L(`${TYD()?'Vybraný týden: '+tKod(TYD())+', '+parText(TYD().od)+'. ':''}Plán je na ${D.tydnu||7} týdnů dopředu. ${velke(genText())} (${datum(g.kdy)}) se přidá týden ${tydenText(g)} podle aktuálního nastavení a přání. Ze skutečných dat se zatím počítá jeden typický týden Po–Pá níže; ${DB&&DB.tydny?'Týdny, jejich stav a ruční úpravy se ukládají do databáze po týdnech; nové týdny přidává databáze sama. Návrh týdne se počítá z aktuálních přání, schválením se rozpis týdne uloží a dál se nemění.':'Po přihlášení se týdny ukládají do databáze.'}`,
     `The plan covers ${D.tydnu||7} weeks ahead. On ${genText()} (${datum(g.kdy)}) the week ${tydenText(g)} is added from current settings and wishes. From real data one typical Mon–Fri week is computed below for now; ${DB&&DB.tydny?'Weeks, their state and manual changes are saved per week; the database adds new weeks itself. Approval stores the week and it no longer changes.':'After login weeks are saved to the database.'}`)}</p></div>`;
   const K2P=`<p class="mala">${L(`Jeden týden Po–Pá. Rezervace počítá stejný výpočet jako záložka Simulace rozpisu: z rozhodnutí o nájmu (hodiny týdně, fixní bloky), z dotazníku po hodinách a z křesel; fixní bloky se zapíšou první${provozni()?'':' a holič s vyšší osobní předností (záložka Přednost) jde v každém kole na řadu dřív'}.${' Klikni na rezervaci nebo na volno a změň holiče – ruční úprava se pamatuje a přepočítá i Dopad.'}
   Oranžově = holič v té době podle 1. dotazníku nechce nebo nemůže.`,
@@ -3325,6 +3332,10 @@ document.addEventListener('click',e=>{
       const {error}=await SB.rpc('app_stav_tydne',{p_od:tw.od,p_stav:st,p_smeny:sm});
       if(error){alert(error.message);return}tw.stav=st;if(sm)tw.smeny=sm;TYD().stav=st;RZH.od=tw.od;RZH.st=st;vykresli();scrollTo(0,0)})();return}
   // zafixovat ceník (Keksa 2. 12. 2026): současná pásma = výchozí bod pro další čtvrtletní přepočet (posun nejvýš o 1 pásmo)
+  if(a==='uzavritMin'){const od=ds.od,x=((DB&&DB.neuz)||[]).find(y=>y.od===od);if(!x)return;
+    if(!confirm(L(`Uzavřít týden ${rozsahT({od})}? Holiči ho dál uvidí, ale křesla v něm už nepůjdou uvolňovat ani brát.`,'Close the week? Barbers still see it, but chairs can no longer be released or taken.')))return;
+    (async()=>{const {error}=await SB.rpc('app_stav_tydne',{p_od:od,p_stav:'vyuctovano',p_smeny:null});if(error){alert(error.message);return}
+      DB.neuz=DB.neuz.filter(y=>y.od!==od);NEUZ.ok=od;vykresli();scrollTo(0,0)})();return}
   if(a==='upravyZrus'){if(confirm(L('Zrušit všechny ruční úpravy rozpisu?','Discard all manual schedule changes?'))){D.upravy=[];uloz()}return vykresli()}
 });
 document.addEventListener('change',e=>{
