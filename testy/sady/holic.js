@@ -253,8 +253,9 @@ const pripady = [
     await t.P.cekejNa("document.querySelector('#dlg').open&&!!document.querySelector('#predPozdeji')", 5000, 'karta Dokončení střihu s druhou volbou');
     await t.over("!!document.querySelector('#predTermin')&&!!document.querySelector('#predPozdeji')&&!!document.querySelector('#predPlatba')&&!document.querySelector('#predPozCeka')", 'karta nabízí Objednat na příště, nabídku e-mailem i platbu');
     await t.krok('Dokončení střihu s volbou nabídky e-mailem', () => t.cekej(200));
-    await t.P.klik('#predPozdeji'); await t.P.cekejNa("!!PPL.poz&&!!document.querySelector('#predPozT')", 5000, 'okno nabídky e-mailem');
-    await t.over("document.querySelectorAll('#predPozT [data-akce=\"predPozT\"]').length===3&&PPL.poz.tydnu===5&&document.querySelector('#predPozT .hl-tl').dataset.n==='5'&&!document.querySelector('#predPozS').checked&&!document.querySelector('#predPozE')", 'volby za 4, 5 a 6 týdnů, výchozí 5; souhlas není zaškrtnutý a e-mail se nechce, když ho zákazník má');
+    await t.over("[...document.querySelectorAll('#predPozdeji [data-akce=predPoz]')].map(b=>b.dataset.n).join()==='4,5,6,7'", 'pod nadpisem Nechce pevný termín jsou čtyři tlačítka: za 4, 5, 6 a 7 týdnů');
+    await t.P.klik('#predPozdeji [data-n="5"]'); await t.P.cekejNa("!!PPL.poz&&!!document.querySelector('#predPozT')", 5000, 'okno nabídky e-mailem');
+    await t.over("document.querySelectorAll('#predPozT [data-akce=\"predPozT\"]').length===4&&PPL.poz.tydnu===5&&document.querySelector('#predPozT .hl-tl').dataset.n==='5'&&!document.querySelector('#predPozS').checked&&!document.querySelector('#predPozE')", 'volby za 4, 5 a 6 týdnů, výchozí 5; souhlas není zaškrtnutý a e-mail se nechce, když ho zákazník má');
     await t.over("document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,35),true)", 'okno řekne den, kdy e-mail odejde (střih + 5 týdnů)');
     await t.P.klik('#predPozT [data-n=\"6\"]'); await t.cekej(200);
     await t.over("PPL.poz.tydnu===6&&document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,42),true)", 'volba 6 týdnů posune den odeslání');
