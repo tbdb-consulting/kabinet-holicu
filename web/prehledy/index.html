@@ -913,11 +913,16 @@ let MOJE_ROLE=null,MUJ_EMAIL=null,PRAVA=[];
 const ROLE={admin:'admin',majitel:'majitel',odpovedny:'odpovědný',holic:'holič'};
 let MATICE=[];
 async function nactiPrava(){[PRAVA,MATICE]=await Promise.all([rpc('prehled_opravneni'),rpc('prehled_prava').catch(()=>[])]);kresliPrava()}
+// „Zároveň holič“ (Keksa 14. 12. 2026): jen u majitele a provozního; ano = po přihlášení volí mezi pohledem holiče a svou rolí. Mění admin komukoli, majitel sobě a provozním.
+function holBunka(p){if(p.role!=='majitel'&&p.role!=='odpovedny')return '–';
+  const smi=MOJE_ROLE==='admin'||(MOJE_ROLE==='majitel'&&(p.email===MUJ_EMAIL||p.role==='odpovedny')),ano=p.je_holic&&p.ma_holice;
+  if(!p.ma_holice)return '<span class="mala"'+T('Mezi holiči není nikdo se stejným e-mailem.')+'>ne (není mezi holiči)</span>';
+  return (ano?'ano':'ne')+(smi?' <button type="button" class="prepinac" data-je-holic="'+esc(p.email)+'" data-na="'+(ano?'0':'1')+'"'+T('Ano = po přihlášení si vybere pohled holiče, nebo svou roli. Ne = vidí jen svou roli.')+'>'+(ano?'vypnout':'zapnout')+'</button>':'')}
 function kresliPrava(){
   $('prava').classList.remove('skryte');
   const fdt=s=>{const d=new Date(s);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()};
-  $('prava-tab').innerHTML='<table><tr><th>E-mail</th><th class="l">Role</th><th class="l">Firma</th><th class="l">Poznámka</th><th>Od</th><th></th></tr>'
-    +PRAVA.map(p=>'<tr><td>'+esc(p.email)+(p.email===MUJ_EMAIL?' <span class="mala">(ty)</span>':'')+'</td><td class="l">'+esc(ROLE[p.role]||p.role)+'</td><td class="l">'+esc(p.firma||'všechny')+'</td><td class="l">'+esc(p.poznamka||'')+'</td><td>'+fdt(p.vytvoreno)+'</td>'
+  $('prava-tab').innerHTML='<table><tr><th>E-mail</th><th class="l">Role</th><th class="l">Firma</th><th class="l">Zároveň holič</th><th class="l">Poznámka</th><th>Od</th><th></th></tr>'
+    +PRAVA.map(p=>'<tr><td>'+esc(p.email)+(p.email===MUJ_EMAIL?' <span class="mala">(ty)</span>':'')+'</td><td class="l">'+esc(ROLE[p.role]||p.role)+'</td><td class="l">'+esc(p.firma||'všechny')+'</td><td class="l">'+holBunka(p)+'</td><td class="l">'+esc(p.poznamka||'')+'</td><td>'+fdt(p.vytvoreno)+'</td>'
       +'<td>'+(!(MOJE_ROLE==='admin'||(MOJE_ROLE==='majitel'&&p.role==='odpovedny'))?'':'<button type="button" class="prepinac" data-upravit="'+esc(p.email)+'"'+T('Načte účet do formuláře pod tabulkou, tam změníš roli, firmu nebo poznámku.')+'>upravit</button>'
       +(p.email===MUJ_EMAIL?'':' <button type="button" class="odebrat" data-smazat-ucet="'+esc(p.email)+'" title="Odebrat přístup">✕</button>'))+'</td></tr>').join('')+'</table>';
   const bunka=v=>'<td class="l" style="'+(v==='mění'?'font-weight:bold':v==='ne'?'opacity:.5':'')+'">'+esc(v)+'</td>';
@@ -925,7 +930,7 @@ function kresliPrava(){
     +MATICE.map(m=>'<tr><td title="'+esc(m.popis||'')+'">'+esc(m.oblast)+'<div class="mala">'+esc(m.popis||'')+'</div></td>'+bunka(m.admin)+bunka(m.majitel)+bunka(m.odpovedny)+bunka(m.holic)+'<td class="l mala">'+esc(m.poznamka||'')+'</td></tr>').join('')+'</table>':'';
   if(MOJE_ROLE!=='admin'&&MOJE_ROLE!=='majitel'){$('prava-form').innerHTML='';return}
   const jenProv=MOJE_ROLE!=='admin';
-  tipyTabulky($('prava-tab'),['Přihlašovací e-mail.','Co smí vidět (viz popis nahoře).','Data které firmy uvidí. Všechny = i franšízy.','Poznámka, třeba kdo to je.','Kdy byl přístup přidán.','']);
+  tipyTabulky($('prava-tab'),['Přihlašovací e-mail.','Co smí vidět (viz popis nahoře).','Data které firmy uvidí. Všechny = i franšízy.','Majitel nebo provozní, který sám stříhá.','Poznámka, třeba kdo to je.','Kdy byl přístup přidán.','']);
   const firmy=[...new Set(PROV.map(p=>p.firma))];
   if(!$('pr-email'))$('prava-form').innerHTML='<label'+T('E-mail, kterým se bude přihlašovat. Malými písmeny.')+'>E-mail<input type="email" id="pr-email" placeholder="jmeno@example.cz" style="width:220px"></label>'
     +'<label'+T('Admin = všechno včetně správy práv. Majitel = vše pro majitele, přidělit a odebrat smí jen roli provozního. Odpovědný = pověřený provozní. Holič = jen svoje.')+'>Role<select id="pr-role">'+(jenProv?'<option value="odpovedny">odpovědný (provozní)</option>':'<option value="majitel">majitel</option><option value="odpovedny">odpovědný</option><option value="holic">holič</option><option value="admin">admin</option>')+'</select></label>'
@@ -935,8 +940,9 @@ function kresliPrava(){
 }
 function nastavPrava(){
   $('prava').addEventListener('click',async e=>{
-    const u=e.target.closest('[data-upravit]'),s=e.target.closest('[data-smazat-ucet]');
+    const u=e.target.closest('[data-upravit]'),s=e.target.closest('[data-smazat-ucet]'),jh=e.target.closest('[data-je-holic]');
     try{
+      if(jh){await rpc('prehled_opravneni_holic',{p_email:jh.dataset.jeHolic,p_je_holic:jh.dataset.na==='1'});$('prava-stav').textContent='Uloženo.';await nactiPrava();return}
       if(u){const p=PRAVA.find(x=>x.email===u.dataset.upravit);$('pr-email').value=p.email;$('pr-role').value=p.role;$('pr-firma').value=p.firma||'';$('pr-pozn').value=p.poznamka||'';$('pr-email').focus();return}
       if(s){if(!confirm('Odebrat přístup pro '+s.dataset.smazatUcet+'? Přestane vidět přehledy.'))return;await rpc('prehled_smazat_opravneni',{p_email:s.dataset.smazatUcet})}
       else if(e.target.id==='pr-ulozit'){

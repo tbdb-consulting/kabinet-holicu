@@ -198,9 +198,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261214c"></script>
-<script src="js/najem.js?v=20261214c"></script>
-<script src="js/simulace.js?v=20261214c"></script>
+<script src="js/vypocet.js?v=20261214d"></script>
+<script src="js/najem.js?v=20261214d"></script>
+<script src="js/simulace.js?v=20261214d"></script>
 <script>
 'use strict';
 /* ===== Prototyp fáze 1 – vymyšlená data, nic se neodesílá. Česky i anglicky. ===== */
@@ -586,7 +586,8 @@ function vykresli(){
   document.body.classList.toggle('siroka',role==='majitel'&&['nastaveni','rozpis','najem','simulace'].includes(tab));   // na PC širší stránka – nastavení a mapy vedle sebe   // kotva (třetí část adresy) jen při prvním otevření
   if(role==='majitel'&&((tab==='uvod'&&!domuSmi())||(tab==='sprava'&&!(domuSmi()&&!provozni()))||(tab==='ostatnip'&&!(domuSmi()&&provozni()))))tab='rozpis';
   if(tab==='admin'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
-  if(role==='holic'&&!jeHolicTab(tab))tab=holicStart();
+  if(tab==='volba'&&!volbaSmi())tab=role==='holic'?holicStart():spravaStart();
+  if(role==='holic'&&tab!=='volba'&&!jeHolicTab(tab))tab=holicStart();
   if(tab==='log'&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if((tab==='dotazy'||tab==='faze3'||tab==='fransizy'||tab==='prevod')&&rl()!=='admin')tab=role==='holic'?holicStart():'rozpis';
   if(tab==='navrat'&&!(role==='majitel'&&domuSmi()&&!provozni()&&KAB()))tab=role==='holic'?holicStart():'rozpis';
@@ -594,7 +595,7 @@ function vykresli(){
   if(ZAMEK.nast&&!(role==='majitel'&&tab==='nastaveni')){if(zamekZmeny().length){role='majitel';tab='nastaveni';ZAMEK.nelze=true}else{ZAMEK.nast=false;ZAMEK.puv=null}}
   if(tab!=='prednost')ZAMEK.pred=false;if(tab!=='predpisy')ZAMEK.pp=false;
   logObr();
-  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prevod:vPrevod,prijmyp:vPrijmyP,navrat:vNavrat,dovolena:vDovolena,spusteni:vSpusteni,mojiz:vMojiZ,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,oznameni:vOznameni,log:vLog,uvod:vUvod,ostatnip:vOstatniP,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
+  const f={admin:vAdmin,dotazy:vDotazy,faze3:vFaze3,fransizy:vFransizy,prevod:vPrevod,prijmyp:vPrijmyP,navrat:vNavrat,dovolena:vDovolena,spusteni:vSpusteni,mojiz:vMojiZ,emaily:vEmaily,love:vLove,prijmy:vPrijmy,zpravy:vZpravy,ostatni:vOstatni,kalendar:vKalendar,oznameni:vOznameni,volba:vVolba,log:vLog,uvod:vUvod,ostatnip:vOstatniP,sprava:vSprava,domu:vDomu,tydny:vTydny,prani:vPrani,volne:vVolne,rozpis:vRozpis,zadosti:vZadosti,najemh:vNajemH,predpisy:vPredpisy,prednost:vPrednost,nastaveni:vPravidla,najem:vNajem,simulace:vSimulace,holici:vHolici,zajem:vZajem}[tab];
   $('#obsah').innerHTML=(POHLED?pohledPruh():'')+(JAKO&&JA.role==='admin'&&!POHLED?jakoPruh():'')+napPruh()+pruvKarta()+(role==='majitel'&&!(DB&&provozni())&&!(adminDl()&&(tab==='uvod'||tab==='admin'))?stavDat():'')+parDl()+(role==='majitel'&&!REAL&&POTREBUJE_DATA.includes(tab)?nacitamData():(tab==='nastaveni'&&rl()==='admin'?logOdkaz():'')+f()+pripKarta());
   napVic();napPojmy();zamekPouzij();ZAMEK.nelze=false;
   uloz();
@@ -738,6 +739,7 @@ function parDl(){if(!domuSmi()||role!=='majitel'||POHLED)return '';const sk=NAV_
 function navDlazdice(){
   const T=TABY(),naz=k=>(T.majitel.concat(T.holic).find(x=>x[0]===k)||[k,k])[1],tl=(k,t,id)=>`<button type="button" data-tab="${k}"${id?` id="${id}"`:''} class="${k===tab?'on':''}">${t}</button>`;
   let o='';
+  if(tab==='volba')return '';
   if(sprava()&&JA.holic_id)o+=`<span class="rezim" id="navRezim"><button type="button" data-akce="rezim" data-r="holic" class="${role==='holic'?'on':''}">✂️ ${L('Holič','Barber')}</button><button type="button" data-akce="rezim" data-r="majitel" class="${role==='majitel'?'on':''}">🗂 ${provozni()?L('Provozní','Manager'):L('Správa','Admin')}</button></span>`;
   if(POHLED&&provozni())return POHLED_PROV.map(k=>tl(k,naz(k))).join('');
   if(role==='holic'){if(tab!=='domu')o+=tl('domu','‹ 🏠 '+L('Domů','Home'),'navDomu');if((tab==='najemh'||tab==='prijmy')&&castH('prijmy'))o+=tl('love','‹ ❤️ Love','navLove');return o}
@@ -875,6 +877,14 @@ function vAdmin(){const v=((document.querySelector('script[src*="?v="]')||{}).sr
   ${JA.role==='admin'&&!JAKO?vzKarta():''}<div class="karta" id="adminStav"><h3 style="margin-top:0">${L('Stav systému','System status')}</h3>${stavDat()}<p class="mala">${L('Verze stránky','Page version')}: ${esc(v)}</p></div>`;
 }
 /* Úvod a Ostatní provozního (Keksa 13. 12. 2026, varianta A2): nahoře to, co dělá denně, zbytek pod dlaždicí Ostatní – stejný vzor jako u holiče. */
+/* Úvod toho, kdo je majitel nebo provozní a zároveň stříhá (Keksa 14. 12. 2026): jen dvě dlaždice – Holič a Majitel / Provozní.
+   Jestli účet stříhá, říká analytika.opravneni.je_holic (mění se v Přehledech → Uživatelé a role); bez záznamu holiče se tahle obrazovka neukáže. */
+const volbaSmi=()=>sprava()&&!!JA.holic_id&&domuSmi()&&!POHLED;
+function vVolba(){
+  const kdo=provozni()?L('Provozní','Manager'):rl()==='admin'?L('Správa','Admin'):L('Majitel','Owner');
+  return '<div class="karta"><h2>'+L('Kam chceš?','Where to?')+'</h2><p class="mala">'+L('Přepnout se můžeš kdykoli nahoře.','You can switch any time at the top.')+'</p></div>'
+    +'<div class="dlz" id="volbaDl"><button type="button" class="dl" data-akce="rezim" data-r="holic"><span class="di">✂️</span><b>'+L('Holič','Barber')+'</b><small>'+L('můj den, moje křesla a zákazníci','my day, my chairs and customers')+'</small></button>'
+    +'<button type="button" class="dl" data-akce="rezim" data-r="majitel"><span class="di">🗂</span><b>'+esc(kdo)+'</b><small>'+(provozni()?L('rozpis, uvolněná křesla, zprávy','schedule, released chairs, messages'):L('rozpis, správa, zprávy','schedule, admin, messages'))+'</small></button></div>'}
 function vUvodProv(){
   return `<div class="karta"><h2>${L('Provozní','Manager')}</h2><p class="mala">${L('Rozpis týdne, uvolněná křesla a zprávy. Zbytek najdeš pod Ostatní.','Weekly schedule, released chairs and messages. Everything else is under More.')}</p></div>
   <div class="dlz" id="uvodDl">${dlTl('rozpis','📋',L('Rozpis','Schedule'),L('kdo kdy a kde stříhá','who works when and where'))}${dlTl('zadosti','🔄',L('Uvolněná křesla','Released chairs'),L('kdo co uvolnil a převzal','who released and took what'))}${dlTl('zpravy','💬',zpNaz(),zpPod())}${dlTl('ostatnip','➕',L('Ostatní','More'),L('simulace, holiči a křesla, zájem, příprava','simulation, barbers and chairs, demand, launch'))}</div>`;
@@ -3095,7 +3105,7 @@ let KOTVA=decodeURIComponent(location.hash.slice(1)).split('/')[2]||'';
 const holicZAdresy=(tb,k)=>{if(tb!=='holici'||!k)return false;const n=normJ(k);if(n==='KRESLA'){pohledHK='kresla';kartaK='*'}else if(n.startsWith('KRESLO-')){pohledHK='kresla';kartaK=k.slice(7)}else{pohledHK='holici';kartaJ=n==='VSICHNI'?'*':k}return true};
 if(holicZAdresy(decodeURIComponent(location.hash.slice(1)).split('/')[1],KOTVA))KOTVA='';   // např. #majitel/nastaveni/atraktivita – sjede na mapu, až je zobrazená
 (function(){const [r,tb]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
-  if(T[r]){Z_ADRESY=true;role=r;tab=T[r].some(x=>x[0]===tb)?tb:(tb==='pravidla'?'nastaveni':T[r][0][0])}})();   // #holic/mesic → Moje týdny
+  if(T[r]&&tb!=='volba'){Z_ADRESY=true;role=r;tab=T[r].some(x=>x[0]===tb)?tb:(tb==='pravidla'?'nastaveni':T[r][0][0])}})();   // #holic/mesic → Moje týdny
 // odkazy uvnitř aplikace (#role/záložka/kotva) – adresa se mění bez načtení stránky, proto přepnout záložku tady
 addEventListener('hashchange',()=>{const [r,tb,k]=decodeURIComponent(location.hash.slice(1)).split('/');const T=TABY();
   if(!T[r]||!T[r].some(x=>x[0]===tb))return;if(r===role&&tb===tab&&(!k||(tb==='holici'&&normJ(k)===normJ(hkSuf()))))return;
@@ -3111,7 +3121,7 @@ async function start(){
     const {data,error}=await sb.rpc('app_ja');if(error)throw error;
     Object.assign(JA,{role:null,holic_id:null,jmeno:'',jazyk:null},data||{});JA.stav='ok';ROLE_JM=JA.role_jmena||{};logPridej({akce:'otevreni'});zpNove();ozNacti();
     if(JA.holic_id&&(JA.jazyk==='cs'||JA.jazyk==='en')){jazyk=JA.jazyk;try{localStorage.setItem('kh_jazyk',jazyk)}catch(e){}}
-    if(!sprava()){role='holic';if(!Z_ADRESY||!jeHolicTab(tab)||decodeURIComponent(location.hash.slice(1)).split('/')[1]==='domu')tab=holicStart()}else if(!Z_ADRESY){if(domuSmi()&&JA.holic_id){role='holic';tab='domu'}else{role='majitel';tab=spravaStart()}}
+    if(!sprava()){role='holic';if(!Z_ADRESY||!jeHolicTab(tab)||decodeURIComponent(location.hash.slice(1)).split('/')[1]==='domu')tab=holicStart()}else if(!Z_ADRESY){if(domuSmi()&&JA.holic_id){role='holic';tab='volba'}else{role='majitel';tab=spravaStart()}}
     vykresli();
     if(sprava())nactiZDatabaze(true);
   }catch(e){JA.stav='chyba';JA.chyba=String(e.message||e);vykresli()}

@@ -8,8 +8,9 @@ const MESIC = TYDEN.slice(0, 7) + '-01';
 const IBAN = 'CZ6508000000192000145399';                     // veřejně známý vzorový IBAN, žádný skutečný účet zákazníka
 const data = t => t.P.cekejNa("typeof REAL!=='undefined'&&!!REAL&&!!DB&&!!DB.ulozeno&&DB.ulozeno.kresla!=null&&D.kresla.length>0", 40000, 'načtení dat správy');
 // přepínač Holič / Správa; admin má na úvodu vlastní stránku, na úvod správy se dostane dlaždicí Majitel
-const doSpravy = async t => { if (!(await t.P.js("return !!document.querySelector('#navRezim [data-r=\"majitel\"]')"))) return;   // správce bez křesla přepínač nemá, je rovnou ve správě
-  await t.P.klik('#navRezim [data-r="majitel"]'); await t.cekej(500);
+const doSpravy = async t => { if (await t.P.js("return !!document.querySelector('#volbaDl [data-r=\"majitel\"]')")) { await t.P.klik('#volbaDl [data-r="majitel"]'); await t.cekej(500); }
+  else if (!(await t.P.js("return !!document.querySelector('#navRezim [data-r=\"majitel\"]')"))) return;   // správce bez křesla přepínač nemá, je rovnou ve správě
+  else { await t.P.klik('#navRezim [data-r="majitel"]'); await t.cekej(500); }
   if (await t.P.js("return !!document.querySelector('#adminJako')")) { await t.P.klik('#adminJako [data-akce="jako"][data-r="majitel"]'); await t.cekej(500); } };
 // případ, který dává smysl jen někde (Kabinet, firma s dotazníky, správce, který stříhá, admin) – jinde se přeskočí s důvodem
 const jen = async (t, podm, duvod) => { await data(t); if (!(await t.P.js('return !!(' + podm + ')'))) t.preskoc(duvod); };
@@ -692,7 +693,7 @@ const pripady = [
   { id: 'MAJ-UVOD-01-read', puvodni: 'X14', nazev: 'Majitel, který stříhá, přepíná mezi pohledem holiče a úvodní stránkou správy s dlaždicemi', async kroky(t) {
     await jen(t, STRIHA, 'případ čeká správce, který zároveň stříhá (má přepínač Holič / Správa)');
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
-    await t.over("role==='holic'&&tab==='domu'&&!!document.querySelector('#navRezim')", 'správce, který stříhá, začíná v pohledu holiče a má nahoře přepínač');
+    await t.over("tab==='volba'&&[...document.querySelectorAll('#volbaDl .dl')].map(b=>b.dataset.r).join()==='holic,majitel'&&!document.querySelector('#navRezim')", 'správce, který stříhá, začíná na úvodu se dvěma dlaždicemi: Holič a jeho role');
     await t.krok('Po otevření: pohled holiče s přepínačem', () => t.nahoru());
     await doSpravy(t);
     await t.over("role==='majitel'&&tab==='uvod'&&document.querySelectorAll('#uvodDl .dl').length===3", 'přepínač otevře úvodní stránku správy se třemi dlaždicemi');
@@ -726,8 +727,8 @@ const pripady = [
   { id: 'PRO-UVOD-01-read', puvodni: 'X15', nazev: 'Provozní, který stříhá, přepíná mezi pohledem holiče a úvodem provozního z dlaždic', async kroky(t) {
     await jen(t, STRIHA, 'případ čeká správce, který zároveň stříhá (má přepínač Holič / Správa)');
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await data(t); await t.cekej(400);
-    await t.over("role==='holic'&&tab==='domu'&&/Provozní|Manager/.test(document.querySelector('#navRezim').textContent)", 'provozní začíná v pohledu holiče a má přepínač Holič / Provozní');
-    await t.P.klik('#navRezim [data-r="majitel"]'); await data(t); await t.cekej(500);
+    await t.over("tab==='volba'&&document.querySelectorAll('#volbaDl .dl').length===2&&/Provozní|Manager/.test(document.querySelector('#volbaDl [data-r=majitel]').textContent)", 'provozní začíná na úvodu se dvěma dlaždicemi: Holič a Provozní');
+    await t.P.klik('#volbaDl [data-r="majitel"]'); await data(t); await t.cekej(500);
     await t.over("role==='majitel'&&tab==='uvod'&&[...document.querySelectorAll('#uvodDl .dl')].map(b=>b.dataset.tab).join()==='rozpis,zadosti,zpravy,ostatnip'&&!document.querySelector('#spravaDl,[data-tab=\"prednost\"]')", 'přepne se na úvod provozního: Rozpis, Uvolněná křesla, Zprávy a Ostatní, bez Přednosti');
     await t.P.klik('#uvodDl .dl[data-tab="ostatnip"]'); await t.cekej(400);
     await t.over("tab==='ostatnip'&&[...document.querySelectorAll('#ostatniPDl .dl')].map(b=>b.dataset.tab).join()==='simulace,holici,zajem,spusteni'", 'Ostatní: Simulace, Holiči a křesla, Zájem o křeslo, Příprava na spuštění');
