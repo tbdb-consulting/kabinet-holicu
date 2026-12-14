@@ -221,9 +221,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261214s"></script>
-<script src="js/najem.js?v=20261214s"></script>
-<script src="js/simulace.js?v=20261214s"></script>
+<script src="js/vypocet.js?v=20261214t"></script>
+<script src="js/najem.js?v=20261214t"></script>
+<script src="js/simulace.js?v=20261214t"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -498,7 +498,7 @@ const cast=(k,hid)=>{const c=(JA.casti||{})[k]||{};return c.rezim==='vsichni'||(
 const napSmi=()=>JA.stav==='ok'&&cast('vzhled',JA.holic_id);
 const NAP_TXT=()=>({
   uvod:[L('Tady řídíš provoz. Chceš vidět, co vidí holič? Přepni se nahoře.','This is where you run the shop. Want to see what a barber sees? Switch at the top.')],
-  sprava:[L('Co dnes potřebuješ? Vyber dlaždici. Zpět tě vezme tlačítko Domů.','What do you need today? Pick a tile. The Home button takes you back.')],
+  sprava:[L('Co dnes potřebuješ? Vyber dlaždici.','What do you need today? Pick a tile.')],
   domu:[L('Tvůj den je nahoře. Pod ním najdeš svá [rezervovaná křesla](tydny), [kdy chceš stříhat](prani) a [nájem](najemh).','Your day is at the top. Below it you’ll find your [reserved chairs](tydny), [when you want to work](prani) and [rent](najemh).')],
   tydny:[L('Tady vidíš, kdy a kde máš křeslo. Nehodí se ti to? Uvolni ho ve [Volných křeslech](volne).','Here you see when and where you have a chair. Doesn’t suit you? Release it in [Free chairs](volne).')],
   prani:[L('Řekni, kdy chceš stříhat. Podle toho se skládá rozpis a svá křesla pak najdeš v [Mých týdnech](tydny).','Say when you want to work. The schedule is built from that, and you’ll then find your chairs in [My weeks](tydny).')],
