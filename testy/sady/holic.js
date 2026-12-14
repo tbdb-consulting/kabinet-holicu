@@ -255,15 +255,14 @@ const pripady = [
     await t.krok('Dokončení střihu s volbou nabídky e-mailem', () => t.cekej(200));
     await t.over("[...document.querySelectorAll('#predPozdeji [data-akce=predPoz]')].map(b=>b.dataset.n).join()==='4,5,6,7'", 'pod nadpisem Nechce pevný termín jsou čtyři tlačítka: za 4, 5, 6 a 7 týdnů');
     await t.P.klik('#predPozdeji [data-n="5"]'); await t.P.cekejNa("!!PPL.poz&&!!document.querySelector('#predPozT')", 5000, 'okno nabídky e-mailem');
-    await t.over("document.querySelectorAll('#predPozT [data-akce=\"predPozT\"]').length===4&&PPL.poz.tydnu===5&&document.querySelector('#predPozT .hl-tl').dataset.n==='5'&&!document.querySelector('#predPozS').checked&&!document.querySelector('#predPozE')", 'volby za 4, 5 a 6 týdnů, výchozí 5; souhlas není zaškrtnutý a e-mail se nechce, když ho zákazník má');
+    await t.over("document.querySelectorAll('#predPozT [data-akce=\"predPozT\"]').length===4&&PPL.poz.tydnu===5&&document.querySelector('#predPozT .hl-tl').dataset.n==='5'&&!document.querySelector('#predPozS')&&!document.querySelector('#predPozE')", 'volby za 4, 5 a 6 týdnů, výchozí 5; zaškrtávátko souhlasu už není a e-mail se nechce, když ho zákazník má');
     await t.over("document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,35),true)", 'okno řekne den, kdy e-mail odejde (střih + 5 týdnů)');
     await t.P.klik('#predPozT [data-n=\"6\"]'); await t.cekej(200);
     await t.over("PPL.poz.tydnu===6&&document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,42),true)", 'volba 6 týdnů posune den odeslání');
     await t.P.klik('#predPozJ'); await t.cekej(200);
     await t.P.js("const i=document.querySelector('#predPozN');i.value='8';i.dispatchEvent(new Event('input',{bubbles:true}));return 1"); await t.cekej(200);
     await t.over("PPL.poz.jiny&&PPL.poz.tydnu===8&&document.querySelector('#predPozKdyD').textContent===datum(pridejDny(PPL.x.d,56),true)", 'jiný počet týdnů jde napsat');
-    await t.P.klik('#predPozOk'); await t.cekej(300);   // bez souhlasu se nic neodešle – kontrola je ještě před voláním databáze
-    await t.over("!!PPL.poz&&!!document.querySelector('#predPozChyba')&&document.querySelector('#dlg').open&&!PPL.x.pozdeji", 'bez zaškrtnutého souhlasu zákazníka se nabídka neuloží');
+    await t.over("document.querySelectorAll('#predPozOk span').length===2&&!!document.querySelector('#predPozSouhlas')&&!!document.querySelector('#dokPoz')&&!PPL.x.pozdeji", 'dlaždice Naplánovat mail / přejít k platbě má dva řádky a pod ní je věta o souhlasu (test na ni neklikne – uložila by nabídku)');
     await t.over("document.documentElement.scrollWidth<=window.innerWidth+1&&document.querySelector('#dlg').getBoundingClientRect().right<=window.innerWidth+1", 'okno nepřetéká do šířky');
     await t.krok('Nabídka termínů e-mailem', () => t.cekej(200));
     await t.P.klik('[data-akce=\"predPZpet\"]'); await t.P.cekejNa("!PPL.poz&&!!document.querySelector('#predPozdeji')", 5000, 'zpět na kartu');
@@ -392,12 +391,12 @@ const pripady = [
     await t.krok('Změnit termín: kalendář holiče', () => t.ukaz('#predKal'));
     const v = await t.P.js("return document.querySelectorAll('#predKalDny [data-akce=\"predPKalZ\"]').length");
     if (v) { await t.P.klik('#predKalDny [data-akce="predPKalZ"]'); await t.cekej(200);
-      await t.over("!!PPL.kal.z&&document.querySelector('#predKalOk').textContent.trim()==='Přesunout termín'", 'po výběru hodiny se objeví tlačítko Přesunout termín (test na něj neklepne)'); }
+      await t.over("!!PPL.kal.z&&document.querySelector('#predKalOk').textContent.includes('Přesunout termín')", 'po výběru hodiny se objeví tlačítko Přesunout termín (test na něj neklepne)'); }
     await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
     const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return JSON.stringify((r.data||[]).map(y=>[y.id,y.d,y.a]))");
     await t.over(JSON.stringify(po === s.otisk), 'test žádný termín nezměnil');
   } },
-  { id: 'HOL-DEN-01-read', puvodni: 'X35', nazev: 'Holič u střihu v Můj den otevře Další termín a vidí volné termíny za 3 až 6 týdnů', async kroky(t) {
+  { id: 'HOL-DEN-01-read', puvodni: 'X35', nazev: 'Holič u střihu v Můj den otevře Další termín a vidí svůj kalendář s volnými hodinami', async kroky(t) {
     const s = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});const ne=new Date();ne.setDate(ne.getDate()+(7-ne.getDay())%7);const d=(r.data||[]).filter(y=>y.d>isoD(new Date())&&y.d<=isoD(ne));return {n:(r.data||[]).length,x:d[0]||null}");
     if (!s.x) t.preskoc('Testovací holič nemá do konce tohoto týdne žádný střih v dalších dnech (Můj den ukazuje jen tento týden; u dnešních je místo tlačítka Další tlačítko Dokončit).');
     await t.P.js("role='holic';tab='domu';DOMU.den=0;DOMU.tyden=true;MOJE.stav='';vykresli();return 1");
@@ -408,17 +407,20 @@ const pripady = [
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'tlačítko nerozšiřuje stránku do strany');
     await t.krok('Můj den s tlačítkem Další termín', () => t.ukaz('#obsah .dz.ot'));
     await t.P.klik('#obsah [data-akce="stDalsi"][data-id="' + s.x.id + '"]'); await t.cekej(400);
-    await t.over("document.querySelectorAll('#stDalsiTydny button').length===4&&!document.querySelector('#dlgObsah [data-akce=\"stDalsiOk\"]')", 'okno nabízí 3 až 6 týdnů; bez vybraného termínu není co rezervovat');
-    await t.P.klik('#stDalsiTydny [data-n="3"]'); await t.P.cekejNa("ST.d&&ST.d.data", 15000, 'volné termíny');
-    const d = await t.P.js("return {n:ST.d.data.terminy.length,zv:ST.d.data.zverejneno}");
-    if (d.n) { await t.over("document.querySelectorAll('#stDalsiTerminy button').length===" + d.n, 'za 3 týdny: ' + d.n + ' volných termínů kolem cílového data');
-      await t.P.klik('#stDalsiTerminy button'); await t.cekej(200);
-      await t.over("!!ST.d.z&&!!document.querySelector('#dlgObsah [data-akce=\"stDalsiOk\"]')", 'po výběru termínu se objeví tlačítko Zarezervovat (test na něj neklepne)'); }
-    else await t.over("!!document.querySelector('#stDalsiZadne')", 'za 3 týdny není volno – okno to říká');
-    await t.krok('Další termín: volné termíny za 3 týdny', () => t.ukaz('#stDalsiTydny'));
-    await t.P.klik('#stDalsiTydny [data-n="6"]'); await t.P.cekejNa("ST.d&&ST.d.tydnu===6&&ST.d.data", 15000, 'termíny za 6 týdnů');
-    const d6 = await t.P.js("return {n:ST.d.data.terminy.length,zv:ST.d.data.zverejneno}");
-    await t.over(JSON.stringify(d6.zv ? true : d6.n === 0), 'do nezveřejněného týdne se žádný termín nenabízí');
+    await t.P.cekejNa("PPL.dalsi&&PPL.kal&&(PPL.kal.data||PPL.kal.chyba)", 15000, 'kalendář holiče');
+    await t.over("!!document.querySelector('#dokKal')&&!!document.querySelector('#predKal')&&!document.querySelector('#predKalOk')&&!document.querySelector('[data-akce=predPZpet]')", 'Další termín otevře stejný kalendář jako Objednat; bez vybrané hodiny není co rezervovat');
+    const d = await t.P.js("return {n:document.querySelectorAll('#predKalDny .pk-h').length,zv:PPL.kal.data.zverejneno}");
+    if (d.n) { await t.P.klik('#predKalDny .pk-h'); await t.cekej(200);
+      await t.over("!!PPL.kal.z&&!!document.querySelector('#predKalOk.dzt.hl')&&!!document.querySelector('#predKalVyber')", 'po výběru hodiny se objeví výrazná dlaždice Zarezervovat (test na ni neklikne)'); }
+    else await t.over(JSON.stringify(!d.zv) + "||!document.querySelector('#predKalDny .pk-h')", 'v týdnu není volná hodina nebo týden není zveřejněný');
+    await t.over("document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('#dlg').getBoundingClientRect().right<=innerWidth+1", 'kalendář nepřetéká do šířky');
+    await t.krok('Další termín: kalendář holiče', () => t.cekej(200));
+    // dotaz u zákazníka, který už termín má (R2a): odpověď databáze je podstrčená jen v prohlížeči, nic se nevolá ani nezapisuje
+    await t.P.js("PPL.kal.z=PPL.kal.z||'2027-01-04T15:00';PPL.kal.uz=[{id:0,t:'pondělí 4. 1. 2027 v 15:00',muj:false,holic:'Kolega'}];predPKalDialog();return 1"); await t.cekej(200);
+    await t.over("!!document.querySelector('#predUz')&&!!document.querySelector('#predUzPridat')&&!!document.querySelector('#predUzZpet')&&!document.querySelector('#predUzZmen')&&document.querySelector('#predUz').textContent.includes('Kolega')", 'když zákazník už termín má, okno ho ukáže (i u kolegy) a nabídne Přidat další a Zpět; Změnit jen u vlastního budoucího termínu');
+    await t.krok('Další termín: zákazník už termín má', () => t.cekej(200));
+    await t.P.klik('#predUzZpet'); await t.cekej(200);
+    await t.over("!PPL.kal.uz&&!PPL.kal.z&&!document.querySelector('#predUz')&&!!document.querySelector('#predKal')", 'Zpět vrátí kalendář bez vybrané hodiny');
     await t.P.klik('#dlgObsah [data-akce="zavri"]'); await t.cekej(300);
     await t.P.js("DOMU.tyden=false;return 1");
     const po = await t.P.js("const r=await SB.rpc('app_moje_strihy',{p_holic_id:null});return r.data.length");

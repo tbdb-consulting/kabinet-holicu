@@ -81,7 +81,7 @@ async function objednej(){if(S.posilam)return;const j=O.jmeno.trim(),pj=O.prijme
   S.posilam=true;S.chyba='';kresli();
   try{const r=await rpc('strih_objednej',{p_hid:O.rezim==='termin'?null:O.hid,p_z:O.z,p_sluzba:O.sluzba,p_jmeno:j,p_email:m,p_zk:ZK,p_firma:S.data.odkaz||FA,p_druh:O.druh,p_telefon:tf,p_poznamka:O.pozn.trim()||null,p_souhlas:true,p_prijmeni:pj||null});
     if(r.ok)S.hotovo=r;
-    else{S.chyba=r.duvod==='obsazeno'?'Tenhle termín si mezitím vzal někdo jiný. Vyberte prosím jiný.':r.duvod==='limit'?'Na tento e-mail už máte tři budoucí objednávky.':r.duvod==='zkusebni_email'?'Ve zkušebním režimu jde objednat jen na adresu zkušebního zákazníka.':r.duvod==='vypnuto'?'Objednávání přes web zatím není spuštěné.':r.duvod==='telefon'?'Zkontrolujte prosím telefon.':r.duvod==='prijmeni'?'Vyplňte prosím příjmení.':r.duvod==='druh'?'Tenhle holič vybraný střih nedělá.':'Zkontrolujte prosím jméno a e-mail.';
+    else{S.chyba=r.duvod==='obsazeno'?'Tenhle termín si mezitím vzal někdo jiný. Vyberte prosím jiný.':r.duvod==='limit'?'Na tento e-mail už máte dvě budoucí objednávky.':r.duvod==='den'?'Na tento den už termín máte. Druhý termín na stejný den objednat nejde.':r.duvod==='zkusebni_email'?'Ve zkušebním režimu jde objednat jen na adresu zkušebního zákazníka.':r.duvod==='vypnuto'?'Objednávání přes web zatím není spuštěné.':r.duvod==='telefon'?'Zkontrolujte prosím telefon.':r.duvod==='prijmeni'?'Vyplňte prosím příjmení.':r.duvod==='druh'?'Tenhle holič vybraný střih nedělá.':'Zkontrolujte prosím jméno a e-mail.';
       if(r.duvod==='obsazeno'){O.z='';S.data=await rpc('strih_objednani',{p_zk:ZK,p_firma:FA})}}
   }catch(x){S.chyba=x.message}
   S.posilam=false;kresli()}
