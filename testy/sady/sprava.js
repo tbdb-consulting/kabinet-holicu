@@ -78,7 +78,7 @@ const pripady = [
   { id: 'MAJ-ROZPIS-04-read', puvodni: 'S11', nazev: 'Majitel vidí v týdnu se svátkem označené dny a upozornění nad rozpisem', async kroky(t) {
     await tab(t, 'rozpis'); await vyberTyden(t, '2026-12-21');
     await t.krok('Týden se Štědrým dnem a 1. svátkem vánočním', null, { cela: true });
-    await t.over("document.querySelectorAll('table.rozpis-r').length===PROVY().length&&[...document.querySelectorAll('table.rozpis-r')].every(x=>[...x.querySelectorAll('th')].filter(h=>/státní svátek/.test(h.textContent)).length===2)", 'čtvrtek 24. 12. a pátek 25. 12. jsou v záhlaví všech provozoven firmy označené jako státní svátek');
+    await t.over("(()=>{const T=()=>[...document.querySelectorAll('table.rozpis-r')],sv=()=>T().map(x=>[...x.querySelectorAll('th')].filter(h=>/státní svátek/.test(h.textContent)).length);if(!document.querySelector('.rozpis-r.tel'))return T().length===PROVY().length&&sv().every(n=>n===2);let ok=true;for(const d of [3,4]){RZD.d=d;vykresli();ok=ok&&T().length===PROVY().length&&sv().every(n=>n===1)}return ok})()", 'čtvrtek 24. 12. a pátek 25. 12. jsou v záhlaví všech provozoven firmy označené jako státní svátek');
     await t.over("/V tomhle týdnu je státní svátek/.test(document.querySelector('#obsah').textContent)", 'nad rozpisem je upozornění se seznamem svátků');
     await vyberTyden(t, '2026-12-14'); await t.krok('Týden bez svátku');
     await t.over("!/státní svátek/.test(document.querySelector('#obsah').textContent)", 'týden bez svátku označení nemá');
@@ -448,7 +448,7 @@ const pripady = [
     await t.P.js("NH.hid=null;NH.stav='';NH.data=null;return 1");
   } },
   { id: 'MAJ-DOTAZ-01-read', puvodni: 'X19', nazev: 'Majitel otevře Dotaz k aplikaci a prázdný dotaz neodešle', async kroky(t) {
-    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(600);
+    await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(600); await doSpravy(t); await t.cekej(600);
     await t.over("!!document.querySelector('#pripKarta [data-akce=\"pripOtevri\"]')", 'na úvodní obrazovce správy je tlačítko Dotaz k aplikaci');
     await t.P.klik('#pripKarta [data-akce="pripOtevri"]'); await t.cekej(400);
     await t.over("document.querySelector('#dlg').open&&!!document.querySelector('#pripText')&&/na jazyk|come to you/.test(document.querySelector('#pripNap').textContent)", 'otevře se okno s polem na text a s nápovědou, že není třeba přesně formulovat');
@@ -482,12 +482,12 @@ const pripady = [
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'&&ZP.nove", 20000, 'přihlášení a počet nových zpráv'); await data(t); await t.cekej(400);
     await doSpravy(t);
     await t.over("tab==='uvod'&&!!document.querySelector('#uvodDl .dl[data-tab=\"zpravy\"]')", 'na úvodní stránce správy je dlaždice Zprávy');
-    await t.P.klik('#uvodDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpKomu')", 20000, 'načtení zpráv');
+    await t.P.klik('#uvodDl .dl[data-tab="zpravy"]'); await t.P.cekejNa("tab==='zpravy'&&ZP.stav==='ok'&&!!document.querySelector('#zpPis')", 20000, 'načtení zpráv'); await t.P.klik('#zpPis'); await t.P.cekejNa("!!document.querySelector('#zpKomu')", 5000, 'obrazovka nové zprávy');
     await t.over("role==='majitel'&&['vsichni'].every(v=>[...document.querySelectorAll('#zpKomu input')].some(o=>o.value===v))", 'správa zůstane ve správě a může psát všem holičům i vedení');
     await t.krok('Panel Zprávy ve správě');
     await t.P.klik('[data-akce="zpOdesli"]'); await t.cekej(300);
     await t.over("!!document.querySelector('#zpChyba')", 'bez adresáta se zpráva neodešle');
-    await t.P.klik('#nav #navDomu'); await t.cekej(400);
+    await t.P.klik('#lista [data-l="uvod"]'); await t.cekej(400);
     await t.over("role==='majitel'&&tab==='uvod'", 'tlačítko zpět vede na úvodní stránku správy');
     await t.P.js("POHLED={id:47,jmeno:'Testovací holič'};role='holic';tab='zpravy';vykresli();return 1"); await t.cekej(300);
     await t.over("!document.querySelector('#zpKomu')&&/soukromé|private/.test(document.querySelector('#obsah').textContent)", 'v náhledu za holiče se zprávy neukazují');
@@ -501,7 +501,7 @@ const pripady = [
     await t.over("!document.querySelector('#adminStav')&&!document.querySelector('#dbUlozeno')&&!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'stav systému ani částky na úvodní stránce nejsou');
     await t.krok('Úvodní stránka admina', () => t.nahoru());
     await t.P.klik('#adminJako [data-akce="jako"][data-r="majitel"]'); await t.cekej(500);
-    await t.over("JAKO==='majitel'&&!!document.querySelector('#jakoPruh')&&document.querySelectorAll('#uvodDl .dl').length===3&&!document.querySelector('[data-tab=\"admin\"]')", 'Majitel: pruh pohledu a úvodní stránka majitele bez dlaždice Admin');
+    await t.over("JAKO==='majitel'&&!!document.querySelector('#jakoPruh')&&document.querySelectorAll('#uvodDl .dl').length===4&&!document.querySelector('[data-tab=\"admin\"]')", 'Majitel: pruh pohledu a úvodní stránka majitele bez dlaždice Admin');
     await t.krok('Podívat se jako Majitel', () => t.nahoru());
     await t.P.klik('[data-akce="jakoKonec"]'); await t.cekej(400);
     await t.over("JAKO===null&&tab==='uvod'&&!!document.querySelector('#adminJako')", 'Zpět na úvod admina');
@@ -696,14 +696,14 @@ const pripady = [
     await t.over("tab==='volba'&&[...document.querySelectorAll('#volbaDl .dl')].map(b=>b.dataset.r).join()==='holic,majitel'&&!document.querySelector('#navRezim')", 'správce, který stříhá, začíná na úvodu se dvěma dlaždicemi: Holič a jeho role');
     await t.krok('Po otevření: pohled holiče s přepínačem', () => t.nahoru());
     await doSpravy(t);
-    await t.over("role==='majitel'&&tab==='uvod'&&document.querySelectorAll('#uvodDl .dl').length===3", 'přepínač otevře úvodní stránku správy se třemi dlaždicemi');
+    await t.over("role==='majitel'&&tab==='uvod'&&document.querySelectorAll('#uvodDl .dl').length===4&&document.querySelectorAll('#lista [data-l]').length===5&&!!document.querySelector('#lista [data-l=sprava]')", 'přepínač otevře přehled majitele se čtyřmi dlaždicemi a lištou s položkou Správa');
     await t.over("!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'na úvodní stránce správy nejsou částky');
     await t.krok('Úvodní stránka správy', () => t.nahoru());
     await t.P.klik('#uvodDl .dl[data-tab="rozpis"]'); await data(t); await t.cekej(500);
-    await t.over("tab==='rozpis'&&!!document.querySelector('#parDl [data-tab=\"zadosti\"]')&&!!document.querySelector('#navDomu')", 'Rozpis má pod nadpisem dlaždici Uvolněná křesla a nahoře tlačítko Domů');
-    await t.P.klik('#parDl [data-tab="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'", 'Uvolněné směny jsou pod Rozpisem');
-    await t.P.klik('#navDomu'); await t.cekej(400); await t.over("tab==='uvod'", 'Domů vrátí na úvodní stránku správy');
-    await t.P.klik('#uvodDl .dl[data-tab="sprava"]'); await t.cekej(400);
+    await t.over("tab==='rozpis'&&!!document.querySelector('#lista [data-l=zadosti]')&&!document.querySelector('#navDomu')&&!document.querySelector('#parDl')", 'Rozpis má pod nadpisem dlaždici Uvolněná křesla a nahoře tlačítko Domů');
+    await t.P.klik('#lista [data-l="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'", 'Uvolněné směny jsou pod Rozpisem');
+    await t.P.klik('#lista [data-l="uvod"]'); await t.cekej(400); await t.over("tab==='uvod'", 'Přehled v liště vrátí na úvodní stránku správy');
+    await t.P.klik('#lista [data-l="sprava"]'); await t.cekej(400);
     await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===(KAB()?10:9)", 'pod Správou je deset dlaždic (franšíza devět – bez Návratnosti zákazníků)');
     await t.krok('Dlaždice Správa', () => t.nahoru());
     const kab = await t.P.js('return KAB()');   // Návratnost zákazníků má jen Kabinet
@@ -722,7 +722,7 @@ const pripady = [
     await t.P.klik('#navDomu'); await t.cekej(400);
     await t.over("document.documentElement.scrollWidth<=innerWidth+1", 'stránka s dlaždicemi nepřetéká do šířky');
     await t.over("!/\{[A-Za-z]+\}/.test(document.querySelector('#obsah').textContent)&&typeof RJ('majitel')==='string'", 'v textech nezůstala nedoplněná značka jména role');
-    await t.P.klik('#navRezim [data-r="holic"]'); await t.cekej(500); await t.over("role==='holic'&&tab==='domu'", 'přepínač vrátí do pohledu holiče');
+    await t.P.klik('#listaRezim[data-r="holic"]'); await t.cekej(500); await t.over("role==='holic'&&tab==='domu'", 'přepínač vrátí do pohledu holiče');
   } },
   { id: 'PRO-UVOD-01-read', puvodni: 'X15', nazev: 'Provozní, který stříhá, přepíná mezi pohledem holiče a úvodem provozního z dlaždic', async kroky(t) {
     await jen(t, STRIHA, 'případ čeká správce, který zároveň stříhá (má přepínač Holič / Správa)');

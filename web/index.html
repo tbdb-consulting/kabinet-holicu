@@ -221,9 +221,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261214r"></script>
-<script src="js/najem.js?v=20261214r"></script>
-<script src="js/simulace.js?v=20261214r"></script>
+<script src="js/vypocet.js?v=20261214s"></script>
+<script src="js/najem.js?v=20261214s"></script>
+<script src="js/simulace.js?v=20261214s"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -678,15 +678,15 @@ const domuSmi=()=>napSmi()&&(!POHLED||cast('vzhled',POHLED.id)),castH=k=>domuSmi
 const holicStart=()=>POHLED&&provozni()?'tydny':domuSmi()?'domu':'tydny';
 const HOL_OST=['prani','kalendar','oznameni','mojiz','emaily','spusteni'],HOL_LOVE=['love','najemh','prijmy'];
 const listaSmi=()=>JA.stav==='ok'&&!!JA.role&&role==='holic'&&!POHLED&&domuSmi()&&tab!=='volba';
-const listaP=()=>JA.stav==='ok'&&!!JA.role&&role==='majitel'&&provozni()&&!POHLED&&domuSmi()&&tab!=='volba';
+const listaP=()=>JA.stav==='ok'&&!!JA.role&&role==='majitel'&&(provozni()||rl()==='majitel')&&!POHLED&&domuSmi()&&tab!=='volba';
 const napDole=()=>listaSmi()&&tab==='domu';
 const loveSmi=()=>listaSmi()&&castH('prijmy')&&(tab==='prijmy'||tab==='najemh')&&!PJ.zamer;
 const loveSw=()=>`<div class="dlz par" id="loveSw">${[['prijmy','✂️',L('Příjmy z práce','Income from work')],['najemh','🏠',L('Nájem','Rent')]].map(([k,ik,n])=>`<button type="button" class="dl${k===tab?' on':''}" data-tab="${k}"><span class="di">${ik}</span><b>${esc(n)}</b></button>`).join('')}</div>`;
 function listaKresli(){let e=document.getElementById('lista');const P=listaP(),smi=listaSmi()||P;document.body.classList.toggle('s-l',smi);
   if(!smi){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('nav');e.id='lista';document.body.appendChild(e)}e.hidden=false;
-  const n=ZP.nove&&ZP.nove.n?ZP.nove.n:0,sk=P?(PROV_OST.includes(tab)?'ostatnip':tab==='pranizm'?'uvod':tab):tab==='tydny'?'volne':HOL_LOVE.includes(tab)?'love':HOL_OST.includes(tab)?'ostatni':tab;
-  const I=P?[['uvod','🏠',L('Přehled','Overview')],['rozpis','📋',L('Rozpis','Schedule')],['zadosti','🔄',L('Uvolněná','Released')],['zpravy','💬',L('Zprávy','Messages')],['ostatnip','➕',L('Ostatní','More')]]
+  const n=ZP.nove&&ZP.nove.n?ZP.nove.n:0,PM=P&&!provozni(),sk=P?(tab==='pranizm'?'uvod':PM?(['uvod','rozpis','zadosti','zpravy'].includes(tab)?tab:'sprava'):PROV_OST.includes(tab)?'ostatnip':tab):tab==='tydny'?'volne':HOL_LOVE.includes(tab)?'love':HOL_OST.includes(tab)?'ostatni':tab;
+  const I=P?[['uvod','🏠',L('Přehled','Overview')],['rozpis','📋',L('Rozpis','Schedule')],['zadosti','🔄',L('Uvolněná','Released')],['zpravy','💬',L('Zprávy','Messages')],PM?['sprava','🗂',L('Správa','Admin')]:['ostatnip','➕',L('Ostatní','More')]]
     :[['domu','🏠',L('Můj den','My day')],['volne','📅',L('Křesla','Chairs')],['love','❤️','Love'],['zpravy','💬',L('Zprávy','Messages')],['ostatni','➕',L('Ostatní','More')]];
   // přepnutí role jako šestá ikona (Keksa 14. 12. 2026, výběr I1): stejné tlačítko jako ostatní ikony lišty
   const prep=volbaSmi()?(P?`<button type="button" class="l-r" id="listaRezim" data-akce="rezim" data-r="holic"><span class="di">✂️</span>${L('Holič','Barber')}</button>`:`<button type="button" class="l-r" id="listaRezim" data-akce="rezim" data-r="majitel"><span class="di">🗂</span>${provozni()?L('Provozní','Manager'):L('Správa','Admin')}</button>`):'';
@@ -781,7 +781,7 @@ async function dzZrus(){const k=Object.keys(DOMU.sel).filter(x=>DOMU.sel[x]),z=(
 const spravaStart=()=>domuSmi()?'uvod':'rozpis';   // i provozní má úvod z dlaždic (Keksa 13. 12. 2026)
 const NAV_SKUP=()=>[['rozpis','zadosti'],['nastaveni','prednost'],['predpisy','najem']];
 const PAR_IK={rozpis:'📋',zadosti:'🔄',nastaveni:'⚙️',prednost:'🥇',predpisy:'🧾',najem:'🏠'};
-function parDl(){if(!domuSmi()||role!=='majitel'||POHLED||listaP())return '';const sk=NAV_SKUP().find(s=>s.includes(tab));if(!sk)return '';
+function parDl(){if(!domuSmi()||role!=='majitel'||POHLED)return '';const sk=NAV_SKUP().find(s=>s.includes(tab));if(!sk||(listaP()&&sk.includes('rozpis')))return '';
   const ok=sk.filter(k=>!provozni()||PROV_TABY.includes(k));if(ok.length<2)return '';const T=TABY(),naz=k=>(T.majitel.find(x=>x[0]===k)||[k,k])[1];
   return `<div class="dlz par" id="parDl">${ok.map(k=>`<button type="button" class="dl${k===tab?' on':''}" data-tab="${k}"><span class="di">${PAR_IK[k]}</span><b>${esc(naz(k))}</b></button>`).join('')}</div>`}
 function navDlazdice(){
@@ -796,7 +796,7 @@ function navDlazdice(){
   if(provozni()){if(!listaP())o+=tl('uvod','‹ 🏠 '+L('Domů','Home'),'navDomu');if(PROV_OST.includes(tab))o+=tl('ostatnip','‹ ➕ '+L('Ostatní','More'),'navOst');return o}
   const sk=NAV_SKUP().find(s=>s.includes(tab)),pod=tab==='pranizm'||tab==='sprava'||tab==='rozpis'||tab==='zadosti'||tab==='zpravy'||tab==='admin';
   if((tab==='log'||tab==='dotazy'||tab==='faze3'||tab==='fransizy'||tab==='prevod')&&adminDl())return o+tl('admin','‹ ⚙️ Admin','navDomu');
-  o+=pod?tl('uvod','‹ 🏠 '+L('Domů','Home'),'navDomu'):tl('sprava','‹ 🗂 '+L('Správa','Admin'),'navDomu');
+  if(pod){if(!listaP())o+=tl('uvod','‹ 🏠 '+L('Domů','Home'),'navDomu')}else o+=tl('sprava','‹ 🗂 '+L('Správa','Admin'),'navDomu');
   return o;   // sousední obrazovky (Rozpis + Uvolněná křesla …) jsou dlaždice pod nadpisem – parDl (Keksa 13. 12. 2026, varianta B1)
 }
 const dlTl=(k,ik,n,p)=>`<button type="button" class="dl" data-tab="${k}"><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></button>`;
@@ -941,7 +941,7 @@ function vUvodProv(){
   const dl=(k,ik,n,p,ceka,tydI)=>`<button type="button" class="dl${ceka?' ceka':''}" data-tab="${k}"${tydI!=null&&tydI>=0?` data-tyd="${tydI}"`:''}><span class="di">${ik}</span><b>${esc(n)}</b><small>${esc(p)}</small></button>`;
   const roz=nN?[tyd(nN)+' '+L('na schválení','for approval'),L('první','first')+' '+tydenText(T[iN]),iN]:nS?[tyd(nS)+' '+L('na zveřejnění','to be published'),L('první','first')+' '+tydenText(T[iS]),iS]:[L('Rozpis','Schedule'),NAC?L('načítám…','loading…'):L('všechno je schválené a zveřejněné','everything is approved and published'),null];
   const t0=T[0];
-  return `<div class="karta"><h2>${L('Provozní · přehled','Manager · overview')}</h2><p class="mala">${L('Co teď čeká na tebe.','What is waiting for you now.')}</p></div>
+  return `<div class="karta"><h2>${provozni()?L('Provozní · přehled','Manager · overview'):L('Majitel · přehled','Owner · overview')}</h2><p class="mala">${L('Co teď čeká na tebe.','What is waiting for you now.')}</p></div>
   <div class="dlz" id="uvodDl">${dl('rozpis','📋',roz[0],roz[1],roz[2]!=null,roz[2])}${dl('zadosti','🔄',nab==null?L('Uvolněná křesla','Released chairs'):nab?L(nab===1?'1 nabídnuté křeslo nikdo nepřevzal':nab<5?nab+' nabídnutá křesla nikdo nepřevzal':nab+' nabídnutých křesel nikdo nepřevzal',nab+' offered chairs not taken'):L('Uvolněná křesla','Released chairs'),nab==null?L('načítám…','loading…'):nab?L('klikni a rozhodni','click and decide'):L('teď nikdo nic nenabízí','nobody is offering anything'),!!nab)}${dl('zpravy','💬',zpNaz(),zpPod(),!!nz)}${t0?dl('rozpis','📅',L('Tento týden','This week')+' '+tKod(t0),(STAV_T()[t0.stav]||t0.stav)+' · '+tydenText(t0),false,0):''}</div>${praniDl()}`;
 }
 function vOstatniP(){
@@ -950,7 +950,7 @@ function vOstatniP(){
 }
 function vUvod(){
   if(adminDl())return vUvodAdmin();
-  if(provozni())return vUvodProv();
+  if(provozni()||listaP())return vUvodProv();
   return `<div class="karta"><h2>${L('Správa','Admin')}</h2><p class="mala">${L('Rozpis týdne a uvolněná křesla jsou pod Rozpisem. Zbytek najdeš pod Správou.','The weekly schedule and released chairs are under Schedule. Everything else is under Admin.')}</p></div>
   <div class="dlz" id="uvodDl">${dlTl('rozpis','📋',L('Rozpis','Schedule'),L('rozpis týdne a uvolněná křesla','weekly schedule and released chairs'))}${dlTl('sprava','🗂',L('Správa','Admin'),L('holiči, křesla, nastavení, Love','barbers, chairs, settings, Love'))}${dlTl('zpravy','💬',zpNaz(),zpPod())}</div>${praniDl()}`;
 }
@@ -2798,7 +2798,7 @@ const pruvKdo=()=>role==='holic'?'holic':rl()==='odpovedny'?'odpovedny':rl()==='
 function pruvKarta(){
   if(!napSmi()||POHLED||tab!==(role==='holic'?holicStart():spravaStart()))return '';
   const kdo=pruvKdo(),K=kdo&&PRUV_KROKY()[kdo];if(!K)return '';
-  if(!PRUV.otevr&&(napLs('kh_pruv_'+kdo)==='1'||!NAP.zap))return listaSmi()||listaP()?'':`<p class="pruv-z"><button type="button" class="tl mal" id="pruvStart" data-akce="pruvStart">🧭 ${L('Spustit průvodce','Start the tour')}</button></p>`;
+  if(!PRUV.otevr&&(napLs('kh_pruv_'+kdo)==='1'||!NAP.zap))return listaSmi()||(listaP()&&(provozni()||tab!=='uvod'))?'':`<p class="pruv-z"><button type="button" class="tl mal" id="pruvStart" data-akce="pruvStart">🧭 ${L('Spustit průvodce','Start the tour')}</button></p>`;
   const i=Math.min(PRUV.k,K.length-1),x=K[i],posl=i===K.length-1;
   return `<div class="karta pruv" id="pruvKarta"><p class="mala" style="margin:0">🧭 ${i===0?L(`Vítej! Ukážu ti ${K.length} věci, zabere to minutu.`,`Welcome! I’ll show you ${K.length} things, it takes a minute.`):L('Průvodce','Tour')} <span class="pruv-t" aria-label="${i+1}/${K.length}">${K.map((_,j)=>j===i?'●':'○').join(' ')}</span></p>
     <h3 style="margin:6px 0">${x[0]} ${esc(x[1])}</h3><p style="margin:0 0 10px">${napOdk(x[2])}</p>
