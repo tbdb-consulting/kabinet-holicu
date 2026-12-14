@@ -55,9 +55,9 @@ jobs:
           if git rev-parse --verify -q origin/test >/dev/null; then
             mkdir -p "_site/$TEST_ADRESAR"
             git archive origin/test "$WEB" | tar -x -C "_site/$TEST_ADRESAR" --strip-components=1
-            PRUH='<div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#c62828;color:#fff;font:600 12px/1.6 system-ui,sans-serif;text-align:center;pointer-events:none">TESTOVACÍ VERZE – jen se zkušebními účty</div>'
+            export PRUH='<div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#c62828;color:#fff;font:600 12px/1.6 system-ui,sans-serif;text-align:center;pointer-events:none">TESTOVACÍ VERZE – jen se zkušebními účty</div>'
             find "_site/$TEST_ADRESAR" -name '*.html' -print0 | while IFS= read -r -d '' f; do
-              perl -0pi -e 's#<head([^>]*)>#<head$1><meta name="robots" content="noindex,nofollow">#i; s#(<body[^>]*>)#$1'"$PRUH"'#i' "$f"
+              perl -0pi -e 's{<head([^>]*)>}{<head$1><meta name="robots" content="noindex,nofollow">}i; s{(<body[^>]*>)}{$1$ENV{PRUH}}i' "$f"
             done
             echo "Testovací verze z test ($(git rev-parse --short origin/test)) je v /$TEST_ADRESAR/"
           else
