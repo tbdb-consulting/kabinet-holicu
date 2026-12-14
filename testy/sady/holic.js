@@ -407,7 +407,7 @@ const pripady = [
     const s0 = await t.P.js("const d=isoD(new Date()),h=new Date().getHours(),a=(MOJE.strihy||[]).filter(x=>x.d===d);const n=a.find(x=>!x.platba&&parseInt(x.a,10)<=h)||a.find(x=>!x.platba);return {n:n?n.id:0,stat:n?!!n.stat:false,zacal:n?parseInt(n.a,10)<=h:false,p:(a.find(x=>x.platba)||{}).id||0}");
     if (!s0.n) t.preskoc('Dnes není žádný nezaplacený střih.');
     await t.P.js("DOMU.otev='" + s0.n + "';vykresli();return 1"); await t.cekej(200);
-    if (s0.zacal) await t.over("!!document.querySelector('#domuDen .dz.ot .dz-p.ne')", 'započatý nezaplacený střih má na dlaždici značku nezaplaceno');
+    if (s0.zacal) await t.over("!!document.querySelector('#domuDen .dz.ot .dz-p.ne')", 'započatý nezaplacený střih má na dlaždici malý symbol $ (nezaplaceno)');
     if (s0.p) { await t.P.js("DOMU.otev='" + s0.p + "';vykresli();return 1"); await t.cekej(200);
       await t.over("!!document.querySelector('#domuDen .dz.ot .dz-p.ok')&&!document.querySelector('#domuDen .dz.ot [data-akce=predP]')&&!!document.querySelector('#domuDen .dz.ot [data-akce=stDalsi]')", 'zaplacený střih má značku zaplaceno, Evidovat už nenabízí a zůstává Další termín');
       await t.P.js("DOMU.otev='" + s0.n + "';vykresli();return 1"); await t.cekej(200); }
