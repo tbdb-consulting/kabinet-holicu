@@ -194,8 +194,10 @@ const pripady = [
     await t.krok('Provozní: týden v návrhu', () => t.ukaz('[data-akce="schvalit"]'));
     await t.krok('Provozní schválil', async () => { await t.P.klik('[data-akce="schvalit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='schvaleno'", 30000, 'schválení'); await t.ukaz('[data-akce="zverejnit2"]'); });
     await t.over("Array.isArray(tydenDb().smeny)&&tydenDb().smeny.length>0", 'rezervace křesel se zapsaly');
+    await t.over("/schválený|approved/.test((document.querySelector('#tydHotovo')||{}).textContent||'')", 'po schválení je nahoře potvrzení, že holiči týden uvidí až po zveřejnění');
     await t.krok('Provozní zveřejnil', async () => { await t.P.klik('[data-akce="zverejnit2"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='zverejneno'", 30000, 'zveřejnění'); await t.ukaz('[data-akce="vratit"]'); });
     await t.over("tydenDb().stav==='zverejneno'&&!/[0-9] ?(Kč|CZK)/.test(document.querySelector('#obsah').innerText)", 'týden je zveřejněný holičům a provozní přitom nevidí žádnou částku');
+    await t.over("/zveřejněný|published/.test((document.querySelector('#tydHotovo')||{}).textContent||'')", 'po zveřejnění je nahoře potvrzení'); await t.krok('Potvrzení po zveřejnění', () => t.ukaz('#tydHotovo'));
     await t.krok('Provozní vrátil do úprav', async () => { await t.P.klik('[data-akce="vratit"]'); await t.P.cekejNa("(tydenDb()||{}).stav==='navrh'", 30000, 'vrácení'); await t.ukaz('[data-akce="schvalit"]'); });
     await t.over("tydenDb().stav==='navrh'", 'týden je zpět v návrhu');
   } },

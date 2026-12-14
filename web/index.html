@@ -114,6 +114,7 @@ dialog:has(.dok){max-width:560px;width:96%}
 .zp-hl{display:flex;align-items:center;justify-content:space-between;gap:10px}.zp-hl h2{margin:0}.zp-pis{font-size:16px;padding:10px 16px;font-weight:700}.zpV{cursor:pointer}.zpV.zp-nv{border:2px solid #c0392b}.zp-uk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zpV .dz-det{cursor:auto}
 .ppH.pp-ok{border-color:#1a7a3a}.ppH.pp-po{border:2px solid #c0392b}.ppH,.prpH,.dvD{cursor:pointer}.ppH .dz-det,.dvD .dz-det{cursor:auto}
 .hk-d small{font-size:10px;line-height:1.3}#zjHod .vt{padding:8px 2px}
+.zpV .tl.mal{white-space:nowrap}
 #lista.l6{grid-template-columns:repeat(6,1fr)}#lista .l-r{border-left:1px solid var(--li)}.dl.ceka{border:2px solid #c0392b}.jen-tel{display:none}@media(max-width:700px){.jen-tel{display:block}}.vt small{display:block;font-weight:400;font-size:11px}.dzt.tyd-hl{height:auto;min-height:64px;flex-direction:row;gap:10px;max-width:520px}.rozpis-r.tel{width:100%}.rozpis-r.tel .seg{display:block;width:100%;box-sizing:border-box;padding:12px 6px;font-size:15px;margin:3px 0}.phN{cursor:pointer}
 #verze{max-width:760px;margin:0 auto;padding:2px 16px 10px;text-align:right;font-size:10.5px;color:var(--se);opacity:.6}
 .pk-chybi{border:2px solid #c77700;border-radius:8px;padding:8px 10px;margin:8px 0}.pk-nav{align-items:center;flex-wrap:nowrap}.pk-h{min-width:58px}
@@ -226,9 +227,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261214y"></script>
-<script src="js/najem.js?v=20261214y"></script>
-<script src="js/simulace.js?v=20261214y"></script>
+<script src="js/vypocet.js?v=20261214z"></script>
+<script src="js/najem.js?v=20261214z"></script>
+<script src="js/simulace.js?v=20261214z"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -1578,6 +1579,7 @@ function vVolne(){return vVolneReal()}
    střety se schválenými týdny a „Beru na vědomí“ (public.app_prani_zmeny, app_prani_videno; stav je společný pro majitele i provozního) --- */
 Object.defineProperty(window,'TEL',{get:()=>matchMedia('(max-width:700px)').matches});   // šířka telefonu
 const NPO={stav:'',data:null};
+const npoN=k=>({blokPevna:L('Cena hodiny rezervace křesla (Kč/h)','Chair hour price (CZK/h)'),vyhrCena:L('Pevná cena výhradního křesla (Kč/měs)','Exclusive chair price (CZK/month)'),vyhrDen:L('Hodin v kuse denně za pevnou cenu','Hours a day for the fixed price'),prijem:L('Příjem majitele proti dnešku (%)','Owner income vs today (%)'),tydnu:L('Kolik týdnů dopředu se plánuje','Weeks planned ahead'),genDen:L('Den, kdy se dogeneruje další týden','Day the next week is generated'),genCas:L('Čas, kdy se dogeneruje další týden','Time the next week is generated'),najemOdPrvniho:L('Změna nájmu jen od 1. dne měsíce','Rent changes only from the 1st'),upravy:L('Úpravy cen','Price adjustments'),kresla:L('Křesla','Chairs')})[k]||k,npoH=v=>v==null?'–':typeof v==='object'?L('upraveno','edited'):String(v);
 const PZ={stav:'',data:null,chyba:'',otev:null,posilam:false,rezim:'nove',vyr:null,vyrCh:''};
 async function pzVyrNacti(){try{const {data,error}=await SB.rpc('app_prani_vyrizene');if(error)throw error;PZ.vyr=data||[]}catch(e){PZ.vyr=[];PZ.vyrCh=String(e.message||e)}if(tab==='pranizm')vykresli()}
 async function pzNacti(){if(PZ.stav==='nacitam'||!SB)return;PZ.stav='nacitam';
@@ -1616,7 +1618,7 @@ function vPraniZm(){
   if(PZ.rezim==='vyrizene'){if(!PZ.vyr){setTimeout(pzVyrNacti,0);return o+`<div class="karta"><p class="mala">${L('Načítám…','Loading…')}</p></div>`}
     if(PZ.vyrCh)return o+`<div class="karta"><p class="chyba">${esc(PZ.vyrCh)}</p></div>`;
     if(!PZ.vyr.length)return o+`<div class="karta" id="pzVyrNic"><p>${L('Zatím nikdo žádnou změnu na vědomí nevzal.','No change has been acknowledged yet.')}</p></div>`;
-    return o+`<div class="dz-g" id="pzVyr">${PZ.vyr.map(v=>`<div class="dz"><div class="dz-j">${esc(v.jmeno)}</div><div class="mala">${v.zmeneno?L('změnil','changed')+' '+cas(v.zmeneno):''}</div><div class="mala">${L('vzal na vědomí','acknowledged by')} ${esc(v.kdo||'')} ${cas(v.videno)}</div></div>`).join('')}</div><p class="mala">${L('U každého holiče je vidět poslední změna vzatá na vědomí.','For each barber the last acknowledged change is shown.')}</p>`}
+    return o+`<div class="dz-g" id="pzVyr">${PZ.vyr.map(v=>`<div class="dz"><div class="dz-j">${esc(v.jmeno)}</div><div class="mala">${v.zmeneno?L('změnil','changed')+' '+cas(v.zmeneno):''}</div><div class="mala">${L('vzal na vědomí','acknowledged by')} ${esc(v.kdo||'')} ${cas(v.videno)}</div></div>`).join('')}</div><p class="mala">${L('Posledních 30 změn vzatých na vědomí, nejnovější nahoře.','The last 30 acknowledged changes, newest first.')}</p>`}
   if(!Z.length)return o+`<div class="karta" id="pzNic"><p>${L('Od posledního schválení nikdo přání nezměnil, nebo už je vše vzaté na vědomí.','Nobody changed their wishes since the last approval, or everything is acknowledged.')}</p></div>`;
   o+=`<div class="dz-g" id="pzZm">${Z.map((z,i)=>{const R=pzRozdil(z),ot=PZ.otev===i,nh=R.dny.reduce((a,x)=>a+x.zm.length,0);
     const rada=(D,x,nova)=>`<div class="pz-r">${Array.from({length:x.hi-x.lo+1},(_,k)=>x.lo+k).map(h=>`<span class="pz-h ${pzSt(D,x.v,x.d,h)}${nova&&x.zm.includes(h)?' zm':''}">${h}</span>`).join('')}</div>`;
@@ -2159,7 +2161,7 @@ function vPravidla(){
   const nk=(k,ik,n,p)=>`<button type="button" class="dl${NSEK===k?" on":""}" data-akce="nsek" data-k="${k}"><span class="di">${ik}</span><b>${n}</b><small>${p}</small></button>`,nVy=D.kresla.filter(k=>k.rezim==="vyhradni"||(REAL&&vyhrZ(k).length)).length;
   const nDl=`<div class="dlz" id="nastDl">${nk("cena","💰",L("1. Cena hodiny","1. Hour price"),c(D.blokPevna)+" "+L("Kč/h","CZK/h")+" · "+L("cíl příjmu","income target")+" "+(+D.prijem>0?"+":"")+c(D.prijem)+" %")}${nk("plan","🗓",L("2. Plánování týdnů","2. Week planning"),(D.tydnu||7)+" "+L("týdnů dopředu","weeks ahead")+" · "+esc(GEN_DNY()[D.genDen??4]||"")+" "+esc(D.genCas||"15:00"))}${nk("kresla","💺",L("3. Křesla","3. Chairs"),D.kresla.length+" "+L("křesel","chairs")+(nVy?" · "+L("výhradních","exclusive")+" "+nVy:"")+" · "+L("výhradní","exclusive")+" "+c(D.vyhrCena)+" "+L("Kč/měs","CZK/mo"))}${DB?nk("verze","🕘",L("Verze nastavení","Settings versions"),L("upravuješ verzi od","editing version from")+" "+verT(D.platiOd||PLAN())):""}${nk("dopad","📈",L("Dopad změny","Impact of the change"),L("co změna udělá s nájmem holičů","what the change does to rents"))}</div>${NSEK?`<style>#obsah [data-nsek]:not([data-nsek="${NSEK}"]){display:none}</style>`:"<style>#obsah [data-nsek]{display:none}</style><p class=\"mala\">"+L("Klikni na část, kterou chceš vidět nebo upravit.","Click the part you want to see or edit.")+"</p>"}`;
   if(NPO.stav===''&&SB&&zamekSmi()){NPO.stav='nacitam';SB.rpc('app_nastaveni_posledni').then(({data,error})=>{NPO.stav='ok';NPO.data=error?null:data;if(tab==='nastaveni'&&NPO.data)vykresli()})}
-  const npo=NPO.data&&NPO.data.kdy?`<p class="mala" id="nastPosl">🕘 ${L('Naposledy uloženo','Last saved')} <b>${new Date(NPO.data.kdy).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b> · ${esc(NPO.data.kdo||'')} · ${L('verze platná od','version valid from')} ${datum(NPO.data.plati_od)}${Array.isArray(NPO.data.zmeneno)?' · '+(NPO.data.zmeneno.length?L('od předchozí verze se liší položek: ','items changed since the previous version: ')+NPO.data.zmeneno.length:L('stejná jako předchozí verze','same as the previous version')):''}. ${L('Co se změní uložením, ukáže okno „bylo → bude“.','What a save changes is shown in the “was → will be” window.')}</p>`:'';
+  const npo=NPO.data&&NPO.data.kdy?`<p class="mala" id="nastPosl">🕘 ${L('Naposledy uloženo','Last saved')} <b>${new Date(NPO.data.kdy).toLocaleString(jazyk==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b> · ${esc(NPO.data.kdo||'')} · ${L('verze platná od','version valid from')} ${datum(NPO.data.plati_od)}.${Array.isArray(NPO.data.zmeny)&&NPO.data.zmeny.length?` <span id="nastZmeny">${L('Poslední změna','Last change')}${NPO.data.zmeny_kdy?' ('+new Date(NPO.data.zmeny_kdy).toLocaleDateString(jazyk==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'numeric'})+')':''}: ${NPO.data.zmeny.map(z=>`<b>${esc(npoN(z.k))}</b> ${esc(npoH(z.bylo))} → <b>${esc(npoH(z.bude))}</b>`).join(' · ')}.</span>`:''}</p>`:'';
   return zamekPruh('nast')+npo+nDl+verze+`<div class="karta" data-nsek="cena"><h2>${L('1. Cena hodiny a výhradního křesla','1. Hour price and exclusive chair')}</h2>
   <p class="mala">${L('Sdílené křeslo se platí po hodinách, výhradní paušálem.','A shared chair is paid by the hour, an exclusive one by a flat fee.')}</p>
   <div class="vedle" style="grid-template-columns:1fr"><div>${vysvetleniG(X)}${ovl}</div></div></div>
@@ -3247,7 +3249,7 @@ document.addEventListener('click',e=>{
   if(a==='zamekOdemkni')return zamekOdemkni(ds.co);
   if(a==='zamekZamkni'){ZAMEK[ds.co]=false;return vykresli()}
   if(a==='zamekUloz')return zamekUlozDialog();
-  if(a==='zamekUlozOk'){zamekUloz();return}
+  if(a==='zamekUlozOk'){zamekUloz();setTimeout(()=>{NPO.stav='';if(tab==='nastaveni')vykresli()},2500);return}
   if(a==='zamekZahod'){if(zamekZmeny().length&&!confirm(L('Zahodit neuložené změny nastavení?','Discard the unsaved settings changes?')))return;return zamekZahod()}
   if(a==='ppUdaje'){if(zamekSmi()){const z=[['ppIban','IBAN'],['ppPrij',L('Příjemce','Payee')],['ppSpl',L('Den splatnosti','Due day')]].map(([id,n])=>({co:n,bylo:$('#'+id).defaultValue||'–',bude:$('#'+id).value||'–'})).filter(x=>x.bylo!==x.bude);
       if(!z.length){ZAMEK.pp=false;return vykresli()}
