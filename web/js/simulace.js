@@ -188,6 +188,8 @@ function smKresli(){
   ['OP','ZV'].forEach(p=>{const ks=KR.map((k,ci)=>k.prov===p?ci:-1).filter(i=>i>=0);if(!ks.length)return;
     h+=`<div class="sc"><table><tr><th>${p==='OP'?'Old Place':'Zverimex'}</th>${DN.map(d=>`<th class="r">${d}</th>`).join('')}</tr>${Array.from({length:NH},(_,i)=>`<tr><td>${i+H0}–${i+H0+1}</td>${DN.map((_,d)=>{const z=ks.filter(ci=>obs[ci][d][i]).length;return `<td class="r${z===ks.length?' sm-pl':z===0?' sm-ok':''}">${z}/${ks.length}</td>`}).join('')}</tr>`).join('')}</table></div><br>`});
   h+=`<h3>Opravné kolo</h3><p>${R.opravy.length?R.opravy.map(esc).join('<br>'):'Nebylo potřeba nic opravovat.'}</p>`;
+  if(matchMedia('(max-width:700px)').matches){const nev=U.filter(x=>x.chybi>0),pc=R.cil?Math.round(R.dost/R.cil*100):0;
+    h=`<div class="dz-g" id="smSouhrn"><div class="dz" style="border-color:#1a7a3a"><div class="dz-j">${R.dost} z ${R.cil} h</div><div class="mala">přiděleno · ${pc} %</div></div><div class="dz"${nev.length?' style="border:2px solid #c0392b"':''}><div class="dz-j">${nev.length} z ${U.length}</div><div class="mala">holičům chybí hodiny</div></div>${nev.map(x=>`<div class="dz"><div class="dz-j">${esc(x.j)}</div><div class="mala">chybí ${x.chybi} h z ${x.cil}</div></div>`).join('')}</div><details style="margin-top:10px"><summary><b>Celá tabulka a návrhy</b></summary>${h}</details>`}
   el.innerHTML=h;
 }
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const t=e.target.closest('[data-sm]');if(!t)return;const a=t.dataset.sm;
