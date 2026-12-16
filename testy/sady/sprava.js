@@ -595,7 +595,7 @@ const pripady = [
       await t.P.js("role='holic';tab='" + k + "';vykresli();return 1"); await t.cekej(1500);
       await t.over("tab==='" + k + "'&&document.querySelector('#obsah').textContent.trim().length>20", 'obrazovka ' + k + ' se v náhledu vykreslí'); }
     await t.P.js("role='holic';tab='ostatni';vykresli();return 1"); await t.cekej(300);
-    await t.over("!document.querySelector('#ostatniDl [data-tab=\"emaily\"]')&&!!document.querySelector('#ostatniDl [data-tab=\"kalendar\"]')", 'pod Ostatní nejsou E-maily zákazníkům, kalendář ano');
+    await t.over("!document.querySelector('#ostatniDl [data-tab=\"emaily\"]')&&!!document.querySelector('#ostatniDl [data-tab=\"prani\"]')", 'pod Ostatní nejsou E-maily zákazníkům, Chci stříhat ano');
     await t.P.js("role='holic';tab='emaily';vykresli();return 1"); await t.cekej(300);
     await t.over("tab==='domu'", 'na vypnutou obrazovku se nejde dostat ani adresou');
     // všichni ostatní holiči: úvodní stránka a nájem se v náhledu vykreslí bez chyby
