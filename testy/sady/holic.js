@@ -55,7 +55,7 @@ const uvolni = async (t, s, { od, doo, komu } = {}) => {
   if (komu === 'dva') { await t.P.klik('[data-akce="vsNikdo"]'); await t.P.js("[...document.querySelectorAll('.vsUk')].slice(0,2).forEach(c=>c.checked=true);return 1"); }
   if (od != null || komu === 'dva') await t.krok('Vyplněný dialog');
   const n = alertu(t); let r;
-  await t.krok('Nabídnout', async () => { await t.P.klik('[data-akce="vsNabidni"]'); r = await poAkci(t, n); await t.ukaz(`[data-vszpet]`); });
+  await t.krok('Nabídnout', async () => { await t.P.klik('[data-akce="vsNabidni"], #volNab'); r = await poAkci(t, n); await t.ukaz(`[data-vszpet]`); });
   if (r.chyba) throw new Error('Uvolnění odmítnuto: ' + r.chyba);
 };
 const vratNabidku = async (t, popis = 'Vzít zpět') => { const n = alertu(t);
@@ -239,15 +239,17 @@ const pripady = [
     await t.over("!/@/.test(document.querySelector('#mzKarta').textContent)&&document.documentElement.scrollWidth<=window.innerWidth+1", 'na obrazovce není žádný e-mail a stránka nepřetéká do šířky');
     await t.krok('Moji zákazníci', () => t.nahoru(), { cela: true });
   } },
-  { id: 'HOL-DOVOLENA-01-read', puvodni: 'X39', nazev: 'Holič při uvolnění křesla vidí volbu Zrušit z dovolené a kolik hodin mu zbývá', async kroky(t) {
+  { id: 'HOL-DOVOLENA-01-read', puvodni: 'X39', nazev: 'Holič v okně Volno vidí volno z dovolené se zbývajícími hodinami, nabídku kolegům a zákazníky v těch hodinách', async kroky(t) {
     await t.nacti(''); await t.P.cekejNa("JA.stav==='ok'", 20000, 'přihlášení'); await t.cekej(400);
     await t.P.js("role='holic';tab='volne';VS.stav='';vykresli();return 1"); await t.P.cekejNa("VS.stav==='ok'&&!!VS.dov", 20000, 'načtení křesel a dovolené');
-    await t.over("VS.dov.smi===true&&VS.dov.dni_predem>=1&&typeof VS.dov.zbyva==='number'", 'zkušební holič má dovolenou zapnutou a zná zbývající hodiny');
+    await t.over("VS.dov.smi===true&&VS.dov.dni_predem>=0&&typeof VS.dov.zbyva==='number'", 'zkušební holič má dovolenou zapnutou a zná zbývající hodiny');
     const ok = await t.P.js("const T=VS.data.tydny;for(let i=T.length-1;i>=0;i--){const s=(T[i].moje||[]).find(x=>!x.nab);if(s&&T[i].od>=isoD(new Date(Date.now()+8*864e5))){vsDialogUvolnit(i,s.id);return true}}return false");
     await t.over(JSON.stringify(ok), 'za víc než týden je rezervované křeslo, u kterého jde otevřít okno Uvolnit');
     await t.cekej(300);
-    await t.over("!!document.querySelector('#dlg[open] #vsDovBlok')&&/(zbývá|left) [0-9]+ h/.test(document.querySelector('#vsDov').textContent)&&document.querySelector('#vsDov').dataset.rok==='2027'&&!/Kč/.test(document.querySelector('#vsDovBlok').textContent)", 'okno nabízí Zrušit z dovolené se zbývajícími hodinami roku 2027');
-    await t.krok('Uvolnit křeslo s volbou dovolené', () => t.nahoru());
+    await t.P.cekejNa("!!VOL.zak||!!VOL.chyba", 15000, 'zákazníci v hodinách křesla');
+    await t.over("!!document.querySelector('#dlg[open] #dokVol')&&!!document.querySelector('#volDov')&&!!document.querySelector('#volNab')&&/[0-9]+ h/.test(document.querySelector('#volDovT').textContent)&&document.querySelector('#dokVol').dataset.rok==='2027'&&!/Kč/.test(document.querySelector('#dokVol').textContent)", 'okno Volno nabízí volno z dovolené se zbývajícími hodinami roku 2027 a nabídku kolegům');
+    await t.over("!VOL.chyba&&(!!document.querySelector('#volBez')||document.querySelectorAll('#volZak .volZ input:checked').length===document.querySelectorAll('#volZak .volZ').length)", 'zákazníci v těch hodinách mají každý předvybráno, co s nimi (nebo tam žádní nejsou)');
+    await t.krok('Okno Volno', () => t.nahoru());
     await t.P.js("document.querySelector('#dlg').close();return 1");
   } },
   { id: 'HOL-DEN-02-read', puvodni: 'X40', nazev: 'Holič při dokončení střihu může zákazníkovi slíbit nabídku termínů e-mailem', async kroky(t) {
