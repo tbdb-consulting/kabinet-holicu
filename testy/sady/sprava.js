@@ -168,7 +168,7 @@ const pripady = [
     await tab(t, 'rozpis'); await t.krok('Záložky provozního');
     await t.over("(()=>{const z=[...document.querySelectorAll('#nav [data-tab],#parDl [data-tab],#lista [data-tab]')].map(b=>b.dataset.tab).filter(k=>!jeHolicTab(k)||k==='zpravy');return z.join()==='uvod,rozpis,zadosti,zpravy,ostatnip'&&!document.querySelector('#navDomu,#parDl')})()", 'provozní má dole lištu Přehled, Rozpis, Uvolněná, Zprávy, Ostatní; Domů nahoře a dvojice dlaždic už nejsou');
     for (const [k, sel] of [['uvod', '#uvodDl'], ['ostatnip', '#ostatniPDl']]) { await t.P.js(`role='majitel';tab='${k}';vykresli();return 1`); await t.cekej(400);
-      await t.over(`(()=>{const z=[...document.querySelectorAll('${sel} [data-tab]')].map(b=>b.dataset.tab);return ${k==='ostatnip'?'z.length===5':'(z.length===4||z.length===5)'}&&z.every(k=>PROV_TABY.includes(k))&&!z.some(k=>['najem','predpisy','prednost','nastaveni','prijmyp','sprava'].includes(k))})()`, 'dlaždice provozního (' + k + ') vedou jen na povolené obrazovky bez peněz'); }
+      await t.over(`(()=>{const z=[...document.querySelectorAll('${sel} [data-tab]')].map(b=>b.dataset.tab);return ${k==='ostatnip'?'z.length===6':'(z.length===4||z.length===5)'}&&z.every(k=>PROV_TABY.includes(k))&&!z.some(k=>['najem','predpisy','prednost','nastaveni','prijmyp','sprava'].includes(k))})()`, 'dlaždice provozního (' + k + ') vedou jen na povolené obrazovky bez peněz'); }
     await tab(t, 'rozpis');
     await t.over("document.querySelectorAll('.seg').length>0&&!/\d\s*(Kč|CZK)/.test(document.querySelector('#obsah').innerText+[...document.querySelectorAll('#obsah [title]')].map(e=>e.title).join(' '))", 'rozpis má směny a nikde v něm není částka v Kč (ani v nápovědě u směn)');
     await t.over("!document.querySelector('#obsah').innerText.includes('Dopad')", 'panel Dopad na nájem chybí');
@@ -706,7 +706,7 @@ const pripady = [
     await t.P.klik('#lista [data-l="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'", 'Uvolněné směny jsou pod Rozpisem');
     await t.P.klik('#lista [data-l="uvod"]'); await t.cekej(400); await t.over("tab==='uvod'", 'Přehled v liště vrátí na úvodní stránku správy');
     await t.P.klik('#lista [data-l="sprava"]'); await t.cekej(400);
-    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===(KAB()?11:10)&&document.querySelectorAll('#spravaDl .sk-n').length===3", 'pod Správou je jedenáct dlaždic ve třech skupinách (franšíza deset – bez Návratnosti zákazníků)');
+    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===(KAB()?12:11)&&document.querySelectorAll('#spravaDl .sk-n').length===3", 'pod Správou je dvanáct dlaždic ve třech skupinách (franšíza jedenáct – bez Návratnosti zákazníků)');
     await t.krok('Dlaždice Správa', () => t.nahoru());
     const kab = await t.P.js('return KAB()');   // Návratnost zákazníků má jen Kabinet
     for (const k of ['predpisy', 'nastaveni', 'simulace', 'zajem', 'navrat', 'dovolena'].filter(k => kab || k !== 'navrat')) {
@@ -733,11 +733,11 @@ const pripady = [
     await t.P.klik('#volbaDl [data-r="majitel"]'); await data(t); await t.cekej(500);
     await t.over("role==='majitel'&&tab==='uvod'&&[...document.querySelectorAll('#uvodDl .dl')].map(b=>b.dataset.tab).join()==='rozpis,zadosti,zpravy,rozpis'&&!document.querySelector('#spravaDl,[data-tab=\"prednost\"]')&&document.querySelectorAll('#lista button').length===6&&document.querySelector('#listaRezim').dataset.r==='holic'&&!document.querySelector('#navRezim')", 'přepne se na přehled provozního: stav týdnů, uvolněná křesla, zprávy a tento týden; přepnutí na Holiče je šestá ikona lišty');
     await t.P.klik('#lista [data-l="ostatnip"]'); await t.cekej(400);
-    await t.over("tab==='ostatnip'&&[...document.querySelectorAll('#ostatniPDl .dl')].map(b=>b.dataset.tab).filter(Boolean).join()==='pranizm,simulace,holici,zajem,spusteni'", 'Ostatní: Přání holičů, Simulace, Holiči a křesla, Zájem o křeslo, Příprava na spuštění');
+    await t.over("tab==='ostatnip'&&[...document.querySelectorAll('#ostatniPDl .dl')].map(b=>b.dataset.tab).filter(Boolean).join()==='uzivatele,pranizm,simulace,holici,zajem,spusteni'", 'Ostatní: Uživatelé, Přání holičů, Simulace, Holiči a křesla, Zájem o křeslo, Příprava na spuštění');
     await t.P.klik('#ostatniPDl .dl[data-tab="zajem"]'); await t.cekej(500);
     await t.over("tab==='zajem'&&!document.querySelector('#navDomu')&&!!document.querySelector('#navOst')&&!!document.querySelector('#telPozn')", 'z obrazovky pod Ostatní vede zpět Ostatní a je tu věta o počítači');
     await t.P.klik('#lista [data-l="rozpis"]'); await data(t); await t.cekej(500);
-    await t.over("tab==='rozpis'&&!!document.querySelector('#tydStav [data-akce]')&&document.querySelectorAll('#tydStav .dzt').length<=1&&(innerWidth>700||(document.querySelectorAll('#rzDny .vt').length===5&&[...document.querySelectorAll('.rozpis-r.tel')].every(x=>x.querySelectorAll('tr:first-child th').length===2)&&!!document.querySelector('.rz-lep #tydStav')))&&document.documentElement.scrollWidth<=innerWidth+1", 'Rozpis má jednu hlavní dlaždici stavu týdne, na telefonu dny jako dlaždice a jeden den; stránka nepřetéká');
+    await t.over("tab==='rozpis'&&!!document.querySelector('#tydStav [data-akce]')&&document.querySelectorAll('#tydStav .dzt').length<=1&&(innerWidth>700||(document.querySelectorAll('#rzDny .vt').length===(typeof DNI==='function'?DNI().length:5)&&[...document.querySelectorAll('.rozpis-r.tel')].every(x=>x.querySelectorAll('tr:first-child th').length===2)&&!!document.querySelector('.rz-lep #tydStav')))&&document.documentElement.scrollWidth<=innerWidth+1", 'Rozpis má jednu hlavní dlaždici stavu týdne, na telefonu dny jako dlaždice a jeden den; stránka nepřetéká');
     await t.krok('Provozní po přepnutí', () => t.nahoru());
     await t.P.js("role='majitel';tab='sprava';vykresli();return 1"); await t.cekej(400); await t.over("tab!=='sprava'", 'na dlaždice správy se provozní nedostane');
     await t.P.klik('#listaRezim[data-r="holic"]'); await t.cekej(500); await t.over("role==='holic'&&tab==='domu'", 'přepínač vrátí do pohledu holiče');

@@ -6,17 +6,18 @@
    rezervaci (první holič s vyšší osobní předností, pak ten, kdo má splněno nejméně), rezervace nesmí na křesle nechat mezeru kratší než 3 h, opravné kolo, návrhy řešení.
    Nic neukládá. Používá globální SB, SB_URL, SB_KEY, nactiSkript(), esc() z index.html. */
 const SM={stav:'',V:null,R:null,par:'S',chyba:''};
-const SM_DK=['Po','Ut','St','Ct','Pa'],SM_DN=['Po','Út','St','Čt','Pá'],SM_H0=8,SM_H1=20,SM_NH=12;
+const SM_DK=['Po','Ut','St','Ct','Pa','So','Ne'],SM_DN=['Po','Út','St','Čt','Pá','So','Ne'],SM_H0=8,SM_H1=20,SM_NH=12;
 
 // výpočet – čistá funkce (dá se pustit i mimo prohlížeč)
 function smSpocti(V,par){
-  const DK=SM_DK,DN=SM_DN,H0=SM_H0,H1=SM_H1,NH=SM_NH;
-  const KR=(V.kresla||[]).map(([kod,nazev,prov])=>({kod,nazev,prov}));
+  // víkend (So, Ne) se plánuje jen na křeslech provozovny, která ho má zapnutý (analytika.provozovna.vikend); bez takového křesla zůstává týden Po–Pá
+  const KR=(V.kresla||[]).map(([kod,nazev,prov,vik])=>({kod,nazev,prov,vik:!!vik}));
+  const ND=KR.some(k=>k.vik)?7:5,DK=SM_DK.slice(0,ND),DN=SM_DN,H0=SM_H0,H1=SM_H1,NH=SM_NH,zav=(ci,d)=>d>4&&!KR[ci].vik;
   const obs=KR.map(()=>DK.map(()=>Array(NH).fill(null)));
   const fixy=[];
   // fixní bloky obsadí křesla jako první
   V.holici.forEach(o=>{const bl=[];(o.kresla||[]).forEach(k=>{const ci=KR.findIndex(q=>q.kod===k.kod);
-      (k.okno||[]).forEach(([d,a,b])=>{bl.push([d,a,b,k.kod]);if(ci>=0&&d>=0&&d<5)for(let h=Math.max(a,H0);h<Math.min(b,H1);h++)obs[ci][d][h-H0]='#'+o.jmeno})});
+      (k.okno||[]).forEach(([d,a,b])=>{bl.push([d,a,b,k.kod]);if(ci>=0&&d>=0&&d<ND)for(let h=Math.max(a,H0);h<Math.min(b,H1);h++)obs[ci][d][h-H0]='#'+o.jmeno})});
     o._okna=bl;if(bl.length)fixy.push({j:o.jmeno,h:+o.hodin_tyden||0,hs:+o.hodin_smeny_tyden||0,bl})});
   const bezNm=[];
   // volné hodiny, cíl hodin, přednost hodin
@@ -34,13 +35,13 @@ function smSpocti(V,par){
       if(v2.fix&&v2.fix.zmenen)pozn.push('navrhuje změnu fixu: '+(v2.fix.bloky||''));
     }else{
       const mx=Math.max(1,...(o.rez||[]).map(r=>+r[2]||0)),rz=DK.map(()=>Array(NH).fill(0));
-      (o.rez||[]).forEach(([d,h,x])=>{if(d>=0&&d<5&&h>=H0&&h<H1)rz[d][h-H0]=(+x||0)/mx});w=rz;
+      (o.rez||[]).forEach(([d,h,x])=>{if(d>=0&&d<ND&&h>=H0&&h<H1)rz[d][h-H0]=(+x||0)/mx});w=rz;
       if(v1){zdroj='v1';
         dl=DK.map(k=>{const q=(v1.delka||{})[k];return q&&q.max>0?[+q.min||0,+q.max]:null});
         free=DK.map((k,d)=>Array.from({length:NH},(_,i)=>!!dl[d]&&!((v1.nemuzu||{})[k]||[]).includes(i+H0)&&!okno(d,i+H0)));
         p0=(v1.poradi||[])[0]||4;
         if(!v1.nemuzu){bezNm.push(o.jmeno);pozn.push('v 1. dotazníku nevyplnil(a), kdy nemůže – počítá se, že může kdykoli Po–Pá 8–20')}
-      }else{zdroj='nic';dl=DK.map(()=>[3,10]);free=DK.map((k,d)=>Array.from({length:NH},(_,i)=>!okno(d,i+H0)));
+      }else{zdroj='nic';dl=DK.map((k,d)=>d<5?[3,10]:null);free=DK.map((k,d)=>Array.from({length:NH},(_,i)=>!okno(d,i+H0)));
         pozn.push('nevyplnil(a) žádný dotazník – počítá se, že může kdykoli Po–Pá 8–20')}
     }
     const pl=p0===6?6:p0,ps=p0===6?3:p0;   // 6 h = dvě 3h rezervace za sebou
@@ -48,7 +49,7 @@ function smSpocti(V,par){
   const provOk=(x,k)=>x.prov==='OBE'||x.prov===k.prov;
   // pořadí křesel: vlastní křeslo, pak pořadí z nového dotazníku, pak podle volného místa v hodinách, kdy holič může a chce
   U.forEach(x=>{const sk=KR.map((k,ci)=>{if(!provOk(x,k)&&!x.vlastni.includes(k.kod)&&!x.pref.includes(k.kod))return null;let s=0;
-      for(let d=0;d<5;d++)for(let i=0;i<NH;i++)if(x.free[d][i]&&!obs[ci][d][i])s+=.2+x.w[d][i];
+      for(let d=0;d<ND;d++)if(!zav(ci,d))for(let i=0;i<NH;i++)if(x.free[d][i]&&!obs[ci][d][i])s+=.2+x.w[d][i];
       const pi=x.pref.indexOf(k.kod);
       return {ci,s:s+(x.vlastni.includes(k.kod)?1e6:0)+(pi>=0?1e4*(x.pref.length-pi):0)}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.ci-b.ci);
     x.kres=sk.map(q=>q.ci)});
@@ -60,10 +61,10 @@ function smSpocti(V,par){
   // rezervace nesmí na křesle nechat mezeru kratší než 3 h
   function mezery(ci,d,a,b){let ra=a,rb=b;while(ra>H0&&!obs[ci][d][ra-1-H0])ra--;while(rb<H1&&!obs[ci][d][rb-H0])rb++;const l=a-ra,r=rb-b;return (l===0||l>=3)&&(r===0||r>=3)}
   // zbytek hodin musí jít rozložit do zbylých dnů v mezích nejkratší a nejdelší doby v kuse
-  function jde(x,r,bezDne){if(r===0)return true;const dny=[0,1,2,3,4].filter(d=>d!==bezDne&&!x.dny.has(d)&&x.dl[d]&&x.free[d].filter(Boolean).length>=3);if(!dny.length)return false;
+  function jde(x,r,bezDne){if(r===0)return true;const dny=DK.map((_,d)=>d).filter(d=>d!==bezDne&&!x.dny.has(d)&&x.dl[d]&&x.free[d].filter(Boolean).length>=3);if(!dny.length)return false;
     const gmin=Math.max(3,Math.min(...dny.map(d=>x.dl[d][0]))),gmax=Math.max(3,...dny.map(d=>Math.min(x.dl[d][1],10)));for(let n=1;n<=dny.length;n++)if(n*gmin<=r&&r<=n*gmax)return true;return false}
   function kandidati(x,opt={}){const zb=x.cil-x.dost,v=[];if(zb<3)return v;
-    x.kres.forEach((ci,rank)=>{for(let d=0;d<5;d++){if(x.dny.has(d)||!x.dl[d])continue;const [dmin,dmax]=x.dl[d];
+    x.kres.forEach((ci,rank)=>{for(let d=0;d<ND;d++){if(x.dny.has(d)||!x.dl[d]||zav(ci,d))continue;const [dmin,dmax]=x.dl[d];
       for(let a=H0;a<=H1-3;a++)for(let L=3;L<=10&&a+L<=H1;L++){const b=a+L;
         if(L>Math.max(dmax,3)||L>zb||(zb-L>0&&zb-L<3))continue;
         let ok=true,ws=0;for(let h=a;h<b;h++){if(!x.free[d][h-H0]){ok=false;break}ws+=x.w[d][h-H0]}if(!ok)break;
@@ -127,7 +128,7 @@ function smSpocti(V,par){
           hot.p=1;x.navrhy.push({e,t:`${co} a rezervaci ${y.j} ${DN[c.d]} ${yc.a}–${yc.b} přesunout z ${KR[c.ci].kod} na ${KR[ci2].kod}`,por:[...m1,...m2].length?'poruší pravidlo o mezeře: '+[...m1,...m2].join(', '):'bez porušení pravidel, '+y.j+' změní křeslo'})}}})});
     x.navrhy.sort((p,q)=>q.e-p.e)});
   const poc=t=>U.reduce((s,x)=>s+x.bl.reduce((q,c)=>q+c.sm.filter(v=>v===t).length,0),0);
-  return {U,KR,obs,opravy,fixy,bezNm,cil:U.reduce((s,x)=>s+x.cil,0),dost:U.reduce((s,x)=>s+x.dost,0),poc:{3:poc(3),4:poc(4),5:poc(5)},
+  return {U,KR,ND,obs,opravy,fixy,bezNm,cil:U.reduce((s,x)=>s+x.cil,0),dost:U.reduce((s,x)=>s+x.dost,0),poc:{3:poc(3),4:poc(4),5:poc(5)},
     stridani:V.holici.some(o=>o.v2&&o.v2.data&&o.v2.data.hodiny&&o.v2.data.hodiny.sudy)};
 }
 if(typeof module!=='undefined')module.exports={smSpocti};
@@ -160,14 +161,14 @@ const smDat=s=>{if(!s)return '';const d=new Date(s);return d.getDate()+'. '+(d.g
 const smCas=s=>{const d=new Date(s);return smDat(s)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function smKresli(){
   const el=document.getElementById('smObsah');if(!el||!SM.V)return;
-  const V=JSON.parse(JSON.stringify(SM.V)),R=SM.R=smSpocti(V,SM.par),{U,KR,obs}=R,DN=SM_DN,H0=SM_H0,NH=SM_NH;
+  const V=JSON.parse(JSON.stringify(SM.V)),R=SM.R=smSpocti(V,SM.par),{U,KR,obs}=R,DN=SM_DN.slice(0,R.ND),VIK=R.ND>5,H0=SM_H0,NH=SM_NH;
   const smT=c=>{let a=c.a;return c.sm.map(v=>{const t=`${a}–${a+v}`;a+=v;return t}).join(' + ')};
   const zd={v2:'nový dotazník',v1:'1. dotazník',nic:'bez dotazníku'},nV2=U.filter(x=>x.zdroj==='v2').length;
   let h=`<p><b>Stav k ${smCas(SM.V.kdy)}.</b> ${U.length} holičů s rezervacemi mimo fix, cíl ${R.cil} h týdně, přiděleno <b>${R.dost} h</b> (${R.cil?Math.round(R.dost/R.cil*100):0} %). Rezervací 3h: ${R.poc[3]}, 4h: ${R.poc[4]}, 5h: ${R.poc[5]}.
    Nový dotazník po hodinách vyplnilo ${nV2} z ${U.length}; u ostatních se počítá z 1. dotazníku a z rezervací střihu v Reservantu (${smDat(SM.V.rez_od)} – ${smDat(SM.V.rez_do)}).
    <button type="button" class="tl mal" data-sm="znovu">Načíst znovu z databáze</button>
    ${R.stridani?`<span style="white-space:nowrap">Týden: <button type="button" class="tl mal${SM.par==='S'?' on':''}" data-sm="S">sudý</button> <button type="button" class="tl mal${SM.par==='L'?' on':''}" data-sm="L">lichý</button></span>`:''}</p>
-  <details><summary class="mala">Jak se počítá</summary><p class="mala">Hodiny týdně, křesla a fixní bloky jsou z rozhodnutí o nájmu. Fixní bloky se zapíšou na křesla jako první. Volné hodiny holiče = Po–Pá 8–20 bez hodin, kdy nemůže, a bez jeho fixu; den bez vyplněného počtu hodin v kuse = nestříhá.
+  <details><summary class="mala">Jak se počítá</summary><p class="mala">Hodiny týdně, křesla a fixní bloky jsou z rozhodnutí o nájmu. Fixní bloky se zapíšou na křesla jako první. Volné hodiny holiče = Po–Pá 8–20 bez hodin, kdy nemůže, a bez jeho fixu${VIK?'; sobota a neděle jen u toho, kdo si je v Chci stříhat sám vyplnil, a jen na křeslech '+[...new Set(KR.filter(k=>k.vik).map(k=>k.prov))].map(p=>typeof provN==='function'?provN(p):p).join(', '):''}; den bez vyplněného počtu hodin v kuse = nestříhá.
    Kdo vyplnil nový dotazník, má přednost v hodinách „určitě chci“, pak „spíše chci“, a platí jeho pořadí křesel; u ostatních mají přednost hodiny, kdy podle Reservanta skutečně stříhal, a pořadí křesel je odvozené (vlastní křeslo, pak křesla s nejvíc volným místem).
    Holiči jdou po kolech po jedné rezervaci, první vždy ${typeof provozni==='function'&&provozni()?'ten':'holič s vyšší osobní předností (záložka Přednost), pak ten'}, kdo má splněno nejméně. Rezervace nesmí na křesle nechat mezeru kratší než 3 hodiny. Den se pak rozloží na rezervace 3, 4 a 5 hodin.</p></details>
   ${R.bezNm.length?`<div class="sm-w">V 1. dotazníku nevyplnil(a), kdy nemůže, a rezervace mimo fix dostává: <b>${R.bezNm.map(esc).join(', ')}</b>. Počítá se, že může kdykoli Po–Pá 8–20, dokud nevyplní nový dotazník.</div>`:''}
@@ -180,13 +181,13 @@ function smKresli(){
     +`<button type="button" class="tl" data-sm="kop">Zkopírovat výběr</button> <span id="smStav" class="mala"></span><textarea id="smVyst" readonly placeholder="Sem se po kliknutí vypíše výběr."></textarea>`:'<p>Všem holičům vyšel celý cíl hodin.</p>'}</div>
   <h3>Fixní bloky (z rozhodnutí o nájmu, neplánují se)</h3><div class="sc"><table><tr><th>Holič</th><th class="r">Hodin týdně</th><th>Fixní bloky</th></tr>${R.fixy.map(f=>`<tr><td><b>${esc(f.j)}</b></td><td class="r">${f.h}</td><td>${[...new Set(f.bl.map(b=>b[3]))].map(k=>`<b>${esc(k)}</b>: ${f.bl.filter(b=>b[3]===k).map(([d,a,b])=>`${DN[d]} ${a}–${b}`).join(', ')}`).join('; ')}${f.hs?` + ${f.hs} h rezervací mimo fixní bloky`:''}</td></tr>`).join('')}</table></div>
   <h3>Křesla po dnech</h3><div class="sc"><table><tr><th>Křeslo</th>${DN.map(d=>`<th>${d}</th>`).join('')}</tr>`;
-  KR.forEach((k,ci)=>{h+=`<tr><td><b>${esc(k.kod)}</b>${k.nazev&&k.nazev!==k.kod?' '+esc(k.nazev):''}</td>${DN.map((_,d)=>{const o=obs[ci][d],v=[];let i=0;while(i<NH){let j=i;while(j<NH&&o[j]===o[i])j++;
+  KR.forEach((k,ci)=>{h+=`<tr><td><b>${esc(k.kod)}</b>${k.nazev&&k.nazev!==k.kod?' '+esc(k.nazev):''}</td>${DN.map((_,d)=>{if(d>4&&!k.vik)return '<td class="sm-o">–</td>';const o=obs[ci][d],v=[];let i=0;while(i<NH){let j=i;while(j<NH&&o[j]===o[i])j++;
       const kdo=o[i];if(kdo&&kdo[0]!=='#'){const x=U.find(u=>u.j===kdo),b=x.bl.find(q=>q.ci===ci&&q.d===d&&q.a===i+H0);v.push(b?`${smT(b)} ${esc(kdo)}`:`${i+H0}–${j+H0} ${esc(kdo)}`)}
       else v.push(kdo?`<span class="sm-o">${i+H0}–${j+H0} ${esc(kdo.slice(1))} (fix)</span>`:`<span class="${j-i<3?'sm-pl':'sm-ok'}">${i+H0}–${j+H0} volno</span>`);i=j}
       return `<td>${v.join('<br>')}</td>`}).join('')}</tr>`});
   h+=`</table></div><p class="mala">Zeleně volný čas aspoň 3 h, červeně zbytek kratší než 3 h (daný fixními bloky), šedě fixní bloky.</p><h3>Obsazenost křesel po hodinách (obsazeno / křesel)</h3>`;
-  ['OP','ZV'].forEach(p=>{const ks=KR.map((k,ci)=>k.prov===p?ci:-1).filter(i=>i>=0);if(!ks.length)return;
-    h+=`<div class="sc"><table><tr><th>${p==='OP'?'Old Place':'Zverimex'}</th>${DN.map(d=>`<th class="r">${d}</th>`).join('')}</tr>${Array.from({length:NH},(_,i)=>`<tr><td>${i+H0}–${i+H0+1}</td>${DN.map((_,d)=>{const z=ks.filter(ci=>obs[ci][d][i]).length;return `<td class="r${z===ks.length?' sm-pl':z===0?' sm-ok':''}">${z}/${ks.length}</td>`}).join('')}</tr>`).join('')}</table></div><br>`});
+  [...new Set(KR.map(k=>k.prov))].forEach(p=>{const ks=KR.map((k,ci)=>k.prov===p?ci:-1).filter(i=>i>=0);if(!ks.length)return;
+    h+=`<div class="sc"><table><tr><th>${esc(typeof provN==='function'?provN(p):p)}</th>${DN.map(d=>`<th class="r">${d}</th>`).join('')}</tr>${Array.from({length:NH},(_,i)=>`<tr><td>${i+H0}–${i+H0+1}</td>${DN.map((_,d)=>{const kd=ks.filter(ci=>d<5||KR[ci].vik);if(!kd.length)return '<td class="r sm-o">–</td>';const z=kd.filter(ci=>obs[ci][d][i]).length;return `<td class="r${z===kd.length?' sm-pl':z===0?' sm-ok':''}">${z}/${kd.length}</td>`}).join('')}</tr>`).join('')}</table></div><br>`});
   h+=`<h3>Opravné kolo</h3><p>${R.opravy.length?R.opravy.map(esc).join('<br>'):'Nebylo potřeba nic opravovat.'}</p>`;
   if(matchMedia('(max-width:700px)').matches){const nev=U.filter(x=>x.chybi>0),pc=R.cil?Math.round(R.dost/R.cil*100):0;
     h=`<div class="dz-g" id="smSouhrn"><div class="dz" style="border-color:#1a7a3a"><div class="dz-j">${R.dost} z ${R.cil} h</div><div class="mala">přiděleno · ${pc} %</div></div><div class="dz"${nev.length?' style="border:2px solid #c0392b"':''}><div class="dz-j">${nev.length} z ${U.length}</div><div class="mala">holičům chybí hodiny</div></div>${nev.map(x=>`<div class="dz"><div class="dz-j">${esc(x.j)}</div><div class="mala">chybí ${x.chybi} h z ${x.cil}</div></div>`).join('')}</div><details style="margin-top:10px"><summary><b>Celá tabulka a návrhy</b></summary>${h}</details>`}

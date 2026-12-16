@@ -83,8 +83,8 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f4f7fa
 // Ostrá verze: přihlášení e-mailem, předvyplnění a uložení přes funkce hodiny_* (migrace 20261205010000_dotaznik_hodiny.sql).
 // Zkušební ukázka: adresa s ?test – nic se neukládá, data jsou vymyšlená.
 // Směny 3, 4 a 5 hodin skládá až plánování; holič říká jen kdy chce, kdy může a kdy nemůže.
-const DNY=[['Po','Po','Mon'],['Ut','Út','Tue'],['St','St','Wed'],['Ct','Čt','Thu'],['Pa','Pá','Fri']],H0=8,H1=20;
-let KRESLA=[['Old Place',[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']]],['Zverimex',[['Z1','Banána'],['Z2','Josef'],['Z3','Halis (Ondra)'],['Z4','Klára']]]];
+let DNY=[['Po','Po','Mon'],['Ut','Út','Tue'],['St','St','Wed'],['Ct','Čt','Thu'],['Pa','Pá','Fri']];const DNY_V=[['So','So','Sat'],['Ne','Ne','Sun']],H0=8,H1=20;   // sobota a neděle jen holiči, jehož firma má křesla v provozovně s víkendem
+let VIK=[],KRESLA=[['Old Place',[['OP1','Velký'],['OP2','Tomovo'],['OP3','U dveří'],['OP4','U okna'],['OP5','Prostřední'],['OP6','U WC']]],['Zverimex',[['Z1','Banána'],['Z2','Josef'],['Z3','Halis (Ondra)'],['Z4','Klára']]]];
 // sudý a lichý týden se počítá souvisle od pondělí 5. 1. 2026 – stejně jako v aplikaci (PAR_OD)
 const PAR_OD=Date.UTC(2026,0,5),TYD=6048e5;
 function tydny(){const d=new Date(),po=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-((d.getDay()+6)%7)*864e5,o=[];
@@ -111,9 +111,9 @@ function fixText(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;
 function fixSeznam(){const o=[];DNY.forEach((x,d)=>{let a=null;for(let h=H0;h<=H1;h++){const f=h<H1&&S.fixy[d][h-H0];if(f&&a===null)a=h;if(!f&&a!==null){o.push([d,a,h]);a=null}}});return o}
 // předvyplnění přihlášenému holiči: poslední odeslaná odpověď, jinak rozhodnutí o nájmu, 1. dotazník a Reservanto
 function predvypln(d){
-  const kr=d.kresla||[];KRESLA=[];kr.forEach(k=>{const n=k[3]||{OP:'Old Place',ZV:'Zverimex'}[k[2]]||k[2]||'';let s=KRESLA.find(x=>x[0]===n);if(!s)KRESLA.push(s=[n,[]]);s[1].push(k)});   // provozovny firmy holiče, i franšízy
+  const kr=d.kresla||[];KRESLA=[];VIK=kr.filter(k=>k[4]);DNY=DNY.slice(0,5).concat(VIK.length?DNY_V:[]);kr.forEach(k=>{const n=k[3]||{OP:'Old Place',ZV:'Zverimex'}[k[2]]||k[2]||'';let s=KRESLA.find(x=>x[0]===n);if(!s)KRESLA.push(s=[n,[]]);s[1].push(k)});   // provozovny firmy holiče, i franšízy
   const r=d.rozhodnuti;FIX=[];
-  if(r)(r.kresla||[]).forEach(k=>(k.okno||[]).forEach(([dd,a,b])=>{if(dd>=0&&dd<5&&Math.max(a,H0)<Math.min(b,H1))FIX.push([dd,Math.max(a,H0),Math.min(b,H1)])}));
+  if(r)(r.kresla||[]).forEach(k=>(k.okno||[]).forEach(([dd,a,b])=>{if(dd>=0&&dd<DNY.length&&Math.max(a,H0)<Math.min(b,H1))FIX.push([dd,Math.max(a,H0),Math.min(b,H1)])}));
   Object.assign(S,{fix:FIX.length>0,fixy:fixVychozi(),upravFix:false,stridani:false,tyden:'S',mriz:{S:prazdna(),L:null},delka:{},dny:null,kresla:[],jedno:false,pozn:'',hotovo:false,chyby:{},
     hodin:r?Math.round(+(r.zpusob==='smeny'?r.hodin_tyden:r.hodin_smeny_tyden)||0):Math.round(+d.hodin_dotaznik||0)});
   const p=d.posledni&&d.posledni.data,vm=h=>h>=H0&&h<H1;
@@ -127,7 +127,7 @@ function predvypln(d){
     if(p.fix&&Array.isArray(p.fix.seznam)){S.fix=true;S.fixy=zeSeznamu(p.fix.seznam)}
   }else{
     const g=S.mriz.S;
-    (d.reservanto||[]).forEach(([dd,h,x])=>{if(dd>=0&&dd<5&&vm(h))g[dd][h-H0]=x>=.5?1:x>=.25?2:0});    // rezervace aspoň v polovině týdnů = určitě, ve čtvrtině = spíše
+    (d.reservanto||[]).forEach(([dd,h,x])=>{if(dd>=0&&dd<DNY.length&&vm(h))g[dd][h-H0]=x>=.5?1:x>=.25?2:0});    // rezervace aspoň v polovině týdnů = určitě, ve čtvrtině = spíše
     DNY.forEach((x,dd)=>((d.nemuzu||{})[x[0]]||[]).forEach(h=>{if(vm(h))g[dd][h-H0]=3}));
     DNY.forEach((x,dd)=>{const q=(d.delka||{})[x[0]];if(q&&q.max>=3)S.delka[dd]=[Math.min(12,Math.max(3,q.min||3)),Math.min(12,q.max)]});
   }
@@ -211,9 +211,9 @@ function kresli(){
       :S.hodin>0&&so.chci<S.hodin?`<p class="pozor">⚠ ${L(`V otázce 1 chceš ${S.hodin} h týdně, ale označených „chci“ máš jen ${so.chci} h. Zbylých ${S.hodin-so.chci} h ti dáme tam, kde máš prázdno.`,`Question 1 says ${S.hodin} h a week, but you marked only ${so.chci} h as wanted. The other ${S.hodin-so.chci} h will go where you left it empty.`)}</p>`:''}${ch('mriz')}</div>`;
   // 3. jak dlouho v kuse
   o+=`<div class="karta" data-q="3"><h2>3. ${L('Kolik hodin v kuse chceš stříhat','How many hours in a row do you want to cut')}</h2>
-    <p>${L('Čísla jsou <b>počty hodin</b>. U každého dne klikni nejdřív na <b>nejmenší počet hodin</b>, kvůli kterému se ti vyplatí přijít, a pak na <b>největší počet hodin</b>, který v kuse zvládneš. Den, kdy nestříháš, nech prázdný.','The numbers are <b>hours</b>. For each day click first the <b>fewest hours</b> worth coming for, then the <b>most hours</b> you can do in a row. Leave a day empty if you don’t cut then.')}</p>`;
+    <p>${L('Čísla jsou <b>počty hodin</b>. U každého dne klikni nejdřív na <b>nejmenší počet hodin</b>, kvůli kterému se ti vyplatí přijít, a pak na <b>největší počet hodin</b>, který v kuse zvládneš. Den, kdy nestříháš, nech prázdný.'+(VIK.length?' Sobotu a neděli vyplň, jen když o víkendu stříhat chceš – víkend je '+[...new Set(VIK.map(k=>k[3]||k[2]))].join(', ')+'.':''),'The numbers are <b>hours</b>. For each day click first the <b>fewest hours</b> worth coming for, then the <b>most hours</b> you can do in a row. Leave a day empty if you don’t cut then.'+(VIK.length?' Fill in Saturday and Sunday only if you want to cut at the weekend – weekends are at '+[...new Set(VIK.map(k=>k[3]||k[2]))].join(', ')+'.':''))}</p>`;
   DNY.forEach((x,d)=>{const r=S.delka[d];o+=`<div class="dl"><b>${L(x[1],x[2])}</b>${[3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="tl${r&&(n===r[0]||n===r[1])?' on':r&&r[1]!=null&&n>r[0]&&n<r[1]?' mezi':''}" data-dl="${d}-${n}">${n}</button>`).join('')}<em>${!r?L('nestříhám','not cutting'):r[1]==null?L(`nejmíň ${r[0]} h – klikni ještě na největší počet hodin`,`at least ${r[0]} h – now click the most hours`):r[0]===r[1]?L(`přesně ${r[0]} hodin v kuse`,`exactly ${r[0]} hours in a row`):L(`${r[0]} až ${r[1]} hodin v kuse`,`${r[0]} to ${r[1]} hours in a row`)}</em></div>`});
-  o+=`<button class="tl" data-akce="pondeli">${L('Použít pondělí pro všechny dny','Use Monday for all days')}</button>${ch('delka')}</div>`;
+  o+=`<button class="tl" data-akce="pondeli">${L(VIK.length?'Použít pondělí pro Út–Pá':'Použít pondělí pro všechny dny',VIK.length?'Use Monday for Tue–Fri':'Use Monday for all days')}</button>${ch('delka')}</div>`;
   // 4. míň delších dnů, nebo víc kratších
   o+=`<div class="karta" data-q="4"><h2>4. ${L('Radši míň delších dnů, nebo víc kratších?','Fewer long days, or more short ones?')}</h2><div class="radek">
     ${[['min',L('míň delších dnů','fewer long days')],['vic',L('víc kratších dnů','more short days')],['rovno',L('rozložit rovnoměrně','spread evenly')],['jedno',L('je mi to jedno','I don’t mind')]].map(([k,t])=>`<button class="tl${S.dny===k?' on':''}" data-dny="${k}">${t}</button>`).join('')}</div>${ch('dny')}</div>`;
@@ -254,7 +254,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(d.hod){S.hodin=Math.max(0,Math.min(60,S.hodin+ +d.hod));return prekresli()}
   if(d.tyden){S.tyden=d.tyden;return prekresli()}
   if(d.b){const [dd,h]=d.b.split('-').map(Number),g=G();if(S.upravFix){S.fixy[dd][h-H0]=!S.fixy[dd][h-H0];return prekresli()}g[dd][h-H0]=(g[dd][h-H0]+1)%4;return prekresli()}
-  if(d.den!=null||d.hodina!=null){if(S.upravFix)return;const g=G(),b=[];for(let dd=0;dd<5;dd++)for(let h=H0;h<H1;h++)if((d.den!=null?dd===+d.den:h===+d.hodina)&&!jeFix(dd,h))b.push([dd,h-H0]);
+  if(d.den!=null||d.hodina!=null){if(S.upravFix)return;const g=G(),b=[];for(let dd=0;dd<DNY.length;dd++)for(let h=H0;h<H1;h++)if((d.den!=null?dd===+d.den:h===+d.hodina)&&!jeFix(dd,h))b.push([dd,h-H0]);
     if(!b.length)return;// celý sloupec nebo řádek: je-li jednotný, na další stav, jinak na „určitě“
     const vse=b.every(([x,y])=>g[x][y]===g[b[0][0]][b[0][1]]),cil=vse?(g[b[0][0]][b[0][1]]+1)%4:1;b.forEach(([x,y])=>g[x][y]=cil);return prekresli()}
   if(d.dl){const [dd,n]=d.dl.split('-').map(Number),r=S.delka[dd];
