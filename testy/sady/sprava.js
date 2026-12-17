@@ -3,7 +3,9 @@
 //           c = po krocích holiče: pohyby směn, účet, předpisy, platby, výpis;  d = vrácení (zrušit předpisy, týden do úprav);
 //           o = role „odpovedny“ (provozní).
 const fs = require('fs'), path = require('path'), os = require('os');
-const TYDEN = process.env.KH_TYDEN || '2027-01-18';          // zkušební týden, který se schvaluje a zveřejňuje
+// Ve zkušební firmě je v návrhu až šestý týden od tohoto (generátor zk_napln: T0–T4 zveřejněné, T5 schválený) – počítá se ode dneška; Kabinet (KH_UCET=puvodni) má pevný týden.
+const T6 = (() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 42); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+const TYDEN = process.env.KH_TYDEN || (process.env.KH_UCET === 'puvodni' ? '2027-01-18' : T6);          // zkušební týden, který se schvaluje a zveřejňuje
 const MESIC = TYDEN.slice(0, 7) + '-01';
 const IBAN = 'CZ6508000000192000145399';                     // veřejně známý vzorový IBAN, žádný skutečný účet zákazníka
 const data = t => t.P.cekejNa("typeof REAL!=='undefined'&&!!REAL&&!!DB&&!!DB.ulozeno&&DB.ulozeno.kresla!=null&&D.kresla.length>0", 40000, 'načtení dat správy');

@@ -22,13 +22,15 @@ const praniUloz = async t => {
   if (!(await fr(t, 'S.hotovo===true'))) throw new Error('Přání se neuložila: ' + JSON.stringify(await fr(t, 'S.chyby')));
 };
 
-const volneNacti = async t => { await t.tab('volne'); await t.P.cekejNa("!!document.querySelector('[data-akce=vsZnovu]')", 20000, 'první načtení volných křesel'); await t.P.klik('[data-akce="vsZnovu"]'); await t.P.cekejNa("VS.stav==='ok'&&VS.data", 20000, 'načtení volných směn'); await t.cekej(300); await otevriTyden(t); };
+const volneNacti = async t => { await t.tab('volne'); await t.P.cekejNa("!!document.querySelector('[data-akce=vsZnovu]')", 20000, 'první načtení volných křesel'); await t.P.klik('[data-akce="vsZnovu"]'); await t.P.cekejNa("VS.stav==='ok'&&VS.data", 20000, 'načtení volných směn'); await t.cekej(300); await t.P.js('window.__ti=0;return 1'); await otevriTyden(t); };
 // první zveřejněný týden nemusí být „tento týden“ (ten je vidět rovnou); další týdny jsou schované pod dlaždicí
-const otevriTyden = async t => { await t.P.js("const od=(VS.data.tydny[0]||{}).od,b=od&&document.querySelector('[data-vstyd=\"'+od+'\"]');if(b&&!b.classList.contains('akt')&&!b.classList.contains('on'))b.click();return 1"); await t.cekej(300); };
+const otevriTyden = async t => { await t.P.js("const od=(VS.data.tydny[window.__ti||0]||{}).od,b=od&&document.querySelector('[data-vstyd=\"'+od+'\"]');if(b&&!b.classList.contains('akt')&&!b.classList.contains('on'))b.click();return 1"); await t.cekej(300); };
 // domovská provozovna = ta, kde mám nejvíc hodin; jiná = kterákoli další provozovna firmy
 const domaProv = D => { const n = {}; D.moje.forEach(s => n[s.prov] = (n[s.prov] || 0) + s.b - s.a); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (D.volne[0] || {}).prov; };
 const jinaProv = D => [...new Set(D.volne.map(x => x.prov))].find(p => p !== domaProv(D));
-const tyden = t => t.P.js('return VS.data.tydny[0]||null');
+const tyden = t => t.P.js('return VS.data.tydny[window.__ti||0]||null');
+// Příští týden je celý v budoucnu: testy, které potřebují volný úsek nebo nabídku kolegy, berou ten (tento týden ke konci už nic nenabízí; 17. 12. 2026)
+const pristiTyden = async t => { await t.P.js('window.__ti=VS.data.tydny.length>1?1:0;return 1'); await otevriTyden(t); };
 const kryje = (D, d, a, b) => D.moje.some(s => s.d === d && s.a < b && a < s.b);
 // volný čas křesla: první úsek dané délky, který se nekryje s mými směnami
 const najdiVolno = (D, { dny, prov, delka, okno = [7, 22] }) => { for (const d of dny) for (let i = 0; i < D.volne.length; i++) { const x = D.volne[i];
@@ -40,7 +42,7 @@ const poAkci = async (t, alertuPred) => { for (let i = 0; i < 80; i++) { await t
 const alertu = t => t.dialogy().filter(d => d.typ === 'alert').length;
 const vezmiVolno = async (t, v, popis) => {
   const D = await tyden(t);
-  await t.P.js(`const b=document.querySelector('[data-vsden2="0|${v.x.d}"]');if(b&&!b.classList.contains('akt'))b.click();return 1`); await t.cekej(300);
+  await t.P.js(`const b=document.querySelector('[data-vsden2$="|${v.x.d}"]');if(b&&!b.classList.contains('akt'))b.click();return 1`); await t.cekej(300);
   await t.krok('Matice volných křesel vybraného dne', () => t.ukaz(`[data-vsb="${D.od}|${v.x.d}|${v.x.kreslo_id}|${v.a}"]`));
   for (let h = v.a; h < v.b; h++) { await t.P.klik(`[data-vsb="${D.od}|${v.x.d}|${v.x.kreslo_id}|${h}"]`); await t.cekej(150); }
   await t.krok(`Vybraný čas ${v.a}–${v.b} na křesle ${v.x.kod}`, () => t.ukaz('[data-akce="vsBeru"]'));
@@ -49,7 +51,7 @@ const vezmiVolno = async (t, v, popis) => {
   return r;
 };
 const uvolni = async (t, s, { od, doo, komu } = {}) => {
-  await t.krok('Dialog Uvolnit směnu', async () => { await t.ukaz(`[data-vsuvolnit="0|${s.id}"]`); await t.P.klik(`[data-vsuvolnit="0|${s.id}"]`); });
+  await t.krok('Dialog Uvolnit směnu', async () => { await t.ukaz(`[data-vsuvolnit$="|${s.id}"]`); await t.P.klik(`[data-vsuvolnit$="|${s.id}"]`); });
   if (od != null) { await t.P.vypln('#vsUod', od); await t.P.vypln('#vsUdo', doo); }
   if (komu === 'vsem') await t.P.klik('[data-akce="vsVsichni"]');
   if (komu === 'dva') { await t.P.klik('[data-akce="vsNikdo"]'); await t.P.js("[...document.querySelectorAll('.vsUk')].slice(0,2).forEach(c=>c.checked=true);return 1"); }
@@ -655,12 +657,12 @@ const pripady = [
     await t.over(`VS.data.tydny[0].moje.some(s=>s.d===5&&s.a<=${v.a}&&s.b>=${v.b})`, 'sobotní čas je mezi mými rezervovanými křesly');
   } },
   { id: 'HOL-KRESLA-04-write_and_save', puvodni: 'V16', nazev: 'Holič si vezme volné křeslo v jiné provozovně, než kde má ostatní rezervace', async kroky(t) {
-    await volneNacti(t); const D = await tyden(t);
+    await volneNacti(t); await pristiTyden(t); const D = await tyden(t);
     const jina = jinaProv(D); if (!jina) t.preskoc('Firma má jen jednu provozovnu.');
     const v = najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: jina, delka: 3, okno: [7, 22] }) || najdiVolno(D, { dny: [0, 1, 2, 3, 4], prov: jina, delka: 2, okno: [7, 22] });
     if (!v) t.preskoc('V jiné provozovně není ve všední den volný úsek aspoň 2 hodiny.');
     const r = await vezmiVolno(t, v, 'Beru čas ve druhé provozovně'); if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
-    await t.over(`VS.data.tydny[0].moje.some(s=>s.prov==='${jina}'&&s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'holič má čas i v jiné provozovně');
+    await t.over(`VS.data.tydny[window.__ti||0].moje.some(s=>s.prov==='${jina}'&&s.d===${v.x.d}&&s.a<=${v.a}&&s.b>=${v.b})`, 'holič má čas i v jiné provozovně');
   } },
   { id: 'HOL-KRESLA-05-write_nosave', puvodni: 'V11', nazev: 'Holič si nemůže vzít křeslo na dobu, kdy už jiné má', async kroky(t) {
     await volneNacti(t); const D = await tyden(t); let v = null;
@@ -731,7 +733,7 @@ const pripady = [
     await vratNabidku(t, 'Úklid: vzít zpět');
   } },
   { id: 'HOL-KRESLA-10-write_and_save', puvodni: 'V6', nazev: 'Holič převezme celé křeslo, které nabízí kolega', async kroky(t) {
-    await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a === 3 && !kryje(D, x.d, x.a, x.b)) || D.nabidky.find(x => !kryje(D, x.d, x.a, x.b));
+    await volneNacti(t); await pristiTyden(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a === 3 && !kryje(D, x.d, x.a, x.b)) || D.nabidky.find(x => !kryje(D, x.d, x.a, x.b));
     if (!n) t.preskoc('Žádný kolega nenabízí křeslo na dobu, kdy mám volno.');
     await t.krok('Nabídka kolegy', () => t.ukaz(`[data-vsberu^="${n.id}|"]`));
     const a0 = alertu(t); let r;
@@ -739,19 +741,19 @@ const pripady = [
     if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
     if (!t.dialogy().some(d => d.typ === 'confirm' && /\d+ (Kč|CZK)/.test(d.text))) throw new Error('V potvrzení chybí cena navíc.');
     t.poznamka('potvrzení uvádí cenu navíc');
-    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===${n.d}&&s.a<=${n.a}&&s.b>=${n.b})&&!VS.data.tydny[0].nabidky.some(x=>x.id===${n.id})`, 'směna je moje a z nabídek zmizela');
+    await t.over(`VS.data.tydny[window.__ti||0].moje.some(s=>s.d===${n.d}&&s.a<=${n.a}&&s.b>=${n.b})&&!VS.data.tydny[window.__ti||0].nabidky.some(x=>x.id===${n.id})`, 'směna je moje a z nabídek zmizela');
     await t.krok('Moje směny po převzetí', () => t.ukaz('[data-vsuvolnit]'));
   } },
   { id: 'HOL-KRESLA-11-write_and_save', puvodni: 'V7', nazev: 'Holič převezme část nabídky kolegy a zbytek se nabízí dál', async kroky(t) {
-    await volneNacti(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a >= 4 && !kryje(D, x.d, x.a, x.a + 2));
+    await volneNacti(t); await pristiTyden(t); const D = await tyden(t), n = D.nabidky.find(x => x.b - x.a >= 4 && !kryje(D, x.d, x.a, x.a + 2));
     if (!n) t.preskoc('Žádný kolega nenabízí křeslo aspoň na 4 hodiny v době, kdy mám volno.');
     await t.P.vypln(`#vsod-n${n.id}`, n.a); await t.P.vypln(`#vsdo-n${n.id}`, n.a + 2);
     await t.krok(`Z nabídky ${n.a}–${n.b} vybrána část ${n.a}–${n.a + 2}`, () => t.ukaz(`[data-vsberu^="${n.id}|"]`));
     const a0 = alertu(t); let r;
     await t.krok('Beru část – potvrzeno', async () => { await t.P.klik(`[data-vsberu^="${n.id}|"]`); r = await poAkci(t, a0); await t.nahoru(); });
     if (r.chyba) throw new Error('Odmítnuto: ' + r.chyba);
-    await t.over(`VS.data.tydny[0].moje.some(s=>s.d===${n.d}&&s.a<=${n.a}&&s.b>=${n.a + 2})`, 'převzatá část je moje');
-    await t.over(`VS.data.tydny[0].nabidky.some(x=>x.d===${n.d}&&x.a===${n.a + 2}&&x.b===${n.b})`, 'zbytek zůstal kolegovi a dál se nabízí');
+    await t.over(`VS.data.tydny[window.__ti||0].moje.some(s=>s.d===${n.d}&&s.a<=${n.a}&&s.b>=${n.a + 2})`, 'převzatá část je moje');
+    await t.over(`VS.data.tydny[window.__ti||0].nabidky.some(x=>x.d===${n.d}&&x.a===${n.a + 2}&&x.b===${n.b})`, 'zbytek zůstal kolegovi a dál se nabízí');
     await t.krok('Zbytek nabídky', () => t.ukaz('[data-vsberu]'));
   } },
 
