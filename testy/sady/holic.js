@@ -566,6 +566,7 @@ const pripady = [
         await t.P.js("document.querySelector('#domuDen .dz-g .smena.zak.dz').click();return 1"); await t.cekej(300);
         await t.over("document.querySelectorAll('#domuDen .dz.ot').length===1&&document.querySelector('#domuDen .dz.ot .dz-det').offsetParent!==null&&!!document.querySelector('#domuDen .dz.ot .zak-s')", 'kliknutí dlaždici rozbalí a ukáže statistiku zákazníka');
         await t.krok('Můj den z dlaždic, jedna rozbalená', () => t.ukaz('#domuDen .dz.ot'));
+        await t.P.js("DOMU.menu=true;vykresli();return 1"); await t.cekej(200);   // Označit je od 17. 12. 2026 pod tlačítkem ⋯
         if (await t.P.js("return !!document.querySelector('#dzVyberTl')")) {
           await t.P.klik('#dzVyberTl'); await t.P.js("document.querySelector('#domuDen .dz-g .smena.zak.dz').click();return 1"); await t.cekej(300);
           await t.over("DOMU.vyber&&document.querySelectorAll('#domuDen .dz.sel').length===1&&!document.querySelector('#domuDen .dz.ot')&&/1/.test(document.querySelector('#dzLista b').textContent)", 'Označit: kliknutí dlaždici označí a lišta ukáže počet');
