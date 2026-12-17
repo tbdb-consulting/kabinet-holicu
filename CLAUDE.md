@@ -51,8 +51,8 @@ Pořadí = jak bych to bral. Po dokončení položku smazat, nové rozhodnutí d
 5. **Jedna karta zákazníka na firmu** (K2a) – postaveno podle výběru Keksy (databáze nasazena, web `20261217d`), je na `/test/`, čeká na vyzkoušení a nasazení.
 6. **Bod 33** – nabídka termínů u kolegů postavena (databáze nasazena, web `20261217e`), je na `/test/`, čeká na vyzkoušení a nasazení.
 7. **Pohled holiče jen ke čtení** pro majitele a provozního včetně nastavení – čeká na ano Keksy.
-8. **Podklady a dotazník pro franšízy** (e-maily majitelů, provozních, seznam holičů).
-9. **Úklid:** doklikání uložení v Mém nastavení, angličtina a tmavý režim nových obrazovek.
+8. **Podklady a dotazník pro franšízy** – připraveno 17. 12. 2026 ve složce zakázky (`Podklady\261217_KABINET_fransizy_klicove_informace.html` a `…_fransizy_dotaznik.html`; tyká, bez TBDB, vrátit do 5. 1. 2027; dotazník skládá text ke zkopírování, nic neodesílá). Čeká na připomínky Keksy a na to, kdo a kdy to franšízám pošle. Po návratu odpovědí: založit majitele, provozní a holiče franšíz, zadat hodiny a fixní bloky. Adresa Masny v databázi opravena na Tučkova 15 (Keksa 17. 12. 2026; původní v `aplikace.zmena` č. 1296, oblast `provozovna_adresa`).
+9. **Úklid:** angličtina a tmavý režim nových obrazovek zkontrolovány 17. 12. 2026 dočasným skenem (Moje nastavení, Moji zákazníci a oprava údajů, Můj den, Křesla, okno Volno, okno Hodiny a fixní blok) a opraveny ve webu `20261217f` (místně, necommitnuto): ve tmě štítek „přidělen“, „nezaplaceno“ a nadpisy `.vt-n`, anglicky „CZK“ u storna. Zbývá: doklikání uložení v Mém nastavení; název služby („Střih a vousy“) je anglicky dál česky (přichází z databáze); stránka `termin/` nemá angličtinu ani tmavý režim vůbec.
 
 Čeká na jiné: přístup na hosting a správce webu (majitel), návrh vzhledu (grafik), účet pro platby Kabinetu (majitel).
 
