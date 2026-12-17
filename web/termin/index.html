@@ -98,7 +98,7 @@ function kresli(){const D=S.data,e=document.getElementById('obsah');
   let o=PZ?'<p id="pozdeji">Volné termíny na další střih u holiče <b>'+esc(D.holic)+'</b>.</p>':'<p>Váš termín <b>'+esc(D.puvodni)+'</b> u holiče <b>'+esc(D.holic)+'</b> byl zrušen.</p>';
   if(!volne.length)o+='<p class="chyba" id="zadne">Nabízené termíny už jsou bohužel obsazené.'+(PZ?'':' Objednejte se prosím jako obvykle.')+'</p>';
   else o+='<p>'+(PZ?'Vyberte si termín:':'Vyberte si nový termín:')+'</p>';
-  o+='<div id="terminy">'+D.terminy.map(t=>'<button type="button" class="t'+(t.z===S.vyber?' vyb':'')+'" data-z="'+esc(t.z)+'"'+(t.volny?'':' disabled')+'>'+esc(t.t)+(t.volny?'':' – už obsazeno')+'</button>').join('')+'</div>';
+  o+='<div id="terminy">'+D.terminy.map(t=>'<button type="button" class="t'+(t.z===S.vyber?' vyb':'')+'" data-z="'+esc(t.z)+'"'+(t.volny?'':' disabled')+'>'+esc(t.t)+(t.holic?' · '+esc(t.holic):'')+(t.volny?'':' – už obsazeno')+'</button>').join('')+'</div>';
   if(S.chyba)o+='<p class="chyba" id="chyba">'+esc(S.chyba)+'</p>';
   if(volne.length)o+='<button type="button" id="potvrd"'+(S.vyber&&!S.posilam?'':' disabled')+'>'+(S.posilam?'Potvrzuji…':'Potvrdit vybraný termín')+'</button><p class="mala">Termín je váš až po potvrzení. Nabízené termíny nejsou blokované.</p>';
   e.innerHTML=o+jinak}
