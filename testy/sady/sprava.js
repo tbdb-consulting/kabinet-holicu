@@ -493,7 +493,7 @@ const pripady = [
     await t.over("!!document.querySelector('#zpChyba')", 'bez adresáta se zpráva neodešle');
     await t.P.klik('#lista [data-l="uvod"]'); await t.cekej(400);
     await t.over("role==='majitel'&&tab==='uvod'", 'tlačítko zpět vede na úvodní stránku správy');
-    await t.P.js("POHLED={id:47,jmeno:'Testovací holič'};role='holic';tab='zpravy';vykresli();return 1"); await t.cekej(300);
+    await t.P.js("POHLED={id:47,jmeno:'Testovací majitel'};role='holic';tab='zpravy';vykresli();return 1"); await t.cekej(300);
     await t.over("!document.querySelector('#zpKomu')&&/soukromé|private/.test(document.querySelector('#obsah').textContent)", 'v náhledu za holiče se zprávy neukazují');
     await t.P.js("pohledNastav(null);role='majitel';tab='uvod';vykresli();return 1");
   } },
@@ -617,7 +617,7 @@ const pripady = [
     if (!(await t.P.js("return JA.role==='admin'"))) t.preskoc('Testy admina běží jen v Kabinetu pod účtem admina (Keksa 13. 12. 2026) – v Kabinetu je testovací holič č. 47 po dobu testů dočasně admin (testy/sql/90_role.sql).');
     await t.P.js("vzHolici();return 1"); await t.P.cekejNa("!!VZ.holici&&VZ.holici.length>1", 20000, 'seznam holičů');
     const vsichni = await t.P.js("return VZ.holici.filter(x=>+x.id!==47).map(x=>x.id)"); const stav = []; let snimku = 0;
-    const zk = await t.P.js("return VZ.holici.filter(x=>/^(Testovací holič|Zkušební)/.test(x.jmeno)).map(x=>+x.id)");   // zkušební holiči 2–4 (9. 12. 2026): zkušební střihy mají jen oni
+    const zk = await t.P.js("return VZ.holici.filter(x=>/^(Testovací |Zkušební)/.test(x.jmeno)).map(x=>+x.id)");   // zkušební holiči 2–4 (9. 12. 2026): zkušební střihy mají jen oni
     for (const id of vsichni) { await t.P.js("pohledNastav({id:" + id + ",jmeno:'holič " + id + "'});return 1");
       try { await t.P.cekejNa("tab==='domu'&&MOJE.stav!==''&&MOJE.stav!=='nacitam'", 20000, 'Můj den holiče ' + id); } catch (e) { stav.push({ id, chyba: 'nenačteno' }); continue; }
       await t.P.js("DOMU.den=0;DOMU.tyden=true;vykresli();if(!document.querySelector('#obsah .smena.zak')){DOMU.den=7;vykresli()}return 1"); await t.cekej(250);   // zkušební holiči 2–4 mají první střihy až příští týden   // Můj den ukazuje jeden den; zkušební střihy jsou v celém týdnu
