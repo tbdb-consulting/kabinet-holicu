@@ -55,7 +55,7 @@ jobs:
           if git rev-parse --verify -q origin/test >/dev/null; then
             mkdir -p "_site/$TEST_ADRESAR"
             git archive origin/test "$WEB" | tar -x -C "_site/$TEST_ADRESAR" --strip-components=1
-            export PRUH='<div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#c62828;color:#fff;font:600 12px/1.6 system-ui,sans-serif;text-align:center;pointer-events:none">TESTOVACÍ VERZE – jen se zkušebními účty</div><style>#lista{padding-bottom:calc(23px + env(safe-area-inset-bottom))!important}body.s-l .rz-lep{bottom:calc(77px + env(safe-area-inset-bottom))!important}body.s-l .domu-pr{bottom:calc(83px + env(safe-area-inset-bottom))!important}</style>'
+            export PRUH='<div id="kh-test-pruh" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#c62828;color:#fff;font:600 12px/1.6 system-ui,sans-serif;text-align:center;pointer-events:none">TESTOVACÍ VERZE – jen se zkušebními účty</div><style>#lista{padding-bottom:calc(23px + env(safe-area-inset-bottom))!important}body.s-l .rz-lep{bottom:calc(77px + env(safe-area-inset-bottom))!important}body.s-l .domu-pr{bottom:calc(83px + env(safe-area-inset-bottom))!important}</style><script>if(window.top!==window.self)document.getElementById("kh-test-pruh").remove()</script>'
             find "_site/$TEST_ADRESAR" -name '*.html' -print0 | while IFS= read -r -d '' f; do
               perl -0pi -e 's{<head([^>]*)>}{<head$1><meta name="robots" content="noindex,nofollow">}i; s{(<body[^>]*>)}{$1$ENV{PRUH}}i' "$f"
             done

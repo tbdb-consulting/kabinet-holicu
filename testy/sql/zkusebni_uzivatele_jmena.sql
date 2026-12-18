@@ -19,3 +19,8 @@ update analytika.opravneni o set poznamka = case
 from analytika.firma f where f.id = o.firma_id and f.zkusebni and o.holic_id is null
   and not exists (select 1 from analytika.holic h where lower(h.email) = lower(o.email))
   and (f.nazev <> 'Zkušební firma' or o.role = 'odpovedny');
+
+-- Provozní 1 nestříhá a nemá záznam holiče: jméno pro seznamy (příjemci zpráv, Příprava na spuštění).
+insert into aplikace.role_jmeno (firma_id, role, jmeno, jmeno_komu)
+select 5, 'odpovedny', 'Provozní 1', 'Provoznímu 1'
+where not exists (select 1 from aplikace.role_jmeno where firma_id = 5 and role = 'odpovedny');
