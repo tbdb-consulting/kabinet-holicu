@@ -42,7 +42,7 @@ migracích a Gitu). Předchozí plné znění je v commitu `35c5a21`, starší r
 
 ## Na čem se dá pracovat (stav k 16. 12. 2026)
 
-**Naživo je od 17. 12. 2026 web `20261217h` (commit `e69d4b9`, pokyn Keksy „nasaď ostře“; verze ověřena na ostré adrese).** Položky 1–6, 10 a 11 níže, u kterých stojí „na `/test/`, čeká na nasazení“, jsou tím nasazené. Po nasazení proti ostrému webu ve zkušební firmě: `holic:x` 18/18 (první běh hned po nasazení 16/18, druhý celý), `sprava:k`, `n`, `p`, `o` vše, `zakaznik.js` 27/27. V Kabinetu po nasazení nepuštěno.
+**Naživo je od 17. 12. 2026 web `20261217h` (commit `e69d4b9`, pokyn Keksy „nasaď ostře“; verze ověřena na ostré adrese).** Položky 1–6, 10 a 11 níže, u kterých stojí „na `/test/`, čeká na nasazení“, jsou tím nasazené. Po nasazení proti ostrému webu ve zkušební firmě: `holic:x` 18/18 (první běh hned po nasazení 16/18, druhý celý), `sprava:k`, `n`, `p`, `o` vše, `zakaznik.js` 27/27. V Kabinetu 17. 12. 2026 pod testovacím majitelem (č. 47, šířka telefonu): `sprava:k`, `n`, `p`, `v` vše, `a` 20/23 (přeskočeny `MAJ-ROZPIS-06`–`08`, týden není v návrhu), `u` jako admin 11/12 a zbylý `MAJ-POHLED-05` po opravě testu zvlášť 1/1 (čekal štítek „zkušební data“ v týdenní mřížce, ten je od `20261217g` jen v zobrazení dne – test se teď přepne i na den), `f` 1/1; otisky nastavení, křesel, barev, přednosti a týdnů před a po shodné. `holic:x` v Kabinetu nepuštěna (sada odmítá účet s rolí správy).
 
 Pořadí = jak bych to bral. Po dokončení položku smazat, nové rozhodnutí doplnit.
 
