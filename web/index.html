@@ -226,6 +226,17 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 .vs-tyd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--text);background:var(--karta);border:1px solid var(--li);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}.vs-tyd.akt{border-color:#1F4E78;border-width:2px;margin-bottom:0;border-radius:12px 12px 0 0}.vs-tyd b{flex:1 1 100%}.vs-tyd .vs-sip{margin-left:auto;color:var(--se)}.vs-tk{border-radius:0 0 12px 12px;border-top:0}.vs-p{margin:10px 0 2px}.vs-sum{position:sticky;bottom:0;background:var(--karta);border-top:2px solid var(--b);padding:8px 0;margin-top:6px}
 .dl-n{margin:14px 2px 6px;font-size:15px;color:var(--se)}
 .zam{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.zam.odem{border-color:#1e7a3c;background:#e6f4ea;color:#12351f}input.zam-p,select.zam-p,button.zam-p{background:var(--s0)!important;color:var(--se)!important;cursor:not-allowed;opacity:1}.zam-t{border-collapse:collapse}.zam-t td,.zam-t th{padding:4px 8px;text-align:left;border-bottom:1px solid var(--li)}#ppUcet .zam{margin-bottom:8px}
+/* dlaždice na telefonu v jednom sloupci (výběr Keksy 18. 12. 2026) */
+@media(max-width:700px){
+.dlz:not(.hk):not(.par),#zpNova #zpKomu,#pohledHid,#hkAkce,#mzZak,#dvDl,#prpDl,#suLide,#phNab,.zak-tl,.dz.ot .zak-tl,.dok-t,.dlazdice{grid-template-columns:minmax(0,1fr)}
+.dlz:not(.hk):not(.par) .dl,#dokDl .dl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:0;align-items:center;justify-items:start;text-align:left;min-height:62px;padding:10px 14px}
+.dlz:not(.hk):not(.par) .dl .di,#dokDl .dl .di{grid-row:1/span 3;font-size:30px}
+.dlz:not(.hk):not(.par) .dl b,#dokDl .dl b{font-size:18px}
+.dlz:not(.hk):not(.par) .dl small,#dokDl .dl small{font-size:13.5px}
+.dlazdice div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.dlazdice b{display:inline}
+.zak-tl .dzt{height:auto;min-height:58px;flex-direction:row;gap:10px;justify-content:flex-start;padding:10px 16px;text-align:left}
+.zak-tl .dzt.hl{justify-content:center;min-height:68px}
+}
 </style>
 </head>
 <body>
@@ -238,9 +249,9 @@ button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261218a"></script>
-<script src="js/najem.js?v=20261218a"></script>
-<script src="js/simulace.js?v=20261218a"></script>
+<script src="js/vypocet.js?v=20261218b"></script>
+<script src="js/najem.js?v=20261218b"></script>
+<script src="js/simulace.js?v=20261218b"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
