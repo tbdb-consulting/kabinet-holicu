@@ -277,9 +277,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261219b"></script>
-<script src="js/najem.js?v=20261219b"></script>
-<script src="js/simulace.js?v=20261219b"></script>
+<script src="js/vypocet.js?v=20261219c"></script>
+<script src="js/najem.js?v=20261219c"></script>
+<script src="js/simulace.js?v=20261219c"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -1397,9 +1397,9 @@ function vPrijmy(){
   if(!Z.length&&f3z)o+=`<p class="mala">${L('Na dnešek nikdo objednaný není. Přišel někdo neobjednaný? Klikni na Nová platba.','Nobody is booked for today. Someone walked in off the street? Click New payment.')}</p>`;
   Z.forEach(x=>{o+=`<div class="smena zak"><div><b>${esc(x.a)}–${esc(x.b)}</b> · ${esc(x.jmeno)}${x.prijmeni?' '+esc(x.prijmeni):''}${x.sluzba?`<div class="mala">${esc(x.sluzba)}</div>`:''}</div>
     <div class="pj-p">${x.platba?`<b class="ok">✓ ${pKc(x.platba.castka)}</b> <span class="mala">${pjZp(x.platba.zpusob)}</span>${zrus(x.platba)}`:nah?`<span class="mala">${L('nezaplaceno','not paid')}</span>`:`<button type="button" class="tl${PJ.plat&&PJ.plat.strih===x.id?' hl-tl':''}" data-akce="${castH('zakaznici')&&!POHLED?'predPz':'pjPlat'}" data-id="${x.id}">${castH('zakaznici')&&!POHLED?L('Evidovat','Record'):L('Platba','Payment')} ›</button>`}</div></div>`});
-  const J=P.filter(p=>!p.strih_id);
+  const J=P.filter(p=>!p.strih_id||!Z.some(z=>+z.id===+p.strih_id));   // i dnešní platba střihu z jiného dne (zpětná evidence), aby šla zrušit
   if(J.length){if(f3z)o+=`<h3>${L('Další platby dnes','Other payments today')}</h3>`;
-    J.forEach(p=>{o+=`<div class="smena zak"><div><b>${esc(p.cas)}</b></div><div class="pj-p"><b class="ok">✓ ${pKc(p.castka)}</b> <span class="mala">${pjZp(p.zpusob)}</span>${zrus(p)}</div></div>`})}
+    J.forEach(p=>{o+=`<div class="smena zak"><div><b>${esc(p.cas)}</b>${p.strih_id&&p.jmeno?' · '+esc(p.jmeno)+`<div class="mala">${L('zpětně zapsaný střih','cut recorded later')}</div>`:''}</div><div class="pj-p"><b class="ok">✓ ${pKc(p.castka)}</b> <span class="mala">${pjZp(p.zpusob)}</span>${zrus(p)}</div></div>`})}
   o+=`</div><div class="karta" id="pjDny"><h3 style="margin-top:0">${L('Posledních 14 dní','Last 14 days')}</h3>`;
   if(!(M.dny||[]).length)o+=`<p class="mala">${L('Zatím žádná zapsaná platba.','No payment recorded yet.')}</p>`;
   (M.dny||[]).forEach(d=>{o+=`<div class="smena"><div><b>${datum(d.den)}</b><div class="mala">${L('plateb','payments')}: ${d.pocet} · QR ${pKc(d.qr)} · ${L('hotově','cash')} ${pKc(d.hotove)}</div></div><b>${pKc(+d.qr+ +d.hotove)}</b></div>`});
