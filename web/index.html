@@ -242,7 +242,8 @@ a[data-tab]:not(.tl):not(.dl){color:inherit}
 input:not([type]),input[type=email],input[type=tel],input[type=search]{background:var(--karta);color:var(--text);border:1px solid var(--li);border-radius:6px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .su-a{background:#173d22;color:#9be3ac}:root:not([data-theme="light"]) .su-b{background:#4a1f1b;color:#ffb4ab}:root:not([data-theme="light"]) .su-la{color:#9be3ac}:root:not([data-theme="light"]) .su-lp{color:#ffb4ab}}
 :root[data-theme="dark"] .su-a{background:#173d22;color:#9be3ac}:root[data-theme="dark"] .su-b{background:#4a1f1b;color:#ffb4ab}:root[data-theme="dark"] .su-la{color:#9be3ac}:root[data-theme="dark"] .su-lp{color:#ffb4ab}
-@media(max-width:700px){#suSouhrn{font-size:12px}#suSouhrn th,#suSouhrn td{padding:4px 5px}.tl.mal{min-height:40px}.q{position:relative}.q::after{content:"";position:absolute;inset:-11px}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .zn-t{filter:brightness(0) invert(.78)}}:root[data-theme="dark"] .zn-t{filter:brightness(0) invert(.78)}
+@media(max-width:700px){#suSouhrn{font-size:12px}#suSouhrn th,#suSouhrn td{padding:4px 4px;white-space:normal;font-size:12px}#suSouhrn td:nth-child(n+3){white-space:nowrap}.tl.mal{min-height:40px}.q{position:relative}.q::after{content:"";position:absolute;inset:-11px}}
 /* větší písmo na dlaždici zákazníka na telefonu (Keksa 18. 12. 2026); rozbalená zabere asi 2/3 obrazovky */
 @media(max-width:700px){
 .os-h{font-size:16px}.os-h.ted{font-size:15px}.dz-g.osa{grid-template-columns:58px minmax(0,1fr)}
@@ -276,9 +277,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261218e"></script>
-<script src="js/najem.js?v=20261218e"></script>
-<script src="js/simulace.js?v=20261218e"></script>
+<script src="js/vypocet.js?v=20261219a"></script>
+<script src="js/najem.js?v=20261219a"></script>
+<script src="js/simulace.js?v=20261219a"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -797,7 +798,7 @@ const WA_IK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
        rozbalí na celou šířku s tím, co dřív ukazoval řádek. Volná hodina na křesle je prázdná dlaždice (dnes zapíše neobjednaného). Celý týden = malé dlaždice po dnech.
        Označit: výběr dlaždic a s označenými hromadné zrušení střihů nebo SMS. Volno se doplní po rozhodnutí majitele. */
     const hod=t=>parseInt(t,10)||0,tedH=new Date().getHours(),muze=!POHLED&&castH('zakaznici'),dniOd=d=>{const [y1,m1,d1]=dnes.split('-').map(Number),[y2,m2,d2]=d.split('-').map(Number);return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5)};
-    const znacky=x=>[x.telefon?'📞':'',x.ma_email?'✉':'',zakChybi(x)?'⚠':'',x.stat&&+x.stat.navstev?'↻'+(+x.stat.navstev):'',x.poznamka?'📝':''].filter(Boolean).join(' ');
+    const znacky=x=>[x.telefon?'<span class="zn-t">📞</span>':'',x.ma_email?'✉':'',zakChybi(x)?'⚠':'',x.stat&&+x.stat.navstev?'↻'+(+x.stat.navstev):'',x.poznamka?'📝':''].filter(Boolean).join(' ');
     const dzK=(x,d)=>String(x.id||d+'|'+x.a);
     // U7a (14. 12. 2026): při prvním otevření se sám rozbalí právě běžící dnešní střih, jinak nejbližší dnešní
     if(DOMU.autoOt&&MOJE.strihyOk){DOMU.autoOt=false;if(muze&&!DOMU.otev&&!DOMU.den&&!DOMU.tyden&&!DOMU.vyber){const dn=(MOJE.strihy||[]).filter(q=>q.d===dnes).sort((p,q)=>hod(p.a)-hod(q.a)),b=dn.find(q=>hod(q.a)<=tedH&&tedH<Math.max(hod(q.b),hod(q.a)+1))||dn.find(q=>hod(q.a)>tedH);if(b)DOMU.otev=dzK(b,dnes)}}
