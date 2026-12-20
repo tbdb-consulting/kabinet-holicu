@@ -269,8 +269,8 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 .dz-g.osa .dz.ot .zak-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:6px;margin:8px 0 6px}.dz-g.osa .dz.ot .zak-t a{font-size:15px;min-height:52px;padding:4px 2px;justify-content:center;white-space:nowrap}.zak-t a.zak-wa{padding:4px 6px}.zak-wa svg{display:block}
 }
 </style>
-<link rel="stylesheet" href="vzhled.css?v=20261220a">
-<script src="konfety.js?v=20261220a" defer></script>
+<link rel="stylesheet" href="vzhled.css?v=20261220b">
+<script src="konfety.js?v=20261220b" defer></script>
 </head>
 <body>
 <header><div class="hl">
@@ -282,9 +282,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261220a"></script>
-<script src="js/najem.js?v=20261220a"></script>
-<script src="js/simulace.js?v=20261220a"></script>
+<script src="js/vypocet.js?v=20261220b"></script>
+<script src="js/najem.js?v=20261220b"></script>
+<script src="js/simulace.js?v=20261220b"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -527,7 +527,7 @@ async function pohledDialog(){
   dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3><p class="mala">${L('Načítám seznam holičů…','Loading barbers…')}</p>`);
   const {data,error}=await SB.rpc('app_moje_tydny',{p_holic_id:null}),H=data&&data.holici||[];
   dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3>
-    <p class="mala">${provozni()?L('Uvidíš Moje týdny, Volná křesla a nastavení vybraného holiče. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the chosen barber’s My weeks, Free chairs and settings. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.'):L('Uvidíš aplikaci přesně tak jako vybraný holič: Moje týdny, Volná křesla a Nájem. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the app exactly as the chosen barber does: My weeks, Free chairs and Rent. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.')}</p>
+    <p class="mala">${provozni()?L('Uvidíš Moje týdny, Volná křesla a nastavení vybraného holiče. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the chosen barber’s My weeks, Free chairs and settings. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.'):L('Uvidíš aplikaci přesně tak jako vybraný holič, včetně jeho nastavení. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the app exactly as the chosen barber does, including their settings. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.')}</p>
     ${error||!H.length?`<p class="chyba">${L('Seznam holičů se nepodařilo načíst','Barbers could not be loaded')}${error?': '+esc(error.message):''}</p>`:`${H.length>12?`<input type="search" id="pohledHledat" placeholder="${L('Hledat holiče…','Search barber…')}" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px;padding:10px">`:''}<div class="vt-g dve" id="pohledHid">${[...H].sort((a,b)=>String(a.jmeno).localeCompare(String(b.jmeno),'cs')).map(h=>`<button type="button" class="vt${POHLED&&POHLED.id===h.id?' vyb':''}" data-akce="pohledOk" data-id="${h.id}" data-j="${esc(h.jmeno)}">${esc(h.jmeno)}</button>`).join('')}</div>`}
     <div class="radek">${tlZavrit()}</div>`);
 }
@@ -1485,7 +1485,7 @@ function pohledNast(h2){
   let o=`<div class="karta">${h2}<p class="mala" id="pnUvod">${L(`Takhle to má nastavené ${esc(POHLED.jmeno)}. Jen se díváš, nastavení si každý mění sám.`,`This is how ${esc(POHLED.jmeno)} has it set up. You’re only looking; everyone changes their own settings.`)}</p></div>`;
   if(castH('zakaznici')){
     o+=k('pnZak','✂️',L('Zákazníci a střihy','Customers and cuts'),r(L('Koho stříhá','Who they cut'),esc(koho))+r(L('Bere i zákazníky bez výběru holiče','Takes customers with no preferred barber'),an(Z.bez_preference))+r(L('Skrytý pro zákazníky','Hidden from customers'),an(Z.skryt))+r(L('O mně','About me'),Z.o_mne?esc(Z.o_mne):L('nevyplněno','not filled in'))
-      +r('Storno',S.zapnuto?L(`zapnuto · při zrušení méně než ${+S.hodin} h předem`,`on · when cancelled less than ${+S.hodin} h ahead`)+(D.castky&&S.castka!=null?' · '+pKc(S.castka):''):L('vypnuto','off')));
+      +r(L('Storno při pozdním zrušení','Late cancellation fee'),S.zapnuto?L(`zapnuto · při zrušení méně než ${+S.hodin} h předem`,`on · when cancelled less than ${+S.hodin} h ahead`)+(D.castky&&S.castka!=null?' · '+pKc(S.castka):''):L('vypnuto','off')));
     o+=k('pnEm','✉️',L('E-maily zákazníkům','E-mails to customers'),r(L('Připomínat termín 24 hodin předem','Remind 24 hours ahead'),zap(E.pripominat))+r(L('Při zrušení nabízet nový termín','Offer a new time when cancelling'),zap(E.nabizet))+r(L('E-mail, když zákazník zruší termín','E-mail when a customer cancels'),zap(E.zruseni_emailem))+r(L('Uvolněný termín nabízet dalším zákazníkům','Offer a freed time to other customers'),zap(E.zruseni_nabidnout)+(E.zruseni_nabidnout?' · '+(+E.nabidka_dni?L(`po ${+E.nabidka_dni} dnech od posledního střihu`,`${+E.nabidka_dni} days after the last cut`):L('bez omezení','no limit')):''))+r(L('Vlastní texty e-mailů','Custom e-mail texts'),txt?txt+' '+L('ze 4','of 4'):L('žádné, platí výchozí','none, defaults apply')))}
   if(castH('prijmy'))o+=k('pnPlatby','❤️',L('Platby','Payments'),r(L('Účet pro QR platby','Account for QR payments'),P.ma_ucet?L('zadaný','entered'):L('nezadaný','not entered'))+(D.castky?r(L('Částky na tlačítkách','Button amounts'),(P.castky||[]).map(c=>pKc(c)).join(' · ')):''));
   o+=k('pnOzn','🔔',L('Oznámení do telefonu','Phone notifications'),r(L('Zapnuto na zařízeních','Devices switched on'),String(+O.zarizeni||0))+r(L('Nová zpráva','New message'),zap(O.zpravy))+r(L('Nová rezervace','New booking'),zap(O.rezervace))+r(L('Noční klid','Quiet hours'),O.klid?`${+O.klid_od}–${+O.klid_do} h`:L('vypnuto','off')));
