@@ -269,8 +269,8 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 .dz-g.osa .dz.ot .zak-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:6px;margin:8px 0 6px}.dz-g.osa .dz.ot .zak-t a{font-size:15px;min-height:52px;padding:4px 2px;justify-content:center;white-space:nowrap}.zak-t a.zak-wa{padding:4px 6px}.zak-wa svg{display:block}
 }
 </style>
-<link rel="stylesheet" href="vzhled.css?v=20261219h">
-<script src="konfety.js?v=20261219h" defer></script>
+<link rel="stylesheet" href="vzhled.css?v=20261220a">
+<script src="konfety.js?v=20261220a" defer></script>
 </head>
 <body>
 <header><div class="hl">
@@ -282,9 +282,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261219h"></script>
-<script src="js/najem.js?v=20261219h"></script>
-<script src="js/simulace.js?v=20261219h"></script>
+<script src="js/vypocet.js?v=20261220a"></script>
+<script src="js/najem.js?v=20261220a"></script>
+<script src="js/simulace.js?v=20261220a"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -520,14 +520,14 @@ const TABY=()=>({holic:(domuSmi()?[['domu',L('Domů','Home')]]:[]).concat([['tyd
 
 // Pohled holiče (Keksa 6. 12. 2026): admin a majitel jedním tlačítkem přepnou celou aplikaci do toho, co vidí vybraný holič (jen ke čtení)
 let POHLED=null;
-const pohledSmi=()=>JA.stav==='ok'&&(rl()==='admin'||rl()==='majitel'||rl()==='odpovedny'),POHLED_PROV=['tydny','volne'];   // provozní v Pohledu holiče jen Moje týdny a Volná křesla – bez nájmu, příjmů a zákazníků (Keksa 12. 12. 2026)
-function pohledNastav(p){POHLED=p;DOMU.den=0;DOMU.tyden=false;DOMU.auto=true;DOMU.autoOt=true;DOMU.otev=null;DOMU.skok=false;const id=p?p.id:null;MOJE.hid=id;MOJE.stav='';MOJE.data=null;MZ.hid=id;MZ.stav='';MZ.data=null;MZ.rok=0;VS.hid=id;VS.stav='';VS.data=null;VS.zprava='';NH.hid=id;NH.stav='';NH.data=null;PJ.hid=id;PJ.stav='';PJ.data=null;PJ.plat=null;PJ.hlaska='';
+const pohledSmi=()=>JA.stav==='ok'&&(rl()==='admin'||rl()==='majitel'||rl()==='odpovedny'),POHLED_PROV=['tydny','volne','mojenast'];   // provozní v Pohledu holiče jen Moje týdny a Volná křesla – bez nájmu, příjmů a zákazníků (Keksa 12. 12. 2026)
+function pohledNastav(p){POHLED=p;DOMU.den=0;DOMU.tyden=false;DOMU.auto=true;DOMU.autoOt=true;DOMU.otev=null;DOMU.skok=false;const id=p?p.id:null;MOJE.hid=id;MOJE.stav='';MOJE.data=null;MZ.hid=id;MZ.stav='';MZ.data=null;MZ.rok=0;VS.hid=id;VS.stav='';VS.data=null;VS.zprava='';NH.hid=id;NH.stav='';NH.data=null;PJ.hid=id;PJ.stav='';PJ.data=null;PJ.plat=null;PJ.hlaska='';PN.stav='';PN.data=null;
   if(p){role='holic';tab=holicStart()}else{role='majitel';tab=spravaStart()}vykresli();scrollTo(0,0)}
 async function pohledDialog(){
   dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3><p class="mala">${L('Načítám seznam holičů…','Loading barbers…')}</p>`);
   const {data,error}=await SB.rpc('app_moje_tydny',{p_holic_id:null}),H=data&&data.holici||[];
   dialog(`<h3 style="margin-top:0">${L('Pohled holiče','Barber’s view')}</h3>
-    <p class="mala">${provozni()?L('Uvidíš Moje týdny a Volná křesla vybraného holiče. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the chosen barber’s My weeks and Free chairs. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.'):L('Uvidíš aplikaci přesně tak jako vybraný holič: Moje týdny, Volná křesla a Nájem. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the app exactly as the chosen barber does: My weeks, Free chairs and Rent. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.')}</p>
+    <p class="mala">${provozni()?L('Uvidíš Moje týdny, Volná křesla a nastavení vybraného holiče. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the chosen barber’s My weeks, Free chairs and settings. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.'):L('Uvidíš aplikaci přesně tak jako vybraný holič: Moje týdny, Volná křesla a Nájem. Jen se díváš – za holiče nic nezměníš. Zpět tě vezme tlačítko „Zpět do správy“.','You’ll see the app exactly as the chosen barber does: My weeks, Free chairs and Rent. You’re only looking – you won’t change anything for the barber. The “Back to admin” button takes you back.')}</p>
     ${error||!H.length?`<p class="chyba">${L('Seznam holičů se nepodařilo načíst','Barbers could not be loaded')}${error?': '+esc(error.message):''}</p>`:`${H.length>12?`<input type="search" id="pohledHledat" placeholder="${L('Hledat holiče…','Search barber…')}" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px;padding:10px">`:''}<div class="vt-g dve" id="pohledHid">${[...H].sort((a,b)=>String(a.jmeno).localeCompare(String(b.jmeno),'cs')).map(h=>`<button type="button" class="vt${POHLED&&POHLED.id===h.id?' vyb':''}" data-akce="pohledOk" data-id="${h.id}" data-j="${esc(h.jmeno)}">${esc(h.jmeno)}</button>`).join('')}</div>`}
     <div class="radek">${tlZavrit()}</div>`);
 }
@@ -881,7 +881,7 @@ function navDlazdice(){
   let o='';
   if(tab==='volba')return '';
   if(sprava()&&JA.holic_id&&!(listaSmi()||listaP()))o+=`<span class="rezim" id="navRezim"><button type="button" data-akce="rezim" data-r="holic" class="${role==='holic'?'on':''}">✂️ ${L('Holič','Barber')}</button><button type="button" data-akce="rezim" data-r="majitel" class="${role==='majitel'?'on':''}">🗂 ${provozni()?L('Provozní','Manager'):L('Správa','Admin')}</button></span>`;
-  if(POHLED&&provozni())return POHLED_PROV.map(k=>tl(k,naz(k))).join('');
+  if(POHLED&&provozni())return POHLED_PROV.filter(k=>T.holic.some(x=>x[0]===k)).map(k=>tl(k,naz(k))).join('');
   if(role==='holic'&&listaSmi()){if(HOL_OST.includes(tab))o+=tl('ostatni','‹ ➕ '+L('Ostatní','More'),'navOst');return o}
   if(role==='holic'){if(tab!=='domu')o+=tl('domu','‹ 🏠 '+L('Domů','Home'),'navDomu');if((tab==='najemh'||tab==='prijmy')&&castH('prijmy'))o+=tl('love','‹ ❤️ Love','navLove');return o}
   if(tab==='uvod')return o;
@@ -998,7 +998,7 @@ function vLove(){
 const SPUSTENI_DO=()=>new Date()<new Date(2027,2,6);   // Příprava na spuštění je holičům vidět do 5. 3. 2027 (Keksa 16. 12. 2026)
 function vOstatni(){
   return `<div class="karta"><h2>${L('Ostatní','More')}</h2><p class="mala">${L('Věci, které neděláš každý den.','Everything that didn’t fit on the home screen.')}</p></div>
-  <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${castH('zakaznici')?dlTl('mojiz','👥',L('Moji zákazníci','My customers'),L('kdo k tobě chodí, nabídky a e-maily','who comes to you, offers and e-mails')):''}${POHLED?'':dlTl('mojenast','⚙️',L('Moje nastavení','My settings'),L('zákazníci, platby, oznámení, kalendář','customers, payments, notifications, calendar'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di" aria-hidden="true">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}${SPUSTENI_DO()?dlTl('spusteni','🚦',L('Příprava na spuštění','Launch readiness'),L('kdo už má hotovo, co je potřeba','who has done what is needed')):''}</div>${castH('zakaznici')?'':`<p class="mala" id="f3Zminka" style="margin:10px 4px">🛠 ${L('Brzy tu bude: objednávky zákazníků v aplikaci, připomínky termínů a nabídka uvolněných termínů.','Coming soon: customer bookings in the app, appointment reminders and offers of freed-up appointments.')}</p>`}`;
+  <div class="dlz" id="ostatniDl">${dlTl('prani','✋',L('Chci stříhat','I want to work'),L('kdy chceš stříhat','when you want to work'))}${castH('zakaznici')?dlTl('mojiz','👥',L('Moji zákazníci','My customers'),L('kdo k tobě chodí, nabídky a e-maily','who comes to you, offers and e-mails')):''}${dlTl('mojenast','⚙️',L('Moje nastavení','My settings'),L('zákazníci, platby, oznámení, kalendář','customers, payments, notifications, calendar'))}${POHLED?'':`<button type="button" class="dl" data-akce="pripOtevri"><span class="di" aria-hidden="true">💬</span><b>${L('Dotaz k aplikaci','Question about the app')}</b><small>${L('něco není jasné, chybí nebo vadí','something unclear, missing or annoying')}</small></button>`}${SPUSTENI_DO()?dlTl('spusteni','🚦',L('Příprava na spuštění','Launch readiness'),L('kdo už má hotovo, co je potřeba','who has done what is needed')):''}</div>${castH('zakaznici')?'':`<p class="mala" id="f3Zminka" style="margin:10px 4px">🛠 ${L('Brzy tu bude: objednávky zákazníků v aplikaci, připomínky termínů a nabídka uvolněných termínů.','Coming soon: customer bookings in the app, appointment reminders and offers of freed-up appointments.')}</p>`}`;
 }
 const JAKO_JM=()=>({majitel:L('Majitel','Owner'),odpovedny:L('Provozní','Manager')});
 const jakoPruh=()=>`<div class="ukazka" id="jakoPruh"><b>${L('Díváš se jako','You are viewing as')}: ${JAKO_JM()[JAKO]}</b> – ${L('vidíš obrazovky této role. Jako admin tu smíš i měnit, změny se opravdu uloží.','you see this role’s screens. As admin you can also make changes here, and they are really saved.')}
@@ -1466,9 +1466,35 @@ const stPripomH=D=>`
     <p class="mala">${L('Tvůj účet nikdo jiný neuvidí – zákazník ho dostane jen schovaný v QR kódu. IBAN máš v bankovní aplikaci u detailu účtu.','Nobody else will see your account – the customer only gets it hidden in the QR code. You’ll find the IBAN in your banking app in the account details.')}</p>
     <p class="radek"><button type="button" class="tl hl-tl" data-akce="pjVolby"${PJ.posilam?' disabled':''}>${L('Uložit nastavení','Save settings')}</button> <span class="chyba" id="pjNastCh"></span></p>`;
 async function mnUdajeNacti(){if(MN.udStav==='nacitam')return;MN.udStav='nacitam';try{const {data,error}=await SB.rpc('app_moje_udaje');if(error)throw error;MN.udaje=data||{};MN.udStav='ok'}catch(e){MN.udStav='chyba';MN.udCh=String(e.message||e)}if(tab==='mojenast')vykresli()}
+/* Pohled holiče – Moje nastavení jen ke čtení (Keksa 20. 12. 2026): majitel, provozní a admin vidí, co má holič nastavené. Nic nejde změnit.
+   Číslo účtu a odkaz na kalendář se neposílají vůbec (jen zda jsou), provozní nedostane žádnou částku ani přihlašovací e-mail (app_holic_nastaveni). */
+const PN={stav:'',data:null,chyba:''};
+async function pnNacti(){if(PN.stav==='nacitam'||!POHLED)return;PN.stav='nacitam';const id=POHLED.id;
+  try{const {data,error}=await SB.rpc('app_holic_nastaveni',{p_holic_id:id});if(error)throw error;if(!POHLED||POHLED.id!==id){PN.stav='';return}PN.data=data;PN.stav='ok'}catch(e){PN.stav='chyba';PN.chyba=String(e.message||e)}
+  if(tab==='mojenast')vykresli()}
+function pohledNast(h2){
+  if(PN.stav==='')setTimeout(pnNacti,0);
+  if(PN.stav==='chyba')return `<div class="karta">${h2}<p class="chyba">${L('Nepovedlo se načíst','Loading failed')}: ${esc(PN.chyba)}</p><button type="button" class="tl" data-akce="pnZnovu">${L('Zkusit znovu','Try again')}</button></div>`;
+  const D=PN.data;if(!D)return `<div class="karta">${h2}<p class="mala">${L('Načítám…','Loading…')}</p></div>`;
+  const U=D.udaje||{},Z=D.zakaznici||{},S=D.storno||{},E=D.emaily||{},P=D.platby||{},O=D.oznameni||{},K=D.kalendar||{},V=E.vlastni||{};
+  const an=v=>v?L('ano','yes'):L('ne','no'),zap=v=>v?L('zapnuto','on'):L('vypnuto','off'),
+    r=(a,b)=>`<tr><td class="mala" style="padding:6px 10px 6px 0;vertical-align:top;width:55%">${a}</td><td style="padding:6px 0"><b>${b==null||b===''?'–':b}</b></td></tr>`,
+    k=(id,ik,n,rad)=>`<div class="karta" id="${id}"><h3 style="margin-top:0"><span aria-hidden="true">${ik}</span> ${n}</h3><table style="border-collapse:collapse;width:100%">${rad}</table></div>`;
+  const koho=[Z.pansky!==false&&L('pány','men'),Z.damsky&&L('dámy','women'),Z.trainee&&'trainee'].filter(Boolean).join(', ');
+  const txt=Object.keys(V).filter(x=>V[x]).length;
+  let o=`<div class="karta">${h2}<p class="mala" id="pnUvod">${L(`Takhle to má nastavené ${esc(POHLED.jmeno)}. Jen se díváš, nastavení si každý mění sám.`,`This is how ${esc(POHLED.jmeno)} has it set up. You’re only looking; everyone changes their own settings.`)}</p></div>`;
+  if(castH('zakaznici')){
+    o+=k('pnZak','✂️',L('Zákazníci a střihy','Customers and cuts'),r(L('Koho stříhá','Who they cut'),esc(koho))+r(L('Bere i zákazníky bez výběru holiče','Takes customers with no preferred barber'),an(Z.bez_preference))+r(L('Skrytý pro zákazníky','Hidden from customers'),an(Z.skryt))+r(L('O mně','About me'),Z.o_mne?esc(Z.o_mne):L('nevyplněno','not filled in'))
+      +r('Storno',S.zapnuto?L(`zapnuto · při zrušení méně než ${+S.hodin} h předem`,`on · when cancelled less than ${+S.hodin} h ahead`)+(D.castky&&S.castka!=null?' · '+pKc(S.castka):''):L('vypnuto','off')));
+    o+=k('pnEm','✉️',L('E-maily zákazníkům','E-mails to customers'),r(L('Připomínat termín 24 hodin předem','Remind 24 hours ahead'),zap(E.pripominat))+r(L('Při zrušení nabízet nový termín','Offer a new time when cancelling'),zap(E.nabizet))+r(L('E-mail, když zákazník zruší termín','E-mail when a customer cancels'),zap(E.zruseni_emailem))+r(L('Uvolněný termín nabízet dalším zákazníkům','Offer a freed time to other customers'),zap(E.zruseni_nabidnout)+(E.zruseni_nabidnout?' · '+(+E.nabidka_dni?L(`po ${+E.nabidka_dni} dnech od posledního střihu`,`${+E.nabidka_dni} days after the last cut`):L('bez omezení','no limit')):''))+r(L('Vlastní texty e-mailů','Custom e-mail texts'),txt?txt+' '+L('ze 4','of 4'):L('žádné, platí výchozí','none, defaults apply')))}
+  if(castH('prijmy'))o+=k('pnPlatby','❤️',L('Platby','Payments'),r(L('Účet pro QR platby','Account for QR payments'),P.ma_ucet?L('zadaný','entered'):L('nezadaný','not entered'))+(D.castky?r(L('Částky na tlačítkách','Button amounts'),(P.castky||[]).map(c=>pKc(c)).join(' · ')):''));
+  o+=k('pnOzn','🔔',L('Oznámení do telefonu','Phone notifications'),r(L('Zapnuto na zařízeních','Devices switched on'),String(+O.zarizeni||0))+r(L('Nová zpráva','New message'),zap(O.zpravy))+r(L('Nová rezervace','New booking'),zap(O.rezervace))+r(L('Noční klid','Quiet hours'),O.klid?`${+O.klid_od}–${+O.klid_do} h`:L('vypnuto','off')));
+  o+=k('pnKal','📆',L('Kalendář v telefonu','Calendar on the phone'),r(L('Odkaz na kalendář','Calendar link'),K.ma_odkaz?L('vytvořený','created'):L('nevytvořený','not created')));
+  o+=k('pnUdaje','🪪',L('Údaje','Details'),r(L('Jak mu říkají','What they call them'),esc(U.jmeno||''))+r(L('Celé jméno','Full name'),esc(U.cele_jmeno||''))+(D.castky?r(L('E-mail pro přihlášení','Sign-in e-mail'),esc(U.email||'')):r(L('E-mail pro přihlášení','Sign-in e-mail'),U.ma_email?L('zadaný','entered'):L('chybí','missing')))+r(L('Telefon','Phone'),esc(U.telefon||''))+r(L('Provozovna','Branch'),esc([U.provozovna,U.provozovna2].filter(Boolean).join(', ')))+r(L('Jazyk aplikace','App language'),U.jazyk==='en'?'English':L('čeština','Czech')));
+  return o}
 function vMojeNast(){
   const h2='<h2>⚙️ '+L('Moje nastavení','My settings')+'</h2>';
-  if(POHLED)return `<div class="karta">${h2}<p>${L('Nastavení si každý dělá sám, v náhledu za holiče se neukazuje.','Everyone sets this up themselves; it is not shown in the barber preview.')}</p></div>`;
+  if(POHLED)return pohledNast(h2);
   const Z=castH('zakaznici'),O=!!(OZ.data&&OZ.data.povoleno),P=castH('prijmy'),D=ST.data;
   const sek=[Z&&'zak',Z&&'em',P&&'platby',O&&'ozn','kal','udaje','app'].filter(Boolean);if(!sek.includes(MN.sek))MN.sek=sek[0];
   if(Z&&ST.stav==='')setTimeout(stNacti,0);
@@ -3135,6 +3161,7 @@ function uzAkce(a,ds){
     if(u&&u.email&&em.toLowerCase()!==u.email&&u.prihlasen&&!confirm(L('Změna e-mailu zruší holiči dosavadní přihlášení. Pak se přihlásí odkazem na novou adresu. Pokračovat?','Changing the e-mail ends the barber’s current sign-in. They then sign in with a link to the new address. Continue?')))return;
     return uzVolej('app_holic_uprav',{p_holic_id:id,p_jmeno:jm,p_email:em},L('Jméno a e-mail uloženy.','Name and e-mail saved.'))}
   if(a==='uzNajem'){njOtevri(+ds.id);return}
+  if(a==='pnZnovu'){PN.stav='';vykresli();return}
   if(a==='uzProv'){const id=+ds.id;return uzVolej('app_holic_provozovna',{p_holic_id:id,p_provozovna_id:+(($('#uzProv'+id)||{}).value||0)},L('Provozovna uložena.','Branch saved.'))}
   if(a==='uzSkryt'){const on=ds.v==='1';if(!confirm(on?L(`Skrýt ${ds.j} pro zákazníky? Na stránce objednání se přestane nabízet. Objednaní zákazníci a křesla zůstanou.`,`Hide ${ds.j} from customers? They stop being offered on the booking page. Booked customers and chairs stay.`):L(`Znovu ukázat ${ds.j} zákazníkům? Jeho volné hodiny se zase nabídnou k objednání.`,`Show ${ds.j} to customers again? Their free hours will be offered for booking again.`)))return;
     return uzVolej('app_holic_skryt',{p_holic_id:+ds.id,p_skryt:on},on?L('Skryto pro zákazníky.','Hidden from customers.'):L('Zákazníci ho zase vidí.','Customers can see them again.'))}
