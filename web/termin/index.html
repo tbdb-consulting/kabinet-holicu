@@ -83,7 +83,7 @@ async function objednej(){if(S.posilam)return;const j=O.jmeno.trim(),pj=O.prijme
   if(!/^\+?[0-9]{9,15}$/.test(tf)){S.chyba='Vyplň prosím telefon.';return kresli()}
   if(!O.souhlas){S.chyba='Zaškrtni prosím, že bereš na vědomí zpracování osobních údajů.';return kresli()}
   S.posilam=true;S.chyba='';kresli();
-  try{const r=await rpc('strih_objednej',{p_hid:O.rezim==='termin'?null:O.hid,p_z:O.z,p_sluzba:O.sluzba,p_jmeno:j,p_email:m,p_zk:ZK,p_firma:S.data.odkaz||FA,p_druh:(O.tr?'trainee_':'')+O.druh,p_telefon:tf,p_poznamka:O.pozn.trim()||null,p_souhlas:true,p_prijmeni:pj||null});
+  try{const r=await rpc('strih_objednej',{p_hid:O.rezim==='termin'?null:O.hid,p_z:O.z,p_sluzba:O.sluzba,p_jmeno:j,p_email:m,p_zk:ZK,p_firma:S.data.odkaz||FA,p_druh:(O.tr?'trainee_':'')+O.druh,p_telefon:tf,p_poznamka:O.pozn.trim()||null,p_souhlas:true,p_prijmeni:pj||null,p_jazyk:document.documentElement.lang==='en'?'en':'cs'});
     if(r.ok){S.hotovo=r;S.konf=true}
     else{S.chyba=r.duvod==='obsazeno'?'Tenhle termín si mezitím vzal někdo jiný. Vyber prosím jiný.':r.duvod==='limit'?'Na tento e-mail už máš dvě budoucí objednávky.':r.duvod==='den'?'Na tento den už termín máš. Druhý termín na stejný den objednat nejde.':r.duvod==='zkusebni_email'?'Ve zkušebním režimu jde objednat jen na adresu zkušebního zákazníka.':r.duvod==='vypnuto'?'Objednávání přes web zatím není spuštěné.':r.duvod==='telefon'?'Zkontroluj prosím telefon.':r.duvod==='prijmeni'?'Vyplň prosím příjmení.':r.duvod==='druh'?'Tenhle holič vybraný střih nedělá.':'Zkontroluj prosím jméno a e-mail.';
       if(r.duvod==='obsazeno'){O.z='';S.data=await rpc('strih_objednani',{p_zk:ZK,p_firma:FA})}}
