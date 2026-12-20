@@ -1,0 +1,2 @@
+Písmo Exo 2 (autoři projektu Exo 2), licence SIL Open Font License 1.1: https://openfontlicense.org
+Soubory staženy z Google Fonts 20. 12. 2026 (proměnné písmo, řezy 400 až 700, znakové sady latin a latin-ext).

@@ -65,7 +65,8 @@ const pripady = [
   { id: 'MAJ-ROZPIS-02-read', puvodni: 'S2', nazev: 'Majitel vidí rozpis týdne jako mapu křesel všech provozoven firmy', async kroky(t) {
     await tab(t, 'rozpis'); await t.krok('Rozpis – horní část'); await t.krok('Rozpis – celá stránka', null, { cela: true });
     await t.over("document.querySelectorAll('.tydny [data-tyden]').length===7", 'pás 7 týdnů');
-    await t.over("document.querySelectorAll('table.rozpis-r').length===PROVY().length&&document.querySelectorAll('.seg').length>0", 'mapa křesel všech provozoven firmy se směnami');
+    // na telefonu je vidět jeden den a provozovna zavřená o víkendu tabulku nemá – kontrola proto bere pondělí
+    await t.over("(()=>{if(TEL&&RZD.d!==0){RZD.d=0;vykresli()}return document.querySelectorAll('table.rozpis-r').length===PROVY().length&&document.querySelectorAll('.seg').length>0})()", 'mapa křesel všech provozoven firmy se směnami');
     // fixní blok má Kabinet a mateřská zkušební firma; zkušební franšízy žádný nemají
     if (await t.P.js("return KAB()||PROVY().length>1||document.querySelectorAll('.seg.vyhr').length>0")) await t.over("document.querySelectorAll('.seg.vyhr').length>0", 'fixní bloky jsou v mapě');
     else t.poznamka('firma nemá žádný fixní blok – kontrola fixních bloků v mapě vynechána');
@@ -78,11 +79,17 @@ const pripady = [
     await vyberTyden(t, od0);
   } },
   { id: 'MAJ-ROZPIS-04-read', puvodni: 'S11', nazev: 'Majitel vidí v týdnu se svátkem označené dny a upozornění nad rozpisem', async kroky(t) {
-    await tab(t, 'rozpis'); await vyberTyden(t, '2026-12-21');
-    await t.krok('Týden se Štědrým dnem a 1. svátkem vánočním', null, { cela: true });
-    await t.over("(()=>{const T=()=>[...document.querySelectorAll('table.rozpis-r')],sv=()=>T().map(x=>[...x.querySelectorAll('th')].filter(h=>/státní svátek/.test(h.textContent)).length);if(!document.querySelector('.rozpis-r.tel'))return T().length===PROVY().length&&sv().every(n=>n===2);let ok=true;for(const d of [3,4]){RZD.d=d;vykresli();ok=ok&&T().length===PROVY().length&&sv().every(n=>n===1)}return ok})()", 'čtvrtek 24. 12. a pátek 25. 12. jsou v záhlaví všech provozoven firmy označené jako státní svátek');
-    await t.over("/V tomhle týdnu je státní svátek/.test(document.querySelector('#obsah').textContent)", 'nad rozpisem je upozornění se seznamem svátků');
-    await vyberTyden(t, '2026-12-14'); await t.krok('Týden bez svátku');
+    // týdny se berou z plánu (ten se každý pátek posouvá), ne pevným datem
+    await tab(t, 'rozpis');
+    const sv = await t.P.js("const s=D.tydny.find(x=>[0,1,2,3,4].some(d=>svatek(x,d)));return s?s.od:null");
+    if (!sv) t.preskoc('V plánu teď není týden se státním svátkem ve všední den.');
+    await vyberTyden(t, sv);
+    await t.krok('Týden se státním svátkem', null, { cela: true });
+    await t.over("(()=>{const T=()=>[...document.querySelectorAll('table.rozpis-r')],sv=()=>T().map(x=>[...x.querySelectorAll('th')].filter(h=>/státní svátek|public holiday/i.test(h.textContent)).length);if(!TEL)return T().length===PROVY().length&&sv().every((n,k)=>n>0&&n===DNIP(PROVY()[k]).filter(i=>svatek(TYD(),i)).length);let ok=true,n=0;for(const d of [0,1,2,3,4].filter(i=>svatek(TYD(),i))){n++;RZD.d=d;vykresli();ok=ok&&T().length===PROVY().length&&sv().every(x=>x===1)}return ok&&n>0})()", 'svátky ve všední dny jsou v záhlaví všech provozoven firmy označené jako státní svátek');
+    await t.over("/V tomhle týdnu je státní svátek|public holiday/i.test(document.querySelector('#obsah').textContent)", 'nad rozpisem je upozornění se seznamem svátků');
+    const bez = await t.P.js("const s=D.tydny.find(x=>![0,1,2,3,4,5,6].some(d=>svatek(x,d)));return s?s.od:null");
+    if (!bez) { t.poznamka('v plánu není týden bez svátku – kontrola týdne bez označení vynechána'); return; }
+    await vyberTyden(t, bez); await t.krok('Týden bez svátku');
     await t.over("!/státní svátek/.test(document.querySelector('#obsah').textContent)", 'týden bez svátku označení nemá');
   } },
   { id: 'MAJ-ROZPIS-05-read', puvodni: 'S12', nazev: 'Majitel vidí v rozpisu, kterému holiči kolik hodin chybí a proč', async kroky(t) {
