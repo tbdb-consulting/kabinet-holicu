@@ -269,8 +269,8 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 .dz-g.osa .dz.ot .zak-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:6px;margin:8px 0 6px}.dz-g.osa .dz.ot .zak-t a{font-size:15px;min-height:52px;padding:4px 2px;justify-content:center;white-space:nowrap}.zak-t a.zak-wa{padding:4px 6px}.zak-wa svg{display:block}
 }
 </style>
-<link rel="stylesheet" href="vzhled.css?v=20261221a">
-<script src="konfety.js?v=20261221a" defer></script>
+<link rel="stylesheet" href="vzhled.css?v=20261221b">
+<script src="konfety.js?v=20261221b" defer></script>
 </head>
 <body>
 <header><div class="hl">
@@ -282,9 +282,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261221a"></script>
-<script src="js/najem.js?v=20261221a"></script>
-<script src="js/simulace.js?v=20261221a"></script>
+<script src="js/vypocet.js?v=20261221b"></script>
+<script src="js/najem.js?v=20261221b"></script>
+<script src="js/simulace.js?v=20261221b"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -1285,7 +1285,7 @@ function volnoVKresli(){const e=$('#volVZak');if(!e||!VOLV)return;
 function volnoVOk(zp){if(!$('#dokVolV')||!VOLV||!VOLV.zak)return;volnoVKresli();const V=volVVyb();if(!V.length)return;
   const H=V.reduce((n,s)=>n+s.b-s.a,0),Z=V.flatMap(s=>VOLV.zak[s.id]||[]).map(z=>({id:z.id,jak:VOLV.jak[z.id]||(z.bez&&z.kolegu>0?'kolega':z.ma_email?'terminy':'zrusit')}));
   let komu=null;if(zp==='nabidka'){const vse=[...document.querySelectorAll('.vsUk')],zas=vse.filter(c=>c.checked).map(c=>+c.value);if(!zas.length)return alert(L('Vyber aspoň jednoho kolegu.','Choose at least one colleague.'));komu=zas.length===vse.length?null:zas}
-  const nz=Z.length,co=zp==='dovolena'?L(`Vzít si volno na ${V.length} křeslech z dovolené? Odečte se ti ${H} h.`,`Take ${V.length} chairs as time off? ${H} h will be deducted.`):L(`Nabídnout ${V.length} křesel (${H} h) kolegům?`,`Offer ${V.length} chairs (${H} h) to colleagues?`);
+  const nz=Z.length,co=zp==='dovolena'?L(`Vzít si volno na ${V.length} křeslech z dovolené? Odečte se ti ${H} h.`,`Take ${V.length} chairs as time off? ${H} h will be deducted.`):L(`Nabídnout kolegům vybraná křesla (${V.length}, celkem ${H} h)?`,`Offer ${V.length} chairs (${H} h) to colleagues?`);
   if(!confirm(co+(nz?' '+L(`Zákazníků, kterých se to týká: ${nz}. Vzít zpět to u nich nejde.`,`Customers affected: ${nz}. This cannot be undone for them.`):'')))return;
   $('#dlg').close();vsAkce('app_volno_vice',{p_smeny:V.map(s=>s.id),p_zpusob:zp,p_zakaznici:Z,p_komu:komu},zp==='dovolena'?L(`Máš volno. Zrušených křesel z dovolené: ${V.length}.`,`You have time off. Chairs cancelled: ${V.length}.`):L(`Nabídnutých křesel: ${V.length}. Dokud si je nikdo nevezme, jsou dál tvoje.`,`Chairs offered: ${V.length}. Until someone takes them, they stay yours.`));
 }
