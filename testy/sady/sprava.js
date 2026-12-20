@@ -722,7 +722,7 @@ const pripady = [
     await t.P.klik('#lista [data-l="zadosti"]'); await t.cekej(600); await t.over("tab==='zadosti'", 'Uvolněné směny jsou pod Rozpisem');
     await t.P.klik('#lista [data-l="uvod"]'); await t.cekej(400); await t.over("tab==='uvod'", 'Přehled v liště vrátí na úvodní stránku správy');
     await t.P.klik('#lista [data-l="sprava"]'); await t.cekej(400);
-    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===(KAB()?12:11)&&document.querySelectorAll('#spravaDl .sk-n').length===3", 'pod Správou je dvanáct dlaždic ve třech skupinách (franšíza jedenáct – bez Návratnosti zákazníků)');
+    await t.over("tab==='sprava'&&document.querySelectorAll('#spravaDl .dl').length===(KAB()?13:12)&&document.querySelectorAll('#spravaDl .sk-n').length===3", 'pod Správou je třináct dlaždic ve třech skupinách (franšíza dvanáct – bez Návratnosti zákazníků)');
     await t.krok('Dlaždice Správa', () => t.nahoru());
     const kab = await t.P.js('return KAB()');   // Návratnost zákazníků má jen Kabinet
     for (const k of ['predpisy', 'nastaveni', 'simulace', 'zajem', 'navrat', 'dovolena'].filter(k => kab || k !== 'navrat')) {
@@ -749,7 +749,7 @@ const pripady = [
     await t.P.klik('#volbaDl [data-r="majitel"]'); await data(t); await t.cekej(500);
     await t.over("role==='majitel'&&tab==='uvod'&&[...document.querySelectorAll('#uvodDl .dl')].map(b=>b.dataset.tab).join()==='rozpis,zadosti,zpravy,rozpis'&&!document.querySelector('#spravaDl,[data-tab=\"prednost\"]')&&document.querySelectorAll('#lista button').length===6&&document.querySelector('#listaRezim').dataset.r==='holic'&&!document.querySelector('#navRezim')", 'přepne se na přehled provozního: stav týdnů, uvolněná křesla, zprávy a tento týden; přepnutí na Holiče je šestá ikona lišty');
     await t.P.klik('#lista [data-l="ostatnip"]'); await t.cekej(400);
-    await t.over("tab==='ostatnip'&&[...document.querySelectorAll('#ostatniPDl .dl')].map(b=>b.dataset.tab).filter(Boolean).join()==='uzivatele,pranizm,simulace,holici,zajem,spusteni'", 'Ostatní: Uživatelé, Přání holičů, Simulace, Holiči a křesla, Zájem o křeslo, Příprava na spuštění');
+    await t.over("tab==='ostatnip'&&[...document.querySelectorAll('#ostatniPDl .dl')].map(b=>b.dataset.tab).filter(Boolean).join()==='uzivatele,pranizm,planovani,simulace,holici,zajem,spusteni'", 'Ostatní: Uživatelé, Přání holičů, Plánování týdnů, Simulace, Holiči a křesla, Zájem o křeslo, Příprava na spuštění');
     await t.P.klik('#ostatniPDl .dl[data-tab="zajem"]'); await t.cekej(500);
     await t.over("tab==='zajem'&&!document.querySelector('#navDomu')&&!!document.querySelector('#navOst')&&!!document.querySelector('#telPozn')", 'z obrazovky pod Ostatní vede zpět Ostatní a je tu věta o počítači');
     await t.P.klik('#lista [data-l="rozpis"]'); await data(t); await t.cekej(500);
