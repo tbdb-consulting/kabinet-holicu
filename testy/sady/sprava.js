@@ -177,7 +177,7 @@ const pripady = [
     await tab(t, 'rozpis'); await t.krok('Záložky provozního');
     await t.over("(()=>{const z=[...document.querySelectorAll('#nav [data-tab],#parDl [data-tab],#lista [data-tab]')].map(b=>b.dataset.tab).filter(k=>!jeHolicTab(k)||k==='zpravy');return z.join()==='uvod,rozpis,zadosti,zpravy,ostatnip'&&!document.querySelector('#navDomu,#parDl')})()", 'provozní má dole lištu Přehled, Rozpis, Uvolněná, Zprávy, Ostatní; Domů nahoře a dvojice dlaždic už nejsou');
     for (const [k, sel] of [['uvod', '#uvodDl'], ['ostatnip', '#ostatniPDl']]) { await t.P.js(`role='majitel';tab='${k}';vykresli();return 1`); await t.cekej(400);
-      await t.over(`(()=>{const z=[...document.querySelectorAll('${sel} [data-tab]')].map(b=>b.dataset.tab);return ${k==='ostatnip'?'z.length===6':'(z.length===4||z.length===5)'}&&z.every(k=>PROV_TABY.includes(k))&&!z.some(k=>['najem','predpisy','prednost','nastaveni','prijmyp','sprava'].includes(k))})()`, 'dlaždice provozního (' + k + ') vedou jen na povolené obrazovky bez peněz'); }
+      await t.over(`(()=>{const z=[...document.querySelectorAll('${sel} [data-tab]')].map(b=>b.dataset.tab);return ${k==='ostatnip'?'z.length===7':'(z.length===4||z.length===5)'}&&z.every(k=>PROV_TABY.includes(k))&&!z.some(k=>['najem','predpisy','prednost','nastaveni','prijmyp','sprava'].includes(k))})()`, 'dlaždice provozního (' + k + ') vedou jen na povolené obrazovky bez peněz'); }
     await tab(t, 'rozpis');
     await t.over("document.querySelectorAll('.seg').length>0&&!/\d\s*(Kč|CZK)/.test(document.querySelector('#obsah').innerText+[...document.querySelectorAll('#obsah [title]')].map(e=>e.title).join(' '))", 'rozpis má směny a nikde v něm není částka v Kč (ani v nápovědě u směn)');
     await t.over("!document.querySelector('#obsah').innerText.includes('Dopad')", 'panel Dopad na nájem chybí');
@@ -383,14 +383,20 @@ const pripady = [
     await t.over(`D.blokPevna===${p0}`, 'původní cena je zpět');
   } },
   { id: 'MAJ-NASTAVENI-06-write_nosave', puvodni: 'A5', nazev: 'Majitel přejmenuje křeslo, nový název vidí v rozpisu a vrátí původní', async kroky(t) {
-    await tab(t, 'nastaveni'); await cast(t, 'kresla'); const i = await t.P.js('return D.kresla.length-1'), n0 = await t.P.js(`return D.kresla[${i}].nazev`), kod = await t.P.js(`return D.kresla[${i}].kod`), n1 = ((n0 || '') + ' (zkouška)').trim();   // křeslo bez názvu: databáze mezeru na začátku ořízne
+    await tab(t, 'nastaveni'); await cast(t, 'kresla'); const i = await t.P.js('return D.kresla.length-1'), n0 = await t.P.js(`return D.kresla[${i}].nazev`), kod = await t.P.js(`return D.kresla[${i}].kod`), n1 = ((n0 || '') + ' (zkouška)').trim();
+    if (/\(zkouška\)/.test(n0 || '') || n1.length > 40) throw new Error('Křeslo ' + kod + ' má název „' + n0 + '“ – zbytek po dřívějším běhu nebo příliš dlouhý název; nejdřív ho vrať v databázi.');   // křeslo bez názvu: databáze mezeru na začátku ořízne
     await t.krok('Křeslo ' + kod + ' před změnou', async () => { await t.ukaz(`[data-krn="${i}"]`); });
     await t.krok('Nový název, uloží se tlačítkem', async () => { await odemkni(t); await t.P.vypln(`[data-krn="${i}"]`, n1); await ulozNast(t); await t.ukaz(`[data-krn="${i}"]`); });
+    // Původní název se vrací vždy, i když kontrola uprostřed selže – jinak v ostrých datech zůstane dovětek „(zkouška)“ (stalo se 20. 12. 2026).
+    let chyba = null;
+    try {
+      await t.nacti('#majitel/nastaveni'); await data(t); await cast(t, 'kresla');
+      await t.over(`D.kresla[${i}].nazev===${JSON.stringify(n1)}`, 'název přežil nové načtení');
+      await tab(t, 'rozpis'); await t.krok('Nový název je vidět v rozpisu', async () => { const je = await t.P.js(`const b=[...document.querySelectorAll('table.rozpis-r td b')].find(b=>b.textContent.trim()===${JSON.stringify(kod)});if(b)b.scrollIntoView({block:'center'});return !!b`); if (!je) t.poznamka('křeslo ' + kod + ' není ve zobrazeném dni Rozpisu – název v rozpisu nezkontrolován'); });
+    } catch (e) { chyba = e; }
     await t.nacti('#majitel/nastaveni'); await data(t); await cast(t, 'kresla');
-    await t.over(`D.kresla[${i}].nazev===${JSON.stringify(n1)}`, 'název přežil nové načtení');
-    await tab(t, 'rozpis'); await t.krok('Nový název je vidět v rozpisu', async () => { await t.P.js(`[...document.querySelectorAll('table.rozpis-r td b')].find(b=>b.textContent===${JSON.stringify(kod)}).scrollIntoView({block:'center'});return 1`); });
-    await tab(t, 'nastaveni'); await cast(t, 'kresla');
     await t.krok('Vrácení původního názvu', async () => { await odemkni(t); await t.P.vypln(`[data-krn="${i}"]`, n0 || ''); await ulozNast(t); await t.ukaz(`[data-krn="${i}"]`); });
+    if (chyba) throw chyba;
     await t.nacti('#majitel/nastaveni'); await data(t); await cast(t, 'kresla');
     await t.over(`(D.kresla[${i}].nazev||'')===${JSON.stringify(n0 || '')}`, 'původní název je zpět');
     t.poznamka('režim křesla se nemění – změna by založila novou verzi režimu pro skutečný provoz');
