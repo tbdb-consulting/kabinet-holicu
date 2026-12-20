@@ -145,4 +145,74 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 document.addEventListener('input',e=>{if(e.target.id==='jmeno')O.jmeno=e.target.value;if(e.target.id==='prijmeni')O.prijmeni=e.target.value;if(e.target.id==='email')O.email=e.target.value;if(e.target.id==='telefon')O.telefon=e.target.value;if(e.target.id==='pozn')O.pozn=e.target.value;if(e.target.id==='predvJ')O.predvJ=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='souhlas')O.souhlas=e.target.checked;if(e.target.id==='predv'){O.predv=e.target.value;const j=document.getElementById('predvJ');if(j){j.style.display=O.predv==='jina'?'':'none';if(O.predv==='jina')j.focus()}}});
 nacti();
+</script>
+<script>
+// Angličtina stránky pro zákazníka (20. 12. 2026): přepínač nad záhlavím (nebo ?l=en), volba se pamatuje v prohlížeči. České texty zůstávají v kódu výše;
+// tenhle blok po každém vykreslení přeloží textové uzly podle slovníku. Jména, názvy firem, „O mně“ a texty z databáze (e-maily) se nepřekládají.
+(function(){
+const P={'Termín je tvůj až po potvrzení. Dostane ho ten, kdo ho potvrdí první.':'The slot is yours only after you confirm. Whoever confirms first gets it.',
+'Termín je tvůj až po potvrzení. Nabízené termíny nejsou blokované.':'The slot is yours only after you confirm. The offered slots are not held for you.',
+'Termín je tvůj: ':'The slot is yours: ','Potvrzení ti přijde i e-mailem. Těšíme se na tebe.':'You will also get a confirmation by e-mail. See you soon.',
+'Tenhle termín si už vzal někdo jiný.':'Someone else has already taken this slot.','Nabídka už skončila.':'This offer has ended.','Uvolnil se termín ':'A slot has opened up: ',
+'Chci tenhle termín':'I want this slot','Potvrzuji…':'Confirming…','Na termín jsme se nepotkali a nebyl zrušený.':'You did not come to the appointment and it was not cancelled.',
+'Termín se rušil na poslední chvíli a nepodařilo se ho obsadit.':'The appointment was cancelled at the last minute and could not be filled.',
+' Holič tě prosí o úhradu.':' Your barber kindly asks you to pay the fee.','Účet: ':'Account: ','Jak zaplatit, ti řekne holič.':'Your barber will tell you how to pay.',
+'Termín je zrušený: ':'Appointment cancelled: ','Zrušeno po lhůtě. Když se termín nepodaří obsadit, může tě holič požádat o storno ':'Cancelled late. If the slot cannot be filled, the barber may ask you for a cancellation fee of ',
+'Tenhle termín už proběhl.':'This appointment has already taken place.','Tvůj termín: ':'Your appointment: ','Rušíš méně než ':'You are cancelling less than ',
+' h předem. Když se termín nepodaří obsadit, může tě holič požádat o storno ':' h ahead. If the slot cannot be filled, the barber may ask you for a cancellation fee of ',
+'Zrušení méně než ':'Cancelling less than ',' h před termínem: storno ':' h before the appointment: fee ','Opravdu chceš termín zrušit?':'Do you really want to cancel the appointment?',
+'Ruším…':'Cancelling…','Ano, zrušit termín':'Yes, cancel it','Ne, nechat termín':'No, keep it','Zrušit termín':'Cancel appointment',
+'Zrušení nejde vrátit. Holič se o něm dozví.':'Cancelling cannot be undone. Your barber will be notified.',
+'Objednávání přes web zatím není spuštěné. Objednej se prosím jako obvykle.':'Online booking is not open yet. Please book the usual way.','Objednávání přes web zatím není spuštěné.':'Online booking is not open yet.',
+'Máš objednáno: ':'You are booked: ','Stříhat tě bude: ':'Your barber: ','Holič: ':'Barber: ',
+'Potvrzení ti přijde e-mailem. Je v něm i odkaz, kterým můžeš termín zrušit.':'You will get a confirmation by e-mail. It includes a link to cancel the appointment.',
+'Zkušební režim':'Test mode',' – objednávka se uloží jen jako zkušební.':' – the booking is saved as a test only.','holič vybraný na webu':'barber chosen on the website',
+' – holiče ti přidělíme':' – we will assign a barber','holiče ti přidělíme':'we will assign a barber','Zpět na výběr střihu':'Back to haircut type','Zpět na termíny':'Back to times','Zpět':'Back',
+'Teď není volný žádný termín.':'No free slot right now.','Teď tu není volný žádný termín.':'No free slot here right now.','Trainee – jaký střih?':'Trainee – which haircut?',
+'Jaký střih chceš?':'Which haircut would you like?','Podle čeho chceš vybírat?':'How would you like to choose?','Chci konkrétního holiče':'I want a specific barber',
+'Chci termín, holič je mi jedno':'I want a time, any barber is fine','Kam chceš přijít?':'Where would you like to come?','Je mi to jedno':'I don’t mind',
+'volné termíny, nejbližší nahoře':'free times, soonest first','Tady teď není volný termín bez výběru holiče. Zkus jinou možnost nebo konkrétního holiče.':'There is no free slot without choosing a barber here right now. Try another option or a specific barber.',
+'vybrat ›':'choose ›','Vybrat jinak':'Choose differently','Ukázat další dny (':'Show more days (','Jak chceš, abychom ti říkali?':'What should we call you?','(nemusí být)':'(optional)',
+'Vzkaz pro holiče (nemusíš)':'Note for the barber (optional)','Beru na vědomí, jak budou zpracovány moje osobní údaje.':'I acknowledge how my personal data will be processed.',
+'Jak s údaji nakládáme':'How we handle your data',
+'Jméno, e-mail, telefon a vzkaz použijeme jen k vyřízení tvojí rezervace: k potvrzení, připomenutí a ke kontaktu, kdyby se termín změnil. Vidí je holič, ke kterému jdeš, a majitel a provozní provozovny. Nikomu dalšímu je nepředáváme a novinky ti neposíláme. O opravu nebo smazání můžeš požádat v provozovně.':'We use your name, e-mail, phone and note only to handle your booking: to confirm it, to remind you and to contact you if the appointment changes. They are seen by the barber you are booked with and by the owner and the manager of the shop. We do not pass them to anyone else and we do not send you newsletters. You can ask for a correction or deletion at the shop.',
+'Objednávám…':'Booking…','Rezervace platí hned. Potvrzení s odkazem na zrušení ti přijde e-mailem. Když nepřijdeš a termín nezrušíš, může ti být účtován storno poplatek.':'The booking is valid right away. You will get a confirmation with a cancellation link by e-mail. If you do not come and do not cancel, you may be charged a cancellation fee.',
+'Vyplň prosím jméno a platný e-mail.':'Please fill in your name and a valid e-mail.','Doplň prosím předvolbu, například +386.':'Please add the country code, for example +386.','Vyplň prosím telefon.':'Please fill in your phone number.',
+'Zaškrtni prosím, že bereš na vědomí zpracování osobních údajů.':'Please tick that you acknowledge the processing of personal data.','Tenhle termín si mezitím vzal někdo jiný. Vyber prosím jiný.':'Someone else has just taken this slot. Please choose another one.',
+'Na tento e-mail už máš dvě budoucí objednávky.':'This e-mail already has two upcoming bookings.','Na tento den už termín máš. Druhý termín na stejný den objednat nejde.':'You already have an appointment on that day. A second one on the same day cannot be booked.',
+'Ve zkušebním režimu jde objednat jen na adresu zkušebního zákazníka.':'In test mode you can only book with the address of a test customer.','Zkontroluj prosím telefon.':'Please check the phone number.','Vyplň prosím příjmení.':'Please fill in your surname.',
+'Tenhle holič vybraný střih nedělá.':'This barber does not do the selected haircut.','Zkontroluj prosím jméno a e-mail.':'Please check the name and e-mail.',
+'Tenhle odkaz neplatí. Zkontroluj prosím, že je odkaz otevřený celý, nebo se objednej jako obvykle.':'This link is not valid. Please check that you opened the whole link, or book the usual way.',
+'Termín je potvrzený: ':'Appointment confirmed: ','Nehodí se ti žádný? ':'None of them suits you? ','Vyber si jiný termín':'Choose another time','Volné termíny na další střih u holiče ':'Free times for your next haircut with ',
+'Nabízené termíny už jsou bohužel obsazené.':'Unfortunately the offered slots are already taken.',' Objednej se prosím jako obvykle.':' Please book the usual way.','Vyber si termín:':'Choose a time:','Vyber si nový termín:':'Choose a new time:',
+' – už obsazeno':' – already taken','Potvrdit vybraný termín':'Confirm the selected time','Přecházíme na nový rezervační systém':'We are moving to a new booking system',
+'Objednávání je teď na chvíli vypnuté. Znovu poběží během několika hodin.':'Booking is switched off for a moment. It will be back within a few hours.',
+'Tvoje dosavadní rezervace platí beze změny. Brzy ti k nim přijde e-mail s novým odkazem.':'Your existing bookings stay as they are. You will soon get an e-mail with a new link.','Potřebuješ něco hned? Zavolej nám: ':'Need something right now? Call us: ',
+'Termín se nepovedlo potvrdit.':'The slot could not be confirmed.','Termín už máš potvrzený.':'You have already confirmed this appointment.','Nepovedlo se spojit s aplikací (':'Could not connect to the app (',
+'Pánský střih':'Men’s haircut','Dámský střih':'Women’s haircut','jméno nebo přezdívka':'name or nickname','Jiná předvolba':'Other country code'};
+// celý textový uzel (krátká slova, která by se jinak mohla trefit do jména nebo cizího textu)
+const X={'Holič':'Barber','Objednání':'Booking','Vyber termín':'Choose a time','Tvůj termín':'Your appointment','Služba':'Service','Tvoje údaje':'Your details','Příjmení':'Surname','Telefon':'Phone','Objednat':'Book',
+'Načítám…':'Loading…','u holiče':'with','byl zrušen.':'has been cancelled.','Střih':'Haircut','Střih a vousy':'Haircut and beard','Vousy':'Beard','Jiná…':'Other…','+420 Česko':'+420 Czechia','+421 Slovensko':'+421 Slovakia',
+'Rakousko':'Austria','Německo':'Germany','Polsko':'Poland','Maďarsko':'Hungary','Ukrajina':'Ukraine','Velká Británie':'United Kingdom','Francie':'France','Itálie':'Italy','Španělsko':'Spain','Nizozemsko':'Netherlands','Rumunsko':'Romania','Bulharsko':'Bulgaria','USA a Kanada':'USA and Canada','Ostatní':'Other'};
+const DC={'neděle':'Sunday','pondělí':'Monday','úterý':'Tuesday','středa':'Wednesday','čtvrtek':'Thursday','pátek':'Friday','sobota':'Saturday'},DK={'ne':'Sun','po':'Mon','út':'Tue','st':'Wed','čt':'Thu','pá':'Fri','so':'Sat'},SL={'Střih a vousy':'Haircut and beard','Střih':'Haircut','Vousy':'Beard'};
+const PI='A-Za-z\u00C0-\u017E',re=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const PR=Object.keys(P).sort((a,b)=>b.length-a.length).map(k=>[new RegExp((new RegExp('^['+PI+']').test(k)?'(?<!['+PI+'])':'')+re(k)+(new RegExp('['+PI+']$').test(k)?'(?!['+PI+'])':''),'g'),P[k]]);
+const R=[[new RegExp('(?<!['+PI+'])(neděle|pondělí|úterý|středa|čtvrtek|pátek|sobota) (?=\\d)','g'),(m,d)=>DC[d]+' '],[new RegExp('(?<!['+PI+'])(ne|po|út|st|čt|pá|so) (?=\\d{1,2}\\. \\d)','g'),(m,d)=>DK[d]+' '],
+ [/(\d{1,2}\. \d{1,2}\.(?: \d{4})?) v (\d{1,2}:\d{2})/g,'$1 at $2'],[/· (Střih a vousy|Střih|Vousy)(?=$| ·)/g,(m,s)=>'· '+SL[s]],[/(\d+) (volný čas|volné časy|volných časů)/g,(m,n)=>n+(n==='1'?' free time':' free times')],
+ [/^(\+\d+) ([^+]+)$/,(m,p,z)=>p+' '+(X[z]||z)],[/Storno (\d+) Kč/g,'Cancellation fee $1 CZK'],[/(\d+) Kč/g,'$1 CZK']];
+const tr=t=>{const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/);let c=m[2];if(!c)return t;if(X[c]!=null)return m[1]+X[c]+m[3];c=t;for(const [r,v] of PR)c=c.replace(r,v);for(const [r,v] of R)c=c.replace(r,v);return c};
+let en=false;try{en=new URLSearchParams(location.search).get('l')==='en'||(new URLSearchParams(location.search).get('l')!=='cs'&&localStorage.getItem('kh_termin_jazyk')==='en')}catch(x){}
+const preskoc=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('#jaz,#omne,h1,script,style,svg')};
+function preloz(k){if(!en||!k)return;if(k.nodeType===3){if(!preskoc(k)){const v=tr(k.nodeValue);if(v!==k.nodeValue)k.nodeValue=v}return}if(k.nodeType!==1)return;
+  const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(preskoc(n))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  [k,...k.querySelectorAll('[placeholder],[aria-label]')].forEach(e=>{if(!e.getAttribute||preskoc(e))return;['placeholder','aria-label'].forEach(a=>{const h=e.getAttribute(a);if(h){const v=tr(h);if(v!==h)e.setAttribute(a,v)}})})}
+const mo=new MutationObserver(ms=>{if(!en)return;mo.disconnect();try{ms.forEach(m=>{if(m.type==='characterData')preloz(m.target);else m.addedNodes.forEach(preloz)})}finally{sleduj()}});
+const sleduj=()=>mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+const j=document.createElement('div');j.id='jaz';j.style.cssText='text-align:right;margin:-10px 0 0';j.innerHTML='<button type="button" class="nodk" id="jazTl" style="min-height:44px;padding:8px 0 8px 16px"></button>';
+const h1=document.querySelector('h1');h1.parentNode.insertBefore(j,h1);
+const stav=()=>{const b=document.getElementById('jazTl');b.textContent=en?'Česky':'English';b.setAttribute('lang',en?'cs':'en');document.documentElement.lang=en?'en':'cs';document.title=en?'Kabinet holičů – booking':'Kabinet holičů – nový termín'};
+j.addEventListener('click',()=>{en=!en;try{localStorage.setItem('kh_termin_jazyk',en?'en':'cs')}catch(x){}stav();
+  if(en)return preloz(document.body);if(typeof kresli==='function'&&typeof S==='object'&&S.data&&!document.getElementById('pauza'))kresli();else location.reload()});
+stav();sleduj();preloz(document.body);
+})();
 </script></body></html>
