@@ -714,7 +714,7 @@ const pripady = [
     await t.over("tab==='volba'&&[...document.querySelectorAll('#volbaDl .dl')].map(b=>b.dataset.r).join()==='holic,majitel'&&!document.querySelector('#navRezim')", 'správce, který stříhá, začíná na úvodu se dvěma dlaždicemi: Holič a jeho role');
     await t.krok('Po otevření: pohled holiče s přepínačem', () => t.nahoru());
     await doSpravy(t);
-    await t.over("role==='majitel'&&tab==='uvod'&&document.querySelectorAll('#uvodDl .dl').length===4&&document.querySelectorAll('#lista [data-l]').length===5&&!!document.querySelector('#lista [data-l=sprava]')", 'přepínač otevře přehled majitele se čtyřmi dlaždicemi a lištou s položkou Správa');
+    await t.over("role==='majitel'&&tab==='uvod'&&[4,5].includes(document.querySelectorAll('#uvodDl .dl').length)&&document.querySelectorAll('#lista [data-l]').length===5&&!!document.querySelector('#lista [data-l=sprava]')", 'přepínač otevře přehled majitele se čtyřmi dlaždicemi (pátá přibude, když skončený týden není uzavřený) a lištou s položkou Správa');
     await t.over("!/Kč|CZK/.test(document.querySelector('#obsah').textContent)", 'na úvodní stránce správy nejsou částky');
     await t.krok('Úvodní stránka správy', () => t.nahoru());
     await t.P.klik('#uvodDl .dl[data-tab="rozpis"]'); await data(t); await t.cekej(500);

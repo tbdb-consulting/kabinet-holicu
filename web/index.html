@@ -269,8 +269,8 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 .dz-g.osa .dz.ot .zak-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:6px;margin:8px 0 6px}.dz-g.osa .dz.ot .zak-t a{font-size:15px;min-height:52px;padding:4px 2px;justify-content:center;white-space:nowrap}.zak-t a.zak-wa{padding:4px 6px}.zak-wa svg{display:block}
 }
 </style>
-<link rel="stylesheet" href="vzhled.css?v=20261221b">
-<script src="konfety.js?v=20261221b" defer></script>
+<link rel="stylesheet" href="vzhled.css?v=20261221c">
+<script src="konfety.js?v=20261221c" defer></script>
 </head>
 <body>
 <header><div class="hl">
@@ -282,9 +282,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261221b"></script>
-<script src="js/najem.js?v=20261221b"></script>
-<script src="js/simulace.js?v=20261221b"></script>
+<script src="js/vypocet.js?v=20261221c"></script>
+<script src="js/najem.js?v=20261221c"></script>
+<script src="js/simulace.js?v=20261221c"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -1251,8 +1251,9 @@ let VOLV=null;
 const volVVyb=()=>{const ids=[...document.querySelectorAll('.volVs:checked')].map(c=>+c.value);return VOLV?VOLV.S.filter(s=>ids.includes(s.id)):[]};
 function volnoVDialog(ti){const M=VS.data,t=M.tydny[ti];if(!t)return;const d=VS.dov,K=M.kolegove||[];
   const S=t.moje.filter(s=>!s.nab&&new Date(pridejDny(t.od,s.d)+'T'+String(s.a).padStart(2,'0')+':00:00')>new Date());if(S.length<2)return;
-  const rok=+pridejDny(t.od,S[0].d).slice(0,4),zb=rok===d.rok?d.zbyva:d.dalsi_rok&&rok===d.dalsi_rok.rok?d.dalsi_rok.zbyva:0;
-  VOLV={ti,S,zak:null,jak:{},chyba:'',zb,rok};
+  const zbR=r=>r===d.rok?d.zbyva:d.dalsi_rok&&r===d.dalsi_rok.rok?d.dalsi_rok.zbyva:0,rokS=s=>+pridejDny(t.od,s.d).slice(0,4),roky=[...new Set(S.map(rokS))].sort();
+  const zbT=L(roky.map(r=>`Na rok ${r} ti zbývá ${zbR(r)} h dovolené.`).join(' '),roky.map(r=>`You have ${zbR(r)} h of time off left for ${r}.`).join(' '));
+  VOLV={ti,S,zak:null,jak:{},chyba:'',zbR,rokS};
   dialog(`<div class="dok" id="dokVolV"><h3 style="margin-top:0">${L('Volno na víc křesel','Time off for several chairs')}</h3>
     <p class="mala" style="margin:0 0 6px">${L('Týden','Week')} ${tydenText({od:t.od})}. ${L('Vyber křesla, na kterých chceš mít volno – vždy celé křeslo. Část křesla vezmeš tlačítkem Volno přímo u něj.','Choose the chairs you want off – always the whole chair. For a part of a chair, use Time off on that chair.')}</p>
     <p style="margin:0 0 6px"><button type="button" class="tl mal" data-akce="volVVse">${L('celý týden','whole week')}</button> <button type="button" class="tl mal" data-akce="volVNic">${L('nic','none')}</button></p>
@@ -1260,7 +1261,7 @@ function volnoVDialog(ti){const M=VS.data,t=M.tydny[ti];if(!t)return;const d=VS.
     <div id="volVZak"></div>
     <div class="vt-n">${L('Co s křesly','What about the chairs')}</div>
     <button type="button" class="dzt hl" id="volVDov" data-akce="volnoVOk" data-z="dovolena"><span class="di" aria-hidden="true">🏖️</span>${L('Volno z dovolené','Take it as time off')}<small id="volVDovT"></small></button>
-    <p class="mala" style="margin:4px 0 10px">${L(`Křesla se zruší hned. Na rok ${rok} ti zbývá ${zb} h dovolené. Když si křeslo vezme kolega, hodiny se ti vrátí.`,`The chairs are cancelled right away. You have ${zb} h of time off left for ${rok}. If a colleague takes a chair, the hours come back to you.`)}</p>
+    <p class="mala" style="margin:4px 0 10px">${L('Křesla se zruší hned.','The chairs are cancelled right away.')} <span id="volVZb">${zbT}</span> ${L('Když si křeslo vezme kolega, hodiny se ti vrátí.','If a colleague takes a chair, the hours come back to you.')}</p>
     <button type="button" class="dzt" id="volVNab" data-akce="volnoVOk" data-z="nabidka"><span class="di" aria-hidden="true">🔄</span>${L('Nabídnout kolegům','Offer to colleagues')}</button>
     <p class="mala" style="margin:4px 0 6px">${L('Dokud si křeslo nikdo nevezme, zůstává tvoje. Nabídku můžeš vzít zpět.','Until someone takes a chair, it stays yours. You can take the offer back.')}</p>
     <details id="vsUKomu" style="margin:6px 0"><summary class="tl" style="display:block;text-align:center;cursor:pointer">👥 ${L('Vybrat komu nabídnout','Choose who to offer to')} <span class="mala">(${L('teď všem','now everyone')})</span></summary>
@@ -1272,9 +1273,11 @@ function volnoVDialog(ti){const M=VS.data,t=M.tydny[ti];if(!t)return;const d=VS.
 }
 function volnoVKresli(){const e=$('#volVZak');if(!e||!VOLV)return;
   document.querySelectorAll('#volVZak input:checked').forEach(i=>{VOLV.jak[i.name.slice(4)]=i.value});
-  const V=volVVyb(),H=V.reduce((n,s)=>n+s.b-s.a,0),zb=VOLV.zb,bd=$('#volVDov'),bn=$('#volVNab'),x=$('#volVDovT'),t=VS.data.tydny[VOLV.ti];
-  if(bd)bd.disabled=!V.length||zb<H;if(bn)bn.disabled=!V.length;
-  if(x)x.textContent=!V.length?L('nejdřív vyber křesla','choose chairs first'):zb>=H?L(`odečte se ${H} h, zbude ${zb-H} h`,`${H} h deducted, ${zb-H} h left`):L(`zbývá jen ${zb} h, tohle je ${H} h`,`only ${zb} h left, this is ${H} h`);
+  const V=volVVyb(),bd=$('#volVDov'),bn=$('#volVNab'),x=$('#volVDovT'),t=VS.data.tydny[VOLV.ti];
+  // dovolená se počítá po rocích: týden přes přelom roku čerpá z obou (oprava 21. 12. 2026)
+  const HR={};V.forEach(s=>{const r=VOLV.rokS(s);HR[r]=(HR[r]||0)+s.b-s.a});const RK=Object.keys(HR).map(Number).sort(),vic=RK.length>1,malo=RK.some(r=>VOLV.zbR(r)<HR[r]);
+  if(bd)bd.disabled=!V.length||malo;if(bn)bn.disabled=!V.length;
+  if(x)x.textContent=!V.length?L('nejdřív vyber křesla','choose chairs first'):RK.map(r=>{const H=HR[r],zb=VOLV.zbR(r),p=vic?r+': ':'';return p+(zb>=H?L(`odečte se ${H} h, zbude ${zb-H} h`,`${H} h deducted, ${zb-H} h left`):L(`zbývá jen ${zb} h, tohle je ${H} h`,`only ${zb} h left, this is ${H} h`))}).join(' · ');
   if(VOLV.chyba){e.innerHTML='<p class="chyba">'+esc(VOLV.chyba)+'</p>';return}
   if(!V.length){e.innerHTML='';return}
   if(!VOLV.zak){e.innerHTML='<p class="mala">'+L('Zjišťuji zákazníky…','Checking customers…')+'</p>';return}
