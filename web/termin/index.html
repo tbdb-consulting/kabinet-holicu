@@ -94,7 +94,7 @@ function kresli(){const D=S.data,e=document.getElementById('obsah');
   if(!D||D.stav==='neplatna'){e.innerHTML='<p class="chyba" id="neplatna">Tenhle odkaz neplatí. Zkontroluj prosím, že je odkaz otevřený celý, nebo se objednej jako obvykle.</p>';return}
   if(MUJ)return kresliS(D,e);
   if(!TOKEN)return kresliO(D,e);
-  if(S.hotovo||D.stav==='prijato'){e.innerHTML='<p class="ok" id="hotovo"><b>Termín je potvrzený: '+esc(S.hotovo||D.novy)+'</b><br>Holič: '+esc(D.holic)+(D.sluzba?' · '+esc(D.sluzba):'')+'</p><p class="mala">Potvrzení ti přijde i e-mailem. Těšíme se na tebe.</p>';return}
+  if(S.hotovo||D.stav==='prijato'){e.innerHTML='<p class="ok" id="hotovo"><b>Termín je potvrzený: '+esc(S.hotovo||D.novy)+'</b><br>Holič: '+esc(((D.terminy||[]).find(x=>x.holic&&(x.z===S.vyber||x.t===(S.hotovo||D.novy)))||D).holic)+(D.sluzba?' · '+esc(D.sluzba):'')+'</p><p class="mala">Potvrzení ti přijde i e-mailem. Těšíme se na tebe.</p>';return}
   const volne=D.terminy.filter(t=>t.volny);if(S.vyber&&!volne.some(t=>t.z===S.vyber))S.vyber='';
   // druh 'pozdeji' = nabídka slíbená po střihu (Keksa 10. 12. 2026): nic se nerušilo, zákazník si jen vybírá z volných termínů holiče
   const PZ=D.druh==='pozdeji',jinak=PZ&&D.hid?'<p class="mala" id="jinak">Nehodí se ti žádný? <a href="./?f='+encodeURIComponent(D.firma||'')+'&h='+(+D.hid)+(D.zkusebni?'&zk=1':'')+'">Vyber si jiný termín</a>.</p>':'';
