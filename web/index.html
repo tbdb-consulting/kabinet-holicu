@@ -228,6 +228,13 @@ table.nj-pas{width:auto;min-width:min(640px,100%);font-size:13.5px}table.nj-pas 
 .vs-b{display:inline-block;box-sizing:border-box;width:100%;min-width:26px;height:32px;line-height:30px;text-align:center;border-radius:6px;border:1px solid var(--li);font:inherit;font-style:normal;font-size:15px;padding:0;vertical-align:middle}
 button.vs-b{cursor:pointer}button.vs-b:disabled{cursor:default;opacity:.6}.vs-b.vol{background:#e6f4ea;border-color:#7bbf8e;color:#1e6b35}.vs-b.vyb{background:#1e7a3c;border-color:#145a2b;color:#fff;font-weight:700}.vs-b.moje{background:#1F4E78;border-color:#1F4E78}.vs-b.obs{background:var(--s0);color:var(--se);font-size:10px;line-height:1.1;height:auto;min-height:32px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;padding:1px 2px;border-color:transparent}
 .vs-leg .vs-b{display:inline-block;width:22px;min-width:22px;height:18px;min-height:0;line-height:16px;font-size:11px;padding:0}.vs-leg .vs-b.obs{width:auto;padding:0 4px;font-size:10px}
+/* označení hodin: volno = čárkovaně zeleně, vybráno = plná zelená, moje = tmavá s nápisem, obsazeno = šedé šrafy se jménem */
+.vs-m .vs-b.vol,.vs-leg .vs-b.vol{background:#fff;border:1.5px dashed #2e7d32;color:#2e7d32;font-weight:700}
+.vs-m .vs-b.vyb,.vs-leg .vs-b.vyb{background:#2e7d32;border:1.5px solid #1b5e20;color:#fff;font-weight:700}
+.vs-m .vs-b.moje,.vs-leg .vs-b.moje{background:#111;border:1.5px solid #111;color:#fff;font-size:11px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;justify-content:center;line-height:1}
+.vs-m .vs-b.obs,.vs-leg .vs-b.obs{background:repeating-linear-gradient(135deg,#e3e0d9 0 4px,#f1efea 4px 8px);border:1px solid #cfcbc2;color:#555}
+.vs-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 2px;align-items:center}.vs-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.vs-leg .vs-b,.vs-leg .vs-b.obs{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:24px;min-height:24px;line-height:1;font-size:11px;padding:0}.vs-leg .vs-b.vol,.vs-leg .vs-b.vyb{font-size:14px}
 .vs-dny{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 10px}.vs-den{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;color:var(--text);background:var(--karta);border:1px solid var(--li);border-radius:10px;padding:9px 10px;cursor:pointer}.vs-den.akt{background:#1F4E78;border-color:#1F4E78;color:#fff}.vs-den.akt .mala{color:inherit;opacity:.85}.vs-den.nic{opacity:.7}
 .vs-tyd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--text);background:var(--karta);border:1px solid var(--li);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}.vs-tyd.akt{border-color:#1F4E78;border-width:2px;margin-bottom:0;border-radius:12px 12px 0 0}.vs-tyd b{flex:1 1 100%}.vs-tyd .vs-sip{margin-left:auto;color:var(--se)}.vs-tk{border-radius:0 0 12px 12px;border-top:0}.vs-p{margin:10px 0 2px}.vs-sum{position:sticky;bottom:0;background:var(--karta);border-top:2px solid var(--b);padding:8px 0;margin-top:6px}
 .dl-n{margin:14px 2px 6px;font-size:15px;color:var(--se)}
@@ -272,8 +279,8 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 .dz-g.osa .dz.ot .zak-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:6px;margin:8px 0 6px}.dz-g.osa .dz.ot .zak-t a{font-size:15px;min-height:52px;padding:4px 2px;justify-content:center;white-space:nowrap}.zak-t a.zak-wa{padding:4px 6px}.zak-wa svg{display:block}
 }
 </style>
-<link rel="stylesheet" href="vzhled.css?v=20261221e">
-<script src="konfety.js?v=20261221e" defer></script>
+<link rel="stylesheet" href="vzhled.css?v=20261221f">
+<script src="konfety.js?v=20261221f" defer></script>
 </head>
 <body>
 <header><div class="hl">
@@ -285,9 +292,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261221e"></script>
-<script src="js/najem.js?v=20261221e"></script>
-<script src="js/simulace.js?v=20261221e"></script>
+<script src="js/vypocet.js?v=20261221f"></script>
+<script src="js/najem.js?v=20261221f"></script>
+<script src="js/simulace.js?v=20261221f"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -1203,7 +1210,7 @@ function vsMatice(t,ti,dis){
   o+='<div class="vs-dny" data-vstyden="'+ti+'">'+dny.map(d=>{const h=t.volne.filter(x=>x.d===d).reduce((n,x)=>n+x.b-x.a,0);
     return '<button type="button" class="vs-den'+(d===den?' akt':'')+(h?'':' nic')+'" data-vsden2="'+ti+'|'+d+'" aria-expanded="'+(d===den)+'"><b>'+velke(DNY_C()[d])+'</b><span>'+datum(pridejDny(t.od,d))+'</span><span class="mala">'+(h?h+' h '+L('volných','free'):L('plno','full'))+'</span></button>'}).join('')+'</div>';
   if(den==null)return o+'<p class="mala">'+L('Klikni na den a ukáže se rozvrh křesel.','Tap a day to see the chair schedule.')+'</p>'+vsSouhrn(t,ti,dis);
-  o+='<p class="mala"><b>'+velke(DNY_C()[den])+' '+datum(pridejDny(t.od,den))+'</b> – '+L('Klikni na volnou hodinu na křesle. Můžeš jich vybrat víc a pak je vzít najednou.','Tap a free hour on a chair. You can pick several and take them at once.')+' <span class="vs-leg"><i class="vs-b vol">＋</i> '+L('volno','free')+' <i class="vs-b vyb">✓</i> '+L('vybráno','picked')+' <i class="vs-b moje"></i> '+L('moje','mine')+' <i class="vs-b obs">'+L('jméno','name')+'</i> '+L('obsazeno','taken')+'</span></p>';
+  o+='<p class="mala"><b>'+velke(DNY_C()[den])+' '+datum(pridejDny(t.od,den))+'</b> – '+L('Klikni na volnou hodinu na křesle. Můžeš jich vybrat víc a pak je vzít najednou.','Tap a free hour on a chair. You can pick several and take them at once.')+'</p><div class="vs-leg mala"><span><i class="vs-b vol">＋</i> '+L('volno','free')+'</span><span><i class="vs-b vyb">✓</i> '+L('vybráno','picked')+'</span><span><i class="vs-b moje">'+L('moje','mine')+'</i> '+L('moje křeslo','my chair')+'</span><span><i class="vs-b obs">'+L('jméno','name')+'</i> '+L('obsazeno','taken')+'</span></div>';
   const vse=t.volne.concat(obs,t.moje);
   ['OP','ZV'].concat([...new Set(vse.map(x=>x.prov))].filter(p=>p!=='OP'&&p!=='ZV')).forEach(pr=>{
     const kr=[];vse.filter(x=>x.prov===pr).forEach(x=>{if(!kr.some(k=>k.kod===x.kod))kr.push({kod:x.kod})});if(!kr.length)return;
@@ -1213,7 +1220,7 @@ function vsMatice(t,ti,dis){
     for(let h=h0;h<h1;h++){o+='<tr><th>'+h+'–'+(h+1)+'</th>';
       kr.forEach(k=>{const ma=x=>x.d===den&&x.kod===k.kod&&x.a<=h&&h<x.b,vol=t.volne.find(ma),ob=obs.find(ma);
         if(vol){const kl=t.od+'|'+den+'|'+vol.kreslo_id+'|'+h;o+='<td><button type="button" class="vs-b '+(VS.vyber[kl]?'vyb':'vol')+'" data-vsb="'+kl+'" aria-label="'+esc(k.kod)+' '+h+'–'+(h+1)+'"'+dis+'>'+(VS.vyber[kl]?'✓':'＋')+'</button></td>'}
-        else if(t.moje.some(ma))o+='<td><i class="vs-b moje" title="'+L('moje křeslo','my chair')+'"></i></td>';
+        else if(t.moje.some(ma))o+='<td><i class="vs-b moje" title="'+L('moje křeslo','my chair')+'">'+L('moje','mine')+'</i></td>';
         else o+='<td><i class="vs-b obs"'+(ob?' title="'+esc(ob.jmeno)+'"':'')+'>'+(ob?esc(ob.jmeno):'')+'</i></td>'});
       o+='</tr>'}
     o+='</table></div>'});
