@@ -88,6 +88,9 @@ td.c,th.c{text-align:center}td.r,th.r{text-align:right}
 .smena:first-child{border-top:0}
 .smena label{font-size:12.5px;color:var(--se);display:flex;gap:5px;align-items:center;cursor:pointer}
 dialog:has(.dok){max-width:560px;width:96%}
+.mk-var{background:#111;color:#fff;border-radius:10px;padding:12px 14px;margin:6px 0 12px;border-left:8px solid #f2a100}.mk-var b{display:block;font-size:22px;margin-bottom:2px}.mk-var.po{background:#b3261e;border-left-color:#111}
+.mk-u{background:#fff;border:1px solid #d9d2c8;border-left:6px solid #111;border-radius:8px;padding:10px 12px;margin:10px 0;color:#111}.mk-u.bl{border:2px solid #d97a00;border-left-width:8px}.mk-u.po{border:2px solid #b3261e;border-left-width:8px;background:#fdecea}.mk-u .mk-n{font-weight:700;font-size:1.1em}.mk-u .mk-m{color:#444;font-size:.8em}.mk-u .mk-z{margin:6px 0 8px;font-size:.85em}.mk-u .mk-z b{display:inline-block;background:#111;color:#fff;border-radius:5px;padding:2px 8px;font-size:1.15em;margin-right:4px}.mk-u.bl .mk-z b{background:#d97a00}.mk-u.po .mk-z b{background:#b3261e}.mk-u.po .mk-z{color:#b3261e}
+.mk-hot{background:#e8f5e9;border:1px solid #b7dcbb;border-radius:8px;padding:8px 12px;color:#1b5e20;margin-top:10px}.mk-vse{text-align:center;font-size:1.15em;padding:18px 0}
 .dok{font-size:18px}.dok h3{font-size:22px}.dok input,.dok select{font-size:18px!important;padding:14px 12px!important}.dok .tl{font-size:17px;padding:13px 16px}.dok .tl.mal{font-size:14px;padding:6px 10px}
 #dokDl{margin:12px 0}.dok .dl{width:100%;box-sizing:border-box}.dok .dl.dok-w{flex-direction:row;justify-content:flex-start;text-align:left;gap:16px;padding:14px 18px;margin:10px 0;height:15dvh;min-height:96px}.dok .dl.dok-w>span.tx{display:flex;flex-direction:column;gap:2px}.dok .dl{min-height:170px;align-items:center;justify-content:center;text-align:center;gap:6px}.dok .dl .di{font-size:44px}.dok .dl b{font-size:23px}.dok .dl small{font-size:14px}
 .dok .dl.hl{border:2px solid var(--b);background:var(--tl)}.dok-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.dok-t .tl{padding:16px 8px}.dok-z{margin-top:14px}.dok-z .tl{flex:1}
@@ -269,8 +272,8 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 .dz-g.osa .dz.ot .zak-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:6px;margin:8px 0 6px}.dz-g.osa .dz.ot .zak-t a{font-size:15px;min-height:52px;padding:4px 2px;justify-content:center;white-space:nowrap}.zak-t a.zak-wa{padding:4px 6px}.zak-wa svg{display:block}
 }
 </style>
-<link rel="stylesheet" href="vzhled.css?v=20261221d">
-<script src="konfety.js?v=20261221d" defer></script>
+<link rel="stylesheet" href="vzhled.css?v=20261221e">
+<script src="konfety.js?v=20261221e" defer></script>
 </head>
 <body>
 <header><div class="hl">
@@ -282,9 +285,9 @@ input:not([type]),input[type=email],input[type=tel],input[type=search]{backgroun
 
 <dialog id="dlg"><div id="dlgObsah"></div></dialog>
 
-<script src="js/vypocet.js?v=20261221d"></script>
-<script src="js/najem.js?v=20261221d"></script>
-<script src="js/simulace.js?v=20261221d"></script>
+<script src="js/vypocet.js?v=20261221e"></script>
+<script src="js/najem.js?v=20261221e"></script>
+<script src="js/simulace.js?v=20261221e"></script>
 <script>document.getElementById("verze").textContent="v "+((document.querySelector('script[src*="vypocet.js"]').getAttribute("src").split("v=")[1])||"");</script>
 <script>
 'use strict';
@@ -2987,8 +2990,55 @@ const SU_KROKY=()=>[['prihlaseni',L('Přihlášení','Sign-in'),L('přihlásil(a
 const SU_ROLE=()=>({admin:L('Správce aplikace','App admin'),majitel:L('Majitel','Owner'),majitel_f:L('Majitel franšízy','Franchise owner'),odpovedny:L('Provozní','Manager'),holic:L('Holič','Barber')});
 /* Okno při startu (Keksa 21. 12. 2026): komu ho admin zapne (část okno_spusteni přepínače vzhledu), tomu se po otevření aplikace ukáže
    tahle obrazovka v okně. Jen holič (ne správa), jednou za otevření aplikace. */
-const suOknoSmi=()=>{const c=(JA.casti||{}).okno_spusteni||{};return !!JA.holic_id&&!sprava()&&!!c.rezim&&c.rezim!=='nikdo'&&cast('okno_spusteni',JA.holic_id)};
-function suOkno(){dialog('<div class="dok" id="dokSu"><div class="radek" style="justify-content:flex-end">'+tlZavrit()+'</div>'+vSpusteni()+'<div class="radek dok-z">'+tlZavrit()+'</div></div>')}
+const suOknoSmi=()=>{const c=(JA.casti||{}).okno_spusteni||{};if(!c.rezim||c.rezim==='nikdo'||JA.role==='admin')return false;return c.rezim==='vsichni'||(!!JA.holic_id&&cast('okno_spusteni',JA.holic_id))};
+/* Moje kroky (Keksa 21. 12. 2026, výběr Otázky\261221_KABINET_moje_kroky_zbyvajici_cas_vyber.md): každý vidí jen své kroky, u nehotových kolik času zbývá
+   do termínu, výrazný pruh „Čekáme na tebe“ a tlačítko rovnou na místo, kde krok udělá. Minuty jsou odhad schválený Keksou, jen u kroků holiče.
+   SU_CO: krok → [co udělat, režim, obrazovka, část Mého nastavení, text tlačítka, minut]. */
+const SU_CO=()=>({prihlaseni:[L('Přihlas se do aplikace.','Sign in to the app.'),'','','','',1],
+  prani:[L('Vyplň, kdy chceš stříhat.','Fill in when you want to work.'),'holic','prani','',L('Vyplnit teď','Fill in now'),5],
+  tydny:[L('Otevři si svá křesla.','Open your chairs.'),'holic','tydny','',L('Otevřít','Open'),1],
+  volne:[L('Podívej se na volná křesla.','Have a look at the free chairs.'),'holic','volne','',L('Otevřít','Open'),1],
+  najemh:[L('Otevři si Love → Nájem.','Open Love → Rent.'),'holic','najemh','',L('Otevřít','Open'),1],
+  profil:[L('Nastav pánský / dámský střih a napiš pár slov o sobě.','Set men’s / women’s cuts and write a few words about yourself.'),'holic','mojenast','zak',L('Nastavit','Set up'),3],
+  zakaznici:[L('Ulož si nastavení e-mailů zákazníkům.','Save your customer e-mail settings.'),'holic','mojenast','em',L('Nastavit','Set up'),5],
+  nastaveni:[L('Otevři si Nastavení (ceny, křesla).','Open Settings (prices, chairs).'),'majitel','nastaveni','',L('Otevřít','Open')],
+  nastaveni_ulozeno:[L('Ulož v Nastavení změny.','Save changes in Settings.'),'majitel','nastaveni','',L('Otevřít','Open')],
+  najem:[L('Otevři si Nájem a ceník.','Open Rent & prices.'),'majitel','najem','',L('Otevřít','Open')],
+  prednost:[L('Otevři si Osobní přednost.','Open Personal priority.'),'majitel','prednost','',L('Otevřít','Open')],
+  prednost_nastavena:[L('Nastav přednost aspoň jednomu holiči.','Set priority for at least one barber.'),'majitel','prednost','',L('Nastavit','Set up')],
+  ucet:[L('Zadej účet pro platby nájmu.','Enter the account for rent payments.'),'majitel','predpisy','',L('Zadat','Enter')],
+  holici:[L('Doplň holičům e-mail pro přihlášení.','Add a sign-in e-mail for the barbers.'),'majitel','uzivatele','',L('Otevřít','Open')],
+  kresla:[L('Potvrď křesla a otevírací dobu.','Confirm chairs and opening hours.'),'majitel','spusteni','',L('Potvrdit','Confirm')],
+  spravce:[L('Zapiš správce osobních údajů.','Enter the personal data controller.'),'majitel','spusteni','',L('Zapsat','Enter')],
+  rozpis:[L('Otevři si Rozpis.','Open the Schedule.'),'majitel','rozpis','',L('Otevřít','Open')],
+  zadosti:[L('Otevři si Uvolněná křesla.','Open Released chairs.'),'majitel','zadosti','',L('Otevřít','Open')],
+  schvaleni:[L('Schval týden ostrého provozu.','Approve a week of live operation.'),'majitel','rozpis','',L('Otevřít Rozpis','Open Schedule')],
+  zverejneni:[L('Zveřejni týden ostrého provozu.','Publish a week of live operation.'),'majitel','rozpis','',L('Otevřít Rozpis','Open Schedule')]});
+const suJa=()=>{const D=SU.data;return D&&(D.uzivatele||[]).find(u=>u.ja)||null};
+const suMojeNehot=()=>{const u=suJa();return u?Object.values(u.kroky||{}).filter(x=>!x.s).length:0};
+function suMoje(vOkne){const D=SU.data,u=suJa();if(!D||!u)return '';
+  const KV=SU_KROKY().filter(k=>(u.kroky||{})[k[0]]),CO=SU_CO(),dnes=D.dnes||new Date().toLocaleDateString('sv');
+  const dni=d=>Math.round((new Date(d+'T00:00:00')-new Date(dnes+'T00:00:00'))/864e5),den=d=>(new Date(d+'T00:00:00').getDay()+6)%7;
+  const DO=L(['pondělí','úterý','středy','čtvrtka','pátku','soboty','neděle'],DNY_C()),V=L(['v pondělí','v úterý','ve středu','ve čtvrtek','v pátek','v sobotu','v neděli'],DNY_C().map(x=>'on '+x));
+  const mn=(n,a,b,c)=>n+' '+(n===1?a:n>=2&&n<=4?b:c),minT=n=>L(mn(n,'minutu','minuty','minut'),n+' min');
+  const hot=KV.filter(k=>u.kroky[k[0]].s),ne=KV.filter(k=>!u.kroky[k[0]].s).sort((a,b)=>String(u.kroky[a[0]].do||'9').localeCompare(String(u.kroky[b[0]].do||'9')));
+  const h3='<h3 style="margin:4px 0 6px" id="mkNadpis">'+L('Co ještě potřebujeme od tebe','What we still need from you')+'</h3>';
+  const firma=vOkne?'<p style="margin:12px 0 0"><button type="button" class="tl" data-akce="suJdi" data-r="'+role+'" data-t="spusteni" id="mkFirma">'+L('Jak je na tom celá firma','How the whole company is doing')+' ›</button></p>':'';
+  const hotT=hot.length?'<div class="mk-hot" id="mkHot">✓ '+L('Hotovo','Done')+' ('+hot.length+'): '+hot.map(k=>k[1]).join(', ')+'</div>':'';
+  if(!ne.length)return '<div class="'+(vOkne?'':'karta')+'" id="mkKarta">'+h3+'<div class="mk-vse" id="mkVse">🎉<br><b>'+L('Máš hotovo všechno.','You’ve done everything.')+'</b><br>'+L('Díky!','Thanks!')+'</div>'+hotT+firma+'</div>';
+  const k0=ne[0],x0=u.kroky[k0[0]],d0=x0.do?dni(x0.do):null,m0=(CO[k0[0]]||[])[5],vse=ne.every(k=>(CO[k[0]]||[])[5])?ne.reduce((s,k)=>s+CO[k[0]][5],0):0,po=ne.filter(k=>u.kroky[k[0]].do&&dni(u.kroky[k[0]].do)<0).length;
+  const kdyT=d0===null?'':d0<0?L(' jsme potřebovali mít nejpozději '+V[den(x0.do)]+' '+datum(x0.do)+' Udělej to prosím hned',' was needed '+V[den(x0.do)]+' '+datum(x0.do)+' at the latest. Please do it now')+(m0?L(' – zabere to asi '+minT(m0),' – it takes about '+minT(m0)):'')+'.'
+    :L(' potřebujeme mít nejpozději ',' is needed ')+(d0===0?L('dnes do půlnoci.','by midnight today at the latest.'):(d0===1?L('zítra, ','tomorrow, '):'')+V[den(x0.do)]+' '+datum(x0.do)+L('',' at the latest.'));
+  let o='<div class="'+(vOkne?'':'karta')+'" id="mkKarta">'+h3+'<div class="mk-var'+(d0!==null&&d0<0?' po':'')+'" id="mkVar"><b>'+(d0!==null&&d0<0?'⚠':'⏳')+' '+L('Čekáme na tebe.','We’re waiting for you.')+'</b>'+esc(k0[1])+kdyT+(d0!==null&&d0<0||!vse?'':' '+L('Všechno dohromady ti zabere asi ','All together it takes about ')+minT(vse)+'.')+'</div>'
+    +'<p class="mala" id="mkSouhrn" style="margin:0 0 4px"><b>'+L('Hotovo','Done')+' '+hot.length+' '+L('z','of')+' '+KV.length+'</b>'+(po?' · <b class="pz-str">'+L('po termínu','overdue')+': '+po+'</b>':'')+'</p>';
+  ne.forEach(k=>{const x=u.kroky[k[0]],c=CO[k[0]]||[],d=x.do?dni(x.do):null;
+    const zb=d===null?'':d<0?'<b>'+L(mn(-d,'den','dny','dní')+' po termínu',-d+' day'+(d===-1?'':'s')+' overdue')+'</b> '+L('mělo být do','was due by')+' '+DO[den(x.do)]+' '+datum(x.do)
+      :d===0?(h=>'<b>'+L('Zbývá '+mn(h,'hodina','hodiny','hodin'),h+' hour'+(h===1?'':'s')+' left')+'</b> '+L('dnes do půlnoci','by midnight today'))(Math.max(1,24-new Date().getHours()))
+      :'<b>'+L((d===1?'Zbývá ':d<5?'Zbývají ':'Zbývá ')+mn(d,'den','dny','dní'),d+' day'+(d===1?'':'s')+' left')+'</b> '+L('nejpozději do','by')+' '+DO[den(x.do)]+' '+datum(x.do);
+    o+='<div class="mk-u'+(d!==null&&d<0?' po':d!==null&&d<=7?' bl':'')+'" data-mk="'+k[0]+'"><div class="mk-n">'+(d!==null&&d<0?'⚠ ':'')+esc(k[1])+'</div><div>'+esc(c[0]||k[2])+(d!==null&&d<0?' '+L('Udělej to prosím hned.','Please do it now.'):'')+'</div>'+(c[5]?'<div class="mk-m">⏱ '+L('zabere asi ','takes about ')+minT(c[5])+'</div>':'')
+      +(zb?'<div class="mk-z">'+zb+'</div>':'')+(c[2]&&!POHLED?'<button type="button" class="tl hl" data-akce="suJdi" data-r="'+c[1]+'" data-t="'+c[2]+'"'+(c[3]?' data-k="'+c[3]+'"':'')+'>'+esc(c[4])+' ›</button>':'')+'</div>'});
+  return o+hotT+firma+'</div>'}
+function suOkno(){dialog('<div class="dok" id="dokSu"><div class="radek" style="justify-content:flex-end">'+tlZavrit()+'</div>'+suMoje(true)+'<div class="radek dok-z">'+tlZavrit()+'</div></div>')}
 function suOknoObnov(){const d=$('#dlg');if(d&&d.open&&$('#dokSu')){const s=d.scrollTop;suOkno();d.scrollTop=s}}
 async function suNacti(){if(SU.stav==='nacitam')return;SU.stav='nacitam';
   try{const {data,error}=await SB.rpc('app_spusteni');if(error)throw error;SU.data=data;SU.stav='ok';SU.cas=Date.now()}catch(e){SU.stav='chyba';SU.chyba=String(e.message||e)}
@@ -3039,7 +3089,7 @@ function vSpusteni(){
       +UF.map(u=>'<tr'+(u.ja?' class="su-ja"':'')+'><td class="su-j">'+esc(u.jmeno||'?')+(u.ja?' <small>('+L('ty','you')+')</small>':'')+(u.zkusebni?' <small>('+L('zkušební','test')+')</small>':'')+'</td><td>'+R[u.role]+(u.holic&&u.role!=='holic'?' <small>+ '+L('holič','barber')+'</small>':'')+'</td><td>'+hot(u)+'</td>'+K.map(k=>bunka(u,k)).join('')+'</tr>').join('')+'</table></div>'});
   const KL=KV.filter(k=>vse.some(u=>(u.kroky||{})[k[0]]));
   o+=(t||'<p class="mala">'+L('Nikdo takový tu není.','Nobody like that here.')+'</p>')+(TEL?'':'<details style="margin-top:12px"><summary>'+L('Co který sloupec znamená','What each column means')+'</summary><ul>'+KL.map(k=>'<li><b>'+k[1]+'</b> – '+esc(k[2])+'</li>').join('')+'</ul></details>')+'</div>';
-  return (D.potvrzeni?suPotvrzeni(D.potvrzeni):'')+o}
+  return (rl()!=='admin'&&!POHLED?suMoje(false):'')+(D.potvrzeni?suPotvrzeni(D.potvrzeni):'')+o}
 document.addEventListener('change',e=>{if(e.target.id==='suJen'){SU.jen=e.target.value;vykresli();suOknoObnov()}});
 // Dovolená holičů (varianta B, zkušebně): hodiny rezervovaného křesla na rok, které holič smí zrušit s vrácením nájmu. Nárok nastavuje admin a majitel.
 const DV={stav:'',data:null,chyba:'',rok:0,zprava:''};
@@ -3372,7 +3422,7 @@ function odhlasDialog(){dialog(`<div id="odhlOkno"><h3 style="margin-top:0">${L(
 const VZ={data:null,holici:null,nacitam:false,ukladam:false,hlaska:'',chyba:''};
 const VZ_CASTI=()=>[['vzhled',L('Nový vzhled','New look'),L('dlaždice, Můj den, nápovědy, průvodce, kalendář v telefonu, správa z dlaždic','tiles, My day, hints, tour, phone calendar, tiled admin')],
   ['prijmy',L('Příjmy z práce','Income from work'),L('platby od zákazníků pod dlaždicí Love · jen tam, kde je nový vzhled','customer payments under the Love tile · only where the new look is on')],
-  ['okno_spusteni',L('Okno Příprava na spuštění při startu','Launch readiness window at start'),L('holiči se po otevření aplikace ukáže okno s obrazovkou Příprava na spuštění · zavře ho tlačítkem','after opening the app the barber sees a window with the Launch readiness screen · closes it with a button')]];   // část „zakaznici“ (fáze 3) se od 9. 12. 2026 řídí vypínačem fáze 3 po firmách na obrazovce Zkušební fáze 3
+  ['okno_spusteni',L('Okno Co ještě potřebujeme od tebe při startu','“What we still need from you” window at start'),L('po otevření aplikace se ukáže okno „Co ještě potřebujeme od tebe“ s nehotovými kroky a časem do termínu · kdo má vše hotovo, okno nevidí · u volby všichni i majitel a provozní','after opening the app a “What we still need from you” window shows the steps not done and the time left · whoever has everything done doesn’t see it · with “everyone” also owner and manager')]];   // část „zakaznici“ (fáze 3) se od 9. 12. 2026 řídí vypínačem fáze 3 po firmách na obrazovce Zkušební fáze 3
 const VZ_REZ=()=>({nikdo:L('nikdo (vypnuto)','nobody (off)'),test:L('jen Testovací holič','Test barber only'),vybrani:L('vybraní holiči','chosen barbers'),vsichni:L('všichni','everyone')});
 const vzRezOk=(k,r)=>!!VZ_REZ()[r]&&(r!=='nikdo'||k==='okno_spusteni');   // „nikdo“ jde jen u okna při startu
 const vzKopie=()=>{const o={};VZ_CASTI().forEach(([k])=>{const c=(JA.casti||{})[k]||{};o[k]={rezim:vzRezOk(k,c.rezim)?c.rezim:k==='okno_spusteni'?'nikdo':'test',holici:(c.holici||[]).map(Number)}});return o};
@@ -3828,6 +3878,7 @@ document.addEventListener('click',e=>{
       if(error)JA.zprava=error.message;else JA.ok=L('Hotovo – v e-mailu máš odkaz pro přihlášení. Klikni na něj (podívej se i do spamu).','Done – check your e-mail for the login link (look in spam too).');vykresli()});return}
   if(a==='nactiDb'){nactiZDatabaze();return}
   if(a==='kzUloz'){kzUloz();return}
+  if(a==='suJdi'){if($('#dlg').open)$('#dlg').close();if(ds.r==='holic'||ds.r==='majitel')role=ds.r;tab=ds.t;if(ds.k)MN.sek=ds.k;vykresli();return scrollTo(0,0)}
   if(a==='suZnovu'){SU.stav='';SU.data=null;SU.hlaska='';vykresli();suOknoObnov();return}
   if(a==='suKresla'){if(confirm(L('Potvrdit, že křesla a otevírací doba sedí?','Confirm that the chairs and opening hours are right?')))suPotvrd('kresla');return}
   if(a==='suSpravce'){suPotvrd('spravce');return}
@@ -3904,7 +3955,7 @@ async function start(){
     Object.assign(JA,{role:null,holic_id:null,jmeno:'',jazyk:null},data||{});JA.stav='ok';ROLE_JM=JA.role_jmena||{};logPridej({akce:'otevreni'});zpNove();ozNacti();
     if(JA.holic_id&&(JA.jazyk==='cs'||JA.jazyk==='en')){jazyk=JA.jazyk;try{localStorage.setItem('kh_jazyk',jazyk)}catch(e){}}
     if(!sprava()){role='holic';if(!Z_ADRESY||!jeHolicTab(tab)||decodeURIComponent(location.hash.slice(1)).split('/')[1]==='domu')tab=holicStart()}else if(!Z_ADRESY){if(domuSmi()&&JA.holic_id){const rz=napLs('kh_rezim');if(rz==='majitel'){role='majitel';tab=spravaStart()}else if(rz==='holic'){role='holic';tab=holicStart()}else{role='holic';tab='volba'}}else{role='majitel';tab=spravaStart()}}
-    vykresli();if(suOknoSmi())suOkno();
+    vykresli();if(suOknoSmi())suNacti().then(()=>{if(SU.stav==='ok'&&suMojeNehot()>0&&!$('#dlg').open)suOkno()});
     if(sprava())nactiZDatabaze(true);
   }catch(e){JA.stav='chyba';JA.chyba=String(e.message||e);vykresli()}
 }
