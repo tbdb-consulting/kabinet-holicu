@@ -29,7 +29,7 @@ table.role{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table
 @media(max-width:600px){.dve{grid-template-columns:1fr}}
 </style></head><body><div class="list">
 <h1>Dotazník pro majitele franšízy</h1>
-<p class="cas">KABINET HOLIČŮ – PŘÍPRAVA APLIKACE · vygenerováno 26. 12. 2026 v 18:47</p>
+<p class="cas">KABINET HOLIČŮ – PŘÍPRAVA APLIKACE · vygenerováno 26. 12. 2026 v 19:08</p>
 <div class="shrnuti">Vyplň, co víš. Dole klikni na <b>Odeslat odpovědi</b>. Prosíme <b>do 30. 12. 2026</b>. Rozepsané odpovědi si tenhle prohlížeč pamatuje, můžeš se k nim vrátit.</div>
 <div style="background:#fff4d6;border:2px solid #c98a00;border-radius:8px;padding:12px 14px;margin:12px 0;font-size:17px"><b>Kdy chce kdo stříhat, se tady neptáme.</b> Na dny a hodiny se zeptáme později zvlášť – každého holiče i tebe, pokud stříháš. Vyplní to v krátkém dotazníku Chci stříhat přímo v aplikaci, do 5. 1. 2027.</div>
 <p class="n"><b>Co po tobě nechceme:</b> ceny nájmu, kolik týdnů dopředu plánuješ, účet pro platby a texty e-mailů zákazníkům. To si nastavíš sám v aplikaci pod ikonou Správa, až dostaneš přístup. Tady se ptáme jen na to, co potřebujeme, abychom ti franšízu připravili.</p>
@@ -66,6 +66,7 @@ table.role{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table
 <div><label for="kr">Počet křesel</label><input type="number" id="kr" min="1" max="20"></div>
 <div><label for="otv">Otevřeno pondělí–pátek <span class="n">od – do, v celých hodinách</span></label><input type="text" id="otv" placeholder="např. 8–20" autocomplete="off"></div>
 </div>
+<div id="krB"><label>Křesla po jednom <span class="n">kde které stojí nebo jak mu říkáte – pod tím číslem a názvem je holiči uvidí v aplikaci a zapíšeme na ně fixní bloky</span></label><div id="krR"></div></div>
 <label>Stříhá se u vás i v sobotu a v neděli?</label>
 <div class="vol"><label><input type="radio" name="vik" value="ano"> Ano</label><label><input type="radio" name="vik" value="ne"> Ne</label></div>
 <div id="vikB" hidden>
@@ -84,6 +85,7 @@ table.role{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table
 <label><input type="radio" name="holJak" value="doplní holiči sami v dalším dotazníku"> Ať to doplní holiči sami</label>
 <label><input type="radio" name="holJak" value="přidám si je sám v aplikaci"> Holiče si přidám sám v aplikaci</label>
 </div>
+<p class="n">U fixního bloku piš číslo křesla podle bodu 3.</p>
 <p class="n" id="holJakP">Když zvolíš druhou možnost, dostane každý holič vlastní krátký dotazník. Fixní blok je pevně daný čas na konkrétním křesle a je závazný – co holič napíše, ti dáme před zapsáním potvrdit. Hodiny a fixní blok jde kdykoli změnit v aplikaci (Uživatelé → holič → Hodiny a fixní blok); změna platí od 1. dne měsíce.</p>
 <div id="holObal"><div id="hol"></div>
 <button type="button" class="dr" id="holP">＋ Přidat holiče</button></div>
@@ -188,7 +190,7 @@ function osoby(){return [].map.call(document.querySelectorAll('.os'),function(h)
 function holPridej(){POC++;$('hol').insertAdjacentHTML('beforeend',holH(POC));znac()}
 function holici(){return [].map.call(document.querySelectorAll('#hol .hol'),function(h){var q=function(c){return h.querySelector('.'+c)};
  return {jm:q('hJm').value.trim(),em:q('hEm').value.trim(),hod:q('hHod').value.trim(),fix:q('hFix').value.trim(),web:q('hWeb').value.trim(),tel:q('hTel').value,pan:q('hPan').checked,dam:q('hDam').checked,tr:q('hTr').checked,jin:q('hJin').value.trim()}})}
-function stav(){var o={hol:holici(),os:osoby()};['jak','prevJ','otvSo','otvNe','njDnes','njHod','njVyh','njSpl','njJinak','adr','kr','otv','vikP','fNa','fIc','fKo','logoJ','dalsi'].forEach(function(i){o[i]=$(i).value});
+function stav(){var o={hol:holici(),os:osoby(),kres:krCti()};['jak','prevJ','otvSo','otvNe','njDnes','njHod','njVyh','njSpl','njJinak','adr','kr','otv','vikP','fNa','fIc','fKo','logoJ','dalsi'].forEach(function(i){o[i]=$(i).value});
  ['fr','vik','prev','vidi','njJak','njOd','holJak','mezi','sms','logo'].forEach(function(n){o['r_'+n]=rad(n)});return o}
 function uloz(){try{localStorage.setItem(KLIC,JSON.stringify(stav()))}catch(e){}}
 function nacti(){var o=null;try{o=JSON.parse(localStorage.getItem(KLIC)||'null')}catch(e){}
@@ -200,7 +202,13 @@ function nacti(){var o=null;try{o=JSON.parse(localStorage.getItem(KLIC)||'null')
   [['oR',d.role],['oS',d.st],['oT',d.tel]].forEach(function(x){var e=h.querySelector('input[name^="'+x[0]+'"][value="'+x[1]+'"]');if(e)e.checked=true})});
  [].forEach.call(document.querySelectorAll('#hol .hol'),function(h,i){var d=o.hol[i];if(!d)return;var q=function(c){return h.querySelector('.'+c)};
   q('hJm').value=d.jm;q('hEm').value=d.em;q('hHod').value=d.hod;q('hFix').value=d.fix;q('hWeb').value=d.web||'';q('hTel').value=d.tel||'';q('hPan').checked=d.pan;q('hDam').checked=d.dam;q('hTr').checked=d.tr;q('hJin').value=d.jin})}
-function znac(){[].forEach.call(document.querySelectorAll('#hol .hol b.c'),function(b,i){b.textContent='Holič '+(i+1)});[].forEach.call(document.querySelectorAll('.vol label'),function(l){var i=l.querySelector('input');l.className=i&&i.checked?'z':''});
+var K0=[];try{K0=(JSON.parse(localStorage.getItem(KLIC)||'{}')||{}).kres||[]}catch(e){}
+function krCti(){return [].map.call(document.querySelectorAll('.krN'),function(i){return i.value.trim()})}
+function krVypln(a){[].forEach.call(document.querySelectorAll('.krN'),function(i,n){if(a[n])i.value=a[n]})}
+function krKresli(){var n=Math.max(0,Math.min(20,parseInt($('kr').value,10)||0)),st=krCti(),h='';if(st.length===n)return;
+ for(var i=0;i<n;i++)h+='<div style="display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;margin:5px 0"><b>Křeslo '+(i+1)+'</b><input type="text" class="krN" placeholder="'+(i?'':'např. první od dveří')+'" autocomplete="off" aria-label="Křeslo '+(i+1)+'"></div>';
+ $('krR').innerHTML=h;$('krB').hidden=!n;krVypln(st)}
+function znac(){krKresli();[].forEach.call(document.querySelectorAll('#hol .hol b.c'),function(b,i){b.textContent='Holič '+(i+1)});[].forEach.call(document.querySelectorAll('.vol label'),function(l){var i=l.querySelector('input');l.className=i&&i.checked?'z':''});
  var j=rad('njJak');$('vikB').hidden=rad('vik')!=='ano';$('prevB').hidden=rad('prev').indexOf('ne')!==0;$('hol').className=rad('holJak').indexOf('doplní')===0?'jen':'';$('holObal').hidden=rad('holJak').indexOf('přidám')===0;$('logoB').hidden=rad('logo')!=='ano';$('njCeny').hidden=j.indexOf('vlastní')<0;$('njJinakB').hidden=j.indexOf('jinak')<0}
 function emOk(e){return e.indexOf('@')>0&&e.indexOf('.',e.indexOf('@'))>0&&e.indexOf(' ')<0}
 function text(){var o=stav(),r=[],ch=[];
@@ -214,7 +222,7 @@ function text(){var o=stav(),r=[],ch=[];
   r.push(m+'. jméno v aplikaci: '+(x.jm||'–')+' | '+(x.em||'–')+' | role: '+(x.role||'–')+' | stříhá sám: '+(x.st||'–')+' | telefon: '+(x.tel||'–'))});
  if(!m){r.push('–');ch.push('není zapsaný nikdo, kdo franšízu řídí')}
  else if(!maj&&!o.os.some(function(x){return x.role==='nevím, poraďte'}))ch.push('nikdo nemá roli majitel');
- r.push('');r.push('PROVOZOVNA');r.push('Adresa: '+(o.adr.trim()||'–'));r.push('Počet křesel: '+(o.kr||'–'));r.push('Otevřeno Po–Pá: '+(o.otv.trim()||'–'));r.push('Víkend: '+(o.r_vik||'–')+(o.r_vik==='ano'?' | sobota: '+(o.otvSo.trim()||'zavřeno')+' | neděle: '+(o.otvNe.trim()||'zavřeno'):'')+(o.vikP.trim()?' ('+o.vikP.trim()+')':''));
+ r.push('');r.push('PROVOZOVNA');r.push('Adresa: '+(o.adr.trim()||'–'));r.push('Počet křesel: '+(o.kr||'–'));o.kres.forEach(function(k,i){r.push('  Křeslo '+(i+1)+': '+(k||'–'))});if(o.kres.length&&!o.kres.some(function(k){return k}))ch.push('u křesel chybí, kde které stojí nebo jak jim říkáte');r.push('Otevřeno Po–Pá: '+(o.otv.trim()||'–'));r.push('Víkend: '+(o.r_vik||'–')+(o.r_vik==='ano'?' | sobota: '+(o.otvSo.trim()||'zavřeno')+' | neděle: '+(o.otvNe.trim()||'zavřeno'):'')+(o.vikP.trim()?' ('+o.vikP.trim()+')':''));
  if(o.r_vik==='ano'&&!o.otvSo.trim()&&!o.otvNe.trim())ch.push('u víkendu chybí, kdy má být otevřeno');
  r.push('');r.push('HOLIČI – hodiny, fixní bloky, koho stříhá: '+(o.r_holJak||'–'));var n=0,jen=o.r_holJak.indexOf('doplní')===0,sam=o.r_holJak.indexOf('přidám')===0;
  o.hol.forEach(function(h){if(sam||(!h.jm&&!h.em))return;n++;var dop=(h.web?' | na webu: '+h.web:'')+' | telefon: '+(h.tel||'nevím');
@@ -255,6 +263,6 @@ $('kop').onclick=function(){var v=text(),h=$('hl'),p=$('vystup');
  .then(function(){POTVRZ=0;$('kop').disabled=false;p.hidden=true;h.className='ok';h.textContent='Odesláno, díky! Když budeš chtít něco opravit, uprav to a odešli znovu – platí poslední odeslání.'})
  .catch(function(e){$('kop').disabled=false;h.className='ch';p.hidden=false;p.value=v.t;h.textContent='Odeslat se nepovedlo ('+e.message+'). Text níž prosím zkopíruj a pošli zprávou tomu, od koho máš odkaz.'})};
 document.addEventListener('input',function(){POTVRZ=0});
-nacti();if(!rad('fr')){var f0=document.querySelector('input[name="fr"][value="'+FR+'"]');if(f0){f0.checked=true;f0.dispatchEvent(new Event('change',{bubbles:true}))}}znac();
+nacti();if(!rad('fr')){var f0=document.querySelector('input[name="fr"][value="'+FR+'"]');if(f0){f0.checked=true;f0.dispatchEvent(new Event('change',{bubbles:true}))}}znac();krVypln(K0);document.addEventListener('input',function(e){if(e.target.id==='kr'){krKresli();uloz()}});
 </script>
 </body></html>
