@@ -29,7 +29,7 @@ table.role{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table
 @media(max-width:600px){.dve{grid-template-columns:1fr}}
 </style></head><body><div class="list">
 <h1>Dotazník pro majitele franšízy</h1>
-<p class="cas">KABINET HOLIČŮ – PŘÍPRAVA APLIKACE · vygenerováno 26. 12. 2026 v 18:19</p>
+<p class="cas">KABINET HOLIČŮ – PŘÍPRAVA APLIKACE · vygenerováno 26. 12. 2026 v 18:39</p>
 <div class="shrnuti">Vyplň, co víš. Dole klikni na <b>Odeslat odpovědi</b>. Prosíme <b>do 30. 12. 2026</b>. Rozepsané odpovědi si tenhle prohlížeč pamatuje, můžeš se k nim vrátit.</div>
 <p class="n"><b>Co po tobě nechceme:</b> ceny nájmu, kolik týdnů dopředu plánuješ, účet pro platby a texty e-mailů zákazníkům. To si nastavíš sám v aplikaci pod ikonou Správa, až dostaneš přístup. Tady se ptáme jen na to, co potřebujeme, abychom ti franšízu připravili.</p>
 
@@ -199,7 +199,7 @@ function nacti(){var o=null;try{o=JSON.parse(localStorage.getItem(KLIC)||'null')
   [['oR',d.role],['oS',d.st],['oT',d.tel]].forEach(function(x){var e=h.querySelector('input[name^="'+x[0]+'"][value="'+x[1]+'"]');if(e)e.checked=true})});
  [].forEach.call(document.querySelectorAll('#hol .hol'),function(h,i){var d=o.hol[i];if(!d)return;var q=function(c){return h.querySelector('.'+c)};
   q('hJm').value=d.jm;q('hEm').value=d.em;q('hHod').value=d.hod;q('hFix').value=d.fix;q('hWeb').value=d.web||'';q('hTel').value=d.tel||'';q('hPan').checked=d.pan;q('hDam').checked=d.dam;q('hTr').checked=d.tr;q('hJin').value=d.jin})}
-function znac(){[].forEach.call(document.querySelectorAll('.vol label'),function(l){var i=l.querySelector('input');l.className=i&&i.checked?'z':''});
+function znac(){[].forEach.call(document.querySelectorAll('#hol .hol b.c'),function(b,i){b.textContent='Holič '+(i+1)});[].forEach.call(document.querySelectorAll('.vol label'),function(l){var i=l.querySelector('input');l.className=i&&i.checked?'z':''});
  var j=rad('njJak');$('vikB').hidden=rad('vik')!=='ano';$('prevB').hidden=rad('prev').indexOf('ne')!==0;$('hol').className=rad('holJak').indexOf('doplní')===0?'jen':'';$('holObal').hidden=rad('holJak').indexOf('přidám')===0;$('logoB').hidden=rad('logo')!=='ano';$('njCeny').hidden=j.indexOf('vlastní')<0;$('njJinakB').hidden=j.indexOf('jinak')<0}
 function emOk(e){return e.indexOf('@')>0&&e.indexOf('.',e.indexOf('@'))>0&&e.indexOf(' ')<0}
 function text(){var o=stav(),r=[],ch=[];
@@ -243,7 +243,7 @@ document.addEventListener('input',uloz);
 $('holP').onclick=function(){holPridej();uloz()};
 $('osP').onclick=function(){osPridej();uloz()};
 function odeber(e){if(e.target.className!=='x')return;var h=e.target.parentNode;
- if([].some.call(h.querySelectorAll('input[type=text],input[type=email]'),function(i){return i.value.trim()})&&!confirm('Odebrat i s tím, co je tu vyplněné?'))return;h.remove();uloz()}
+ if([].some.call(h.querySelectorAll('input[type=text],input[type=email]'),function(i){return i.value.trim()})&&!confirm('Odebrat i s tím, co je tu vyplněné?'))return;h.remove();znac();uloz()}
 $('hol').addEventListener('click',odeber);$('os').addEventListener('click',odeber);
 $('kop').onclick=function(){var v=text(),h=$('hl'),p=$('vystup');
  if(!rad('fr')){h.className='ch';h.textContent='Vyber nahoře franšízu.';return}
