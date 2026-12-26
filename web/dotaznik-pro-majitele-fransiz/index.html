@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabinet holičů – dotazník pro majitele franšízy</title>
+<style>
+body{font:16px/1.5 Verdana,Segoe UI,Arial,sans-serif;color:#1c2733;background:#f3f6f9;margin:0;padding:12px}
+.list{max-width:820px;margin:0 auto;background:#fff;border:1px solid #d5dfe8;border-radius:10px;padding:16px 18px}
+h1{font-size:21px;margin:0 0 4px;color:#1F4E78}h2{font-size:17px;margin:26px 0 8px;color:#1F4E78;border-bottom:2px solid #d5dfe8;padding-bottom:4px}
+.cas{color:#5a6b7a;font-size:13px;margin:0 0 12px}
+.shrnuti{background:#e8f1f8;border:1px solid #c3d6e6;border-radius:8px;padding:10px 14px;margin:10px 0}
+label{display:block;margin:10px 0 3px;font-weight:bold;font-size:14px}
+.n{font-weight:normal;color:#5a6b7a;font-size:13px}
+input[type=text],input[type=email],input[type=number],textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #b7c6d4;border-radius:7px;background:#fff}
+textarea{min-height:70px}
+.vol{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+.vol label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:normal;font-size:15px;border:1px solid #b7c6d4;border-radius:8px;padding:8px 12px;cursor:pointer;background:#fff}
+.vol input{width:18px;height:18px;margin:0}
+.vol label.z{background:#dfeaf7;border-color:#1F4E78}
+.dve{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hol{border:1px solid #c3d6e6;border-radius:9px;padding:8px 12px 12px;margin:10px 0;background:#f8fbfd;position:relative}
+.hol b.c{color:#1F4E78}
+.hol .x{position:absolute;top:6px;right:8px;border:0;background:none;color:#b3261e;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+button.tl{font:inherit;font-weight:bold;background:#1F4E78;color:#fff;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+button.dr{font:inherit;background:#fff;color:#1F4E78;border:1px solid #1F4E78;border-radius:8px;padding:9px 14px;cursor:pointer}
+#hl{margin:8px 0;font-weight:bold}#hl.ok{color:#2e7d32}#hl.ch{color:#b3261e}
+#vystup{min-height:220px;font:13px/1.4 Consolas,monospace;margin-top:8px}
+#hol.jen .hDet{display:none}
+table.role{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table.role th{background:#1F4E78;color:#fff;padding:5px 8px;font-size:13px;text-align:center}table.role td{border:1px solid #d5dfe8;padding:6px 8px}table.role td.a,table.role td.e{text-align:center;font-weight:bold;width:74px}table.role td.a{color:#2e7d32;background:#f1f9f1}table.role td.e{color:#b3261e;background:#fdf1f0}
+.pata{color:#5a6b7a;font-size:13px;margin-top:22px}
+@media(max-width:600px){.dve{grid-template-columns:1fr}}
+</style></head><body><div class="list">
+<h1>Dotazník pro majitele franšízy</h1>
+<p class="cas">KABINET HOLIČŮ – PŘÍPRAVA APLIKACE · vygenerováno 26. 12. 2026 v 18:19</p>
+<div class="shrnuti">Vyplň, co víš. Dole klikni na <b>Odeslat odpovědi</b>. Prosíme <b>do 30. 12. 2026</b>. Rozepsané odpovědi si tenhle prohlížeč pamatuje, můžeš se k nim vrátit.</div>
+<p class="n"><b>Co po tobě nechceme:</b> ceny nájmu, kolik týdnů dopředu plánuješ, účet pro platby a texty e-mailů zákazníkům. To si nastavíš sám v aplikaci pod ikonou Správa, až dostaneš přístup. Tady se ptáme jen na to, co potřebujeme, abychom ti franšízu připravili.</p>
+
+<h2>1. Franšíza</h2>
+<div class="vol" id="fr">
+<label><input type="radio" name="fr" value="Masna"> Masna</label>
+<label><input type="radio" name="fr" value="Naproti"> Naproti</label>
+</div>
+
+<h2>2. Kdo franšízu řídí</h2>
+<p>Každý, kdo má ve franšíze o něčem rozhodovat, dostane v aplikaci jednu ze dvou rolí. Potřebujeme vědět, jak máte pravomoci rozdělené, abychom každému přiřadili tu správnou. Lidí s rolí může být víc – třeba tři majitelé, nebo jeden majitel a jeden vedoucí.</p>
+<table class="role">
+<tr><th style="text-align:left">Co smí v aplikaci</th><th>Role Majitel</th><th>Role Provozní</th></tr>
+<tr><td>Schválit a zveřejnit rozpis, měnit křesla během týdne</td><td class="a">ano</td><td class="a">ano</td></tr>
+<tr><td>Poslat holiči pozvánku, zadat jeho domluvené hodiny týdně</td><td class="a">ano</td><td class="a">ano</td></tr>
+<tr><td>Psát všem holičům, řešit nabídnutá křesla</td><td class="a">ano</td><td class="a">ano</td></tr>
+<tr><td>Vidět částky nájmu, vystavit předpisy, zapisovat platby</td><td class="a">ano</td><td class="e">ne</td></tr>
+<tr><td>Měnit ceny a pravidla, účet pro platby</td><td class="a">ano</td><td class="e">ne</td></tr>
+<tr><td>Přidat nebo vypnout holiče, opravit jeho jméno a e-mail, určit fixní blok a výhradní křeslo</td><td class="a">ano</td><td class="e">ne</td></tr>
+<tr><td>Dát někomu roli provozního</td><td class="a">ano</td><td class="e">ne</td></tr>
+</table>
+<p class="n">Příklad z Kabinetu holičů: majitel sám stříhá a k tomu rozhoduje o penězích, cenách a o tom, kdo u něj stříhá. Provozní se stará o každodenní chod – schvaluje rozpis, řeší změny křesel a píše holičům – ale částky nájmu nevidí a ceny nemění. Kdo má roli a zároveň stříhá, přepíná se v aplikaci jedním kliknutím mezi pohledem holiče a pohledem majitele nebo provozního. Holič bez role vidí jen svoje křesla, zákazníky a nájem.</p>
+<label for="jak">Jak to u vás funguje? <span class="n">Kdo o čem rozhoduje – vlastními slovy</span></label>
+<textarea id="jak" placeholder="např. jsme tři společníci, všichni stříháme a všichni chceme vidět všechno / vedu to sám, kolega mi pomáhá s rozpisem…"></textarea>
+<p class="n" style="margin-top:14px">Zapiš každého, kdo má mít roli. Sebe také. Když jste spolumajitelé, zapiš všechny – každý může mít roli Majitel.</p>
+<div id="os"></div>
+<button type="button" class="dr" id="osP">＋ Přidat dalšího člověka</button>
+
+<h2>3. Provozovna</h2>
+<p class="n">Po výběru franšízy se předvyplní, co je teď v aplikaci. Oprav, co nesedí.</p>
+<label for="adr">Adresa</label><input type="text" id="adr" autocomplete="off">
+<div class="dve">
+<div><label for="kr">Počet křesel</label><input type="number" id="kr" min="1" max="20"></div>
+<div><label for="otv">Otevřeno pondělí–pátek <span class="n">od – do, v celých hodinách</span></label><input type="text" id="otv" placeholder="např. 8–20" autocomplete="off"></div>
+</div>
+<label>Stříhá se u vás i v sobotu a v neděli?</label>
+<div class="vol"><label><input type="radio" name="vik" value="ano"> Ano</label><label><input type="radio" name="vik" value="ne"> Ne</label></div>
+<div id="vikB" hidden>
+<p class="n">Kdy má být o víkendu otevřeno – v těch hodinách budou v rozpisu křesla k dispozici. Den, kdy je zavřeno, nech prázdný.</p>
+<div class="dve">
+<div><label for="otvSo">Sobota <span class="n">od – do</span></label><input type="text" id="otvSo" placeholder="např. 9–14" autocomplete="off"></div>
+<div><label for="otvNe">Neděle <span class="n">od – do</span></label><input type="text" id="otvNe" placeholder="zavřeno = prázdné" autocomplete="off"></div>
+</div></div>
+<label for="vikP" class="n">Poznámka k víkendu nebo otevírací době</label><input type="text" id="vikP" autocomplete="off">
+
+<h2>4. Holiči</h2>
+<p class="n">Každý, kdo má od 11. 1. 2027 u vás stříhat. Kdo má roli z bodu 2 a zároveň stříhá, patří i sem. Holiče si v aplikaci umíš přidat i sám (Správa → Uživatelé: jméno, e-mail, provozovna). Když nám je napíšeš sem, připravíme ti je předem.</p>
+<label>Domluvené hodiny, fixní bloky a to, koho kdo stříhá</label>
+<div class="vol">
+<label><input type="radio" name="holJak" value="vyplnil majitel"> Vím to, vyplním tady</label>
+<label><input type="radio" name="holJak" value="doplní holiči sami v dalším dotazníku"> Ať to doplní holiči sami</label>
+<label><input type="radio" name="holJak" value="přidám si je sám v aplikaci"> Holiče si přidám sám v aplikaci</label>
+</div>
+<p class="n" id="holJakP">Když zvolíš druhou možnost, dostane každý holič vlastní krátký dotazník. Fixní blok je pevně daný čas na konkrétním křesle a je závazný – co holič napíše, ti dáme před zapsáním potvrdit. Hodiny a fixní blok jde kdykoli změnit v aplikaci (Uživatelé → holič → Hodiny a fixní blok); změna platí od 1. dne měsíce.</p>
+<div id="holObal"><div id="hol"></div>
+<button type="button" class="dr" id="holP">＋ Přidat holiče</button></div>
+
+<h2>5. Nájem holičů</h2>
+<p><b>Ceny nájmu křesla jsou plně ve tvé režii.</b> Cenu hodiny, cenu výhradního křesla i den splatnosti si nastavíš sám v aplikaci (Správa → Nastavení → Cena hodiny) a můžeš je kdykoli změnit; nová cena platí od 1. dne měsíce. Na začátku dostaneš kopii nastavení Kabinetu holičů. Potřebujeme jen vědět, jestli ti sedí způsob výpočtu.</p>
+<label for="njDnes">Jak holiči platí nájem dnes? <span class="n">za hodinu, paušál za měsíc, procento z tržby, jinak…</span></label>
+<textarea id="njDnes"></textarea>
+<p style="margin:14px 0 4px"><b>Jak nájem počítá aplikace v Kabinetu holičů:</b></p>
+<ul class="n" style="font-size:14px;color:#1c2733;margin:4px 0;padding-left:22px">
+<li>Sdílené křeslo: domluvené hodiny týdně × 4,33 × cena hodiny (v Kabinetu 60 Kč), zaokrouhleno nahoru na desetikoruny.</li>
+<li>Výhradní křeslo: měsíční paušál za 50 hodin týdně; menší fixní blok poměrnou část.</li>
+<li>Křeslo vzaté navíc se přičte, křeslo předané kolegovi se odečte.</li>
+<li>Křeslo, které holič nabídl, platí dál, dokud ho někdo nepřevezme.</li>
+<li>Změna domluvených hodin platí od 1. dne měsíce. Splatnost je 15. den v měsíci.</li>
+</ul>
+<label>Jak to chceš u sebe?</label>
+<div class="vol">
+<label><input type="radio" name="njJak" value="výpočet jako Kabinet holičů, ceny si nastaví sám v aplikaci"> Výpočet sedí, ceny si nastavím sám</label>
+<label><input type="radio" name="njJak" value="výpočet jako Kabinet holičů, vlastní ceny přednastavit"> Výpočet sedí, ceny mi přednastavte</label>
+<label><input type="radio" name="njJak" value="chci počítat jinak"> Chci počítat jinak</label>
+<label><input type="radio" name="njJak" value="chci to probrat"> Chci to probrat</label>
+</div>
+<div id="njCeny" hidden>
+<div class="dve">
+<div><label for="njHod">Cena hodiny na sdíleném křesle <span class="n">Kč</span></label><input type="number" id="njHod" min="0" max="2000"></div>
+<div><label for="njVyh">Výhradní křeslo za měsíc <span class="n">Kč, za 50 h týdně</span></label><input type="number" id="njVyh" min="0" max="100000" step="10"></div>
+</div>
+<label for="njSpl">Splatnost nájmu <span class="n">kolikátého v měsíci</span></label><input type="number" id="njSpl" min="1" max="28" style="max-width:120px">
+</div>
+<div id="njJinakB" hidden>
+<label for="njJinak">V čem se má výpočet lišit?</label>
+<textarea id="njJinak" placeholder="např. pevná částka za měsíc bez ohledu na hodiny, jiná cena o víkendu, nabídnuté křeslo se neplatí…"></textarea>
+<p class="n">Jiný výpočet znamená úpravu aplikace a nemusí být hotový včas. Do té doby by sis nájem vedl jako dosud; rozpis, křesla a zákazníci fungují bez ohledu na to.</p>
+</div>
+<label>Od kterého měsíce chceš nájem počítat podle aplikace?</label>
+<div class="vol">
+<label><input type="radio" name="njOd" value="únor 2027"> Únor 2027</label>
+<label><input type="radio" name="njOd" value="březen 2027"> Březen 2027</label>
+<label><input type="radio" name="njOd" value="později"> Později</label>
+<label><input type="radio" name="njOd" value="chci to probrat"> Chci to probrat</label>
+</div>
+
+<h2>6. Údaje firmy</h2>
+<p class="n">Kdo odpovídá za osobní údaje zákazníků tvé franšízy. Zákazník to uvidí u objednávky.</p>
+<div class="dve">
+<div><label for="fNa">Název firmy nebo jméno podnikatele</label><input type="text" id="fNa" autocomplete="off"></div>
+<div><label for="fIc">IČO</label><input type="text" id="fIc" inputmode="numeric" autocomplete="off"></div>
+</div>
+<label for="fKo">Kontakt pro zákazníky <span class="n">e-mail nebo telefon</span></label><input type="text" id="fKo" autocomplete="off">
+
+<h2>7. Zákazníci a data</h2>
+<p>K 1. 2. 2027 se jména, kontakty a budoucí rezervace vašich zákazníků převedou z Reservanta do aplikace. Bez toho by zákazníci o své termíny přišli, proto se převádí vždy.</p>
+<label>Můžeme každého zákazníka přiřadit k holiči, u kterého má nejvíc návštěv? <span class="n">Ten ho pak uvidí mezi svými zákazníky.</span></label>
+<div class="vol"><label><input type="radio" name="prev" value="ano"> Ano</label><label><input type="radio" name="prev" value="ne, jinak"> Ne, chci to jinak</label></div>
+<div id="prevB" hidden><label for="prevJ">Jak jinak?</label><input type="text" id="prevJ" autocomplete="off"></div>
+<label>Smí majitel Kabinetu holičů vidět rozpis a holiče tvé franšízy?</label>
+<div class="vol"><label><input type="radio" name="vidi" value="ano"> Ano</label><label><input type="radio" name="vidi" value="ne"> Ne</label><label><input type="radio" name="vidi" value="chci to probrat"> Chci to probrat</label></div>
+
+<label>Zákazník, kterému je jedno, kdo ho ostříhá: smí dostat termín i u holiče z jiné firmy Kabinetu holičů? <span class="n">A naopak zákazník jiné firmy u tvého holiče.</span></label>
+<div class="vol"><label><input type="radio" name="mezi" value="ano"> Ano</label><label><input type="radio" name="mezi" value="ne, jen moji holiči"> Ne, jen moji holiči</label><label><input type="radio" name="mezi" value="chci to probrat"> Chci to probrat</label></div>
+<label>Stačí zákazníkům potvrzení a připomenutí e-mailem? <span class="n">SMS aplikace zatím neposílá.</span></label>
+<div class="vol"><label><input type="radio" name="sms" value="e-mail stačí"> E-mail stačí</label><label><input type="radio" name="sms" value="chci i SMS"> Chci i SMS</label><label><input type="radio" name="sms" value="chci to probrat"> Chci to probrat</label></div>
+
+<h2>8. Vzhled</h2>
+<label>Chceš pro svou franšízu vlastní barvu nebo logo? <span class="n">Aplikace má pro všechny tři firmy jeden vzhled.</span></label>
+<div class="vol"><label><input type="radio" name="logo" value="ne, stačí společný vzhled"> Ne, stačí společný</label><label><input type="radio" name="logo" value="ano"> Ano</label></div>
+<div id="logoB" hidden><label for="logoJ">Co přesně?</label><input type="text" id="logoJ" autocomplete="off"></div>
+
+<h2>9. Cokoli dalšího</h2>
+<textarea id="dalsi" placeholder="Otázky, co ti není jasné, co je u vás jinak než v Kabinetu holičů…"></textarea>
+
+<h2>Hotovo?</h2>
+<button type="button" class="tl" id="kop">Odeslat odpovědi</button>
+<div id="hl"></div>
+<textarea id="vystup" readonly hidden></textarea>
+<p class="pata">Účet, na který ti holiči budou platit nájem, sem nepiš – zadáš ho sám v aplikaci. Odpovědi uvidí jen ti, kdo aplikaci připravují.</p>
+</div>
+<script>
+var PROV={Masna:{adr:'Tučkova 15, 602 00 Brno',kr:3,otv:'8–20'},Naproti:{adr:'Kotlářská 6, 602 00 Brno',kr:3,otv:'7–20'}};
+var FR=({'#masna':'Masna','#naproti':'Naproti'})[location.hash.toLowerCase()]||'',TYP='majitel',SB='https://bgnzfrxnvkifvpmrilgd.supabase.co',KL='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj',POTVRZ=0,KLIC='kh_fransiza_dotaznik_v5_'+FR,POC=0,OPOC=0;
+function $(i){return document.getElementById(i)}
+function rad(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
+function holH(i){return '<div class="hol" data-i="'+i+'"><b class="c">Holič</b><button type="button" class="x">odebrat</button>'
+ +'<div class="dve"><div><label>Jak mu říkají</label><input type="text" class="hJm" autocomplete="off"></div>'
+ +'<div><label>E-mail pro přihlášení</label><input type="email" class="hEm" autocomplete="off"></div></div>'
+ +'<div class="dve"><div><label>Jméno na webu objednávek <span class="n">když je jiné</span></label><input type="text" class="hWeb" autocomplete="off"></div>'
+ +'<div><label>Telefon</label><select class="hTel"><option value="">nevím</option><option>Android</option><option>iPhone (iOS)</option></select></div></div>'
+ +'<div class="hDet"><div class="dve"><div><label>Domluvené hodiny týdně <span class="n">mimo fixní blok</span></label><input type="number" class="hHod" min="0" max="80"></div>'
+ +'<div><label>Fixní blok <span class="n">dny, hodiny, křeslo</span></label><input type="text" class="hFix" placeholder="např. Po–Pá 9–13, křeslo 1" autocomplete="off"></div></div>'
+ +'<label>Stříhá</label><div class="vol"><label><input type="checkbox" class="hPan" checked> pánský střih</label><label><input type="checkbox" class="hDam"> dámský střih</label><label><input type="checkbox" class="hTr"> je trainee</label></div>'
+ +'<label>Stříhá i v jiné firmě Kabinetu? <span class="n">kde</span></label><input type="text" class="hJin" placeholder="nech prázdné, když ne" autocomplete="off"></div></div>'}
+function osH(i){return '<div class="hol os" data-i="'+i+'"><b class="c">Člověk s rolí</b><button type="button" class="x">odebrat</button>'
+ +'<div class="dve"><div><label>Pod jakým jménem chceš být veden v aplikaci</label><input type="text" class="oJm" autocomplete="off"></div>'
+ +'<div><label>E-mail pro přihlášení</label><input type="email" class="oEm" autocomplete="off"></div></div>'
+ +'<label>Role v aplikaci</label><div class="vol"><label><input type="radio" name="oR'+i+'" value="majitel"> Majitel</label><label><input type="radio" name="oR'+i+'" value="provozní"> Provozní</label><label><input type="radio" name="oR'+i+'" value="nevím, poraďte"> Nevím, poraďte</label></div>'
+ +'<label>Stříhá i sám?</label><div class="vol"><label><input type="radio" name="oS'+i+'" value="ano"> Ano</label><label><input type="radio" name="oS'+i+'" value="ne"> Ne</label></div>'
+ +'<label>Jaký má telefon <span class="n">podle toho připravíme návod, jak si aplikaci dát na plochu</span></label><div class="vol"><label><input type="radio" name="oT'+i+'" value="Android"> Android</label><label><input type="radio" name="oT'+i+'" value="iPhone (iOS)"> iPhone (iOS)</label></div></div>'}
+function osPridej(){OPOC++;$('os').insertAdjacentHTML('beforeend',osH(OPOC));znac()}
+function osoby(){return [].map.call(document.querySelectorAll('.os'),function(h){var r=function(p){var e=h.querySelector('input[name^="'+p+'"]:checked');return e?e.value:''};
+ return {jm:h.querySelector('.oJm').value.trim(),em:h.querySelector('.oEm').value.trim(),role:r('oR'),st:r('oS'),tel:r('oT')}})}
+function holPridej(){POC++;$('hol').insertAdjacentHTML('beforeend',holH(POC));znac()}
+function holici(){return [].map.call(document.querySelectorAll('#hol .hol'),function(h){var q=function(c){return h.querySelector('.'+c)};
+ return {jm:q('hJm').value.trim(),em:q('hEm').value.trim(),hod:q('hHod').value.trim(),fix:q('hFix').value.trim(),web:q('hWeb').value.trim(),tel:q('hTel').value,pan:q('hPan').checked,dam:q('hDam').checked,tr:q('hTr').checked,jin:q('hJin').value.trim()}})}
+function stav(){var o={hol:holici(),os:osoby()};['jak','prevJ','otvSo','otvNe','njDnes','njHod','njVyh','njSpl','njJinak','adr','kr','otv','vikP','fNa','fIc','fKo','logoJ','dalsi'].forEach(function(i){o[i]=$(i).value});
+ ['fr','vik','prev','vidi','njJak','njOd','holJak','mezi','sms','logo'].forEach(function(n){o['r_'+n]=rad(n)});return o}
+function uloz(){try{localStorage.setItem(KLIC,JSON.stringify(stav()))}catch(e){}}
+function nacti(){var o=null;try{o=JSON.parse(localStorage.getItem(KLIC)||'null')}catch(e){}
+ var n=o&&o.hol&&o.hol.length?o.hol.length:5;for(var i=0;i<n;i++)holPridej();
+ var m=o&&o.os&&o.os.length?o.os.length:1;for(i=0;i<m;i++)osPridej();
+ if(!o)return;
+ Object.keys(o).forEach(function(k){if(k==='hol'||k==='os')return;if(k.indexOf('r_')===0){var e=document.querySelector('input[name="'+k.slice(2)+'"][value="'+o[k]+'"]');if(e)e.checked=true}else if($(k))$(k).value=o[k]});
+ [].forEach.call(document.querySelectorAll('.os'),function(h,i){var d=o.os[i];if(!d)return;h.querySelector('.oJm').value=d.jm;h.querySelector('.oEm').value=d.em;
+  [['oR',d.role],['oS',d.st],['oT',d.tel]].forEach(function(x){var e=h.querySelector('input[name^="'+x[0]+'"][value="'+x[1]+'"]');if(e)e.checked=true})});
+ [].forEach.call(document.querySelectorAll('#hol .hol'),function(h,i){var d=o.hol[i];if(!d)return;var q=function(c){return h.querySelector('.'+c)};
+  q('hJm').value=d.jm;q('hEm').value=d.em;q('hHod').value=d.hod;q('hFix').value=d.fix;q('hWeb').value=d.web||'';q('hTel').value=d.tel||'';q('hPan').checked=d.pan;q('hDam').checked=d.dam;q('hTr').checked=d.tr;q('hJin').value=d.jin})}
+function znac(){[].forEach.call(document.querySelectorAll('.vol label'),function(l){var i=l.querySelector('input');l.className=i&&i.checked?'z':''});
+ var j=rad('njJak');$('vikB').hidden=rad('vik')!=='ano';$('prevB').hidden=rad('prev').indexOf('ne')!==0;$('hol').className=rad('holJak').indexOf('doplní')===0?'jen':'';$('holObal').hidden=rad('holJak').indexOf('přidám')===0;$('logoB').hidden=rad('logo')!=='ano';$('njCeny').hidden=j.indexOf('vlastní')<0;$('njJinakB').hidden=j.indexOf('jinak')<0}
+function emOk(e){return e.indexOf('@')>0&&e.indexOf('.',e.indexOf('@'))>0&&e.indexOf(' ')<0}
+function text(){var o=stav(),r=[],ch=[];
+ if(!o.r_fr)ch.push('není vybraná franšíza');
+ r.push('KABINET HOLIČŮ – DOTAZNÍK FRANŠÍZY');
+ r.push('Franšíza: '+(o.r_fr||'–'));
+ r.push('');r.push('KDO FRANŠÍZU ŘÍDÍ');r.push('Jak to funguje: '+(o.jak.trim()||'–'));var m=0,maj=0;
+ o.os.forEach(function(x){if(!x.jm&&!x.em)return;m++;if(x.role==='majitel')maj++;
+  if(!emOk(x.em))ch.push('člověk s rolí '+(x.jm||m)+': chybí e-mail nebo nevypadá jako e-mail');
+  if(!x.role)ch.push('člověk s rolí '+(x.jm||m)+': není vybraná role');
+  r.push(m+'. jméno v aplikaci: '+(x.jm||'–')+' | '+(x.em||'–')+' | role: '+(x.role||'–')+' | stříhá sám: '+(x.st||'–')+' | telefon: '+(x.tel||'–'))});
+ if(!m){r.push('–');ch.push('není zapsaný nikdo, kdo franšízu řídí')}
+ else if(!maj&&!o.os.some(function(x){return x.role==='nevím, poraďte'}))ch.push('nikdo nemá roli majitel');
+ r.push('');r.push('PROVOZOVNA');r.push('Adresa: '+(o.adr.trim()||'–'));r.push('Počet křesel: '+(o.kr||'–'));r.push('Otevřeno Po–Pá: '+(o.otv.trim()||'–'));r.push('Víkend: '+(o.r_vik||'–')+(o.r_vik==='ano'?' | sobota: '+(o.otvSo.trim()||'zavřeno')+' | neděle: '+(o.otvNe.trim()||'zavřeno'):'')+(o.vikP.trim()?' ('+o.vikP.trim()+')':''));
+ if(o.r_vik==='ano'&&!o.otvSo.trim()&&!o.otvNe.trim())ch.push('u víkendu chybí, kdy má být otevřeno');
+ r.push('');r.push('HOLIČI – hodiny, fixní bloky, koho stříhá: '+(o.r_holJak||'–'));var n=0,jen=o.r_holJak.indexOf('doplní')===0,sam=o.r_holJak.indexOf('přidám')===0;
+ o.hol.forEach(function(h){if(sam||(!h.jm&&!h.em))return;n++;var dop=(h.web?' | na webu: '+h.web:'')+' | telefon: '+(h.tel||'nevím');
+  if(!emOk(h.em))ch.push('holič '+(h.jm||n)+': chybí e-mail nebo nevypadá jako e-mail');
+  var st=[];if(h.pan)st.push('pánský');if(h.dam)st.push('dámský');if(h.tr)st.push('trainee');
+  if(jen){r.push(n+'. '+(h.jm||'–')+' | '+(h.em||'–')+dop);return}
+  r.push(n+'. '+(h.jm||'–')+' | '+(h.em||'–')+' | hodin týdně: '+(h.hod||'–')+' | fixní blok: '+(h.fix||'nemá')+' | stříhá: '+(st.join(', ')||'–')+' | jiná firma: '+(h.jin||'ne')+dop)});
+ if(!n&&!sam){r.push('–');ch.push('není zapsaný žádný holič')}
+ if(!o.r_holJak)ch.push('u holičů není vybráno, kdo doplní hodiny a fixní bloky');
+ r.push('');r.push('NÁJEM HOLIČŮ');r.push('Dnes: '+(o.njDnes.trim()||'–'));r.push('Chce: '+(o.r_njJak||'–'));
+ if(o.r_njJak.indexOf('vlastní')>=0){r.push('Cena hodiny: '+(o.njHod||'–')+' Kč | výhradní křeslo: '+(o.njVyh||'–')+' Kč | splatnost: '+(o.njSpl||'–')+'.');if(!o.njHod)ch.push('chybí vlastní cena hodiny')}
+ if(o.r_njJak.indexOf('jinak')>=0){r.push('Jinak: '+(o.njJinak.trim()||'–'));if(!o.njJinak.trim())ch.push('chybí popis, v čem se má výpočet nájmu lišit')}
+ r.push('Podle aplikace od: '+(o.r_njOd||'–'));
+ r.push('');r.push('ÚDAJE FIRMY');r.push('Název: '+(o.fNa.trim()||'–'));r.push('IČO: '+(o.fIc.trim()||'–'));r.push('Kontakt pro zákazníky: '+(o.fKo.trim()||'–'));
+ r.push('');r.push('Zákazníky z Reservanta přiřadit k holiči s nejvíce návštěvami: '+(o.r_prev||'–')+(o.r_prev.indexOf('ne')===0?' – '+(o.prevJ.trim()||'bez popisu'):''));r.push('Majitel Kabinetu holičů smí vidět data franšízy: '+(o.r_vidi||'–'));
+ r.push('Zákazník bez výběru holiče i mezi firmami: '+(o.r_mezi||'–'));r.push('E-mail / SMS zákazníkům: '+(o.r_sms||'–'));
+ r.push('Vlastní barva nebo logo: '+(o.r_logo||'–')+(o.r_logo==='ano'?' – '+(o.logoJ.trim()||'bez popisu'):''));
+ r.push('');r.push('Cokoli dalšího: '+(o.dalsi.trim()||'–'));
+ return {t:r.join('\n'),ch:ch}}
+document.addEventListener('change',function(e){if(e.target.name==='fr'){var p=PROV[e.target.value];
+  if(p){var jine=Object.keys(PROV).map(function(k){return PROV[k]});
+   if(!$('adr').value||jine.some(function(x){return x.adr===$('adr').value}))$('adr').value=p.adr;
+   if(!$('kr').value)$('kr').value=p.kr;
+   if(!$('otv').value||jine.some(function(x){return x.otv===$('otv').value}))$('otv').value=p.otv}}
+ znac();uloz()});
+document.addEventListener('input',uloz);
+$('holP').onclick=function(){holPridej();uloz()};
+$('osP').onclick=function(){osPridej();uloz()};
+function odeber(e){if(e.target.className!=='x')return;var h=e.target.parentNode;
+ if([].some.call(h.querySelectorAll('input[type=text],input[type=email]'),function(i){return i.value.trim()})&&!confirm('Odebrat i s tím, co je tu vyplněné?'))return;h.remove();uloz()}
+$('hol').addEventListener('click',odeber);$('os').addEventListener('click',odeber);
+$('kop').onclick=function(){var v=text(),h=$('hl'),p=$('vystup');
+ if(!rad('fr')){h.className='ch';h.textContent='Vyber nahoře franšízu.';return}
+ if(v.ch.length&&!POTVRZ){POTVRZ=1;h.className='ch';h.textContent='Ještě se podívej: '+v.ch.join('; ')+'. Když to tak má být, klikni na Odeslat odpovědi ještě jednou.';return}
+ $('kop').disabled=true;h.className='';h.textContent='Odesílám…';
+ fetch(SB+'/rest/v1/rpc/odeslat_dotaznik_fransizy',{method:'POST',headers:{apikey:KL,Authorization:'Bearer '+KL,'Content-Type':'application/json'},body:JSON.stringify({p_typ:TYP,p_fransiza:rad('fr'),p_odpovedi:stav(),p_souhrn:v.t})})
+ .then(function(q){return q.json().then(function(j){if(!q.ok)throw new Error(j&&j.message||'chyba '+q.status);return j})})
+ .then(function(){POTVRZ=0;$('kop').disabled=false;p.hidden=true;h.className='ok';h.textContent='Odesláno, díky! Když budeš chtít něco opravit, uprav to a odešli znovu – platí poslední odeslání.'})
+ .catch(function(e){$('kop').disabled=false;h.className='ch';p.hidden=false;p.value=v.t;h.textContent='Odeslat se nepovedlo ('+e.message+'). Text níž prosím zkopíruj a pošli zprávou tomu, od koho máš odkaz.'})};
+document.addEventListener('input',function(){POTVRZ=0});
+nacti();if(!rad('fr')){var f0=document.querySelector('input[name="fr"][value="'+FR+'"]');if(f0){f0.checked=true;f0.dispatchEvent(new Event('change',{bubbles:true}))}}znac();
+</script>
+</body></html>

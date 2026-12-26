@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabinet holičů – dotazník pro holiče franšízy</title>
+<style>
+body{font:16px/1.5 Verdana,Segoe UI,Arial,sans-serif;color:#1c2733;background:#f3f6f9;margin:0;padding:12px}
+.list{max-width:720px;margin:0 auto;background:#fff;border:1px solid #d5dfe8;border-radius:10px;padding:16px 18px}
+h1{font-size:21px;margin:0 0 4px;color:#1F4E78}h2{font-size:17px;margin:26px 0 8px;color:#1F4E78;border-bottom:2px solid #d5dfe8;padding-bottom:4px}
+.cas{color:#5a6b7a;font-size:13px;margin:0 0 12px}
+.shrnuti{background:#e8f1f8;border:1px solid #c3d6e6;border-radius:8px;padding:10px 14px;margin:10px 0}
+label{display:block;margin:10px 0 3px;font-weight:bold;font-size:14px}
+.n{font-weight:normal;color:#5a6b7a;font-size:13px}
+input[type=text],input[type=email],input[type=number],textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #b7c6d4;border-radius:7px;background:#fff}
+textarea{min-height:70px}
+.vol{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+.vol label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:normal;font-size:15px;border:1px solid #b7c6d4;border-radius:8px;padding:8px 12px;cursor:pointer;background:#fff}
+.vol input{width:18px;height:18px;margin:0}
+.vol label.z{background:#dfeaf7;border-color:#1F4E78}
+.dve{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fx{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.fx b{color:#1F4E78}.fx.h span{font-size:13px;color:#5a6b7a}
+button.tl{font:inherit;font-weight:bold;background:#1F4E78;color:#fff;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+#hl{margin:8px 0;font-weight:bold}#hl.ok{color:#2e7d32}#hl.ch{color:#b3261e}
+#vystup{min-height:200px;font:13px/1.4 Consolas,monospace;margin-top:8px}
+.pata{color:#5a6b7a;font-size:13px;margin-top:22px}
+@media(max-width:600px){.dve{grid-template-columns:1fr}}
+</style></head><body><div class="list">
+<h1>Dotazník pro holiče</h1>
+<p class="cas">KABINET HOLIČŮ – PŘÍPRAVA APLIKACE · vygenerováno 26. 12. 2026 v 18:19</p>
+<div class="shrnuti">Od 11. 1. 2027 budeš mít svoje křesla v nové aplikaci, od 1. 2. 2027 i zákazníky. Abychom ti ji připravili, potřebujeme pár údajů – zabere to dvě minuty. Dole klikni na <b>Odeslat odpovědi</b>. Prosíme <b>do 30. 12. 2026</b>. Rozepsané odpovědi si tenhle prohlížeč pamatuje.</div>
+<div class="shrnuti" style="background:#f8fbfd"><b>Co tě pak čeká v aplikaci</b>
+<ul style="margin:6px 0 0;padding-left:22px">
+<li><b>do 5. 1. 2027</b> – přihlásíš se odkazem z e-mailu (bez hesla) a vyplníš Chci stříhat: které dny a hodiny chceš křeslo.</li>
+<li><b>od 11. 1. 2027</b> – svoje křesla vidíš v aplikaci, tam je i nabízíš kolegům a bereš si volná.</li>
+<li><b>do 25. 1. 2027</b> – v Moje nastavení doplníš pár vět o sobě, e-maily zákazníkům, platby a oznámení.</li>
+<li><b>od 1. 2. 2027</b> – zákazníci se objednávají v aplikaci, Reservanto končí.</li></ul></div>
+
+<h2>1. Kdo jsi</h2>
+<label>Kde stříháš</label>
+<div class="vol">
+<label><input type="radio" name="fr" value="Masna"> Masna</label>
+<label><input type="radio" name="fr" value="Naproti"> Naproti</label>
+</div>
+<div class="dve">
+<div><label for="jm">Pod jakým jménem chceš být veden v aplikaci <span class="n">uvidí ho kolegové i zákazníci</span></label><input type="text" id="jm" autocomplete="off"></div>
+<div><label for="em">E-mail pro přihlášení <span class="n">přijde ti na něj odkaz do aplikace</span></label><input type="email" id="em" autocomplete="off"></div>
+</div>
+<label for="web">Pod jakým jménem tě zákazníci najdou dnes na webu objednávek <span class="n">podle toho k tobě převedeme tvoje zákazníky a jejich termíny</span></label><input type="text" id="web" autocomplete="off">
+<label>Jaký máš telefon <span class="n">podle toho ti připravíme návod, jak si aplikaci dát na plochu</span></label>
+<div class="vol">
+<label><input type="radio" name="tel" value="Android"> Android</label>
+<label><input type="radio" name="tel" value="iPhone (iOS)"> iPhone (iOS)</label>
+</div>
+
+<h2>2. Domluvené hodiny</h2>
+<label for="hod">Kolik hodin týdně máš domluveno na sdíleném křesle <span class="n">fixní blok z bodu 3 sem nepočítej</span></label>
+<input type="number" id="hod" min="0" max="80" style="max-width:140px">
+<p class="n">Které dny a hodiny chceš stříhat, vyplníš potom přímo v aplikaci. Když nevíš, kolik hodin máš domluveno, napiš, kolik hodin týdně obvykle stříháš.</p>
+
+<h2>3. Fixní blok</h2>
+<p class="n">Fixní blok je pevně daný čas na konkrétním křesle, který je každý týden tvůj.</p>
+<label>Máš fixní blok?</label>
+<div class="vol"><label><input type="radio" name="fix" value="ano"> Ano</label><label><input type="radio" name="fix" value="ne"> Ne</label><label><input type="radio" name="fix" value="nevím"> Nevím</label></div>
+<div id="fixB" hidden>
+<p class="n">Vyplň jen dny, kdy ho máš. Hodiny piš celé, třeba 9–13.</p>
+<div class="fx h"><span></span><span>Od – do</span><span>Které křeslo</span></div>
+<div id="fixR"></div>
+<p class="n">Co sem napíšeš, potvrdí majitel tvé franšízy, než se to do aplikace zapíše. Když budeš chtít fixní blok později změnit, napíšeš to v aplikaci v Chci stříhat.</p>
+</div>
+
+<h2>4. Koho stříháš</h2>
+<div class="vol">
+<label><input type="checkbox" id="pan" checked> pánský střih</label>
+<label><input type="checkbox" id="dam"> dámský střih</label>
+<label><input type="checkbox" id="tr"> jsem trainee</label>
+</div>
+<label for="jin">Stříháš i v jiné provozovně Kabinetu holičů? <span class="n">kde</span></label>
+<input type="text" id="jin" placeholder="nech prázdné, když ne" autocomplete="off">
+
+<h2>5. Cokoli dalšího</h2>
+<textarea id="dalsi" placeholder="Otázky, co ti není jasné, na co máme myslet…"></textarea>
+
+<h2>Hotovo?</h2>
+<button type="button" class="tl" id="kop">Odeslat odpovědi</button>
+<div id="hl"></div>
+<textarea id="vystup" readonly hidden></textarea>
+<p class="pata">Odpovědi uvidí jen majitel tvé franšízy a ti, kdo aplikaci připravují.</p>
+</div>
+<script>
+var FR=({'#masna':'Masna','#naproti':'Naproti'})[location.hash.toLowerCase()]||'',TYP='holic',SB='https://bgnzfrxnvkifvpmrilgd.supabase.co',KL='sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj',POTVRZ=0,KLIC='kh_fransiza_dotaznik_holic_v3_'+FR,DNY=['Po','Út','St','Čt','Pá','So','Ne'];
+function $(i){return document.getElementById(i)}
+function rad(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
+$('fixR').innerHTML=DNY.map(function(d,i){return '<div class="fx"><b>'+d+'</b><input type="text" id="fo'+i+'" placeholder="od–do" autocomplete="off" aria-label="'+d+' od–do"><input type="text" id="fk'+i+'" placeholder="křeslo" autocomplete="off" aria-label="'+d+' křeslo"></div>'}).join('');
+var POLE=['jm','em','web','hod','jin','dalsi'];DNY.forEach(function(d,i){POLE.push('fo'+i,'fk'+i)});
+function stav(){var o={};POLE.forEach(function(i){o[i]=$(i).value});['pan','dam','tr'].forEach(function(i){o[i]=$(i).checked});o.r_fr=rad('fr');o.r_fix=rad('fix');o.r_tel=rad('tel');return o}
+function uloz(){try{localStorage.setItem(KLIC,JSON.stringify(stav()))}catch(e){}}
+function nacti(){var o=null;try{o=JSON.parse(localStorage.getItem(KLIC)||'null')}catch(e){}if(!o)return;
+ POLE.forEach(function(i){if(o[i]!=null)$(i).value=o[i]});['pan','dam','tr'].forEach(function(i){$(i).checked=!!o[i]});
+ ['fr','fix','tel'].forEach(function(n){var e=document.querySelector('input[name="'+n+'"][value="'+o['r_'+n]+'"]');if(e)e.checked=true})}
+function znac(){[].forEach.call(document.querySelectorAll('.vol label'),function(l){var i=l.querySelector('input');l.className=i&&i.checked?'z':''});$('fixB').hidden=rad('fix')!=='ano'}
+function emOk(e){return e.indexOf('@')>0&&e.indexOf('.',e.indexOf('@'))>0&&e.indexOf(' ')<0}
+function text(){var o=stav(),r=[],ch=[],st=[];
+ if(!o.r_fr)ch.push('není vybráno, kde stříháš');
+ if(!o.jm.trim())ch.push('chybí jméno');
+ if(!emOk(o.em.trim()))ch.push('chybí e-mail nebo nevypadá jako e-mail');
+ if(!o.r_tel)ch.push('není vybráno, jaký máš telefon');
+ if(o.hod==='')ch.push('chybí domluvené hodiny týdně (když žádné, napiš 0)');
+ if(!o.r_fix)ch.push('není vybráno, jestli máš fixní blok');
+ if(o.pan)st.push('pánský');if(o.dam)st.push('dámský');if(o.tr)st.push('trainee');
+ if(!o.pan&&!o.dam)ch.push('není vybráno, koho stříháš');
+ r.push('KABINET HOLIČŮ – DOTAZNÍK HOLIČE FRANŠÍZY');
+ r.push('Franšíza: '+(o.r_fr||'–'));
+ r.push('Jméno v aplikaci: '+(o.jm.trim()||'–'));
+ r.push('E-mail pro přihlášení: '+(o.em.trim()||'–'));
+ r.push('Jméno na webu objednávek: '+(o.web.trim()||'stejné'));
+ r.push('Telefon: '+(o.r_tel||'–'));
+ r.push('Domluvené hodiny týdně (mimo fixní blok): '+(o.hod===''?'–':o.hod));
+ r.push('Fixní blok: '+(o.r_fix||'–'));
+ if(o.r_fix==='ano'){var n=0;DNY.forEach(function(d,i){var a=o['fo'+i].trim(),k=o['fk'+i].trim();if(!a&&!k)return;n++;r.push('  '+d+': '+(a||'–')+' | křeslo: '+(k||'–'));
+   if(!a)ch.push('fixní blok '+d+': chybí hodiny');if(!k)ch.push('fixní blok '+d+': chybí křeslo')});
+  if(!n)ch.push('u fixního bloku není vyplněný žádný den')}
+ r.push('Stříhá: '+(st.join(', ')||'–'));
+ r.push('Jiná provozovna Kabinetu: '+(o.jin.trim()||'ne'));
+ r.push('');r.push('Cokoli dalšího: '+(o.dalsi.trim()||'–'));
+ return {t:r.join('\n'),ch:ch}}
+document.addEventListener('change',function(){znac();uloz()});
+document.addEventListener('input',uloz);
+$('kop').onclick=function(){var v=text(),h=$('hl'),p=$('vystup');
+ if(!rad('fr')){h.className='ch';h.textContent='Vyber nahoře franšízu.';return}
+ if(v.ch.length&&!POTVRZ){POTVRZ=1;h.className='ch';h.textContent='Ještě se podívej: '+v.ch.join('; ')+'. Když to tak má být, klikni na Odeslat odpovědi ještě jednou.';return}
+ $('kop').disabled=true;h.className='';h.textContent='Odesílám…';
+ fetch(SB+'/rest/v1/rpc/odeslat_dotaznik_fransizy',{method:'POST',headers:{apikey:KL,Authorization:'Bearer '+KL,'Content-Type':'application/json'},body:JSON.stringify({p_typ:TYP,p_fransiza:rad('fr'),p_odpovedi:stav(),p_souhrn:v.t})})
+ .then(function(q){return q.json().then(function(j){if(!q.ok)throw new Error(j&&j.message||'chyba '+q.status);return j})})
+ .then(function(){POTVRZ=0;$('kop').disabled=false;p.hidden=true;h.className='ok';h.textContent='Odesláno, díky! Když budeš chtít něco opravit, uprav to a odešli znovu – platí poslední odeslání.'})
+ .catch(function(e){$('kop').disabled=false;h.className='ch';p.hidden=false;p.value=v.t;h.textContent='Odeslat se nepovedlo ('+e.message+'). Text níž prosím zkopíruj a pošli zprávou tomu, od koho máš odkaz.'})};
+document.addEventListener('input',function(){POTVRZ=0});
+nacti();if(!rad('fr')){var f0=document.querySelector('input[name="fr"][value="'+FR+'"]');if(f0)f0.checked=true}znac();
+</script>
+</body></html>
