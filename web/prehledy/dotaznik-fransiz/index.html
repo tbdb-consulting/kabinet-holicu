@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kabinet holičů – Dotazník franšíz</title>
+<style>
+:root{--b:#1F4E78;--bg:#f4f7fa;--karta:#fff;--li:#d5dfe8;--text:#1a1a1a;--se:#5a6b7a;--chyba:#d03b3b;--vyb:#e6eef6;--urc:#2e7d32;--spis:#aed581;--ne:#90a4ae;--fix:#c7d7e6}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212;--karta:#1a1a19;--li:#33332f;--text:#f0efec;--se:#c3c2b7;--vyb:#23303c;--fix:#2f4558}
+}
+*{box-sizing:border-box}
+main a{color:var(--odkaz,#1F4E78)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--odkaz:#8fc1ee}}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Verdana,Geneva,sans-serif}
+header{background:var(--b);color:#fff;padding:14px 16px}
+.hl{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;flex:1}
+.cas{font-size:11px;opacity:.85}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.karta{background:var(--karta);border:1px solid var(--li);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:14.5px;margin:0 0 2px}
+.mala{font-size:12.5px;color:var(--se)}
+.chyba{color:var(--chyba)}
+.skryte{display:none!important}
+button{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--li);border-radius:6px;background:var(--karta);color:var(--text);cursor:pointer}
+.cipy{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.cip{display:inline-block;padding:2px 9px;border:1px solid var(--li);border-radius:14px;font-size:12.5px;text-decoration:none;color:var(--text)}
+.cip.ok{border-color:var(--urc)}.cip.bez{border-color:var(--chyba);color:var(--chyba)}
+.mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.mriz .karta{margin:0}
+table{border-collapse:collapse}
+.g td,.g th{width:34px;height:17px;border:1px solid var(--li);font-size:10.5px;text-align:center;padding:0;color:var(--se)}
+.g th{border:0;font-weight:normal}.g td.h{border:0;width:42px;text-align:right;padding-right:5px}
+.g td.s1{background:var(--urc);color:#fff}.g td.s2{background:var(--spis);color:#1b3d0a}.g td.s3{background:var(--ne);color:#fff}.g td.fx{background:var(--fix);color:var(--text)}
+.dve{display:flex;gap:14px;flex-wrap:wrap}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:6px 0}
+.leg i{display:inline-block;width:13px;height:13px;border:1px solid var(--li);border-radius:3px;vertical-align:-2px;margin-right:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:13px}
+dt{color:var(--se)}dd{margin:0}
+.pozor{background:#ffe0b2;color:#5c2a00;border-radius:5px;padding:1px 6px;font-weight:bold}
+.souh td,.souh th{width:44px;height:22px;font-size:11.5px}
+pre{white-space:pre-wrap;font:13px/1.45 Consolas,monospace;margin:8px 0 0}
+.st{width:100%}.st td,.st th{border:1px solid var(--li);padding:5px 9px;font-size:13.5px;text-align:left}
+.ano{color:var(--urc);font-weight:bold}.ne{color:var(--chyba);font-weight:bold}
+.stara{opacity:.6}
+</style>
+</head>
+<body>
+<header><div class="hl"><h1>Kabinet holičů – Dotazník franšíz</h1><span class="cas" id="cas">stránka vygenerována 28. 12. 2026 23:14</span></div></header><script src="../zalozky.js"></script>
+<main>
+<div id="nacitam" class="karta">Načítám…</div>
+<div id="prihlasit" class="karta skryte"><h2>Nejdřív se přihlas</h2>
+  <p class="mala">Odpovědi jsou skutečná data. Přihlas se v <a href="../">přehledech</a> a pak se sem vrať.</p></div>
+<div id="bez-pristupu" class="karta skryte"><h2>Sem zatím nemáš přístup</h2><p class="mala">Odpovědi franšíz vidí jen správce aplikace.</p></div>
+<div id="obsah" class="skryte"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// Přehledy → Dotazník franšíz (Keksa 28. 12. 2026): odpovědi z web/dotaznik-pro-majitele-fransiz/ a web/dotaznik-pro-holice-fransiz/.
+// Data jen přes public.prehled_dotaznik_fransiz() – jen admin. Nic se neukládá.
+const sb=supabase.createClient('https://bgnzfrxnvkifvpmrilgd.supabase.co','sb_publishable_-CwxCS480OD5Hfx7N_OsHg_WuVoWOQj');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ukaz(id){for(const x of ['nacitam','prihlasit','bez-pristupu','obsah'])$(x).classList.toggle('skryte',x!==id)}
+const kdy=s=>{const d=new Date(s);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const FR=['Masna','Naproti'],TYP={majitel:'majitel',holic:'holič'};
+// kdo odpověděl: majitel = jeden za franšízu, holič = podle e-mailu (jinak jména)
+const kdo=o=>o.typ==='majitel'?'majitel':String((o.odpovedi||{}).em||(o.odpovedi||{}).jm||o.id).trim().toLowerCase();
+const jmeno=o=>{const d=o.odpovedi||{};return o.typ==='holic'?(d.jm||'–'):(((d.os||[]).find(x=>x.role==='majitel')||(d.os||[])[0]||{}).jm||'–')};
+function kresli(D){
+  const od=D.odpovedi||[],vid={};
+  od.forEach(o=>{const k=o.fransiza+'|'+o.typ+'|'+kdo(o);o.plati=!vid[k];vid[k]=1});   // seřazeno od nejnovější → první výskyt platí
+  const pl=od.filter(o=>o.plati);
+  let h='<div class="karta"><h2>Přišlo '+pl.length+' '+(pl.length===1?'odpověď':pl.length>1&&pl.length<5?'odpovědi':'odpovědí')+'</h2>'
+   +'<p class="mala">Stav k '+kdy(D.kdy)+'. Platí vždy poslední odeslání; starší od stejného člověka jsou níž šedě. <button type="button" id="znovu">Načíst znovu</button></p>'
+   +'<table class="st"><tr><th>Franšíza</th><th>Dotazník majitele</th><th>Dotazníky holičů</th></tr>'
+   +FR.map(f=>{const m=pl.find(o=>o.fransiza===f&&o.typ==='majitel'),hs=pl.filter(o=>o.fransiza===f&&o.typ==='holic');
+      return '<tr><td><b>'+f+'</b></td><td>'+(m?'<span class="ano">ano</span> · '+kdy(m.odeslano):'<span class="ne">zatím ne</span>')+'</td><td>'+(hs.length?hs.length+' · '+hs.map(o=>esc(jmeno(o))).join(', '):'<span class="ne">žádný</span>')+'</td></tr>'}).join('')+'</table></div>';
+  if(!od.length)h+='<div class="karta mala">Zatím nikdo nic neodeslal.</div>';
+  h+=od.map(o=>'<div class="karta'+(o.plati?'':' stara')+'"><h3>'+esc(o.fransiza)+' · '+TYP[o.typ]+' · '+esc(jmeno(o))+'</h3><p class="mala">odesláno '+kdy(o.odeslano)+' · č. '+o.id+(o.plati?'':' · nahrazeno novějším odesláním')+'</p><pre>'+esc(o.souhrn)+'</pre></div>').join('');
+  $('obsah').innerHTML=h;ukaz('obsah');
+  $('znovu').onclick=()=>{ukaz('nacitam');nacti()};
+}
+async function nacti(){
+  const {data,error}=await sb.rpc('prehled_dotaznik_fransiz');
+  if(error){if(error.code==='42501'){ukaz('bez-pristupu');return}ukaz('nacitam');$('nacitam').innerHTML='<span class="chyba">Data se nepodařilo načíst: '+esc(error.message)+'</span>';return}
+  kresli(data);
+}
+let spusteno=false;
+sb.auth.onAuthStateChange((ev,s)=>{if(spusteno&&s)return;spusteno=!!s;setTimeout(()=>{if(!s){ukaz('prihlasit');return}nacti()},0)});
+</script>
+</body>
+</html>
